@@ -287,13 +287,6 @@ function reaction(record){
  if(!c&&!pr)return '🥶'
  return ''
 }
-function remark(record){
- if(free())return t('Encara no. Prova una altra lectura.','Aún no. Prueba otra lectura.')
- const c=record.evaluation.filter(e=>e.status==='correct').length,pr=record.evaluation.filter(e=>e.status==='present').length
- if(!c&&!pr)return t('Fred, fred.','Frío, frío.')
- if(g.mode==='daily')return t('No, però vas bé.','No, pero vas bien.')
- return t('Calent, calent.','Caliente, caliente.')
-}
 function attemptMessages(record,label,p){
  const message=M('b',esc(label),{mine:true,tap:reaction(record)})
  if(record.isWin)return [message]
@@ -305,13 +298,9 @@ function attemptMessages(record,label,p){
 function history(){
  const {state:s,p}=g
  const out=[]
- let i=0
  for (const e of s.events){
    if(e.kind==='attempt'){
-      const {record}=e
-      i++
-      out.push(...attemptMessages(record,e.label,p))
-      if(!record.isWin&&i===1)out.push(M('b',remark(record)))
+      out.push(...attemptMessages(e.record,e.label,p))
    }else if(e.kind==='hint'){
       out.push(M('b',t('Una pista?','¿Una pista?'),{mine:true}),M('b',esc(e.text)))
    }else out.push(M('b',t('Una lletra, va.','Dame una letra.'),{mine:true}),M('b',esc(e.text)))
@@ -944,16 +933,19 @@ function fit(){
    }
  }
  for(const el of phone.querySelectorAll('.tiles:not(.mini)')){
-   const box=el.closest('.messages,.grid,.peek,.thread,.hcSample')||el.parentNode
    const n=el.querySelectorAll('.t').length,gaps=el.querySelectorAll('.gap').length
-   const room=(box.clientWidth||300)*(el.closest('.grid,.thread')?1:.82)
    const groups=Array.from(el.querySelectorAll('.feedbackWord'),w=>w.childElementCount)
    if(groups.length){
+     // Measure the bubble's content box after clearing the previous fit. The
+     // padding and available width change between portrait and landscape.
+     el.style.removeProperty('--tile')
+     const room=el.clientWidth-1
      const single=(room-8*(groups.length-1)-2*(n-groups.length))/n
      const longest=Math.max(...groups)
      const size=single>=18?single:(room-2*(longest-1))/longest
      el.style.setProperty('--tile',Math.max(15,Math.min(24,Math.floor(size)))+'px')
    }else{
+     const room=(el.closest('.grid')||el.parentNode).clientWidth||300
      const size=Math.min(el.closest('.grid')?24:34,(room-gaps*8-3*(n-1))/n)
      el.style.setProperty('--tile',Math.max(8,size)+'px')
    }

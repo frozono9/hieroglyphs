@@ -172,6 +172,12 @@ test('La respuesta se envía en su propia burbuja y la corrección llega por sep
   await expect(page.locator('.messages .bubble.mine')).toHaveText('Maravillosa');
   await expect(page.locator('.messages .mine .tiles')).toHaveCount(0);
   await expect(page.locator('.messages .theirs .tiles .t')).toHaveCount(11);
+  for (const width of [347, 320, 390]) {
+    await page.setViewportSize({ width, height: 752 });
+    await expect.poll(() => page.locator('.feedbackWord .t').evaluateAll(nodes =>
+      new Set(nodes.map(n => n.getBoundingClientRect().top)).size,
+    )).toBe(1);
+  }
   await expect(page.locator('.attempts')).toContainText('Intento 2 de 6');
   await input.fill('Entre');
   await press(page, 'back');
