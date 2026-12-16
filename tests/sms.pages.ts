@@ -1,0 +1,127 @@
+import { expect, test, type Page } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
+import { storyPuzzles } from '../src/data/story';
+import { getPuzzlesByLang } from '../src/data/puzzles';
+import { normalizeToInputLetters } from '../src/lib/gameEngine';
+
+const root = resolve('dist-pages');
+const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
+const press = (page: Page, name: string) => action(page, name).click();
+const answer = async (page: Page, value: string) => {
+  await page.keyboard.type(normalizeToInputLetters(value));
+  await page.keyboard.press('Enter');
+};
+
+test.beforeEach(async ({ baseURL, context, page }) => {
+  // When no deployment is supplied, use the same subpath against the build on disk.
+  if (!process.env.PAGES_URL) {
+    await context.route(baseURL + '**', async route => {
+      const file = new URL(route.request().url()).pathname.slice(new URL(baseURL!).pathname.length);
+      const path = resolve(root, file.endsWith('/') || file === '' ? file + 'index.html' : file);
+      if (!path.startsWith(root + sep) || !existsSync(path)) return route.abort();
+      await route.fulfill({ path, ...(path.endsWith('.mjs') ? { contentType: 'text/javascript' } : {}) });
+    });
+  }
+  await page.clock.setFixedTime(new Date('2026-12-16T18:35:00Z'));
+});
+
+test('El reto del día recuerda letras y victorias, sin datos ficticios', async ({ page }) => {
+  const puzzle = getPuzzlesByLang('es')[0];
+  const word = normalizeToInputLetters(puzzle.answer);
+  await page.goto('./');
+  await expect(page.locator('.inbox')).toContainText('0 de 36');
+  await press(page, 'go:daily');
+  await expect(page.locator('.messages')).toContainText(puzzle.clue);
+  await press(page, 'go:hints');
+  await press(page, 'hint:letter');
+  await page.keyboard.type(word.slice(1, 3));
+  await page.reload();
+  await expect(page.locator('.draft .known')).toHaveText(word[0]);
+  await expect(page.locator('.draft')).toHaveText(word.slice(0, 3));
+  await answer(page, word.slice(3));
+  await expect(action(page, 'go:share')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.messages')).toContainText(puzzle.answer, { ignoreCase: true });
+  await press(page, 'back');
+  await press(page, 'go:settings');
+  await press(page, 'go:stats');
+  await expect(page.locator('.streak .big>b')).toHaveText('1');
+  await expect(page.locator('.statsStrip b').first()).toHaveText('1');
+  await page.goto('./#win');
+  await expect(page.locator('.inbox')).toContainText('Acertado');
+  await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
+  await page.goto('./#daily');
+  await page.reload();
+  await expect(page.locator('.messages')).toContainText(puzzle.clue);
+  await page.clock.setFixedTime(new Date('2026-12-17T07:34:01Z'));
+  await page.reload();
+  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[1].clue);
+  await expect(page.locator('.keyboard')).toBeVisible();
+});
+
+test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progreso por idioma', async ({ page }) => {
+  await page.goto('./#story');
+  await press(page, 'level:1');
+  await expect(page.locator('.sheet')).toContainText('4 aciertos');
+  await press(page, 'close');
+  await press(page, 'level:0');
+  await press(page, 'slot:0');
+  const puzzles = storyPuzzles('es');
+  for (let i = 0; i < 4; i++) {
+    await expect(page.locator('.messages')).toContainText(puzzles[i].clue);
+    await answer(page, puzzles[i].answer);
+    if (i !== 3) await press(page, 'nextSlot');
+  }
+  await expect(action(page, 'go:page')).toBeVisible();
+  await press(page, 'go:unlocked');
+  await press(page, 'level:1');
+  await expect(page.locator('.poster')).toContainText('La Boqueria');
+  await page.reload();
+  await expect(page.locator('.poster')).toContainText('La Boqueria');
+  await press(page, 'back');
+  await press(page, 'back');
+  await expect(page.locator('.inbox')).toContainText('4 de 36');
+  await press(page, 'switchLang');
+  await expect(page.locator('.inbox')).toContainText('0 de 36');
+  await page.reload();
+  await expect(page.locator('.inbox')).toContainText('Jeroglífics');
+  await press(page, 'switchLang');
+  await expect(page.locator('.inbox')).toContainText('4 de 36');
+});
+
+test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
+  await page.goto('./#archive');
+  await press(page, 'find');
+  await page.locator('[name=query]').fill('366');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.issue')).toHaveCount(1);
+  await press(page, 'archive:0');
+  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await page.reload();
+  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await page.goto('./propuesta/#win');
+  await expect(page.locator('.messages')).toContainText('Blaumut');
+  await page.goto('./#daily');
+  await expect(page.locator('.keyboard')).toBeVisible();
+  await page.goto('./clasico/');
+  await expect(page.locator('#root')).not.toBeEmpty();
+});
+
+test('La PWA funciona sin red tras abrirla una vez', async ({ page, context, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Playwright expone los service workers en Chromium.');
+  await page.goto('./');
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+  expect(scope).toBe(baseURL);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  try {
+    const response = await page.reload();
+    expect(response?.fromServiceWorker()).toBe(true);
+    await press(page, 'go:daily');
+    await answer(page, getPuzzlesByLang('es')[0].answer);
+    await expect(action(page, 'go:share')).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+});

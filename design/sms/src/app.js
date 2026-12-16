@@ -1,5 +1,8 @@
 import spreads from './guion.json'
-import {icon,signature,face,status,esc,btn,ib,glass,big,bubble,stamp,sub,row,simple,photo,art,tiles,hue} from './graphics'
+import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
+import {progressForDay} from '../../../src/lib/rotation'
+import {editionDate,remaining,label,relativeDay,clockTime,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
+import {setCalendarDate,icon,signature,face,status,esc,btn,ib,glass,big,bubble,stamp,sub,row,simple,photo,art,tiles,hue} from './graphics'
 import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
@@ -11,8 +14,12 @@ const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy],k)=>({i
 const $=q=>document.querySelector(q)
 const phone=$('#phone'), studio=$('#studio')
 const params=new URLSearchParams(location.search)
-const shot=params.has('shot')
-const flat=params.has('phone')||shot
+// The exported storyboard keeps all 48 fixtures. GitHub Pages builds a separate game.
+const play=__PLAY__
+let edition=play?editionDate():new Date(2026,11,16,8,34)
+const shot=!play&&params.has('shot')
+const flat=play||params.has('phone')||shot
+document.body.classList.toggle('playingApp',play)
 const useDark=matchMedia('(prefers-color-scheme: dark)')
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 document.body.classList.toggle('shot',shot)
@@ -21,13 +28,25 @@ const pad=n=>String(n).padStart(2,'0')
 const names={ca:['Pare','Jeroglífics','El del pare','Història','Arxiu','Clàssics','El meu diari','Ajustos'],es:['Papá','Jeroglíficos','El de papá','Historia','Archivo','Clásicos','Mi periódico','Ajustes']}
 const categories={all:['Tots els temes','Todos los temas'],phrase:['Frases','Frases'],word:['Paraules','Palabras'],movie:['Cinema','Cine'],person:['Persones','Personas'],place:['Llocs','Lugares'],culture:['Cultura','Cultura']}
 const difficulty=[['Tots','Todos'],['Fàcil','Fácil'],['Mitjà','Medio'],['Difícil','Difícil']]
-const prefs = {lang:'ca', theme:'light', contrast:false, alarm:true}
+const prefs = play?localPlayer():{lang:'ca', theme:'light', contrast:false, alarm:true}
 const t=(ca,es)=>prefs.lang==='ca'?ca:es
 const name=n=>names[prefs.lang][n]
 const go=(id)=>'go:'+id
 const quick=(v,id,cls='link')=>btn(go(id),v,cls)
 const nLetters=n=>n+' '+(n===1?t('lletra','letra'):t('lletres','letras'))
-const today=()=>getPuzzlesByLang(prefs.lang)[prefs.lang==='ca'?30:0]
+const today=()=>play?getDailyPuzzle(getPuzzlesByLang(prefs.lang),edition):getPuzzlesByLang(prefs.lang)[prefs.lang==='ca'?30:0]
+const historyForPlayer=()=>historyStats(edition,prefs.lang)
+const saveError=()=>notify(t('No s’ha pogut desar la partida en aquest dispositiu.','No se ha podido guardar la partida en este dispositivo.'))
+function persist(typing=false){
+ if(play&&progress)saveBook(prefs,progress,practiceMap,saveError,typing)
+}
+const deliveryDay=()=>play?relativeDay(edition,prefs.lang):t('Avui','Hoy')
+const msgTime=sampleTime=>play?clockTime():sampleTime
+const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('Dimecres, 16 de desembre de 2026','Miércoles, 16 de diciembre de 2026'):t('Dimecres, 16 de desembre','Miércoles, 16 de diciembre')
+const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
+const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
+const nextMessage=()=>play&&getLocalDateKey(edition)!==getLocalDateKey()?t('avui','hoy'):t('demà','mañana')
+const notice=()=>t('Cada matí, a les 8:34, el pare t’envia un jeroglífic.','Cada mañana, a las 8:34, papá te manda un jeroglífico.')
 const books=Object.entries(library)
 const roster=[['AM','Ángel Montesdeoca','sage'],['PO','Pedro Ocón de Oro','sky'],['JE','Jordi Esteban','coral'],['XC','Xerrem · CAL','lilac'],['LV','La Vanguardia','slate'],['LV','La Vanguardia','slate'],['BC','Municipis','ochre'],['RM','Cine','rose'],['TB','Tocat del Bolet','teal']]
 const stats=[3,8,7,5,2,1]
@@ -70,7 +89,14 @@ function fresh(){
   filter=baseFilter();filterDraft=baseFilter();archivePage=0;volume=0;issue=123;tab='emoji'
   picked=0;articleNo=2;edit=example();tools=1;custom=null;outgoing=false;sheet='';g=null;historyPath=[];savedScroll=0
   backFrom='inbox';pageFrom='mission';currentHint='';indexOpen=false;priorAward=null;news=false;practiceMap={}
-  fillStory(9)
+  if(play){
+    const saved=loadBook(prefs.lang)
+    progress=progressForDay(saved.progress,today(),edition)
+    practiceMap=saved.practice
+    level=journey().currentLevel-1
+    locked=journey().nextLevel?.number-1||0
+    statsDemo=historyForPlayer().distribution
+  }else fillStory(9)
 }
 function puzzleAt(){
   const lib=books[volume][1]
@@ -89,6 +115,7 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   // The same puzzle may belong to more than one book. Each volume has its own progress.
   const store=mode==='practice'||mode==='crop'?(practiceMap[volume]??={}):progress
   const playing=store[p.id]||empty(p)
+  if(play)playing.playedOn=getLocalDateKey(edition)
   g={mode,p,state:playing,store,keyMode:'letters',caps:true,info:false,shown:0,hold:false}
   store[p.id]=playing;priorAward=playing.award||null;view=mode;sheet='';currentHint=''
 }
@@ -211,7 +238,7 @@ const group=(html,cls='')=>`<div class="group ${cls}">${html}</div>`
 const thread=(action,avatar,title,time,preview,cls='',meta='')=>btn(action,`${avatar}<span class="tm"><span class="tl"><b>${title}</b>${time?`<time>${time}</time>`:''}${icon('ChevronRight',15,2.6)}</span>${preview?`<span class="pv">${preview}</span>`:''}${meta?`<span class="meta">${meta}</span>`:''}</span>`,'thread '+cls)
 const breaksOf=p=>{const w=p.answer.trim().split(/\s+/).map(letters).filter(Boolean);let s=0;return w.slice(0,-1).map(x=>s+=x.length)}
 const pips=(n,on,cls='')=>`<span class="pips ${cls}">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
-const dateLine=()=>t('Dimecres, 16 de desembre','Miércoles, 16 de diciembre')
+const dateLine=()=>dailyDate()
 
 /* ---------- Inbox ---------- */
 function inbox(){
@@ -221,11 +248,12 @@ function inbox(){
  const dad=btn(go('daily'),`${face('pare','hero',!done)}<span class="tm"><span class="tl"><b>${name(2)}</b><time>8:34</time>${icon('ChevronRight',15,2.6)}</span>${peek}<span class="pv">${line}</span></span>`,'thread today'+(done?'':' unread'))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const storyLine=cur&&cur.solved===0&&cur.available?`<span class="who">${esc(cur.title)}:</span> ${t('Tinc una pregunta per a tu.','Tengo una pregunta para ti.')}`:`${t('L’edició perduda','La edición perdida')} · ${j.totalSolved} de 36`
- const entries=thread(go('story'),face('story','',cur&&cur.solved===0),name(3),'10:12',storyLine,cur&&cur.solved===0?'unread':'',`${pips(6,j.pagesFound,'pages')}${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')} · ${j.totalSolved} de 36`)+
-   thread(go('archive'),face('cal'),name(4),t('Ahir','Ayer'),t('366 reptes per jugar quan vulguis, en l’ordre que vulguis.','366 retos para jugar cuando quieras, en el orden que quieras.'))+
-   thread(go('classics'),face('classics'),name(5),t('dl.','lun.'),t('Ángel Montesdeoca, Pedro Ocón de Oro i 7 més','Ángel Montesdeoca, Pedro Ocón de Oro y 7 más'),'',t('9 col·leccions · pràctica lliure','9 colecciones · práctica libre'))
- const nav=top('',glass(go('create'),'SquarePen',t('Crea un jeroglífic','Crear un jeroglífico'),19),glass(go('settings'),'Ellipsis',name(7),20))
- const motto=`<p class="motto">${t('Cada matí, a les 8:34, el pare t’envia un jeroglífic.','Cada mañana, a las 8:34, papá te manda un jeroglífico.')}</p>`
+ const entries=thread(go('story'),face('story','',cur&&cur.solved===0),name(3),play?'':'10:12',storyLine,cur&&cur.solved===0?'unread':'',`${pips(6,j.pagesFound,'pages')}${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')} · ${j.totalSolved} de 36`)+
+   thread(go('archive'),face('cal'),name(4),play?'':t('Ahir','Ayer'),t('366 reptes per jugar quan vulguis, en l’ordre que vulguis.','366 retos para jugar cuando quieras, en el orden que quieras.'))+
+   thread(go('classics'),face('classics'),name(5),play?'':t('dl.','lun.'),t('Ángel Montesdeoca, Pedro Ocón de Oro i 7 més','Ángel Montesdeoca, Pedro Ocón de Oro y 7 más'),'',t('9 col·leccions · pràctica lliure','9 colecciones · práctica libre'))
+ const language=play?btn('switchLang',prefs.lang.toUpperCase(),'langBtn',t('Canvia al castellà','Cambiar a catalán')):''
+ const nav=top('',glass(go('create'),'SquarePen',t('Crea un jeroglífic','Crear un jeroglífico'),19),glass(go('settings'),'Ellipsis',name(7),20)+language)
+ const motto=`<p class="motto">${notice()}</p>`
  return page(nav,head(name(1),'',dateLine(),'brand')+`<div class="threads pinned">${dad}</div>`+sub(t('Col·leccions','Colecciones'))+`<div class="threads">${entries}</div>`+motto,big(go('create'),t('Crea’n un','Crea uno'),'Pencil',false,'glassy'),'inbox titled')
 }
 function words(p){
@@ -274,10 +302,10 @@ function firstMessages(){
  const {p,mode}=g
  const daily=mode==='daily',story=mode==='mission',reader=mode==='practice'||mode==='crop'
  const out=[]
- if(daily)out.push(M('s',stamp(t('Avui','Hoy'),'8:34')),M('b',t('Un de fàcil, va.','Uno fácil, va.')))
- else if(story)out.push(M('s',stamp(t('Avui','Hoy'),'10:12')),M('p',btn('photo',photo(level,'attached',chapter().title),'attachment',chapter().title)))
+ if(daily)out.push(M('s',stamp(deliveryDay(),'8:34')),M('b',play&&p.difficulty>1?t('A veure si el treus!','¡A ver si lo sacas!'):t('Un de fàcil, va.','Uno fácil, va.')))
+ else if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))),M('p',btn('photo',photo(level,'attached',chapter().title),'attachment',chapter().title)))
  else if(reader)out.push(M('s',stamp(`N.º ${issue}`,p.lang==='ca'?'· Català':'· Castellano')))
- else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),'18:07')),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
+ else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),msgTime('18:07'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
  else out.push(M('s',stamp('N.º '+p.number,'· '+t(...categories[p.category]))))
  if(mode==='crop')out.push(M('x',`<div class="drawing"><div class="paperMeta"><b>${issue}</b><span>${t('Mostra','Muestra')}</span></div><p>${esc(p.clue)}</p>${art(p,'inked')}</div>`))
  else out.push(M('b',esc(p.clue)),M('j',art(p,'jumbo')))
@@ -285,7 +313,7 @@ function firstMessages(){
 }
 function explanation(p){
  let exp=esc(p.explanation)
- if(p.id===today().id&&prefs.lang==='ca')exp='El cercle és <b>blau</b> i, si no dius res, et quedes <b>mut</b>. Tot junt, Blaumut.'
+ if(p.answer==='Blaumut'&&prefs.lang==='ca')exp='El cercle és <b>blau</b> i, si no dius res, et quedes <b>mut</b>. Tot junt, Blaumut.'
  if(g.mode==='mission'&&p.answer==='Besòs')exp='Un <b>bes</b> i un <b>os</b>. Només hi falta l’accent. Ja som al riu!'
  return exp
 }
@@ -306,7 +334,7 @@ function result(){
    out.push(M('a',`<span class="progressNote">${pips(6,l.solved)}<b>${esc(l.title)}</b> · ${l.solved} de 6${l.complete?'':' · '+t('pàgina a ','página a ')+4+t(' encerts',' aciertos')}</span>`))
    if(priorAward?.page)out.push(M('f',fileLink(go('page'),'paper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')))
    if(priorAward?.unlocked)out.push(M('f',fileLink('go:unlocked',priorAward.unlocked.number-1,priorAward.unlocked.title,t('Missatge nou','Mensaje nuevo'))))
- }else if(mode==='daily')out.push(M('a',t('Demà, un altre a les 8:34.','Mañana, otro a las 8:34.')))
+ }else if(mode==='daily')out.push(M('a',play&&getLocalDateKey(edition)!==getLocalDateKey()?t('Un altre avui a les 8:34.','Otro hoy a las 8:34.'):t('Demà, un altre a les 8:34.','Mañana, otro a las 8:34.')))
  else if(reader)out.push(M('a',t('Pràctica lliure · Sense límit d’intents','Práctica libre · Sin límite de intentos')))
  return out
 }
@@ -321,7 +349,7 @@ function renderMsgs(all){
    msgs=msgs.slice(0,k+1).concat(M('y','<span></span><span></span><span></span>'))
  }else{
    const last=msgs.at(-1)
-   if(last?.mine&&g.state.status==='playing'&&!g.info)msgs=msgs.concat(M('r',`<b>${t('Llegit','Leído')}</b> ${g.mode==='mission'?'10:13':g.mode==='received'?'18:08':'8:35'}`,{mine:true}))
+   if(last?.mine&&g.state.status==='playing'&&!g.info)msgs=msgs.concat(M('r',`<b>${t('Llegit','Leído')}</b> ${msgTime(g.mode==='mission'?'10:13':g.mode==='received'?'18:08':'8:35')}`,{mine:true}))
  }
  const start=g.shown
  g.shown=Math.max(g.shown,msgs.length)
@@ -361,7 +389,7 @@ function resultNav(){
  }
  if(mode==='practice'||mode==='crop')return `<div class="pair">${g.info?btn('retry',t('Torna-hi','Reintentar'),'big glassy'):''}${big('nextIssue',t('Següent fitxa','Siguiente ficha'),'ArrowRight',true)}</div>`
  const daily=mode==='daily'
- const timer=daily?`<div class="countdown"><span>${face('pare','tiny')}${t('Pròxim missatge','Próximo mensaje')}</span><b>${t('demà','mañana')} · 8:34</b><time>23 h 59 min</time></div>`:''
+ const timer=daily?`<div class="countdown"><span>${face('pare','tiny')}${t('Pròxim missatge','Próximo mensaje')}</span><b>${nextMessage()} · 8:34</b><time>${play?remaining():'23 h 59 min'}</time></div>`:''
  const second=mode==='received'?btn(go('create'),t('Respon amb un repte','Responde con un reto'),'big glassy'):daily&&g.state.status==='won'?btn(go('story'),t('La història','La historia'),'big glassy'):btn('nextArchive',t('Un altre','Otro'),'big glassy')
  return timer+`<div class="pair">${second}${big(go('share'),t('Comparteix','Compartir'),'Share',true)}</div>`
 }
@@ -393,7 +421,7 @@ function hint(kind,quiet=false){
     s.events.push({kind,text:which+c+'.'})
  }else if(!s.extraHintUsed){
     s.extraHintUsed=true
-    const text=g.mode==='daily'&&prefs.lang==='ca'?'Primer el color. Després, com et quedes si no dius ni piu?':p.extraHint
+    const text=g.mode==='daily'&&p.answer==='Blaumut'&&prefs.lang==='ca'?'Primer el color. Després, com et quedes si no dius ni piu?':p.extraHint
     s.events.push({kind:'hint',text})
  }
  sheet=''
@@ -453,12 +481,14 @@ function submit(quiet=false){
     priorAward=next.award=storyAward(prev,journey(),level+1)
     if(priorAward?.unlocked)locked=priorAward.unlocked.number-1
  }
- if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
+ if(play){
+    if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)
+ }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
  if(!quiet)reply(record.isWin)
 }
 function keypad(){
  const {p,keyMode,caps,state}=g
- const ca=p.lang==='ca',alpha=keyMode==='letters'
+ const ca=(g.keyboardLang||p.lang)==='ca',alpha=keyMode==='letters'
  const map=getKeyboardStatuses(state.guesses,state.earlierKeys)
  const main=alpha?['QWERTYUIOP','ASDFGHJKL'+(ca?'Ç':'Ñ'),'ZXCVBNM']:['1234567890','-/:;()€&@"',".,?!'"]
  const ready=combined().length===letters(p.answer).length
@@ -501,7 +531,7 @@ function typeKey(c){
  else if(c==='space'){if(s.draft&&!s.draft.endsWith(' ')&&!s.revealedIndices.length&&letters(s.draft).length<cap)s.draft+=' '}
  else if(c==='shift'){g.caps=!g.caps;g.keyMode='letters'}
  else if(c==='toggle')g.keyMode=g.keyMode==='letters'?'numbers':'letters'
- else if(c==='language'){g.p={...g.p,lang:p.lang==='ca'?'es':'ca'};g.keyMode='letters'}
+ else if(c==='language'){g.keyboardLang=(g.keyboardLang||p.lang)==='ca'?'es':'ca';g.keyMode='letters'}
  else if((letters(c)||/[-'.]/.test(c))&&letters(s.draft).length<cap&&s.draft.length<cap*3){
   s.draft+=g.caps||s.draft.endsWith(' ')?c.toUpperCase():c.toLowerCase()
   g.caps=false
@@ -514,6 +544,7 @@ function typeKey(c){
  const counter=$('#counter');counter.textContent=count?count+'/'+len:'';counter.classList.toggle('full',count===len)
  $('.composer .send').classList.toggle('ready',count===len)
  $('.keyboard').outerHTML=keypad()
+ persist(true)
  paintStudio()
 }
 function shareText(invite=false){
@@ -521,14 +552,14 @@ function shareText(invite=false){
  let link=''
  if(location.protocol!=='file:')link=challengeUrl(p,location.href)
  const score=invite?'':g.state.guesses.map(r=>r.evaluation.map(e=>({correct:'🟩',present:'🟧',absent:'⬜'})[e.status]).join('')).join('\n')
- const intro=invite?t('Et passo un jeroglífic.','Te paso un jeroglífico.'):name(1)+' · 16/12 · '+(g.state.status==='won'?g.state.guesses.length:'X')+'/6'
+ const intro=invite?t('Et passo un jeroglífic.','Te paso un jeroglífico.'):name(1)+' · '+shortDate()+' · '+(g.state.status==='won'?g.state.guesses.length:'X')+'/6'
  return [intro,p.clue,p.scene.tokens.map(t=>t.content).join(' '),score,link].filter(Boolean).join('\n')
 }
 // The clipping people receive: question, drawing and colours. Never the answer.
 function clipping(invite){
  const p=invite?getDraft():g.p
  const score=invite?'':`<div class="grid">${g.state.guesses.map(r=>tiles(r,{share:true,breaks:breaksOf(p)})).join('')}</div>`
- const result=invite?`<b>${t('Un jeroglífic de ','Un jeroglífico de ')}${esc(p.author)}</b>`:`<b>${name(1)}</b><span>16.12.26</span><strong>${g.state.status==='won'?g.state.guesses.length:'X'}/6</strong>`
+ const result=invite?`<b>${t('Un jeroglífic de ','Un jeroglífico de ')}${esc(p.author)}</b>`:`<b>${name(1)}</b><span>${gameDate()}</span><strong>${g.state.status==='won'?g.state.guesses.length:'X'}/6</strong>`
  return `<div class="clipping"><header>${result}</header><p>${esc(p.clue)}</p>${art(p,'clip')}${score}<footer>${invite?t('Toca per jugar','Toca para jugar'):t('Cada matí a les 8:34','Cada mañana a las 8:34')}</footer></div>`
 }
 function sharing(invite){
@@ -544,7 +575,7 @@ function story(){
  const lines=j.levels.map((l,i)=>{
     const seen=l.available&&l.solved>0,fresh=l.available&&!seen
     const text=l.complete?`${icon('Newspaper',14,2)} ${t('Pàgina recuperada','Página recuperada')}`:seen?`${l.solved} de 6 · ${t('falten ','faltan ')}${4-l.solved}${t(' per a la pàgina',' para la página')}`:l.available?t('Tinc una pregunta per a tu.','Tengo una pregunta para ti.'):t('S’obre amb ','Se abre con ')+l.threshold+t(' encerts',' aciertos')
-    const time=fresh?'10:12':l.available?l.solved+'/6':icon('LockKeyhole',15,2.2)
+    const time=fresh?play?t('Nou','Nuevo'):'10:12':l.available?l.solved+'/6':icon('LockKeyhole',15,2.2)
     return btn('level:'+i,`<span class="stop">${face(i,'',fresh)}${l.available?`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="6" style="--done:${l.solved}"/></svg>`:''}</span><span class="tm"><span class="tl"><b>${esc(l.title)}</b><time>${time}</time></span><span class="pv">${text}</span></span>`,'thread stopRow'+(fresh?' unread':'')+(l.available?'':' locked')+(l.complete?' complete':''))
  }).join('')
  const pages=`<div class="pagesBar">${j.levels.map((l,i)=>`<span class="leaf ${l.complete?'got':''}">${l.complete?photo(i,'',''):`<b>${i+1}</b>`}</span>`).join('')}<p><b>${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')}</b>${j.totalSolved} ${t('encerts de 36','aciertos de 36')}</p></div>`
@@ -572,11 +603,11 @@ function milestone(what){
 }
 const headline=(i)=>chapters[prefs.lang][i]
 const paperName=()=>t('El Colom','El Palomo')
-const journalHeader=(compact=false)=>`<div class="masthead${compact?' compact':''}"><div class="mastTop"><span>${t('Barcelona','Barcelona')}</span><span>${t('Diari de les 8:34','Diario de las 8:34')}</span><span>${journey().totalSolved}/36</span></div><strong>${paperName()}</strong><div class="mastBottom"><span>${journey().allSolved?t('Edició d’or','Edición de oro'):t('Edició especial','Edición especial')}</span><span>${t('Dimecres, 16 de desembre de 2026','Miércoles, 16 de diciembre de 2026')}</span></div></div>`
+const journalHeader=(compact=false)=>`<div class="masthead${compact?' compact':''}"><div class="mastTop"><span>${t('Barcelona','Barcelona')}</span><span>${t('Diari de les 8:34','Diario de las 8:34')}</span><span>${journey().totalSolved}/36</span></div><strong>${paperName()}</strong><div class="mastBottom"><span>${journey().allSolved?t('Edició d’or','Edición de oro'):t('Edició especial','Edición especial')}</span><span>${dailyDate(true)}</span></div></div>`
 function pagePrize(){
  const l=chapter()
  const piece=btn('news:'+level,`<div class="pageThumb">${journalHeader(true)}${photo(level,'front',l.title)}<b>${esc(l.headline)}</b><i></i><i></i><i class="short"></i></div><div class="docMeta"><b>${paperName()} · ${t('pàgina ','página ')}${level+1}</b><small>${esc(l.title)} · PDF · 1 ${t('pàgina','página')}</small></div>`,'paperBtn')
- const msgs=[M('s',stamp(t('Avui','Hoy'),'10:31')),M('a',`<span class="progressNote">${pips(6,l.solved)}<b>${esc(l.title)}</b> · ${l.solved} de 6</span>`),M('b',t('Ja tenim la pàgina del barri!','¡Ya tenemos la página del barrio!')),M('x',piece),M('b',journey().bookComplete?t('Ja les tenim totes. Obrim el diari?','Ya las tenemos todas. ¿Abrimos el periódico?'):journey().pagesFound===5?t('En falta una i ja tindrem el diari.','Nos falta una y ya tendremos el periódico.'):t('La deso amb les altres. Encara en falten ','La guardo con las demás. Aún faltan ')+(6-journey().pagesFound)+'.')]
+ const msgs=[M('s',stamp(t('Avui','Hoy'),msgTime('10:31'))),M('a',`<span class="progressNote">${pips(6,l.solved)}<b>${esc(l.title)}</b> · ${l.solved} de 6</span>`),M('b',t('Ja tenim la pàgina del barri!','¡Ya tenemos la página del barrio!')),M('x',piece),M('b',journey().bookComplete?t('Ja les tenim totes. Obrim el diari?','Ya las tenemos todas. ¿Abrimos el periódico?'):journey().pagesFound===5?t('En falta una i ja tindrem el diari.','Nos falta una y ya tendremos el periódico.'):t('La deso amb les altres. Encara en falten ','La guardo con las demás. Aún faltan ')+(6-journey().pagesFound)+'.')]
  g.shown=1e9
  return page(sender(l.title,level,backBtn(),go('level'),glass(go('album'),'Files',name(6),19)),`<div class="messages">${renderMsgs(msgs)}</div>`,big(go('album'),t('Mira les meves pàgines','Ver mis páginas'),'Newspaper',true),'chat done prize')
 }
@@ -669,6 +700,10 @@ function bookletInside(){
 function booklet(){
  const file=`<div class="docCard"><span class="docIcon">${icon('FileText',30,1.6)}<small>PDF</small></span><span><b>jeropag.pdf</b><small>Ángel Montesdeoca · 129 ${t('pàgines','páginas')} · 1.161 ${t('vinyetes','viñetas')}</small></span></div>`
  const nav=`<div class="pager inline">${glass('issue:-1','ChevronLeft',t('Anterior','Anterior'),18)}${btn('jumpBook',t('Fitxa ','Ficha ')+issue+' <span>de 1.163</span>','pagerLabel')}${glass('issue:1','ChevronRight',t('Següent','Siguiente'),18)}</div>`
+ if(play){
+   const url='./clasico/?modo=clasicos&ficha='+issue
+   return page(top(t('Quadern original','Cuaderno original')),`<div class="booklet">${file}${nav}${bookletInside()}${paragraph(t('Obre el lector per consultar la fitxa del quadern. El PDF es llegeix al teu dispositiu.','Abre el lector para consultar la ficha del cuaderno. El PDF se lee en tu dispositivo.'))}</div>`,`<a class="big solid" href="${url}">${icon('BookOpen',18,2)}${t('Obre la fitxa al lector','Abrir la ficha en el lector')}</a>`,'book')
+ }
  const links=group(`<a class="line" target="_blank" rel="noopener noreferrer" href="https://amontes.webs.ull.es/latexps/jeropag.pdf#page=${Math.ceil(issue/9)}"><span class="glyph sky">${icon('BookOpen',18,2.1)}</span><span class="label">${t('Quadern de l’autor','Cuaderno del autor')}</span>${icon('ArrowUpRight',16,2.4)}</a>`+simple('viewSample','FileImage',t('Mostra de lectura','Ejemplo de lectura'),'N.º 123',true,'green'))
  return page(top(t('Quadern original','Cuaderno original')),`<div class="booklet">${file}${nav}${bookletInside()}${links}${paragraph(t('El PDF es llegeix al teu dispositiu i es tanca en sortir. No es puja enlloc. La mostra fa servir un dibuix propi.','El PDF se lee en tu dispositivo y se cierra al salir. No se sube a ningún sitio. El ejemplo usa un dibujo propio.'))}</div>`,big('viewSample',t('Prova la vista del PDF','Probar la vista del PDF'),'FileUp',true),'book')
 }
@@ -704,6 +739,9 @@ function preview(){
 }
 
 /* ---------- Pare, rules and preferences ---------- */
+function notificationOption(){
+ return play?'':check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell','green')
+}
 function info(){
  const daily=!g||g.mode==='daily'
  const avatar=daily?'pare':g.mode==='backissue'?'cal':esc(Array.from(g.p.author||'J')[0].toUpperCase())
@@ -712,7 +750,7 @@ function info(){
  const about=daily?t('Et passaré un jeroglífic cada dia. Si et quedes en blanc, demana’m una pista.','Te pasaré un jeroglífico cada día. Si te quedas en blanco, pídeme una pista.'):t('Tens sis intents per trobar la resposta.','Tienes seis intentos para dar con la respuesta.')
  const action=(id,ico,label)=>btn(go(id),`${icon(ico,21,2)}<span>${label}</span>`,'action')
  const actions=`<div class="actions">${action('help','CircleHelp',t('Regles','Reglas'))}${action('stats','ChartNoAxesColumn',t('Ratxa','Racha'))}${action('archive','Calendar',name(4))}${action('origin','Quote',t('Origen','Origen'))}</div>`
- return page(top(''),`<div class="contactCard">${face(avatar,'xl')}<h1>${text}</h1><p>${title}</p></div>${actions}<div class="quoteCard">${bubble(about,false,'tail solo')}<small>— ${daily?t('Pare, el primer dia','Papá, el primer día'):text}</small></div>${group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell','green')+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),'6 '+t('dies','días'),true,'ochre')+simple(go('origin'),'MessageCircle',t('Com va començar tot','Cómo empezó todo'),'',true,'coral'))}`,'','infoPage')
+ return page(top(''),`<div class="contactCard">${face(avatar,'xl')}<h1>${text}</h1><p>${title}</p></div>${actions}<div class="quoteCard">${bubble(about,false,'tail solo')}<small>— ${daily?t('Pare, el primer dia','Papá, el primer día'):text}</small></div>${group(notificationOption()+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),(play?historyForPlayer().streak:6)+' '+t('dies','días'),true,'ochre')+simple(go('origin'),'MessageCircle',t('Com va començar tot','Cómo empezó todo'),'',true,'coral'))}`,'','infoPage')
 }
 function help(){
  const eg=example()
@@ -724,20 +762,25 @@ function help(){
 }
 function settings(){
  const items=group(simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),'',true,'ochre')+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('origin'),'MessageCircle',t('La idea del pare','La idea de papá'),'',true,'coral')+simple(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'),'',true,'green'))
+ const classic=play?group(`<a href="./clasico/" class="line"><span class="glyph slate">${icon('BookOpen',18,2.1)}</span><span class="label">${t('Versió clàssica','Versión clásica')}</span>${icon('ArrowUpRight',16,2.4)}</a>`):''
  const langs=bar('lang',[['Català','ca'],['Castellano','es']],prefs.lang)
  const themes=bar('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'B',status:'correct'},{char:'L',status:'present'},{char:'A',status:'absent'},{char:'U',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
- return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte, la seva història i el seu teclat.','Cada idioma tiene su reto, su historia y su teclado.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell','green'))}${items}<div class="colophon">${face('pare','tiny')}<span>${name(1)} · 8:34</span>${btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
+ return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte, la seva història i el seu teclat.','Cada idioma tiene su reto, su historia y su teclado.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${play?'':group(notificationOption())}${items}${classic}<div class="colophon">${face('pare','tiny')}<span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
 }
 function statistics(){
- const wins=statsDemo.reduce((a,b)=>a+b,0),total=wins+4
- const nums=[[total,t('Jugades','Jugadas')],[Math.round(wins*100/total)+'%',t('Encerts','Aciertos')],[12,t('Millor ratxa','Mejor racha')]]
- const week=[['dj','jue',1],['dv','vie',1],['ds','sáb',1],['dg','dom',1],['dl','lun',1],['dt','mar',1],['dc','mié',2]]
- const streak=`<div class="streak"><div class="big"><b>6</b><span>${t('dies seguits','días seguidos')}<small>${t('amb el del pare','con el de papá')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'today':'on'}"><i>${v===2?'8:34':icon('Check',12,3.2)}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
+ const history=play?historyForPlayer():null
+ const scores=history?.distribution||statsDemo
+ const wins=scores.reduce((a,b)=>a+b,0),total=history?.total??wins+4
+ const run=history?.streak??6
+ const nums=[[total,t('Jugades','Jugadas')],[Math.round(wins*100/Math.max(1,total))+'%',t('Encerts','Aciertos')],[history?.best??12,t('Millor ratxa','Mejor racha')]]
+ const week=history?.week??[['dj','jue',1],['dv','vie',1],['ds','sáb',1],['dg','dom',1],['dl','lun',1],['dt','mar',1],['dc','mié',2]]
+ const streak=`<div class="streak"><div class="big"><b>${run}</b><span>${run===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')}<small>${t('amb el del pare','con el de papá')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'today':v===1?'on':''}"><i>${v===2?'8:34':v===1?icon('Check',12,3.2):'·'}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
  const strip=`<div class="statsStrip">${nums.map(([n,w])=>`<span><b>${n}</b>${w}</span>`).join('')}</div>`
- const max=Math.max(...statsDemo)
- const chart=statsDemo.map((val,i)=>`<div class="bar${i===1?' best':''}"><span>${i+1}</span><div><i style="width:${Math.max(9,val/max*100)}%"><b>${val}</b></i></div></div>`).join('')
- return navPage(t('Estadístiques','Estadísticas'),`${streak}<div class="messages">${renderStatic([M('b',t('Sis dies seguits! Ja em faràs suar per trobar-ne un de difícil.','¡Seis días seguidos! Me va a costar encontrar uno difícil.'))])}</div>${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}<div class="threads">${thread(go('story'),face('story'),t('L’edició perduda','La edición perdida'),journey().totalSolved+'/36',`${pips(6,journey().pagesFound,'pages')} ${journey().pagesFound} ${t('de 6 pàgines','de 6 páginas')}`)}</div>`,'','','','stats')
+ const max=Math.max(1,...scores)
+ const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta el repte del dia per començar una ratxa.','Acierta el reto del día para empezar una racha.')):t('Sis dies seguits! Ja em faràs suar per trobar-ne un de difícil.','¡Seis días seguidos! Me va a costar encontrar uno difícil.')
+ const chart=scores.map((val,i)=>`<div class="bar${val===max?' best':''}"><span>${i+1}</span><div><i style="width:${Math.max(9,val/max*100)}%"><b>${val}</b></i></div></div>`).join('')
+ return navPage(t('Estadístiques','Estadísticas'),`${streak}<div class="messages">${renderStatic([M('b',response)])}</div>${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}<div class="threads">${thread(go('story'),face('story'),t('L’edició perduda','La edición perdida'),journey().totalSolved+'/36',`${pips(6,journey().pagesFound,'pages')} ${journey().pagesFound} ${t('de 6 pàgines','de 6 páginas')}`)}</div>`,'','','','stats')
 }
 function origin(){
  const msgs=[M('s',stamp(t('16 de desembre de 2026','16 de diciembre de 2026'),'8:33')),M('b','an idea for you'),M('s',stamp('','8:34')),M('b','coneiexes el passatemps dels jeroglífics?'),M('b','fer una app que proposi jeroglífics amb els emoticonos del whatsapp, que hagis de desxifrar la paraula expressada amb els emojis')]
@@ -850,12 +893,13 @@ function resize(){
 function render(chosen='',returnTo){
  const active=menuActive()
  const dark=prefs.theme==='dark'||prefs.theme==='system'&&useDark.matches
+ if(play)setCalendarDate(edition,prefs.lang)
  phone.classList.toggle('dark',dark);phone.classList.toggle('hc',prefs.contrast)
  document.body.classList.toggle('darkStage',dark)
  phone.dataset.view=view
  document.documentElement.lang=prefs.lang
  document.querySelector('meta[name=theme-color]').content=dark?'#000000':'#ffffff'
- document.title=name(1)+' · '+(list.find(x=>x.id===active)?.title||'8:34')
+ document.title=name(1)+' · '+(play?'8:34':list.find(x=>x.id===active)?.title||'8:34')
  const content=games.includes(view)?gamePage():(views[view]||inbox)()
  const clock=['mission','page','story','level','album','newspaper','article','print'].includes(view)?(view==='page'?'10:31':'10:12'):['create','details','preview','received'].includes(view)?'18:07':view==='daily'&&g.state.events.length?'8:35':'8:34'
  phone.innerHTML=status(clock)+content+`<div class="home" aria-hidden="true"></div>`+(sheet?overlays(sheet):'')+(indexOpen?picker():'')
@@ -880,6 +924,11 @@ function render(chosen='',returnTo){
  if(sheet==='copyText')phone.querySelector('textarea').select()
  if(sheet==='find'||sheet==='jump'||sheet==='jumpBook')phone.querySelector('#jumpForm input')?.focus({preventScroll:true})
  paintStudio()
+ if(play){
+   persist()
+   updateLocation()
+   return
+ }
  const id=list.some(x=>x.id===active)?active:view
  if(location.hash!=='#'+id){
    try {window.history.replaceState(null,'','#'+id)}catch{}
@@ -1008,9 +1057,11 @@ function dispatch(cmd){
   case 'token':tools=num;break
   case 'remove':case 'strike':return editToken(id)
   case 'flip':return editToken('flipX')
-  case 'lang':{
-    if(v===prefs.lang)return
-    prefs.lang=v;fresh();view='settings';break
+  case 'switchLang':case 'lang':{
+    const lang=id==='switchLang'?t('es','ca'):v
+    if(lang===prefs.lang)return
+    persist()
+    prefs.lang=lang;fresh();view=id==='switchLang'?'inbox':'settings';break
   }
   case 'theme':prefs.theme=v;break
   case 'contrast':prefs.contrast=!prefs.contrast;break
@@ -1049,7 +1100,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();return back()}
  if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,textarea,select'))return
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}
+ if(!play&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}
  if(sheet||indexOpen||!games.includes(view)||g.state.status!=='playing'||g.info||g.hold)return
  if(e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return
  const k=e.key==='Enter'?'send':e.key==='Backspace'?'del':e.key===' '?'space':e.key.length===1?e.key:null
@@ -1066,12 +1117,111 @@ phone.addEventListener('scroll',e=>{if(e.target.classList?.contains('scroll'))ed
 window.addEventListener('resize',resize)
 window.visualViewport?.addEventListener('resize',resize)
 useDark.addEventListener('change',()=>{if(prefs.theme==='system')render()})
+// Only real game routes can be opened in the published PWA. A link such as
+// #win or #solved must never create a win or unlock a neighbourhood.
+const publicScreens=['inbox','daily','archive','story','classics','stats','settings','origin','help','album','create']
+function updateLocation(){
+ const url=new URL(location.href)
+ url.search=''
+ url.hash=''
+ if(view==='received'&&custom&&custom.id!=='draft')url.searchParams.set('custom',params.get('custom'))
+ else if(view==='backissue')url.searchParams.set('reto',prefs.lang+'-'+g.p.number)
+ else if(view==='mission'||view==='level'){
+   url.searchParams.set('modo','historia')
+   url.searchParams.set('l',prefs.lang)
+   url.searchParams.set('nivel',level+1)
+   if(view==='mission')url.searchParams.set('j',slot+1)
+ }else if(view==='practice'||view==='volume'||view==='booklet'){
+   url.searchParams.set('libro',volume+1)
+   url.searchParams.set('ficha',issue)
+   url.hash=view
+ }else if(view!=='inbox'&&publicScreens.includes(view))url.hash=view
+ else if(view==='article'||view==='newspaper'||view==='page'||view==='print')url.hash='album'
+ if(location.href!==url.href){
+   try{window.history.replaceState(null,'',url.href)}catch{}
+ }
+}
+function refreshDay(){
+ const next=editionDate()
+ if(getLocalDateKey(next)===getLocalDateKey(edition)){
+   const countdown=phone.querySelector('.countdown time')
+   if(countdown)countdown.textContent=remaining()
+   const info=phone.querySelector('.countdown>b')
+   if(info)info.textContent=nextMessage()+' · 8:34'
+   return
+ }
+ persist()
+ edition=next
+ progress=progressForDay(progress,today(),edition)
+ // A previous day's game can still be found in the archive. Keep a draft open
+ // in the creator or a different adventure thread when the new edition arrives.
+ if(view==='daily'){sheet='';game('daily')}
+ for(const entry of historyPath){
+   if(entry.view==='daily'){entry.g=null;entry.view='inbox'}
+ }
+ if(['daily','inbox','stats','archive'].includes(view))render()
+ notify(t('Ja tens el repte d’avui.','Ya tienes el reto de hoy.'))
+}
+function startPlayer(received,linked){
+ const requestedLang=params.get('l')
+ if(received||linked)prefs.lang=received?.lang||linked[1]
+ else if(['ca','es'].includes(requestedLang))prefs.lang=requestedLang
+ fresh()
+ view='inbox'
+ const first=hash()
+ if(received){
+   custom=received;game('received')
+ }else if(linked&&Number(linked[2])>0&&Number(linked[2])<=366){
+   picked=Number(linked[2])-1;archivePage=Math.floor(picked/8)
+   game('backissue')
+ }else if(params.get('modo')==='historia'){
+   const n=Number(params.get('nivel'))-1,k=Number(params.get('j'))-1
+   view='story'
+   if(Number.isInteger(n)&&n>=0&&n<6){
+     if(chapter(n).available){
+       level=n;view='level'
+       if(Number.isInteger(k)&&k>=0&&k<6){slot=k;game('mission')}
+     }else{locked=n;sheet='locked'}
+   }
+ }else if(params.has('libro')){
+   const n=Number(params.get('libro'))-1
+   if(Number.isInteger(n)&&books[n]){
+     volume=n
+     const book=books[volume][1],q=Number(params.get('ficha'))
+     const full=first==='booklet'&&volume===0
+     tab=full?'all':'emoji'
+     issue=book.native.has(q)||full&&Number.isInteger(q)&&q>=1&&q<=book.size?q:book.numbers[0]
+     view=full?'booklet':'volume'
+     if(first==='practice')game('practice')
+   }
+ }else if(publicScreens.includes(first)){
+   view=first
+   if(view==='daily')game('daily')
+   if(view==='create')edit={...example(),clue:'',answer:'',author:'',explanation:'',scene:{layout:'row',tokens:[]}}
+ }else if(first==='install'){view='settings';sheet='install'}
+ render()
+}
+function watchEdition(){
+ window.addEventListener('pagehide',()=>persist())
+ window.addEventListener('pageshow',refreshDay)
+ document.addEventListener('visibilitychange',()=>document.hidden?persist():refreshDay())
+ setInterval(refreshDay,30000)
+}
+
 const hash=()=>location.hash.replace('#','')
-window.addEventListener('hashchange',()=>sample(hash()))
+window.addEventListener('hashchange',()=>{
+ if(play){
+   persist()
+   startPlayer(null,null)
+ }else sample(hash())
+})
 resize()
 const received=params.get('custom')&&decodeCustomPuzzle(params.get('custom'))
 const linked=/^(ca|es)-(\d+)$/.exec(params.get('reto')||'')
-if(received){
+if(play){
+ startPlayer(received,linked)
+ watchEdition()
+}else if(received){
  prefs.lang=received.lang;fresh();custom=received;game('received');render()
 }else if(linked&&Number(linked[2])>0&&Number(linked[2])<=366){
  prefs.lang=linked[1];fresh();picked=Number(linked[2])-1;archivePage=Math.floor(picked/8);game('backissue');render()

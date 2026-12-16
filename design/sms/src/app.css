@@ -989,3 +989,20 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
  .sheetA4 figure b{font-size:14pt}
  .sheetA4 figure p{font-size:9.5pt;line-height:1.25}
 }
+
+/* Installed game. The phone bezel and the artboard controls belong to the demo. */
+.langBtn{min-width:40px;height:40px;font-size:14px;font-weight:650;color:var(--tint)}
+.playingApp .colophon .textLink{display:inline-flex;align-items:center}
+.playingApp .colophon{flex-wrap:wrap}
+.playingApp .nav .side{gap:4px}
+.playingApp .week>span:not(.on):not(.today) i{background:rgba(255,255,255,.1)}
+.playingApp.darkStage{background:#121413}
+@media screen and (min-width:600px) and (min-height:520px){
+ .playingApp #stage{max-width:510px;margin-inline:auto;box-shadow:0 0 0 1px #17281c12,0 16px 70px -24px #17281c42}
+}
+@media screen and (display-mode:standalone),(display-mode:fullscreen){
+ .playingApp #phone{--top:max(4px,var(--safe-top));--bottom:var(--safe-bottom)}
+}
+@media screen and (min-height:620px){
+ .playingApp .kbExtras{height:max(38px,calc(var(--bottom) + 22px));padding-bottom:calc(var(--bottom) * .5)}
+}

@@ -28,12 +28,16 @@ export const photo = (num,cls='',alt='')=>`<div class="photo p${num} ${cls}" ${a
 const icons={map:'Map',calendar:'Calendar',book:'BookOpen',paper:'Newspaper',stats:'ChartNoAxesColumn',pen:'Pencil',help:'CircleHelp',message:'MessageCircle',pdf:'FileText',sun:'Sun',phone:'Smartphone',bulb:'Lightbulb',bell:'Bell',heart:'Heart',share:'Share'}
 const mono=['sage','sand','sky','lilac','coral','teal','ochre','rose','slate']
 export const hue=(s='')=>mono[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%mono.length]
+let calendar
+export function setCalendarDate(date,lang){
+ calendar={day:date.getDate(),month:new Intl.DateTimeFormat(lang==='ca'?'ca-ES':'es-ES',{month:'short'}).format(date).replace('.','').slice(0,3).toUpperCase()}
+}
 export function face(what='pare', cls='', dot=false, tone='') {
   let inside = signature, more = ' pare'
   if (Number.isInteger(what)) { inside=''; more=' photo p'+what }
   else if (what==='story') { inside=[0,1,2].map(n=>`<span class="photo p${n}"></span>`).join(''); more=' cluster' }
   else if (what==='classics') { inside=[['AM','sage'],['PO','sky'],['JE','coral']].map(([n,c])=>`<span class="mono ${c}">${n}</span>`).join(''); more=' cluster' }
-  else if (what==='cal') { inside=`<small>${tone||'DES'}</small><b>16</b>`; more=' cal'; tone='' }
+  else if (what==='cal') { inside=`<small>${tone||calendar?.month||'DES'}</small><b>${calendar?.day||16}</b>`; more=' cal'; tone='' }
   else if (what==='Aa') { inside='<b>A</b>'; more=' letterAv' }
   else if (icons[what]) { inside=icon(icons[what],'52%',1.8); more=' sym '+what }
   else if (what!=='pare') { inside=esc(what); more=' mono '+(tone||hue(what)) }

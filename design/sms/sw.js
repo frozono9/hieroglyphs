@@ -1,6 +1,6 @@
-// The proposal owns this subdirectory only. No requests to the real game are cached.
-const prefix = 'jeroglific-sms-demo-'
-const cacheName = prefix + 'adb652f98419'
+// Each installation owns only its own subdirectory, including its offline cache.
+const prefix = 'jeroglific-sms:' + self.registration.scope + '|'
+const cacheName = prefix + '9468f221969a'
 const url = file => new URL(file,self.registration.scope).href
 const files = ['index.html','sms.webmanifest','p-192.png','p-180.png','p-512.png'].map(url)
 self.addEventListener('install',event=>event.waitUntil(

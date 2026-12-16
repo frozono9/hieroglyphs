@@ -1,0 +1,109 @@
+import { getLocalDateKey } from '../../../src/lib/gameEngine'
+import { dailyStreak } from '../../../src/lib/storage'
+
+// Each message belongs to the local calendar day it was sent, beginning at 08:34.
+// Use calendar arithmetic so changes to daylight saving do not move the message.
+export function editionDate(now=new Date()){
+  const date=new Date(now)
+  date.setHours(8,34,0,0)
+  if(date>now)date.setDate(date.getDate()-1)
+  return date
+}
+
+export function remaining(now=new Date()){
+  const next=editionDate(now)
+  next.setDate(next.getDate()+1)
+  const minutes=Math.ceil((next-now)/60000)
+  return Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min'
+}
+
+export function label(date,lang,options){
+  return new Intl.DateTimeFormat(lang==='ca'?'ca-ES':'es-ES',options).format(date)
+}
+
+export function clockTime(){
+  const date=new Date()
+  return date.getHours()+':'+String(date.getMinutes()).padStart(2,'0')
+}
+
+export function relativeDay(date,lang){
+  if(getLocalDateKey(date)===getLocalDateKey())return lang==='ca'?'Avui':'Hoy'
+  return lang==='ca'?'Ahir':'Ayer'
+}
+
+// Keeps the published game and the artboards independent, including offline.
+const prefix='jeroglifics-sms-v1:'
+function read(key){
+  try{
+    const item=JSON.parse(localStorage.getItem(prefix+key))
+    if(item&&typeof item==='object'&&!Array.isArray(item))return item
+  }catch{}
+  return {}
+}
+export function localPlayer(){
+  const saved=read('prefs')
+  const lang=['ca','es'].includes(saved.lang)?saved.lang:navigator.language?.startsWith('ca')?'ca':'es'
+  const theme=['system','light','dark'].includes(saved.theme)?saved.theme:'system'
+  return {lang,theme,contrast:saved.contrast===true,alarm:false}
+}
+export function loadBook(lang){
+  const progress=read('games:'+lang),practice=read('books:'+lang)
+  return {progress,practice}
+}
+
+let delayed
+let warned=false
+const previous=new Map()
+function write(name,value){
+  // Omit addresses and answer keys from the stored bookmark for the next chapter.
+  const text=JSON.stringify(value,(k,v)=>k==='unlocked'&&v?{number:v.number,title:v.title}:v)
+  if(previous.get(name)===text)return
+  localStorage.setItem(prefix+name,text)
+  previous.set(name,text)
+}
+export function saveBook(prefs,progress,practice,onError,typing=false){
+  clearTimeout(delayed)
+  const store=()=>{
+    try{
+      write('prefs',prefs)
+      write('games:'+prefs.lang,progress)
+      write('books:'+prefs.lang,practice)
+    }catch{
+      if(!warned){warned=true;onError()}
+    }
+  }
+  if(typing)delayed=setTimeout(store,180)
+  else store()
+}
+export function recordEdition(date,lang,game,failed){
+  if(game.status==='playing')return
+  const key=getLocalDateKey(date)+':'+lang
+  const log=read('daily')
+  if(Object.hasOwn(log,key))return
+  log[key]=game.status==='won'?game.guesses.length:0
+  try{write('daily',log)}catch{failed()}
+}
+export function historyStats(date,lang){
+  const log=read('daily'),distribution=[0,0,0,0,0,0]
+  const wins=new Set()
+  for(const [k,n] of Object.entries(log)){
+    if(n>=1&&n<=6){distribution[n-1]++;wins.add(k.split(':')[0])}
+  }
+  const dailyWins=[...wins].sort()
+  const streak=dailyStreak({dailyWins},getLocalDateKey(date))
+  let best=0,run=0,prev=''
+  for(const key of dailyWins){
+    const before=new Date(key+'T12:00:00')
+    before.setDate(before.getDate()-1)
+    run=prev===getLocalDateKey(before)?run+1:1
+    best=Math.max(run,best)
+    prev=key
+  }
+  const week=Array.from({length:7},(_,i)=>{
+    const day=new Date(date)
+    day.setDate(date.getDate()-6+i)
+    const word=label(day,lang,{weekday:'short'}).replace(/\.$/,'')
+    return [word,word,wins.has(getLocalDateKey(day))?1:i===6?2:0]
+  })
+  return {distribution,week,streak,best,total:Object.keys(log).length}
+}

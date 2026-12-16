@@ -1,6 +1,6 @@
 // Run from the repository root with node design/sms/src/build.mjs.
 import { createRequire } from 'node:module'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -11,7 +11,13 @@ const require = createRequire(import.meta.url)
 const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
-const write=(name,body)=>writeFileSync(base+name,body)
+const play=process.argv.includes('--play')
+const output=play?fileURLToPath(new URL('../../../dist-pages/',import.meta.url)):base
+mkdirSync(output,{recursive:true})
+const write=(name,body)=>writeFileSync(output+name,body)
+if(play)for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
+  copyFileSync(base+name,output+name)
+}
 const names=new Set(readdirSync(base+'src').filter(f=>f.endsWith('.js')).flatMap(f=>
   Array.from(read('src/'+f).matchAll(/'([A-Z][a-zA-Z0-9]+)'/g),m=>m[1])))
 names.add("X"); const paths={}
@@ -20,6 +26,7 @@ for(const name of names) if (lucide[name] && typeof lucide[name]==='object'){
 }
 const code=(await build({
   entryPoints:[base+'src/app.js'],target:'es2020',bundle:true,format:'iife',write:false,minify:true,
+  define:{__PLAY__:JSON.stringify(play)},
   plugins:[{name:'lucide',setup(b){
     b.onResolve({filter:/^ui:icons$/},()=>({path:'icons',namespace:'lucide'}))
     b.onLoad({filter:/.*/,namespace:'lucide'},()=>({contents:JSON.stringify(paths),loader:'json'}))
@@ -50,6 +57,8 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Jeroglífics">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
+<meta name="description" content="Un jeroglífico de emojis al día, seis barrios de Barcelona y un chat con papá. Juega en castellano o en català.">
+<meta name="referrer" content="no-referrer">
 <title>Jeroglífics · 8:34</title>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
@@ -68,7 +77,9 @@ const html=`<!DOCTYPE html>
   <script>${code.replace(/<\/script/gi,'<\\/script')}</script>
 </body></html>`
 write('index.html',html)
-const hash=createHash('sha256').update(html+read('sms.webmanifest')+read('src/worker.txt')).digest('hex').slice(0,12)
+const version=createHash('sha256').update(html+read('sms.webmanifest')+read('src/worker.txt'))
+for(const name of ['p-180.png','p-192.png','p-512.png'])version.update(readFileSync(base+name))
+const hash=version.digest('hex').slice(0,12)
 write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
 const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n])
 if(missing.length)console.warn('Missing icons: '+[...new Set(missing)].join(', '))
