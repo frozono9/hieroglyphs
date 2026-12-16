@@ -328,3 +328,28 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   expect(new Set(layout.map(word => word.y)).size).toBeGreaterThan(1);
   expect(layout.every(word => word.visible && word.legible)).toBe(true);
 });
+
+test('El ancla del Puerto se lee en el chat y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./?modo=historia&l=es&nivel=1&j=6');
+  const attachment = page.locator('.rebusAttachment');
+  await expect(page.locator('.messages')).toContainText('¿Vinieron las dos hermanas, Ana y Mari?');
+  await expect(attachment).toBeInViewport({ ratio: 1 });
+  const glyphs = attachment.locator('.emoji .g');
+  await expect(glyphs).toHaveText(['👨‍✈️', '⚓️']);
+  const iconSizes = await glyphs.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height));
+  expect(iconSizes[1]).toBeGreaterThanOrEqual(50);
+  expect(iconSizes[0]).toBeCloseTo(iconSizes[1]);
+  await page.locator('.smsInput').fill('Mari');
+  await attachment.tap();
+  const dialog = page.getByRole('dialog', { name: 'Jeroglífico' });
+  await expect(dialog.getByRole('img', { name: /junto a un ancla/i })).toBeVisible();
+  expect(await dialog.locator('.emoji .g').last().evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThan(iconSizes[1]);
+  await dialog.getByRole('button', { name: 'Cerrar' }).tap();
+  await expect(page.locator('.smsInput')).toHaveValue('Mari');
+  await page.locator('.smsInput').fill('Marina');
+  await page.locator('.smsInput').press('Enter');
+  await expect(page.locator('.feedbackWord').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Ver el jeroglífico' }).tap();
+  await expect(dialog).toContainText('Ana y Mari');
+});

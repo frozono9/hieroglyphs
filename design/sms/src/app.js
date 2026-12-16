@@ -63,7 +63,7 @@ function examplePuzzle(){
  return {...p,id:'sample',lang:prefs.lang,isCustom:true,extraHint:t('Posa nom al que hi ha dins del pot.','¿Dónde duermes por la noche?')}
 }
 let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, archivePage, volume, issue, tab, picked, news, edit, tools, articleNo, backFrom, custom, outgoing, pageFrom, currentHint, indexOpen, priorAward, practiceMap
-const loadSheet=(id)=>['hints','share','locked','filters','invite','skip','unlocked','pieces','install'].includes(id)
+const loadSheet=(id)=>['hints','share','locked','filters','invite','skip','unlocked','pieces','install','puzzleArt'].includes(id)
 const games=['daily','mission','backissue','practice','crop','received']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -317,12 +317,14 @@ function firstMessages(){
  const daily=mode==='daily',story=mode==='mission',reader=mode==='practice'||mode==='crop'
  const out=[]
  if(daily)out.push(M('s',`<div class="smsType">${t('Missatge de text','Mensaje de texto')} · SMS</div>`+stamp(deliveryDay(),'8:34')))
- else if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))),M('p',btn('photo',photo(level,'attached',chapter().title),'attachment',chapter().title)))
+ else if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))))
  else if(reader)out.push(M('s',stamp(`N.º ${issue}`,p.lang==='ca'?'· Català':'· Castellano')))
  else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),msgTime('18:07'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
  else out.push(M('s',stamp('N.º '+p.number,'· '+t(...categories[p.category]))))
  if(mode==='crop')out.push(M('x',`<div class="drawing"><div class="paperMeta"><b>${issue}</b><span>${t('Mostra','Muestra')}</span></div><p>${esc(p.clue)}</p>${art(p,'inked')}</div>`))
- else out.push(M('b',esc(p.clue)),M('j',art(p,'jumbo')))
+ else out.push(M('b',esc(p.clue)),M('j',btn(go('puzzleArt'),art(p,'jumbo')
+   +`<span class="rebusZoom" aria-hidden="true">${icon('Maximize2',16,2)}</span>`,
+   'rebusAttachment',t('Amplia el jeroglífic','Amplía el jeroglífico'))))
  return out
 }
 function explanation(p){
@@ -523,7 +525,8 @@ function composer(){
  const isFree=free()
  const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),t('Demana una pista','Pide una pista'),'chip')
  const left=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',t('Solució','Solución'),'chip quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span>`
- const lower=`<div class="shortcuts">${left}${hintLink}</div>`
+ const reopen=mode==='crop'?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),19,'rebusShortcut')
+ const lower=`<div class="shortcuts">${left}${reopen}${hintLink}</div>`
  const slots=state.revealedIndices.length?`<div class="draftPreview" aria-hidden="true">${hintSlots()}</div>`:''
  const label=t('Resposta','Respuesta')+' · '+words(p)
  const input=`<input class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
@@ -607,6 +610,7 @@ function levelView(){
  const intro=renderStatic([
    M('s',`<div class="smsType">${t('Missatge de text','Mensaje de texto')} · SMS</div>`),
    M('b',esc(l.intro)),
+   M('p',btn('photo',photo(level,'attached',l.title),'attachment',l.title)),
    M('b',l.complete?t('Ja tenim la pàgina del barri!','¡Ya tenemos la página del barrio!')
      :remaining===1?t('Amb un encert més recuperem la pàgina.','Con un acierto más recuperamos la página.')
      :t(`Amb ${remaining} encerts recuperem la pàgina.`,`Con ${remaining} aciertos recuperamos la página.`)),
@@ -869,6 +873,9 @@ function overlays(id){
    const apps=Array.from({length:7},(_,i)=>`<span class="ghost g${i}"></span>`)
    apps.splice(5,0,`<span class="mine"><span class="appIcon">${dayMark}</span><small>${name(1)}</small></span>`)
    content=`<div class="homeScreen">${apps.join('')}</div>${paragraph(t('Obre el joc des de la seva icona i jugaràs a pantalla completa, sense barres del navegador.','Abre el juego desde su icono y jugarás a pantalla completa, sin barras del navegador.'),'center')}<ol class="steps"><li>${btn('installHelp',`<span class="glyph sky">${icon('Share',17,2.1)}</span><span>${t('Toca <b>Comparteix</b> al navegador','Toca <b>Compartir</b> en el navegador')}</span>`)}</li><li>${btn('installHelp',`<span class="glyph green">${icon('SquarePlus',17,2.1)}</span><span>${t('Tria <b>Afegeix a la pantalla d’inici</b>','Elige <b>Añadir a pantalla de inicio</b>')}</span>`)}</li></ol>${big('close',t('Entesos','Entendido'),'',true)}`
+ }else if(id==='puzzleArt'){
+   title=t('Jeroglífic','Jeroglífico')
+   content=`<p class="rebusQuestion">${esc(g.p.clue)}</p><div class="rebusCanvas">${art(g.p,'fullRebus')}</div>`
  }else if(id==='photo'){
    title=chapter().title;content=photo(level,'wide',title)+paragraph(chapter().intro)
  }else if(id==='signs'){
@@ -916,11 +923,12 @@ function fit(){
    child.style.fontSize=''
    if(!el.clientWidth)continue
    const maxH=parseFloat(getComputedStyle(el).maxHeight)||900
+   const min=el.classList.contains('fullRebus')?56:0
    for(let pass=0;pass<4;pass++){
      const ref=parseFloat(getComputedStyle(child).fontSize)
      const scale=Math.min(1,(el.clientWidth-2)/child.scrollWidth,maxH/child.scrollHeight)
-     if(scale>=.995)break
-     child.style.fontSize=Math.floor(ref*scale*10)/10+'px'
+     if(scale>=.995||ref<=min)break
+     child.style.fontSize=Math.max(min,Math.floor(ref*scale*10)/10)+'px'
    }
  }
  for(const el of phone.querySelectorAll('.tiles:not(.mini)')){
@@ -1037,6 +1045,7 @@ function render(chosen='',returnTo){
  else if(sheet)scroll.scrollTop=savedScroll
  if(indexOpen)phone.querySelector('.pickerIndex .active')?.scrollIntoView({block:'center'})
  edge(scroll)
+ if(sheet==='puzzleArt')phone.querySelector('.sheet .close').focus({preventScroll:true})
  if(sheet==='copyText')phone.querySelector('textarea').select()
  if(sheet==='find'||sheet==='jump'||sheet==='jumpBook')phone.querySelector('#jumpForm input')?.focus({preventScroll:true})
  paintStudio()

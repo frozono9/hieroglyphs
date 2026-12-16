@@ -54,8 +54,8 @@ export const STORY_ES = campaign('es', [
   {
     category: 'phrase', difficulty: 2,
     clue: '¿Vinieron las dos hermanas, Ana y Mari?',
-    scene: row(pic('👨‍✈️', { sub: '⚓' })),
-    sceneDescription: 'Un hombre uniformado con gorra de plato y un ancla debajo.',
+    scene: row(pic('👨‍✈️'), pic('⚓️')),
+    sceneDescription: 'Un hombre uniformado con gorra de plato junto a un ancla.',
     answer: 'Mari, no', reading: 'MARINO',
     extraHint: 'El ancla te da su profesión. Separa las dos últimas letras de ese oficio.',
     explanation: 'El hombre del ancla es un MARINO. Pon una coma antes de las dos últimas letras y sabrás quién faltó. MARI, NO.',
