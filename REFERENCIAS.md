@@ -2,7 +2,7 @@
 
 De todas las referencias, empezaría con [Xurroglífic](https://xurroglific.cat/) para jugar una partida en catalán y con [Batut de Coco](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html) para ver cómo se representaban municipios de Catalunya con emoticonos por WhatsApp en 2015. La gracia de los mejores ejemplos es que, una vez resueltos, puedes volver a mirar el dibujo y justificar cada trozo de la respuesta.
 
-La conexión más directa con la idea de Paco es [Emojigrames, els nous jeroglífics](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html), de Màrius Serra, disponible también [en castellano](https://www.lavanguardia.com/opinion/20200323/4840615491/emojigramas-nuevos-jeroglificos.html). La columna de marzo de 2020 documenta cadenas de WhatsApp sobre grupos musicales y expresiones populares. Prueba CA 31, 🔵 🤫, primero a secas y luego sabiendo que buscas el nombre de un grupo catalán. La pregunta hace el trabajo que hacía el tema de la lista.
+La referencia más directa para el reto diario es [Emojigrames, els nous jeroglífics](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html), de Màrius Serra, disponible también [en castellano](https://www.lavanguardia.com/opinion/20200323/4840615491/emojigramas-nuevos-jeroglificos.html). La columna de marzo de 2020 documenta cadenas de WhatsApp sobre grupos musicales y expresiones populares. Prueba CA 31, 🔵 🤫, primero a secas y luego sabiendo que buscas el nombre de un grupo catalán. La pregunta hace el trabajo que hacía el tema de la lista.
 
 ## Cuatro para probar antes de ver las soluciones
 

@@ -31,6 +31,8 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
   await expect(page.locator('.inbox')).toContainText('0 de 36');
+  await expect(page.locator('.today .tl b')).toHaveText('Hoy');
+  await expect(page.locator('.today .dayMark')).toBeVisible();
   await press(page, 'go:daily');
   await expect(page.locator('.messages')).toContainText(puzzle.clue);
   await press(page, 'go:hints');
@@ -86,6 +88,7 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await expect(page.locator('.inbox')).toContainText('0 de 36');
   await page.reload();
   await expect(page.locator('.inbox')).toContainText('Jeroglífics');
+  await expect(page.locator('.today .tl b')).toHaveText('Avui');
   await press(page, 'switchLang');
   await expect(page.locator('.inbox')).toContainText('4 de 36');
 });
@@ -124,4 +127,17 @@ test('La PWA funciona sin red tras abrirla una vez', async ({ page, context, bro
   } finally {
     await context.setOffline(false);
   }
+});
+
+test('El tutorial se lee como un chat y deja intacto el reto de Hoy', async ({ page }) => {
+  await page.goto('./#guide');
+  await expect(page.locator('.guide')).toContainText('GA + LEÓN = GALEÓN');
+  await press(page, 'go:daily');
+  await expect(page.locator('.contact .name')).toHaveText('Hoy');
+  await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
+  await press(page, 'go:info');
+  await expect(page.locator('.contactCard h1')).toHaveText('Hoy');
+  await expect(page.locator('.dayMark').first()).toBeVisible();
+  await press(page, 'go:guide');
+  await expect(page.locator('.guide')).toBeVisible();
 });

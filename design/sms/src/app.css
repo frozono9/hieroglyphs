@@ -133,7 +133,7 @@ b,strong{font-weight:600}
 
 /* ---------- Titles and sections ---------- */
 .bigTitle{padding:4px var(--pad) 14px}
-.bigTitle h1,.contactCard h1,.source h1,.posterText h1,.originText h1,.centerText h2{font-family:var(--display);font-weight:620;font-variation-settings:"opsz" 96,"SOFT" 0,"WONK" 1;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+.bigTitle h1,.contactCard h1,.source h1,.posterText h1,.centerText h2{font-family:var(--display);font-weight:620;font-variation-settings:"opsz" 96,"SOFT" 0,"WONK" 1;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
 .bigTitle h1{font-size:38px}
 .bigTitle p{margin-top:8px;font-size:15.5px;line-height:1.35;color:var(--sub);text-wrap:pretty}
 .kicker{display:block;font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:5px}
@@ -149,9 +149,8 @@ b,strong{font-weight:600}
 
 /* ---------- Avatars ---------- */
 .avatar{--av:56px;width:var(--av);height:var(--av);border-radius:50%;flex:none;position:relative;display:grid;place-items:center;font-weight:600;font-size:calc(var(--av)*.36);letter-spacing:-.02em;line-height:1}
-.avatar.pare{background:radial-gradient(120% 120% at 28% 18%,#f4f8f5 0,#d3e1d8 46%,#aec6b8 100%);color:#0a2716;box-shadow:inset 0 0 0 .5px rgba(10,40,22,.12)}
-.dark .avatar.pare{background:radial-gradient(120% 120% at 28% 18%,#cfe0d5 0,#a7c2b2 50%,#7fa591 100%)}
-.avatar .signature{width:94%;height:94%}
+.avatar.sunrise{background:linear-gradient(165deg,#ffa72f 0%,#ff732c 53%,#ef492e 100%);color:white;box-shadow:inset 0 0 0 .5px rgba(140,46,8,.09)}
+.avatar .dayMark{width:84%;height:84%}
 .avatar.photo{background-size:cover;background-position:center;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
 .avatar.mono{color:var(--monoInk);background:linear-gradient(160deg,var(--monoA),var(--monoB));box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
 .sage{--monoA:#e3eee6;--monoB:#bcd3c4;--monoInk:#1d4a30}.sand{--monoA:#f6ecd9;--monoB:#e6cfa5;--monoInk:#6a4a12}.sky{--monoA:#e2edf8;--monoB:#b8d0ec;--monoInk:#1d4675}
@@ -181,8 +180,8 @@ b,strong{font-weight:600}
 .photo{background-color:#c9d2cc;background-image:var(--photo);background-size:cover;background-position:center;background-repeat:no-repeat}
 .p0{--photo:url("data:image/webp;base64,%%foto0%%")}.p1{--photo:url("data:image/webp;base64,%%foto1%%")}.p2{--photo:url("data:image/webp;base64,%%foto2%%")}
 .p3{--photo:url("data:image/webp;base64,%%foto3%%")}.p4{--photo:url("data:image/webp;base64,%%foto4%%")}.p5{--photo:url("data:image/webp;base64,%%foto5%%")}
-.appIcon{display:grid;place-items:center;background:linear-gradient(165deg,#2aa865 0%,#0e7d44 55%,#075a30 100%);color:#fff;box-shadow:inset 0 .6px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(0,0,0,.12);position:relative}
-.appIcon .signature{width:88%;height:88%}
+.appIcon{display:grid;place-items:center;background:linear-gradient(165deg,#ffa72f 0%,#ff732c 53%,#ef492e 100%);color:#fff;box-shadow:inset 0 .6px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(0,0,0,.12);position:relative}
+.appIcon .dayMark{width:78%;height:78%}
 
 /* ---------- Conversation list ---------- */
 .threads{display:flex;flex-direction:column}
@@ -220,7 +219,7 @@ b,strong{font-weight:600}
 .pips.light i{background:rgba(255,255,255,.35)}
 .pips.light i.on{background:#fff}
 
-/* The family motto under the inbox */
+/* Daily schedule */
 .motto{margin:26px auto 0;padding:0 40px;max-width:330px;text-align:center;font-family:var(--display);font-style:italic;font-size:15px;line-height:1.4;color:var(--sub);font-variation-settings:"opsz" 14,"SOFT" 100,"WONK" 1;text-wrap:balance}
 .motto::before{content:'';display:block;width:26px;height:1px;margin:0 auto 12px;background:var(--line2,var(--line))}
 
@@ -229,7 +228,7 @@ b,strong{font-weight:600}
 .chatNav .side{padding-top:6px}
 .contact{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;max-width:210px}
 .contact .avatar{--av:52px;box-shadow:0 4px 14px -6px rgba(0,0,0,.25)}
-.contact .avatar.pare{box-shadow:inset 0 0 0 .5px rgba(10,40,22,.12),0 4px 14px -6px rgba(0,0,0,.25)}
+.contact .avatar.sunrise{box-shadow:inset 0 0 0 .5px rgba(10,40,22,.12),0 4px 14px -6px rgba(0,0,0,.25)}
 .contact .name{display:inline-flex;align-items:center;gap:3px;max-width:100%;font-size:12.5px;font-weight:600;letter-spacing:-.1px;padding:4px 9px 4px 11px;border-radius:13px;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 .6px 0 var(--glassHi),0 0 0 .5px var(--glassEdge),0 6px 16px -8px var(--glassShade);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .contact .name .icon{color:var(--mute)}
 .chatNav::after{background:linear-gradient(var(--bg) 0,var(--bg) 42%,color-mix(in srgb,var(--bg) 78%,transparent) 72%,transparent)}
@@ -474,7 +473,6 @@ b,strong{font-weight:600}
 .homeScreen .ghost{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4)}
 .homeScreen .mine{display:flex;flex-direction:column;align-items:center;gap:5px}
 .homeScreen .appIcon{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 14px -6px rgba(0,0,0,.5),inset 0 .6px 0 rgba(255,255,255,.4)}
-.homeScreen .appIcon i{position:absolute;bottom:4px;right:6px;font-style:normal;font-size:8px;font-weight:700;opacity:.85}
 .homeScreen small{font-size:11px;color:#fff;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .steps{list-style:none;padding:0;margin:6px 0 2px;display:flex;flex-direction:column;gap:6px;counter-reset:s}
 .steps button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;background:var(--fill);font-size:15px;text-align:left}
@@ -754,7 +752,7 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
 .fauxComposer .icon{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--fill2);color:#fff}
 .preview .foot{gap:10px}
 
-/* ---------- Pare, rules, stats, settings, origin ---------- */
+/* ---------- Daily thread, rules, stats, settings ---------- */
 .infoPage{background:var(--bg2)}
 .infoPage .nav::after{background:linear-gradient(var(--bg2),color-mix(in srgb,var(--bg2) 82%,transparent) 55%,transparent)}
 .infoPage .contactCard{padding-top:0}
@@ -803,13 +801,6 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
 .bar.best i{background:linear-gradient(90deg,#26a463,#0d7a43)}
 .bar.best i b{color:#fff}
 .stats .threads{margin:0 16px;border-radius:22px;background:var(--card);overflow:hidden;box-shadow:0 0 0 .5px var(--line)}
-.originBadge{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:4px auto 0;padding:5px 11px;border-radius:12px;background:color-mix(in srgb,var(--near) 15%,transparent);color:color-mix(in srgb,var(--near) 80%,var(--ink));font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}
-.origin .messages{margin-top:0}
-.originText{margin:18px 16px 8px;padding:18px 18px 16px;border-radius:24px;background:var(--paper);color:var(--paperInk);box-shadow:inset 0 0 0 .5px var(--paperLine)}
-.originText .kicker{color:color-mix(in srgb,var(--paperInk) 68%,transparent)}
-.originText h1{font-size:32px}
-.originText p{font-family:var(--display);font-size:17px;line-height:1.45;margin:8px 0 10px;font-variation-settings:"opsz" 18,"SOFT" 40}
-.originText small{display:block;font-size:13px;line-height:1.4;color:color-mix(in srgb,var(--paperInk) 62%,transparent)}
 
 /* ---------- Picker (all screens) ---------- */
 .pickerIndex{position:absolute;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--top) + 4px) 0 var(--bottom);animation:rise .35s cubic-bezier(.2,.9,.25,1) both}
@@ -911,8 +902,6 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
 }
 
 /* The miniature, the A4 preview and the printed edition use the same six stories. */
-#phone .originBadge{color:#7a4c04;background:#fbefd8}
-#phone.dark .originBadge{color:#f7d599;background:#34240c}
 #phone select{min-height:30px}
 #phone .bannerActions .big.glassy{background:var(--card);color:var(--ink)}
 @media screen{
@@ -1006,3 +995,8 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
 @media screen and (min-height:620px){
  .playingApp .kbExtras{height:max(38px,calc(var(--bottom) + 22px));padding-bottom:calc(var(--bottom) * .5)}
 }
+
+.guide .messages{padding:10px 16px 20px}
+.guide .msg.first{margin-top:14px}
+.guide .rebus{margin:8px 0}
+.guide .foot{background:linear-gradient(transparent,var(--bg) 26%)}

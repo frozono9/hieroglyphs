@@ -1,13 +1,21 @@
-# Jeroglífico / Jeroglífic
+# Jeroglíficos · Jeroglífics
 
-Juego de jeroglíficos en castellano y catalán. La pregunta acota la respuesta y los dibujos, los signos y la posición de cada pieza dan las palabras. Puedes escribir con el teclado de pantalla o con el físico, pedir una pista y descubrir hasta tres letras.
+[**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Historia](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
+
+Abre el mensaje de **Hoy** o **Avui**. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. El chat te devuelve la respuesta con una pista de color por letra.
+
+<a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
+
+En el iPhone, abre el juego en Safari y toca **Compartir → Añadir a la pantalla de inicio**. En Android, abre el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
+
+El chat estrena reto cada día a las **8:34**, hora local. Elige **ES** o **CA** en la bandeja. La partida, las letras que has destapado y los niveles se guardan en ese navegador. Tras la primera carga puedes jugar sin conexión. Los enlaces a fuentes externas requieren internet.
 
 ## Qué puedes jugar
 
-- **[Reto diario](http://127.0.0.1:5174/?modo=diario)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en la historia o jugar un número de la hemeroteca.
-- **[Modo historia](http://127.0.0.1:5174/?modo=historia)**. En *La edición perdida*, un palomo recorre Barcelona en busca de seis páginas. Cada parada tiene seis retos que puedes abrir en cualquier orden. Si te atascas, pulsa **Pasar**. Los intentos son ilimitados y el teclado recuerda los colores de todos ellos. El tablero conserva las seis filas más recientes y el total de intentos.
+- **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en la historia o jugar un número de la hemeroteca.
+- **[Modo historia](https://frozono9.github.io/hieroglyphs/#story)**. En *La edición perdida*, un palomo recorre Barcelona en busca de seis páginas. Cada parada tiene seis retos que puedes abrir en cualquier orden. Si te atascas, pulsa **Pasar**. Los intentos son ilimitados y el teclado recuerda los colores de todos ellos. Los aciertos abren conversaciones nuevas y recuperan las páginas del periódico.
 - **Hemeroteca**. Abre cualquiera de las 366 partidas del idioma elegido. Hay filtros por tipo de respuesta, dificultad, prensa y retos pendientes. También puedes saltar de página o jugar uno al azar.
-- **[Clásicos](http://127.0.0.1:5174/?modo=clasicos)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y la historia.
+- **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y la historia.
 
 El juego incluye **826 jeroglíficos distintos con lámina, pista y explicación**, sin repetir respuestas dentro de un idioma. La hemeroteca y el reto diario comparten el mismo catálogo. Clásicos permite volver a jugar adaptaciones de los demás modos y añade 22 fichas exclusivas.
 
@@ -18,7 +26,7 @@ El juego incluye **826 jeroglíficos distintos con lámina, pista y explicación
 
 ## Cómo avanzar en la historia
 
-Cada idioma tiene su propio progreso. Puedes empezar por [El puerto](http://127.0.0.1:5174/?modo=historia&l=es&nivel=1) o [El port](http://127.0.0.1:5174/?modo=historia&l=ca&nivel=1).
+Cada idioma tiene su propio progreso. Puedes empezar por [El puerto](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1) o [El port](https://frozono9.github.io/hieroglyphs/?modo=historia&l=ca&nivel=1).
 
 | Nivel | Parada | Aciertos acumulados para abrirla |
 | --- | --- | ---: |
@@ -31,11 +39,11 @@ Cada idioma tiene su propio progreso. Puedes empezar por [El puerto](http://127.
 
 Cada reto resuelto cuenta una vez. Por ejemplo, con cuatro en el puerto y cuatro en la Boqueria estás a un acierto de abrir el Gótico. Ese acierto puede salir de cualquiera de las dos paradas. Abrir un enlace de una parada bloqueada muestra el objetivo y permite volver a jugar.
 
-**Cuatro aciertos en la misma parada** recuperan una página. Al reunir las seis puedes leer e imprimir [tu periódico](http://127.0.0.1:5174/?modo=edicion) con las seis crónicas y tus resultados. La edición de oro se consigue con los 36 retos.
+**Cuatro aciertos en la misma parada** recuperan una página. Al reunir las seis puedes leer e imprimir [tu periódico](https://frozono9.github.io/hieroglyphs/#album) con las seis crónicas y tus resultados. La edición de oro se consigue con los 36 retos.
 
 ## Jugar con el cuaderno de Ángel Montesdeoca
 
-En [Clásicos → Ángel Montesdeoca](http://127.0.0.1:5174/?modo=clasicos&ficha=1), **Con emojis** recorre 57 adaptaciones. **Colección completa** permite comprobar las 1.163 entradas del [solucionario del autor](https://amontes.webs.ull.es/otrashtm/jerosol.htm), incluidas esas 57. El [cuaderno de dibujos](https://amontes.webs.ull.es/latexps/jeropag.pdf) contiene 1.161 viñetas en 129 páginas. Las dos últimas respuestas tienen su propia adaptación en el juego.
+En [Clásicos → Ángel Montesdeoca](https://frozono9.github.io/hieroglyphs/clasico/?modo=clasicos&ficha=1), **Con emojis** recorre 57 adaptaciones. **Colección completa** permite comprobar las 1.163 entradas del [solucionario del autor](https://amontes.webs.ull.es/otrashtm/jerosol.htm), incluidas esas 57. El [cuaderno de dibujos](https://amontes.webs.ull.es/latexps/jeropag.pdf) contiene 1.161 viñetas en 129 páginas. Las dos últimas respuestas tienen su propia adaptación en el juego.
 
 Para consultar un dibujo, abre la página indicada y mira la posición marcada en la cuadrícula. Si has guardado el cuaderno del autor, **Abrir mi PDF** muestra una viñeta cada vez dentro del juego. El lector reconoce el archivo original de 129 páginas, lo procesa en el dispositivo y lo cierra al salir de Clásicos. No hay que subir el documento. Ni el PDF ni el texto del solucionario se distribuyen en la aplicación.
 
@@ -45,7 +53,21 @@ En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección
 
 La [galería de diseño](design/propuestas/index.html) reúne 20 ideas para móvil y 4 versiones de escritorio. Puedes abrirla directamente, comparar dos pantallas o marcar favoritas en tu navegador. También está disponible como [PDF con índice enlazado](design/propuestas/Jeroglifico.pdf). En [las instrucciones de ImageGen](design/propuestas/prompts.md) encontrarás cada original en PNG. Estas maquetas se guardan por separado y quedan fuera de la compilación en `dist/`.
 
-## Desarrollo local
+## Compilar y publicar la app móvil
+
+La versión que abre GitHub Pages está en [design/sms/src](design/sms/src). Comparte el catálogo, la evaluación de respuestas y las reglas de la historia con el juego original. Para generar el sitio necesitas Node 22.12 o posterior, pnpm 10 y el ejecutable `cwebp` de WebP.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build:pages
+pnpm exec vite preview --outDir dist-pages --host 127.0.0.1 --port 4176
+```
+
+El resultado en `dist-pages/` incluye el juego móvil en la raíz, el tablero en `clasico/` y la maqueta en `propuesta/`. El [flujo de publicación](.github/workflows/pages.yml) comprueba el catálogo y despliega esa carpeta en GitHub Pages al actualizar `main`.
+
+Para ejecutar las pruebas móviles del sitio ya compilado, instala los navegadores como se explica más abajo y ejecuta `pnpm test:pages`. Con `PAGES_URL=https://frozono9.github.io/hieroglyphs/ pnpm test:pages` puedes comprobar el despliegue público.
+
+## Desarrollo local de la versión clásica
 
 Con Node 22.12 o posterior y pnpm, ejecuta desde la raíz del proyecto
 

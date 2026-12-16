@@ -2,7 +2,7 @@ import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
 import {editionDate,remaining,label,relativeDay,clockTime,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
-import {setCalendarDate,icon,signature,face,status,esc,btn,ib,glass,big,bubble,stamp,sub,row,simple,photo,art,tiles,hue} from './graphics'
+import {setCalendarDate,icon,dayMark,face,status,esc,btn,ib,glass,big,bubble,stamp,sub,row,simple,photo,art,tiles,hue} from './graphics'
 import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
@@ -25,7 +25,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)')
 document.body.classList.toggle('shot',shot)
 document.body.classList.toggle('flat',flat)
 const pad=n=>String(n).padStart(2,'0')
-const names={ca:['Pare','Jeroglífics','El del pare','Història','Arxiu','Clàssics','El meu diari','Ajustos'],es:['Papá','Jeroglíficos','El de papá','Historia','Archivo','Clásicos','Mi periódico','Ajustes']}
+const names={ca:['Avui','Jeroglífics','Avui','Història','Arxiu','Clàssics','El meu diari','Ajustos'],es:['Hoy','Jeroglíficos','Hoy','Historia','Archivo','Clásicos','Mi periódico','Ajustes']}
 const categories={all:['Tots els temes','Todos los temas'],phrase:['Frases','Frases'],word:['Paraules','Palabras'],movie:['Cinema','Cine'],person:['Persones','Personas'],place:['Llocs','Lugares'],culture:['Cultura','Cultura']}
 const difficulty=[['Tots','Todos'],['Fàcil','Fácil'],['Mitjà','Medio'],['Difícil','Difícil']]
 const prefs = play?localPlayer():{lang:'ca', theme:'light', contrast:false, alarm:true}
@@ -46,7 +46,7 @@ const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
 const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
 const nextMessage=()=>play&&getLocalDateKey(edition)!==getLocalDateKey()?t('avui','hoy'):t('demà','mañana')
-const notice=()=>t('Cada matí, a les 8:34, el pare t’envia un jeroglífic.','Cada mañana, a las 8:34, papá te manda un jeroglífico.')
+const notice=()=>t('Un jeroglífic nou cada dia a les 8:34.','Un jeroglífico nuevo cada día a las 8:34.')
 const books=Object.entries(library)
 const roster=[['AM','Ángel Montesdeoca','sage'],['PO','Pedro Ocón de Oro','sky'],['JE','Jordi Esteban','coral'],['XC','Xerrem · CAL','lilac'],['LV','La Vanguardia','slate'],['LV','La Vanguardia','slate'],['BC','Municipis','ochre'],['RM','Cine','rose'],['TB','Tocat del Bolet','teal']]
 const stats=[3,8,7,5,2,1]
@@ -141,13 +141,13 @@ function navigate(id,how='push'){
  sync(id,()=>{
    view=id
    if(games.includes(id))game(id)
-   if(['info','source','help','stats','settings','origin'].includes(id))backFrom=before
+   if(['info','source','help','stats','settings','guide'].includes(id))backFrom=before
    if(id==='create'&&before==='inbox')edit={...example(),clue:'',answer:'',author:'',explanation:'',scene:{layout:'row',tokens:[]}}
    if(id==='article')pageFrom=before
    if(id==='booklet')tab='all'
  },how)
 }
-const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:'archive',source:'backissue',classics:'inbox',volume:'classics',practice:'volume',booklet:'volume',crop:'booklet',create:'inbox',details:'create',preview:'details',received:'inbox',settings:'inbox',stats:'settings',origin:'settings',info:'daily',help:'info'}
+const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:'archive',source:'backissue',classics:'inbox',volume:'classics',practice:'volume',booklet:'volume',crop:'booklet',create:'inbox',details:'create',preview:'details',received:'inbox',settings:'inbox',stats:'settings',guide:'settings',info:'daily',help:'info'}
 function back(){
  if(indexOpen){indexOpen=false;return render('')}
  if(sheet)return clearSheet()
@@ -243,9 +243,9 @@ const dateLine=()=>dailyDate()
 /* ---------- Inbox ---------- */
 function inbox(){
  const p=today(),day=progress[p.id],won=day?.status==='won',lost=day?.status==='lost',done=won||lost
- const line=won?t('L’has encertat · ','Acertado · ')+day.guesses.length+'/6':lost?t('Era ','Era ')+esc(p.answer)+t('. Demà més.','. Mañana más.'):day?.guesses.length?t('Intent ','Intento ')+(day.guesses.length+1)+' de 6':t('Repte d’avui · ','Reto de hoy · ')+words(p)
+ const line=won?t('L’has encertat · ','Acertado · ')+day.guesses.length+'/6':lost?t('Era ','Era ')+esc(p.answer)+t('. Demà més.','. Mañana más.'):day?.guesses.length?t('Intent ','Intento ')+(day.guesses.length+1)+' de 6':t('Sense resoldre · ','Sin resolver · ')+words(p)
  const peek=done?tiles(day.guesses.at(-1),{share:true,cls:'peekTiles',breaks:breaksOf(p)}):art(p,'peek')
- const dad=btn(go('daily'),`${face('pare','hero',!done)}<span class="tm"><span class="tl"><b>${name(2)}</b><time>8:34</time>${icon('ChevronRight',15,2.6)}</span>${peek}<span class="pv">${line}</span></span>`,'thread today'+(done?'':' unread'))
+ const dailyThread=btn(go('daily'),`${face('daily','hero',!done)}<span class="tm"><span class="tl"><b>${name(2)}</b><time>8:34</time>${icon('ChevronRight',15,2.6)}</span>${peek}<span class="pv">${line}</span></span>`,'thread today'+(done?'':' unread'))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const storyLine=cur&&cur.solved===0&&cur.available?`<span class="who">${esc(cur.title)}:</span> ${t('Tinc una pregunta per a tu.','Tengo una pregunta para ti.')}`:`${t('L’edició perduda','La edición perdida')} · ${j.totalSolved} de 36`
  const entries=thread(go('story'),face('story','',cur&&cur.solved===0),name(3),play?'':'10:12',storyLine,cur&&cur.solved===0?'unread':'',`${pips(6,j.pagesFound,'pages')}${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')} · ${j.totalSolved} de 36`)+
@@ -254,7 +254,7 @@ function inbox(){
  const language=play?btn('switchLang',prefs.lang.toUpperCase(),'langBtn',t('Canvia al castellà','Cambiar a catalán')):''
  const nav=top('',glass(go('create'),'SquarePen',t('Crea un jeroglífic','Crear un jeroglífico'),19),glass(go('settings'),'Ellipsis',name(7),20)+language)
  const motto=`<p class="motto">${notice()}</p>`
- return page(nav,head(name(1),'',dateLine(),'brand')+`<div class="threads pinned">${dad}</div>`+sub(t('Col·leccions','Colecciones'))+`<div class="threads">${entries}</div>`+motto,big(go('create'),t('Crea’n un','Crea uno'),'Pencil',false,'glassy'),'inbox titled')
+ return page(nav,head(name(1),'',dateLine(),'brand')+`<div class="threads pinned">${dailyThread}</div>`+sub(t('Col·leccions','Colecciones'))+`<div class="threads">${entries}</div>`+motto,big(go('create'),t('Crea’n un','Crea uno'),'Pencil',false,'glassy'),'inbox titled')
 }
 function words(p){
  const arr=p.answer.trim().split(/\s+/).map(letters).filter(Boolean)
@@ -262,12 +262,12 @@ function words(p){
 }
 
 /* ---------- Conversation ---------- */
-const sender=(title,avatar='pare',left=backBtn(),action=go('info'),right=glass(go('info'),'Info',t('Informació','Información'),20))=>`<header class="nav chatNav"><div class="side">${left}</div><button type="button" class="contact" data-do="${action}">${face(avatar,'small')}<span class="name">${title}${icon('ChevronRight',11,3)}</span></button><div class="side end">${right}</div></header>`
+const sender=(title,avatar='daily',left=backBtn(),action=go('info'),right=glass(go('info'),'Info',t('Informació','Información'),20))=>`<header class="nav chatNav"><div class="side">${left}</div><button type="button" class="contact" data-do="${action}">${face(avatar,'small')}<span class="name">${title}${icon('ChevronRight',11,3)}</span></button><div class="side end">${right}</div></header>`
 const meaning=key=>({correct:t('Al seu lloc','En su lugar'),present:t('En un altre lloc','En otro lugar'),absent:t('No hi és','No está')})[key]
 const capText=value=>value.charAt(0).toUpperCase()+value.slice(1).toLowerCase()
 const M=(k,html='',o={})=>({k,html,...o})
 const free=()=>['practice','crop'].includes(g.mode)
-// Pare answers like a person: a reaction on the message, a word when it matters.
+// The chat replies with a reaction on the message, a word when it matters.
 function reaction(record){
  if(record.isWin)return '❤️'
  const n=record.evaluation.length,c=record.evaluation.filter(e=>e.status==='correct').length,pr=record.evaluation.filter(e=>e.status==='present').length
@@ -322,7 +322,7 @@ function result(){
  const won=state.status==='won',reveal=g.info,story=mode==='mission',reader=free()
  const out=[]
  if(reveal)out.push(M('b',t('M’ensenyes la solució?','¿Me enseñas la solución?'),{mine:true}))
- if(!won)out.push(M('b',(reveal?'':t('Avui t’ho he posat difícil. ','Hoy te lo he puesto difícil. '))+t('Era ','Era ')+'<strong>'+esc(p.answer)+'</strong>.'))
+ if(!won)out.push(M('b',(reveal?'':t('S’han acabat els intents. ','Se acabaron los intentos. '))+t('Era ','Era ')+'<strong>'+esc(p.answer)+'</strong>.'))
  else if(mode==='daily'){
    out.push(M('b',state.guesses.length===1?t('A la primera! 👏','¡A la primera! 👏'):t('Ara sí! 👏','¡Ahora sí! 👏')))
    out.push(M('c',t('Enviat amb confeti','Enviado con confeti')))
@@ -374,7 +374,7 @@ function messageHeader(){
  if(mode==='backissue')return sender(name(4)+' · '+p.number,'cal',backBtn(),go('archive'),glass(go('info'),'Info',t('Informació','Información'),20))
  if(mode==='received')return sender(esc(p.author)||t('Un amic','Un amigo'),esc([...p.author||'J'][0].toUpperCase()),backBtn(),go('info'))
  if(mode==='practice'||mode==='crop')return sender(esc(roster[volume][1]),roster[volume][0],backBtn(),go('volume'),glass(go('volume'),'BookOpen',name(5),19))
- return sender(name(0),'pare',backBtn(g.state.status==='playing'?'1':''))
+ return sender(name(0),'daily',backBtn(g.state.status==='playing'?'1':''))
 }
 function gamePage(){
  const done=g.state.status!=='playing'||g.info
@@ -389,7 +389,7 @@ function resultNav(){
  }
  if(mode==='practice'||mode==='crop')return `<div class="pair">${g.info?btn('retry',t('Torna-hi','Reintentar'),'big glassy'):''}${big('nextIssue',t('Següent fitxa','Siguiente ficha'),'ArrowRight',true)}</div>`
  const daily=mode==='daily'
- const timer=daily?`<div class="countdown"><span>${face('pare','tiny')}${t('Pròxim missatge','Próximo mensaje')}</span><b>${nextMessage()} · 8:34</b><time>${play?remaining():'23 h 59 min'}</time></div>`:''
+ const timer=daily?`<div class="countdown"><span>${face('daily','tiny')}${t('Pròxim missatge','Próximo mensaje')}</span><b>${nextMessage()} · 8:34</b><time>${play?remaining():'23 h 59 min'}</time></div>`:''
  const second=mode==='received'?btn(go('create'),t('Respon amb un repte','Responde con un reto'),'big glassy'):daily&&g.state.status==='won'?btn(go('story'),t('La història','La historia'),'big glassy'):btn('nextArchive',t('Un altre','Otro'),'big glassy')
  return timer+`<div class="pair">${second}${big(go('share'),t('Comparteix','Compartir'),'Share',true)}</div>`
 }
@@ -427,7 +427,7 @@ function hint(kind,quiet=false){
  sheet=''
  if(!quiet)reply()
 }
-// The guess is delivered at once. Pare reads it, types and then answers.
+// The guess is delivered at once. Show the typing indicator until the response arrives.
 function reply(win=false){
  if(calm.matches){party=win;render(menuActive());return}
  g.hold=true;render(menuActive())
@@ -738,35 +738,35 @@ function preview(){
  return page(sender(esc(p.author),esc(Array.from(p.author)[0].toUpperCase()),backBtn(),go('details'),glass(go('create'),'Pencil',t('Edita','Editar'),18)),`<div class="messages">${renderStatic(msgs)}</div><div class="fauxComposer"><span>${words(p)}</span>${icon('ArrowUp',15,3)}</div>`,`<div class="pair">${btn('try',t('Prova’l','Pruébalo'),'big glassy')}${big(go('invite'),t('Envia’l','Envíalo'),'Send',true)}</div>`,'chat done preview')
 }
 
-/* ---------- Pare, rules and preferences ---------- */
+/* ---------- Daily thread, rules and preferences ---------- */
 function notificationOption(){
  return play?'':check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell','green')
 }
 function info(){
  const daily=!g||g.mode==='daily'
- const avatar=daily?'pare':g.mode==='backissue'?'cal':esc(Array.from(g.p.author||'J')[0].toUpperCase())
+ const avatar=daily?'daily':g.mode==='backissue'?'cal':esc(Array.from(g.p.author||'J')[0].toUpperCase())
  const text=daily?name(0):g.mode==='backissue'?name(4):esc(g.p.author)
  const title=daily?t('Cada matí a les 8:34','Cada mañana a las 8:34'):words(g.p)
- const about=daily?t('Et passaré un jeroglífic cada dia. Si et quedes en blanc, demana’m una pista.','Te pasaré un jeroglífico cada día. Si te quedas en blanco, pídeme una pista.'):t('Tens sis intents per trobar la resposta.','Tienes seis intentos para dar con la respuesta.')
+ const about=daily?t('Tens sis intents per resoldre el jeroglífic d’avui. Si t’encalles, demana una pista.','Tienes seis intentos para resolver el jeroglífico de hoy. Si te atascas, pide una pista.'):t('Tens sis intents per trobar la resposta.','Tienes seis intentos para dar con la respuesta.')
  const action=(id,ico,label)=>btn(go(id),`${icon(ico,21,2)}<span>${label}</span>`,'action')
- const actions=`<div class="actions">${action('help','CircleHelp',t('Regles','Reglas'))}${action('stats','ChartNoAxesColumn',t('Ratxa','Racha'))}${action('archive','Calendar',name(4))}${action('origin','Quote',t('Origen','Origen'))}</div>`
- return page(top(''),`<div class="contactCard">${face(avatar,'xl')}<h1>${text}</h1><p>${title}</p></div>${actions}<div class="quoteCard">${bubble(about,false,'tail solo')}<small>— ${daily?t('Pare, el primer dia','Papá, el primer día'):text}</small></div>${group(notificationOption()+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),(play?historyForPlayer().streak:6)+' '+t('dies','días'),true,'ochre')+simple(go('origin'),'MessageCircle',t('Com va començar tot','Cómo empezó todo'),'',true,'coral'))}`,'','infoPage')
+ const actions=`<div class="actions">${action('help','CircleHelp',t('Regles','Reglas'))}${action('stats','ChartNoAxesColumn',t('Ratxa','Racha'))}${action('archive','Calendar',name(4))}${action('guide','Lightbulb',t('Exemple','Ejemplo'))}</div>`
+ return page(top(''),`<div class="contactCard">${face(avatar,'xl')}<h1>${text}</h1><p>${title}</p></div>${actions}<div class="quoteCard">${bubble(about,false,'tail solo')}</div>${group(notificationOption()+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),(play?historyForPlayer().streak:6)+' '+t('dies','días'),true,'ochre')+simple(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'),'',true,'coral'))}`,'','infoPage')
 }
 function help(){
  const eg=example()
  const rec=buildGuessRecord(t('More','Caminaré'),{...eg,id:'x'})
  const legend=['correct','present','absent'].map((s,i)=>`<div class="legend"><span class="tiles mini"><span class="t ${s}">${['M','O','R'][i]}${prefs.contrast?`<em>${['✓','↔','·'][i]}</em>`:''}</span></span><span><b>${meaning(s)}</b><small>${[t('La lletra ja és on toca.','La letra ya está en su sitio.'),t('Hi és, però en una altra casella.','Está, pero en otra casilla.'),t('No surt a la resposta.','No sale en la respuesta.')][i]}</small></span></div>`).join('')
  const msgs=[M('b',t('Llegeix les peces d’esquerra a dreta. Mira aquest exemple.','Lee las piezas de izquierda a derecha. Mira este ejemplo.')),M('j',art(eg,'jumbo small')),M('t',tiles(rec),{mine:true,label:'More'}),M('b',t('Cada resposta torna pintada. Ara tu: mel i una O.','Cada respuesta vuelve pintada. Ahora tú: cama y león.'))]
- const body=`<div class="messages">${renderStatic(msgs)}</div>${sub(t('Després de cada intent','Después de cada intento'))}<div class="legends">${legend}</div>${group(simple('signs','ArrowLeftRight',t('Girs, ratlles i signes','Giros, tachados y signos'),'',true,'lilac')+simple(go('origin'),'Quote',t('D’on surt el joc','De dónde sale el juego'),'',true,'coral'))}${paragraph(t('Sis intents al repte diari. A la història i als clàssics, tants com vulguis.','Seis intentos en el reto diario. En la historia y los clásicos, tantos como quieras.'))}`
+ const body=`<div class="messages">${renderStatic(msgs)}</div>${sub(t('Després de cada intent','Después de cada intento'))}<div class="legends">${legend}</div>${group(simple('signs','ArrowLeftRight',t('Girs, ratlles i signes','Giros, tachados y signos'),'',true,'lilac')+simple(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'),'',true,'coral'))}${paragraph(t('Sis intents al repte diari. A la història i als clàssics, tants com vulguis.','Seis intentos en el reto diario. En la historia y los clásicos, tantos como quieras.'))}`
  return navPage(t('Com s’hi juga?','¿Cómo se juega?'),body,big('back',t('Entesos','Entendido'),'',true),'','','howto')
 }
 function settings(){
- const items=group(simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),'',true,'ochre')+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('origin'),'MessageCircle',t('La idea del pare','La idea de papá'),'',true,'coral')+simple(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'),'',true,'green'))
+ const items=group(simple(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'),'',true,'ochre')+simple(go('help'),'CircleHelp',t('Com s’hi juga?','¿Cómo se juega?'),'',true,'sky')+simple(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'),'',true,'coral')+simple(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'),'',true,'green'))
  const classic=play?group(`<a href="./clasico/" class="line"><span class="glyph slate">${icon('BookOpen',18,2.1)}</span><span class="label">${t('Versió clàssica','Versión clásica')}</span>${icon('ArrowUpRight',16,2.4)}</a>`):''
  const langs=bar('lang',[['Català','ca'],['Castellano','es']],prefs.lang)
  const themes=bar('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'B',status:'correct'},{char:'L',status:'present'},{char:'A',status:'absent'},{char:'U',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
- return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte, la seva història i el seu teclat.','Cada idioma tiene su reto, su historia y su teclado.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${play?'':group(notificationOption())}${items}${classic}<div class="colophon">${face('pare','tiny')}<span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
+ return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte, la seva història i el seu teclat.','Cada idioma tiene su reto, su historia y su teclado.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${play?'':group(notificationOption())}${items}${classic}<div class="colophon">${face('daily','tiny')}<span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -775,16 +775,30 @@ function statistics(){
  const run=history?.streak??6
  const nums=[[total,t('Jugades','Jugadas')],[Math.round(wins*100/Math.max(1,total))+'%',t('Encerts','Aciertos')],[history?.best??12,t('Millor ratxa','Mejor racha')]]
  const week=history?.week??[['dj','jue',1],['dv','vie',1],['ds','sáb',1],['dg','dom',1],['dl','lun',1],['dt','mar',1],['dc','mié',2]]
- const streak=`<div class="streak"><div class="big"><b>${run}</b><span>${run===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')}<small>${t('amb el del pare','con el de papá')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'today':v===1?'on':''}"><i>${v===2?'8:34':v===1?icon('Check',12,3.2):'·'}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
+ const streak=`<div class="streak"><div class="big"><b>${run}</b><span>${run===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')}<small>${t('al repte diari','en el reto diario')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'today':v===1?'on':''}"><i>${v===2?'8:34':v===1?icon('Check',12,3.2):'·'}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
  const strip=`<div class="statsStrip">${nums.map(([n,w])=>`<span><b>${n}</b>${w}</span>`).join('')}</div>`
  const max=Math.max(1,...scores)
- const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta el repte del dia per començar una ratxa.','Acierta el reto del día para empezar una racha.')):t('Sis dies seguits! Ja em faràs suar per trobar-ne un de difícil.','¡Seis días seguidos! Me va a costar encontrar uno difícil.')
+ const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta el repte del dia per començar una ratxa.','Acierta el reto del día para empezar una racha.')):t('Sis dies seguits! Un altre encert i ja en tindràs set.','¡Seis días seguidos! Un acierto más y completas la semana.')
  const chart=scores.map((val,i)=>`<div class="bar${val===max?' best':''}"><span>${i+1}</span><div><i style="width:${Math.max(9,val/max*100)}%"><b>${val}</b></i></div></div>`).join('')
  return navPage(t('Estadístiques','Estadísticas'),`${streak}<div class="messages">${renderStatic([M('b',response)])}</div>${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}<div class="threads">${thread(go('story'),face('story'),t('L’edició perduda','La edición perdida'),journey().totalSolved+'/36',`${pips(6,journey().pagesFound,'pages')} ${journey().pagesFound} ${t('de 6 pàgines','de 6 páginas')}`)}</div>`,'','','','stats')
 }
-function origin(){
- const msgs=[M('s',stamp(t('16 de desembre de 2026','16 de diciembre de 2026'),'8:33')),M('b','an idea for you'),M('s',stamp('','8:34')),M('b','coneiexes el passatemps dels jeroglífics?'),M('b','fer una app que proposi jeroglífics amb els emoticonos del whatsapp, que hagis de desxifrar la paraula expressada amb els emojis')]
- return page(sender(name(0),'pare',backBtn(),go('info'),''),`<div class="originBadge">${icon('Pin',13,2.4)}${t('Missatges originals','Mensajes originales')}</div><div class="messages">${renderStatic(msgs)}</div><div class="originText"><small class="kicker">${t('Com va començar tot','Cómo empezó todo')}</small><h1>${t('La idea del pare','La idea de papá')}</h1><p>${t('Un matí, a les 8:34, en Paco va enviar aquests missatges al seu fill. D’aquí ve el joc, i l’hora.','Una mañana, a las 8:34, Paco envió estos mensajes a su hijo. De ahí sale el juego, y la hora.')}</p><small>${t('Aquests tres missatges són els originals, en català i tal com van arribar. Les altres converses del joc són inventades.','Estos tres mensajes son los originales, en catalán y tal como llegaron. Las demás conversaciones del juego son inventadas.')}</small></div>`,big(go('daily'),name(2),'MessageCircle',true),'chat done origin')
+function guide(){
+ const pieces={scene:{layout:'row',tokens:[
+   {content:t('🦆','🐈'),kind:'emoji'},{content:'−',kind:'operator'},
+   {content:t('EC','TO'),kind:'text'},{content:'+',kind:'operator'},
+   {content:t('🧊','🦁'),kind:'emoji'}
+ ]}}
+ const msgs=[
+   M('b',t('Qui té ales i una aurèola?','¿Qué barco transportaba tesoros por el Atlántico?')),
+   M('j',art(pieces,'jumbo small')),
+   M('b',t('Un ànec i un glaçó?','¿Un gato y un león?'),{mine:true}),
+   M('b',t('Llegeix el signe menys. Treu <b>EC</b> d’<b>ÀNEC</b>. Què queda?','Fíjate en el signo menos. Quita <b>TO</b> de <b>GATO</b>. ¿Qué queda?')),
+   M('b',t('ÀN','GA'),{mine:true}),
+   M('b',t('Ara afegeix-hi el que hi ha al glaçó, <b>GEL</b>.','Ahora añade <b>LEÓN</b>.')),
+   M('b',t('ÀN + GEL = ÀNGEL','GA + LEÓN = GALEÓN'),{mine:true}),
+   M('b',t('Exacte! 👏','¡Eso es! 👏'))
+ ]
+ return page(top(t('Un exemple resolt','Un ejemplo resuelto')),`<div class="messages">${renderStatic(msgs)}</div>`,big(go('daily'),t('Juga al d’avui','Jugar al de hoy'),'MessageCircle',true),'guide')
 }
 
 /* ---------- Sheets, menus and banners ---------- */
@@ -795,14 +809,14 @@ function overlays(id){
    kind='menu'
    const s=g.state,limit=Math.min(3,letters(g.p.answer).length)
    const opt=(code,av,text,muted,disabled)=>btn(code,`${av}<span><b>${text}</b><small>${muted}</small></span>`,'menuItem','',disabled?'disabled':'')
-   const hintItems=opt('hint:author',face('pare','mini'),g.mode==='daily'?t('Pregunta al pare','Pregúntale a papá'):t('Una pista de l’autor','Una pista del autor'),s.extraHintUsed?t('Ja te l’he donada','Ya te la he dado'):t('Una altra manera de mirar-ho','Otra manera de verlo'),s.extraHintUsed)+opt('hint:letter',face('Aa','mini'),t('Descobreix una lletra','Descubre una letra'),s.revealedIndices.length+' de '+limit+t(' utilitzades',' usadas'),s.revealedIndices.length>=limit)
+   const hintItems=opt('hint:author',face('daily','mini'),g.mode==='daily'?t('Una pista escrita','Una pista escrita'):t('Una pista del repte','Una pista del reto'),s.extraHintUsed?t('Ja és al xat','Ya está en el chat'):t('Una altra manera de mirar-ho','Otra manera de verlo'),s.extraHintUsed)+opt('hint:letter',face('Aa','mini'),t('Descobreix una lletra','Descubre una letra'),s.revealedIndices.length+' de '+limit+t(' utilitzades',' usadas'),s.revealedIndices.length>=limit)
    if(id==='hints'){title=t('Una pista?','¿Una pista?');content=hintItems}
    else{title=t('Al missatge','En el mensaje');content=hintItems+opt(go('help'),face('help','mini'),t('Com s’hi juga?','¿Cómo se juega?'),t('Les regles en un minut','Las reglas en un minuto'))+opt(go('create'),face('pen','mini'),t('Crea’n un','Crea uno'),t('Envia-li un repte','Envíale un reto'))}
    return `<div class="veil menuVeil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close"></button><section class="menu" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${title}</h2>${content}</section></div>`
  }
  if(id==='unlocked'){
    const j=journey(),l=j.levels[locked]
-   return `<div class="veil bannerVeil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close"></button><section class="banner" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><span class="appIcon">${signature}</span><b>${name(1)}</b><time>${t('ara','ahora')}</time></header><div class="bannerBody">${face(locked,'mini')}<span><b id="sheetTitle">${esc(l.title)}</b><p>${esc(l.intro)}</p></span></div>${photo(locked,'bannerPhoto',l.title)}<small>${t('Nova parada · ','Nueva parada · ')}${j.totalSolved} ${t('encerts en total','aciertos en total')}</small></section><div class="bannerActions">${btn('level:'+locked,icon('MessageCircle',18,2.1)+t('Obre el missatge','Abrir el mensaje'),'big solid')}${btn('close',t('Més tard','Más tarde'),'big glassy')}</div></div>`
+   return `<div class="veil bannerVeil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close"></button><section class="banner" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><span class="appIcon">${dayMark}</span><b>${name(1)}</b><time>${t('ara','ahora')}</time></header><div class="bannerBody">${face(locked,'mini')}<span><b id="sheetTitle">${esc(l.title)}</b><p>${esc(l.intro)}</p></span></div>${photo(locked,'bannerPhoto',l.title)}<small>${t('Nova parada · ','Nueva parada · ')}${j.totalSolved} ${t('encerts en total','aciertos en total')}</small></section><div class="bannerActions">${btn('level:'+locked,icon('MessageCircle',18,2.1)+t('Obre el missatge','Abrir el mensaje'),'big solid')}${btn('close',t('Més tard','Más tarde'),'big glassy')}</div></div>`
  }
  if(id==='filters'){
    title=t('Filtres','Filtros');content=filters();action=btn('reset',t('Neteja','Limpiar'),'navLink')
@@ -819,7 +833,7 @@ function overlays(id){
  }else if(id==='install'){
    title=t('A la pantalla d’inici','En la pantalla de inicio')
    const apps=Array.from({length:7},(_,i)=>`<span class="ghost g${i}"></span>`)
-   apps.splice(5,0,`<span class="mine"><span class="appIcon">${signature}<i>8:34</i></span><small>${name(1)}</small></span>`)
+   apps.splice(5,0,`<span class="mine"><span class="appIcon">${dayMark}</span><small>${name(1)}</small></span>`)
    content=`<div class="homeScreen">${apps.join('')}</div>${paragraph(t('Obre el joc des de la seva icona i jugaràs a pantalla completa, sense barres del navegador.','Abre el juego desde su icono y jugarás a pantalla completa, sin barras del navegador.'),'center')}<ol class="steps"><li>${btn('installHelp',`<span class="glyph sky">${icon('Share',17,2.1)}</span><span>${t('Toca <b>Comparteix</b> al navegador','Toca <b>Compartir</b> en el navegador')}</span>`)}</li><li>${btn('installHelp',`<span class="glyph green">${icon('SquarePlus',17,2.1)}</span><span>${t('Tria <b>Afegeix a la pantalla d’inici</b>','Elige <b>Añadir a pantalla de inicio</b>')}</span>`)}</li></ol>${big('close',t('Entesos','Entendido'),'',true)}`
  }else if(id==='photo'){
    title=chapter().title;content=photo(level,'wide',title)+paragraph(chapter().intro)
@@ -840,7 +854,7 @@ function overlays(id){
  return `<div class="veil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close"></button><section class="sheet ${id}" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="handle"></div><header><h2 id="sheetTitle">${title}</h2>${action}</header>${content}</section></div>`
 }
 
-const views={inbox,info,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,archive,source,classics,volume:volumePage,booklet,create:creator,details,preview,stats:statistics,settings,help,origin}
+const views={inbox,info,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,archive,source,classics,volume:volumePage,booklet,create:creator,details,preview,stats:statistics,settings,help,guide}
 let lastStudio=''
 function paintStudio(){
  if(flat)return
@@ -849,7 +863,7 @@ function paintStudio(){
  lastStudio=active.id+prefs.lang
  const chapterNo=Math.ceil(active.n/3)
  studio.innerHTML=`<div class="studioMain">
-  ${btn('sample:inbox',`<span class="appIcon">${signature}</span><span><b>Jeroglífics</b><small>8:34 · propuesta SMS</small></span>`,'studioBrand')}
+  ${btn('sample:inbox',`<span class="appIcon">${dayMark}</span><span><b>Jeroglífics</b><small>8:34 · propuesta SMS</small></span>`,'studioBrand')}
   <div class="chapterName"><span>${pad(chapterNo)}</span>${active.group}</div><h1>${active.title}</h1>
   <p>${active.copy}</p>
   <div class="move">${ib('prevSample','ArrowLeft','Vista anterior',20)}<span><b>${pad(active.n)}</b> / ${list.length}</span>${ib('nextSample','ArrowRight','Vista siguiente',20)}</div>
@@ -917,7 +931,7 @@ function render(chosen='',returnTo){
  }
  party=false
  if(returnTo!=null)scroll.scrollTop=returnTo
- else if(games.includes(view)||view==='page'||view==='origin')scroll.scrollTop=scroll.scrollHeight
+ else if(games.includes(view)||view==='page')scroll.scrollTop=scroll.scrollHeight
  else if(sheet)scroll.scrollTop=savedScroll
  if(indexOpen)phone.querySelector('.pickerIndex .active')?.scrollIntoView({block:'center'})
  edge(scroll)
@@ -1119,7 +1133,7 @@ window.visualViewport?.addEventListener('resize',resize)
 useDark.addEventListener('change',()=>{if(prefs.theme==='system')render()})
 // Only real game routes can be opened in the published PWA. A link such as
 // #win or #solved must never create a win or unlock a neighbourhood.
-const publicScreens=['inbox','daily','archive','story','classics','stats','settings','origin','help','album','create']
+const publicScreens=['inbox','daily','archive','story','classics','stats','settings','guide','help','album','create']
 function updateLocation(){
  const url=new URL(location.href)
  url.search=''

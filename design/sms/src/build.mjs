@@ -57,7 +57,7 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Jeroglífics">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Un jeroglífico de emojis al día, seis barrios de Barcelona y un chat con papá. Juega en castellano o en català.">
+<meta name="description" content="Abre el mensaje de Hoy y resuelve un jeroglífico de emojis en seis intentos. Juega en castellano o en català.">
 <meta name="referrer" content="no-referrer">
 <title>Jeroglífics · 8:34</title>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>

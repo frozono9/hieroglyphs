@@ -5,11 +5,11 @@
       [
         "inbox",
         "La bandeja",
-        "La firma de Paco aparece junto al reto de las 8:34. Debajo tienes las conversaciones de Historia, Archivo y Clásicos."
+        "El amanecer identifica el mensaje de Hoy. Debajo están las conversaciones de Historia, Archivo y Clásicos."
       ],
       [
         "daily",
-        "El del padre",
+        "El mensaje de Hoy",
         "La pregunta y los emojis llegan en dos mensajes. El campo indica cuántas letras tiene la respuesta."
       ],
       [
@@ -30,7 +30,7 @@
       [
         "hints",
         "Pedir una pista",
-        "Puedes pedirle otra pista a tu padre o descubrir una letra. Cada reto permite destapar hasta tres."
+        "Puedes pedir una pista escrita o descubrir una letra. Cada reto permite destapar hasta tres."
       ],
       [
         "clue",
@@ -50,7 +50,7 @@
       [
         "win",
         "¡Eso es!",
-        "Tu padre reacciona al acierto con un corazón y te explica el juego de palabras. El teclado se retira para dejarle sitio."
+        "Tu respuesta se vuelve verde. Al retirarse el teclado aparece la explicación y puedes compartir el resultado."
       ],
       [
         "share",
@@ -69,8 +69,8 @@
       ],
       [
         "info",
-        "La ficha de Pare",
-        "Al tocar la P de Pare aparecen las reglas, tu racha diaria, el archivo y los mensajes originales de Paco."
+        "El reto diario",
+        "Toca el amanecer para consultar la hora del siguiente reto, tu racha, las reglas y un ejemplo resuelto."
       ],
       [
         "help",
@@ -269,8 +269,8 @@
       ],
       [
         "received",
-        "Un reto de casa",
-        "La firma sustituye a la P del padre para distinguir un reto recibido de un amigo. No hace falta importar contactos."
+        "Un reto de un amigo",
+        "La inicial del autor identifica los retos recibidos por enlace. No hace falta importar contactos."
       ],
       [
         "stats",
@@ -305,17 +305,17 @@
       [
         "castellano",
         "En castellano",
-        "Cambian la pregunta, el trato con papá y el teclado. Cada idioma tiene su propio catálogo."
+        "El chat se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su propio catálogo y su teclado."
       ],
       [
-        "origin",
-        "Cómo empezó",
-        "Aquí están los tres mensajes que Paco mandó a su hijo el 16 de diciembre. Las demás conversaciones son recreaciones."
+        "guide",
+        "Un ejemplo resuelto",
+        "La conversación enseña a quitar dos letras del primer dibujo y sumar el segundo para formar la respuesta."
       ],
       [
         "install",
         "En la pantalla de inicio",
-        "La P de Pare se convierte en el icono de la pantalla de inicio. Al abrir la PWA, el chat ocupa toda la pantalla."
+        "El amanecer del reto de hoy es también el icono de la aplicación. La PWA se abre a pantalla completa."
       ]
     ]
   ]

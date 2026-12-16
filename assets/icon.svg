@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#9333ea"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">H</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" color="#fff">
+  <defs><linearGradient id="day" x1="30%" y1="0%" x2="65%" y2="100%"><stop stop-color="#ffa72f"/><stop offset="53%" stop-color="#ff732c"/><stop offset="1" stop-color="#ef492e"/></linearGradient></defs>
+  <rect width="100" height="100" rx="23" fill="url(#day)"/>
+  <svg x="11" y="11" width="78" height="78" viewBox="0 0 80 80">
+  <g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round">
+    <path d="M40 11v7M16.5 20.5l5 5M63.5 20.5l-5 5M8 42h6.8M65.2 42H72"/>
+    <path d="M13 54h54M26 64h28"/>
+  </g>
+  <path fill="currentColor" d="M20 43a20 20 0 0 1 40 0v.8a1.8 1.8 0 0 1-1.8 1.8H21.8a1.8 1.8 0 0 1-1.8-1.8Z"/>
+</svg>
 </svg>

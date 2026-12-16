@@ -5,11 +5,14 @@ export function icon(name, size = 22, weight = 1.9) {
   return `<svg class="icon" width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`
 }
 
-// Pare's P. One pen stroke for the stem, one loop for the bowl and a nib flick.
-export const signature = `<svg viewBox="0 0 76 76" class="signature" aria-hidden="true">
-  <path d="M20.6 28.3c5.2-8.4 17.8-13.6 27.1-11.9 8.1 1.5 9.6 8.6 4.4 15-4.6 5.7-13.6 9.4-22.9 9.9" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
-  <path d="M39.4 20.9c-4.4 11.5-9.6 28.8-12.6 39.6-.5 1.8-1.9 2.6-3.4 1.9" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>
-  <path d="M28.6 41.3q4.2 1.7 9.2-.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
+// A sunrise at 08:34, shared by the chat avatar and the installed app.
+export const dayMark = `<svg viewBox="0 0 80 80" class="dayMark" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round">
+    <path d="M40 11v7M16.5 20.5l5 5M63.5 20.5l-5 5M8 42h6.8M65.2 42H72"/>
+    <path d="M13 54h54M26 64h28"/>
+  </g>
+  <path fill="currentColor" d="M20 43a20 20 0 0 1 40 0v.8a1.8 1.8 0 0 1-1.8 1.8H21.8a1.8 1.8 0 0 1-1.8-1.8Z"/>
+</svg>`
 
 export const esc = (v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 export const btn = (action,html,cls='',label='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(action)}"${label?' aria-label="'+esc(label)+'"':''} ${extra}>${html}</button>`
@@ -32,15 +35,15 @@ let calendar
 export function setCalendarDate(date,lang){
  calendar={day:date.getDate(),month:new Intl.DateTimeFormat(lang==='ca'?'ca-ES':'es-ES',{month:'short'}).format(date).replace('.','').slice(0,3).toUpperCase()}
 }
-export function face(what='pare', cls='', dot=false, tone='') {
-  let inside = signature, more = ' pare'
+export function face(what='daily', cls='', dot=false, tone='') {
+  let inside = dayMark, more = ' sunrise'
   if (Number.isInteger(what)) { inside=''; more=' photo p'+what }
   else if (what==='story') { inside=[0,1,2].map(n=>`<span class="photo p${n}"></span>`).join(''); more=' cluster' }
   else if (what==='classics') { inside=[['AM','sage'],['PO','sky'],['JE','coral']].map(([n,c])=>`<span class="mono ${c}">${n}</span>`).join(''); more=' cluster' }
   else if (what==='cal') { inside=`<small>${tone||calendar?.month||'DES'}</small><b>${calendar?.day||16}</b>`; more=' cal'; tone='' }
   else if (what==='Aa') { inside='<b>A</b>'; more=' letterAv' }
   else if (icons[what]) { inside=icon(icons[what],'52%',1.8); more=' sym '+what }
-  else if (what!=='pare') { inside=esc(what); more=' mono '+(tone||hue(what)) }
+  else if (what!=='daily') { inside=esc(what); more=' mono '+(tone||hue(what)) }
   return `<span class="avatar ${cls}${more}${dot?' dot':''}" aria-hidden="true">${inside}</span>`
 }
 
