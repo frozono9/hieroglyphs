@@ -5,7 +5,7 @@
       [
         "inbox",
         "La bandeja",
-        "El amanecer identifica el mensaje de Hoy. Debajo están las conversaciones de Historia, Archivo y Clásicos."
+        "Abre el mensaje de Hoy o busca una pregunta o un número en el archivo. El lápiz abre un mensaje nuevo."
       ],
       [
         "daily",
@@ -25,7 +25,7 @@
       [
         "wrong",
         "Casi",
-        "Al enviar tu respuesta, las letras se giran y cambian de color. El teclado recuerda qué has probado."
+        "Tu respuesta sale en verde. Debajo llega la corrección, letra a letra. El teclado recuerda qué has probado."
       ],
       [
         "hints",
@@ -50,7 +50,7 @@
       [
         "win",
         "¡Eso es!",
-        "Tu respuesta se vuelve verde. Al retirarse el teclado aparece la explicación y puedes compartir el resultado."
+        "Al acertar se retira el teclado y llega la explicación. Puedes compartir el resultado o seguir con la historia."
       ],
       [
         "share",

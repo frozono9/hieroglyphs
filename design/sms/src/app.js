@@ -46,7 +46,6 @@ const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
 const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
 const nextMessage=()=>play&&getLocalDateKey(edition)!==getLocalDateKey()?t('avui','hoy'):t('demà','mañana')
-const notice=()=>t('Un jeroglífic nou cada dia a les 8:34.','Un jeroglífico nuevo cada día a las 8:34.')
 const books=Object.entries(library)
 const roster=[['AM','Ángel Montesdeoca','sage'],['PO','Pedro Ocón de Oro','sky'],['JE','Jordi Esteban','coral'],['XC','Xerrem · CAL','lilac'],['LV','La Vanguardia','slate'],['LV','La Vanguardia','slate'],['BC','Municipis','ochre'],['RM','Cine','rose'],['TB','Tocat del Bolet','teal']]
 const stats=[3,8,7,5,2,1]
@@ -116,7 +115,7 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   const store=mode==='practice'||mode==='crop'?(practiceMap[volume]??={}):progress
   const playing=store[p.id]||empty(p)
   if(play)playing.playedOn=getLocalDateKey(edition)
-  g={mode,p,state:playing,store,keyMode:'letters',caps:true,info:false,shown:0,hold:false}
+  g={mode,p,state:playing,store,keyMode:'letters',caps:!playing.draft,info:false,shown:0,hold:false}
   store[p.id]=playing;priorAward=playing.award||null;view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push'){
@@ -225,7 +224,7 @@ function sample(id){
 }
 
 /* ---------- Shared pieces ---------- */
-const backBtn=(count='')=>btn('back',icon('ChevronLeft',22,2.4)+(count?`<span class="count">${count}</span>`:''),'glassBtn back'+(count?' withCount':''),t('Enrere','Volver')+(count?' · '+count:''))
+const backBtn=()=>glass('back','ChevronLeft',t('Enrere','Volver'),28,'back')
 const top=(title='',right='',left=backBtn(),cls='')=>`<header class="nav ${cls}"><div class="side">${left}</div><b class="navTitle">${title}</b><div class="side end">${right}</div></header>`
 const head=(title,desc='',kicker='',cls='')=>`<div class="bigTitle ${cls}">${kicker?`<small class="kicker">${kicker}</small>`:''}<h1>${title}</h1>${desc?`<p>${desc}</p>`:''}</div>`
 const page=(nav,content,foot='',cls='')=>`<section class="page ${cls}">${nav}<div class="scroll" tabindex="0">${content}</div>${foot?`<div class="foot">${foot}</div>`:''}</section>`
@@ -238,23 +237,36 @@ const group=(html,cls='')=>`<div class="group ${cls}">${html}</div>`
 const thread=(action,avatar,title,time,preview,cls='',meta='')=>btn(action,`${avatar}<span class="tm"><span class="tl"><b>${title}</b>${time?`<time>${time}</time>`:''}${icon('ChevronRight',15,2.6)}</span>${preview?`<span class="pv">${preview}</span>`:''}${meta?`<span class="meta">${meta}</span>`:''}</span>`,'thread '+cls)
 const breaksOf=p=>{const w=p.answer.trim().split(/\s+/).map(letters).filter(Boolean);let s=0;return w.slice(0,-1).map(x=>s+=x.length)}
 const pips=(n,on,cls='')=>`<span class="pips ${cls}">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
-const dateLine=()=>dailyDate()
 
 /* ---------- Inbox ---------- */
 function inbox(){
  const p=today(),day=progress[p.id],won=day?.status==='won',lost=day?.status==='lost',done=won||lost
- const line=won?t('L’has encertat · ','Acertado · ')+day.guesses.length+'/6':lost?t('Era ','Era ')+esc(p.answer)+t('. Demà més.','. Mañana más.'):day?.guesses.length?t('Intent ','Intento ')+(day.guesses.length+1)+' de 6':t('Sense resoldre · ','Sin resolver · ')+words(p)
- const peek=done?tiles(day.guesses.at(-1),{share:true,cls:'peekTiles',breaks:breaksOf(p)}):art(p,'peek')
- const dailyThread=btn(go('daily'),`${face('daily','hero',!done)}<span class="tm"><span class="tl"><b>${name(2)}</b><time>8:34</time>${icon('ChevronRight',15,2.6)}</span>${peek}<span class="pv">${line}</span></span>`,'thread today'+(done?'':' unread'))
+ const line=won?t('L’has encertat · ','Acertado · ')+day.guesses.length+'/6':lost?t('Era ','Era ')+esc(p.answer)+'.':day?.draft?`<span class="draftLabel">${t('Esborrany','Borrador')}</span> ${esc(day.draft)}`:esc(p.clue)
+ const peek=done?'':art(p,'peek')
+ const dailyThread=btn(go('daily'),`${face('daily')}<span class="tm"><span class="tl"><b>${name(2)}</b><time>8:34</time>${icon('ChevronRight',13,3)}</span><span class="pv">${line}</span>${peek}</span>`,'thread today'+(!day?' unread':''))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
- const storyLine=cur&&cur.solved===0&&cur.available?`<span class="who">${esc(cur.title)}:</span> ${t('Tinc una pregunta per a tu.','Tengo una pregunta para ti.')}`:`${t('L’edició perduda','La edición perdida')} · ${j.totalSolved} de 36`
- const entries=thread(go('story'),face('story','',cur&&cur.solved===0),name(3),play?'':'10:12',storyLine,cur&&cur.solved===0?'unread':'',`${pips(6,j.pagesFound,'pages')}${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')} · ${j.totalSolved} de 36`)+
-   thread(go('archive'),face('cal'),name(4),play?'':t('Ahir','Ayer'),t('366 reptes per jugar quan vulguis, en l’ordre que vulguis.','366 retos para jugar cuando quieras, en el orden que quieras.'))+
-   thread(go('classics'),face('classics'),name(5),play?'':t('dl.','lun.'),t('Ángel Montesdeoca, Pedro Ocón de Oro i 7 més','Ángel Montesdeoca, Pedro Ocón de Oro y 7 más'),'',t('9 col·leccions · pràctica lliure','9 colecciones · práctica libre'))
+ const entries=thread(go('story'),face('map'),name(3),'',`${esc(cur.title)} · ${j.totalSolved} de 36`)+
+   thread(go('archive'),face('calendar'),name(4),'',t('366 reptes','366 retos'))+
+   thread(go('classics'),face('book'),name(5),'',t('9 col·leccions','9 colecciones'))
  const language=play?btn('switchLang',prefs.lang.toUpperCase(),'langBtn',t('Canvia al castellà','Cambiar a catalán')):''
- const nav=top('',glass(go('create'),'SquarePen',t('Crea un jeroglífic','Crear un jeroglífico'),19),glass(go('settings'),'Ellipsis',name(7),20)+language)
- const motto=`<p class="motto">${notice()}</p>`
- return page(nav,head(name(1),'',dateLine(),'brand')+`<div class="threads pinned">${dailyThread}</div>`+sub(t('Col·leccions','Colecciones'))+`<div class="threads">${entries}</div>`+motto,big(go('create'),t('Crea’n un','Crea uno'),'Pencil',false,'glassy'),'inbox titled')
+ const nav=top(name(1),language+glass(go('create'),'SquarePen',t('Crea un jeroglífic','Crear un jeroglífico'),23),btn(go('settings'),name(7),'navLink'))
+ const search=t('Cerca','Buscar')
+ const bar=`<form class="inboxSearch" role="search"><label>${icon('Search',18,2.3)}<input type="search" placeholder="${search}" aria-label="${t('Cerca missatges','Buscar mensajes')}" enterkeyhint="search" autocomplete="off"></label>${btn('cancelSearch',t('Cancel·la','Cancelar'),'cancelSearch')}</form>`
+ const threads=`<div class="mailList"><div class="threads">${dailyThread}</div>${sub(t('Col·leccions','Colecciones'))}<div class="threads">${entries}</div></div><div class="mailMatches" hidden></div>`
+ return page(nav,head(name(1),'','','brand')+bar+threads,'','inbox titled')
+}
+// Search previews only. Never match against an unpublished answer.
+function searchInbox(value){
+ const terms=fold(value),list=$('.mailList'),results=$('.mailMatches')
+ list.hidden=!!terms
+ results.hidden=!terms
+ if(!terms){results.innerHTML='';return}
+ const chats=Array.from(list.querySelectorAll('.thread')).filter(el=>fold(el.textContent).includes(terms))
+ const dailyId=chats.some(el=>el.matches('.today'))?today().id:null
+ const issues=getPuzzlesByLang(prefs.lang).filter(p=>p.id!==dailyId&&(/^\d+$/.test(terms)?p.number===Number(terms):terms.split(' ').every(term=>fold(p.clue).includes(term))))
+ const options=issues.slice(0,8).map(p=>thread('openIssue:'+p.number,face('calendar'),name(4)+' · '+p.number,'',esc(p.clue))).join('')
+ results.innerHTML=chats.map(el=>el.outerHTML).join('')+(options?sub(name(4))+options:'')+(issues.length>8?btn('moreResults',t('Veure tots els resultats','Ver todos los resultados')+' ('+issues.length+')','navLink'):'')||paragraph(t('Cap resultat','Sin resultados'),'center')
+ fit()
 }
 function words(p){
  const arr=p.answer.trim().split(/\s+/).map(letters).filter(Boolean)
@@ -282,6 +294,14 @@ function remark(record){
  if(g.mode==='daily')return t('No, però vas bé.','No, pero vas bien.')
  return t('Calent, calent.','Caliente, caliente.')
 }
+function attemptMessages(record,label,p){
+ const message=M('b',esc(label),{mine:true,tap:reaction(record)})
+ if(record.isWin)return [message]
+ // Keep the player's words intact. The coloured letters belong to the reply.
+ const feedback=tiles(record,{breaks:breaksOf(p),symbols:prefs.contrast,wrap:true})
+ const description=record.evaluation.map(e=>e.char+' · '+meaning(e.status)).join(', ')
+ return [message,M('t',feedback,{label:description})]
+}
 function history(){
  const {state:s,p}=g
  const out=[]
@@ -290,7 +310,7 @@ function history(){
    if(e.kind==='attempt'){
       const {record}=e
       i++
-      out.push(M('t',tiles(record,{breaks:breaksOf(p),symbols:prefs.contrast}),{mine:true,tap:reaction(record),label:e.label,n:i}))
+      out.push(...attemptMessages(record,e.label,p))
       if(!record.isWin&&i===1)out.push(M('b',remark(record)))
    }else if(e.kind==='hint'){
       out.push(M('b',t('Una pista?','¿Una pista?'),{mine:true}),M('b',esc(e.text)))
@@ -302,7 +322,7 @@ function firstMessages(){
  const {p,mode}=g
  const daily=mode==='daily',story=mode==='mission',reader=mode==='practice'||mode==='crop'
  const out=[]
- if(daily)out.push(M('s',stamp(deliveryDay(),'8:34')),M('b',play&&p.difficulty>1?t('A veure si el treus!','¡A ver si lo sacas!'):t('Un de fàcil, va.','Uno fácil, va.')))
+ if(daily)out.push(M('s',`<div class="smsType">${t('Missatge de text','Mensaje de texto')} · SMS</div>`+stamp(deliveryDay(),'8:34')))
  else if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))),M('p',btn('photo',photo(level,'attached',chapter().title),'attachment',chapter().title)))
  else if(reader)out.push(M('s',stamp(`N.º ${issue}`,p.lang==='ca'?'· Català':'· Castellano')))
  else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),msgTime('18:07'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
@@ -325,7 +345,6 @@ function result(){
  if(!won)out.push(M('b',(reveal?'':t('S’han acabat els intents. ','Se acabaron los intentos. '))+t('Era ','Era ')+'<strong>'+esc(p.answer)+'</strong>.'))
  else if(mode==='daily'){
    out.push(M('b',state.guesses.length===1?t('A la primera! 👏','¡A la primera! 👏'):t('Ara sí! 👏','¡Ahora sí! 👏')))
-   out.push(M('c',t('Enviat amb confeti','Enviado con confeti')))
  }else out.push(M('b',(t('Sí! ','¡Sí! '))+'<strong>'+esc(p.answer)+'</strong>.'))
  out.push(M('b',explanation(p)))
  if(p.source)out.push(M('l',btn(go('source'),`<span class="lk">${icon('Newspaper',18,1.9)}</span><span><b>${esc(p.source.publication||p.source.title)}</b><small>${t('La lectura i la font','La lectura y la fuente')}</small></span>${icon('ChevronRight',15,2.6)}`,'linkCard')))
@@ -357,13 +376,13 @@ function renderMsgs(all){
  return msgs.map((m,i)=>{
    const prev=msgs[i-1],next=msgs[i+1]
    const first=side(prev)!==side(m)
-   const tail=m.k==='b'&&!(next&&next.k==='b'&&side(next)===side(m))
+   const tail=['b','t'].includes(m.k)&&!(next&&['b','t'].includes(next.k)&&side(next)===side(m))
    const fresh=i>=start&&!calm.matches
-   if(fresh)delay+=m.mine?40:i===start?80:300
+   if(fresh&&m.k!=='s')delay+=m.mine?0:i===start||prev?.k==='s'?35:180
    const cls=['msg','k'+m.k,side(m),first?'first':'',tail?'tail':'',fresh?'enter':''].join(' ')
    const style=fresh?` style="--d:${delay}ms"`:''
-   if(m.k==='b')return `<div class="${cls} bubble"${style}>${m.html}</div>`
-   if(m.k==='t')return `<div class="${cls}"${style} aria-label="${esc(m.label)}">${m.tap?`<span class="tap" aria-hidden="true">${m.tap}</span>`:''}${m.html}</div>`
+   if(m.k==='b')return `<div class="${cls} bubble"${style}>${m.tap&&(!g.hold||i<msgs.length-2)?`<span class="tap" aria-hidden="true">${m.tap}</span>`:''}${m.html}</div>`
+   if(m.k==='t')return `<div class="${cls} bubble"${style} role="img" aria-label="${esc(m.label)}">${m.html}</div>`
    if(m.k==='y')return `<div class="${cls} bubble typing" aria-label="${t('Està escrivint','Está escribiendo')}">${m.html}</div>`
    return `<div class="${cls}"${style}>${m.html}</div>`
  }).join('')
@@ -374,12 +393,12 @@ function messageHeader(){
  if(mode==='backissue')return sender(name(4)+' · '+p.number,'cal',backBtn(),go('archive'),glass(go('info'),'Info',t('Informació','Información'),20))
  if(mode==='received')return sender(esc(p.author)||t('Un amic','Un amigo'),esc([...p.author||'J'][0].toUpperCase()),backBtn(),go('info'))
  if(mode==='practice'||mode==='crop')return sender(esc(roster[volume][1]),roster[volume][0],backBtn(),go('volume'),glass(go('volume'),'BookOpen',name(5),19))
- return sender(name(0),'daily',backBtn(g.state.status==='playing'?'1':''))
+ return sender(name(0))
 }
 function gamePage(){
  const done=g.state.status!=='playing'||g.info
  const msgs=[...firstMessages(),...history(),...(done?result():[])]
- return page(messageHeader(),`<div class="messages">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat '+(done?'done ':'')+(g.mode==='mission'?'quest ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
+ return page(messageHeader(),`<div class="messages" role="log" aria-label="${t('Missatges','Mensajes')}">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat '+(done?'done ':'')+(g.mode==='mission'?'quest ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
 }
 function resultNav(){
  const {mode}=g
@@ -437,7 +456,7 @@ function reply(win=false){
    if(g!==mine||view!==mine.mode||sheet||indexOpen)return
    render(menuActive())
    if(win)confetti()
- },950)
+ },520)
 }
 let party=false
 const colors=['#1f9d55','#f2b632','#e8572a','#2f7de1','#ec4f8a','#7fd1a8']
@@ -499,7 +518,7 @@ function keypad(){
   return `<div class="keyRow k${i+1}">${sequence}</div>`
  }).join('')
  const send=key('send',ready?t('envia','enviar'):ca?'retorn':'intro','fn return'+(ready?' ready':''))
- return `<div class="keyboard">${keys}<div class="keyRow k4">${key('toggle',alpha?'123':'ABC','fn')+key('space',ca?'espai':'espacio','space')+send}</div><div class="kbExtras">${btn('key:language',icon('Globe',23,1.6),'kx',t('Canvia el teclat','Cambiar teclado'))}<span class="kx">${icon('Mic',23,1.6)}</span></div></div>`
+ return `<div class="keyboard">${keys}<div class="keyRow k4">${key('toggle',alpha?'123':'ABC','fn')+key('space',ca?'espai':'espacio','space')+send}</div><div class="kbExtras">${btn('key:language',icon('Globe',24,1.65),'kx',t('Canvia el teclat','Cambiar teclado'))}${btn('foldKeyboard',icon('KeyboardOff',23,1.65),'kx',t('Amaga el teclat','Ocultar teclado'))}</div></div>`
 }
 function composerText(){
  const {p,state:s}=g
@@ -517,10 +536,12 @@ function composer(){
  const {p,mode,state}=g
  const used=state.revealedIndices.length+letters(state.draft).length, len=letters(p.answer).length
  const isFree=free()
- const hintLink=isFree?btn('hint:author',icon('Lightbulb',16,2.1)+t('Una pista','Una pista'),'chip'):btn(go('hints'),icon('Lightbulb',16,2.1)+t('Demana una pista','Pide una pista'),'chip')
- const left=mode==='mission'?btn(go('skip'),icon('Forward',16,2.1)+t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',icon('Eye',16,2.1)+t('Solució','Solución'),'chip quiet'):`<span class="attempts">${pips(6,state.guesses.length)}<span>${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span></span>`
+ const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),t('Demana una pista','Pide una pista'),'chip')
+ const left=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',t('Solució','Solución'),'chip quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span>`
  const lower=`<div class="shortcuts">${left}${hintLink}</div>`
- const field=`<div class="composer">${btn('extras',icon('Plus',20,2.2),'plus',t('Més opcions','Más opciones'))}<div class="field">${btn('focus',composerText(),'draft',t('Resposta','Respuesta')+' · '+(state.draft||words(p)))}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:''}</span>${btn('key:send',icon('ArrowUp',17,3),'send'+(used===len?' ready':''),t('Envia','Enviar'))}</div></div>`
+ const label=t('Resposta','Respuesta')+' · '+words(p)
+ const input=`<label class="draft" data-do="focus"><span class="draftPreview" aria-hidden="true">${composerText()}</span><input class="smsInput" type="text" aria-label="${label}" placeholder="${words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences" enterkeyhint="send"></label>`
+ const field=`<form class="composer">${btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:''}</span>${btn('key:send',icon('ArrowUp',19,3.2),'send'+(used===len?' ready':''),t('Envia','Enviar'))}</div></form>`
  return lower+field+keypad()
 }
 function typeKey(c){
@@ -533,19 +554,51 @@ function typeKey(c){
  else if(c==='toggle')g.keyMode=g.keyMode==='letters'?'numbers':'letters'
  else if(c==='language'){g.keyboardLang=(g.keyboardLang||p.lang)==='ca'?'es':'ca';g.keyMode='letters'}
  else if((letters(c)||/[-'.]/.test(c))&&letters(s.draft).length<cap&&s.draft.length<cap*3){
-  s.draft+=g.caps||s.draft.endsWith(' ')?c.toUpperCase():c.toLowerCase()
+  s.draft+=g.caps?c.toUpperCase():c.toLowerCase()
   g.caps=false
  }
- if(!s.draft)g.caps=true
- const d=$('.draft')
- d.innerHTML=composerText();d.scrollLeft=d.scrollWidth
- d.setAttribute('aria-label',t('Resposta','Respuesta')+' · '+d.textContent)
+ if(!s.draft&&c!=='shift')g.caps=true
+ updateDraft()
+}
+function updateDraft(){
+ const s=g.state, input=$('.smsInput'),d=$('.draftPreview')
+ if(input.value!==s.draft)input.value=s.draft
+ d.innerHTML=composerText();followCaret(d)
  const count=s.revealedIndices.length+letters(s.draft).length,len=letters(g.p.answer).length
  const counter=$('#counter');counter.textContent=count?count+'/'+len:'';counter.classList.toggle('full',count===len)
  $('.composer .send').classList.toggle('ready',count===len)
  $('.keyboard').outerHTML=keypad()
  persist(true)
  paintStudio()
+}
+function followCaret(preview){
+ const current=preview.querySelector('.here')
+ preview.scrollLeft=current?Math.max(0,current.offsetLeft-preview.clientWidth*.68):preview.scrollWidth
+}
+// A tap in the message field invokes the phone's own keyboard. Keep the
+// coloured one available when the browser has no on-screen keyboard.
+let inputHeight=0
+function editMessage(input){
+ const {p,state:s}=g
+ const cap=letters(p.answer).length-s.revealedIndices.length
+ const text=input.value.normalize('NFC').slice(0,cap*3)
+ if(letters(text).length>cap){
+   input.value=s.draft
+   return
+ }
+ s.draft=text
+ g.caps=!s.draft
+ updateDraft()
+}
+function sizeKeyboard(){
+ const chat=$('.chat:not(.done)')
+ if(!chat)return
+ const h=window.visualViewport?.height||window.innerHeight
+ const native=!!$('.smsInput:focus')&&h<inputHeight-90
+ if(chat.classList.toggle('nativeKeys',native)){
+   const scroll=chat.querySelector('.scroll')
+   scroll.scrollTop=scroll.scrollHeight
+ }
 }
 function shareText(invite=false){
  const p=invite?getDraft():g.p
@@ -754,9 +807,10 @@ function info(){
 }
 function help(){
  const eg=example()
- const rec=buildGuessRecord(t('More','Caminaré'),{...eg,id:'x'})
+ const guess=t('More','Caminaré')
+ const rec=buildGuessRecord(guess,{...eg,id:'x'})
  const legend=['correct','present','absent'].map((s,i)=>`<div class="legend"><span class="tiles mini"><span class="t ${s}">${['M','O','R'][i]}${prefs.contrast?`<em>${['✓','↔','·'][i]}</em>`:''}</span></span><span><b>${meaning(s)}</b><small>${[t('La lletra ja és on toca.','La letra ya está en su sitio.'),t('Hi és, però en una altra casella.','Está, pero en otra casilla.'),t('No surt a la resposta.','No sale en la respuesta.')][i]}</small></span></div>`).join('')
- const msgs=[M('b',t('Llegeix les peces d’esquerra a dreta. Mira aquest exemple.','Lee las piezas de izquierda a derecha. Mira este ejemplo.')),M('j',art(eg,'jumbo small')),M('t',tiles(rec),{mine:true,label:'More'}),M('b',t('Cada resposta torna pintada. Ara tu: mel i una O.','Cada respuesta vuelve pintada. Ahora tú: cama y león.'))]
+ const msgs=[M('b',t('Llegeix les peces d’esquerra a dreta. Mira aquest exemple.','Lee las piezas de izquierda a derecha. Mira este ejemplo.')),M('j',art(eg,'jumbo small')),...attemptMessages(rec,guess,eg),M('b',t('El color de cada lletra et dona una pista. Prova amb mel i una O.','El color de cada letra te da una pista. Prueba con cama y león.'))]
  const body=`<div class="messages">${renderStatic(msgs)}</div>${sub(t('Després de cada intent','Después de cada intento'))}<div class="legends">${legend}</div>${group(simple('signs','ArrowLeftRight',t('Girs, ratlles i signes','Giros, tachados y signos'),'',true,'lilac')+simple(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'),'',true,'coral'))}${paragraph(t('Sis intents al repte diari. A la història i als clàssics, tants com vulguis.','Seis intentos en el reto diario. En la historia y los clásicos, tantos como quieras.'))}`
  return navPage(t('Com s’hi juga?','¿Cómo se juega?'),body,big('back',t('Entesos','Entendido'),'',true),'','','howto')
 }
@@ -812,7 +866,7 @@ function overlays(id){
    const hintItems=opt('hint:author',face('daily','mini'),g.mode==='daily'?t('Una pista escrita','Una pista escrita'):t('Una pista del repte','Una pista del reto'),s.extraHintUsed?t('Ja és al xat','Ya está en el chat'):t('Una altra manera de mirar-ho','Otra manera de verlo'),s.extraHintUsed)+opt('hint:letter',face('Aa','mini'),t('Descobreix una lletra','Descubre una letra'),s.revealedIndices.length+' de '+limit+t(' utilitzades',' usadas'),s.revealedIndices.length>=limit)
    if(id==='hints'){title=t('Una pista?','¿Una pista?');content=hintItems}
    else{title=t('Al missatge','En el mensaje');content=hintItems+opt(go('help'),face('help','mini'),t('Com s’hi juga?','¿Cómo se juega?'),t('Les regles en un minut','Las reglas en un minuto'))+opt(go('create'),face('pen','mini'),t('Crea’n un','Crea uno'),t('Envia-li un repte','Envíale un reto'))}
-   return `<div class="veil menuVeil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close"></button><section class="menu" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${title}</h2>${content}</section></div>`
+   return `<div class="veil menuVeil" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close" tabindex="-1"></button><section class="menu"><h2 id="sheetTitle">${title}</h2>${content}</section>${btn('close',t('Cancel·la','Cancelar'),'menuDismiss')}</div>`
  }
  if(id==='unlocked'){
    const j=journey(),l=j.levels[locked]
@@ -893,8 +947,16 @@ function fit(){
    const box=el.closest('.messages,.grid,.peek,.thread,.hcSample')||el.parentNode
    const n=el.querySelectorAll('.t').length,gaps=el.querySelectorAll('.gap').length
    const room=(box.clientWidth||300)*(el.closest('.grid,.thread')?1:.82)
-   const size=Math.min(el.closest('.grid')?24:el.closest('.thread')?13:34,(room-gaps*8-3*(n-1))/n)
-   el.style.setProperty('--tile',Math.max(8,size)+'px')
+   const groups=Array.from(el.querySelectorAll('.feedbackWord'),w=>w.childElementCount)
+   if(groups.length){
+     const single=(room-8*(groups.length-1)-2*(n-groups.length))/n
+     const longest=Math.max(...groups)
+     const size=single>=18?single:(room-2*(longest-1))/longest
+     el.style.setProperty('--tile',Math.max(15,Math.min(24,Math.floor(size)))+'px')
+   }else{
+     const size=Math.min(el.closest('.grid')?24:34,(room-gaps*8-3*(n-1))/n)
+     el.style.setProperty('--tile',Math.max(8,size)+'px')
+   }
  }
 }
 function resize(){
@@ -902,9 +964,11 @@ function resize(){
    document.body.style.setProperty('--scale',Math.min(1,(window.innerHeight-70)/876,(window.innerWidth-440)/417))
  }
  if(window.visualViewport)document.documentElement.style.setProperty('--win',visualViewport.height+'px')
+ sizeKeyboard()
  fit()
 }
 function render(chosen='',returnTo){
+ const editing=!!$('.smsInput:focus')&&!sheet&&phone.dataset.view===view
  const active=menuActive()
  const dark=prefs.theme==='dark'||prefs.theme==='system'&&useDark.matches
  if(play)setCalendarDate(edition,prefs.lang)
@@ -920,8 +984,9 @@ function render(chosen='',returnTo){
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
  if(indexOpen&&sheet)phone.querySelector('.veil').inert=true
- const textButton=phone.querySelector('.draft')
- if(textButton)textButton.setAttribute('aria-label',t('Resposta','Respuesta')+' · '+textButton.textContent)
+ if(editing)phone.querySelector('.smsInput')?.focus({preventScroll:true})
+ const preview=phone.querySelector('.draftPreview')
+ if(preview)followCaret(preview)
  const scroll=phone.querySelector('.scroll'),foot=phone.querySelector('.page:not(.chat) .foot')
  if(foot)scroll.style.setProperty('--footH',foot.offsetHeight+'px')
  fit()
@@ -1003,7 +1068,27 @@ function dispatch(cmd){
   case 'go':if(v==='hints'&&g?.hold)return;return navigate(v)
   case 'close':return clearSheet()
   case 'back':return back()
-  case 'focus':return
+  case 'cancelSearch':{
+    const search=$('.inboxSearch input')
+    search.value='';search.blur();searchInbox('')
+    return
+  }
+  case 'openIssue':filter=baseFilter();return selectArchive(num-1)
+  case 'moreResults':{
+    filter={...baseFilter(),query:$('.inboxSearch input').value.trim()}
+    archivePage=0
+    return navigate('archive')
+  }
+  case 'focus':{
+    const input=$('.smsInput')
+    if(input&&!input.matches(':focus'))input.focus({preventScroll:true})
+    return
+  }
+  case 'foldKeyboard':{
+    $('.smsInput')?.blur()
+    $('.chat').classList.add('folded')
+    return
+  }
   case 'key':return typeKey(cmd.slice(4))
   case 'hint':if(g.hold)return;return hint(v)
   case 'copy':case 'share-device':return shareOrCopy(id)
@@ -1089,12 +1174,34 @@ document.addEventListener('click',e=>{
  const hit=e.target.closest('[data-do]')
  if(hit&&!hit.disabled)dispatch(hit.dataset.do)
 })
+document.addEventListener('focusin',e=>{
+ if(!e.target.matches('.smsInput'))return
+ inputHeight ||= window.visualViewport?.height||window.innerHeight
+ $('.chat')?.classList.remove('folded')
+ sizeKeyboard()
+})
+document.addEventListener('focusout',e=>{
+ if(!e.target.matches('.smsInput'))return
+ requestAnimationFrame(()=>{
+   if(!$('.smsInput:focus')){inputHeight=0;sizeKeyboard()}
+ })
+})
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.composer .send')&&$('.smsInput:focus'))e.preventDefault()
+})
 document.addEventListener('input',e=>{
+ if(e.target.matches('.smsInput'))return !e.isComposing&&editMessage(e.target)
+ if(e.target.closest('.inboxSearch'))return searchInbox(e.target.value)
  const key=e.target.dataset.field
  if(['clue','answer','category','author','explanation','to'].includes(key))edit[key]=e.target.value
 })
+document.addEventListener('compositionend',e=>{
+ if(e.target.matches('.smsInput'))editMessage(e.target)
+})
 document.addEventListener('submit',e=>{
  e.preventDefault()
+ if(e.target.matches('.composer'))return submit()
+ if(e.target.matches('.inboxSearch'))return e.target.querySelector('input').blur()
  if(e.target.id==='tokenForm')return dispatch('add')
  const input=new FormData(e.target)
  if(sheet==='find'){
@@ -1112,6 +1219,7 @@ document.addEventListener('submit',e=>{
  clearSheet()
 })
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&e.target.closest('.inboxSearch')){e.preventDefault();return dispatch('cancelSearch')}
  if(e.key==='Escape'){e.preventDefault();return back()}
  if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,textarea,select'))return
  if(!play&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}

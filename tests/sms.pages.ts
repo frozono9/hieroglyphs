@@ -141,3 +141,91 @@ test('El tutorial se lee como un chat y deja intacto el reto de Hoy', async ({ p
   await press(page, 'go:guide');
   await expect(page.locator('.guide')).toBeVisible();
 });
+
+test('La bandeja permite buscar mensajes, abrir una ficha y cancelar sin revelar soluciones', async ({ page }) => {
+  const puzzle = getPuzzlesByLang('es')[0];
+  await page.goto('./');
+  await expect(page.locator('.today.unread')).toContainText(puzzle.clue);
+  const search = page.getByRole('searchbox');
+  await search.fill('monologo');
+  await expect(page.locator('.mailMatches .today')).toContainText(puzzle.clue);
+  await expect(page.locator('.mailMatches')).not.toContainText(puzzle.answer);
+  await search.fill('366');
+  await press(page, 'openIssue:366');
+  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await press(page, 'back');
+  await search.fill('xxzzxx');
+  await expect(page.locator('.mailMatches')).toContainText('Sin resultados');
+  await press(page, 'cancelSearch');
+  await expect(search).toHaveValue('');
+  await expect(page.locator('.mailList')).toBeVisible();
+  await press(page, 'go:daily');
+  await press(page, 'back');
+  await expect(page.locator('.today.unread')).toHaveCount(0);
+});
+
+test('La respuesta se envía en su propia burbuja y la corrección llega por separado', async ({ page }) => {
+  await page.goto('./#daily');
+  const input = page.getByRole('textbox', { name: /Respuesta/ });
+  await input.fill('Maravillosa');
+  await input.press('Enter');
+  await expect(page.locator('.messages .bubble.mine')).toHaveText('Maravillosa');
+  await expect(page.locator('.messages .mine .tiles')).toHaveCount(0);
+  await expect(page.locator('.messages .theirs .tiles .t')).toHaveCount(11);
+  await expect(page.locator('.attempts')).toContainText('Intento 2 de 6');
+  await input.fill('Entre');
+  await press(page, 'back');
+  await expect(page.locator('.today')).toContainText('Borrador');
+  await press(page, 'go:daily');
+  await expect(input).toHaveValue('Entre');
+  await input.fill(getPuzzlesByLang('es')[0].answer);
+  await press(page, 'key:send');
+  await expect(action(page, 'go:share')).toBeVisible();
+  await expect(page.locator('.messages .mine').last()).toContainText(getPuzzlesByLang('es')[0].answer);
+});
+
+test('Al abrirse el teclado del teléfono desaparece el del juego sin perder el borrador', async ({ page }) => {
+  await page.goto('./#daily');
+  await press(page, 'foldKeyboard');
+  await expect(page.locator('.keyboard')).toBeHidden();
+  const input = page.locator('.smsInput');
+  await input.tap();
+  await expect(input).toBeFocused();
+  await expect(page.locator('.keyboard')).toBeVisible();
+  // Simulate the smaller visual viewport provided by an on-screen keyboard.
+  await page.setViewportSize({ width: 390, height: 490 });
+  await expect(page.locator('.keyboard')).toBeHidden();
+  await input.fill('Entre');
+  await input.press('ArrowLeft');
+  await input.press('Backspace');
+  await expect(input).toHaveValue('Ente');
+  await expect(page.locator('#counter')).toHaveText('4/11');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.keyboard')).toBeVisible();
+  await press(page, 'key:del');
+  await press(page, 'key:R');
+  await expect(input).toHaveValue('Entr');
+  await press(page, 'go:hints');
+  await press(page, 'close');
+  await expect(input).toHaveValue('Entr');
+});
+
+test('Una frase larga conserva palabras enteras y letras legibles en una pantalla de 320 px', async ({ page }) => {
+  const puzzle = getPuzzlesByLang('ca').reduce((a, b) => a.answer.length > b.answer.length ? a : b);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./?reto=ca-' + puzzle.number);
+  await page.locator('.smsInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
+  await press(page, 'key:send');
+  const words = page.locator('.feedbackWord');
+  await expect(words).toHaveCount(puzzle.answer.split(/\s+/).map(normalizeToInputLetters).filter(Boolean).length);
+  const layout = await words.evaluateAll(nodes => nodes.map(node => {
+    const r = node.getBoundingClientRect();
+    const letters = Array.from(node.children, n => n.getBoundingClientRect());
+    return {
+      y: r.top, visible: r.left >= 0 && r.right <= innerWidth,
+      legible: letters.every(l => l.width >= 15 && l.top === letters[0].top),
+    };
+  }));
+  expect(new Set(layout.map(word => word.y)).size).toBeGreaterThan(1);
+  expect(layout.every(word => word.visible && word.legible)).toBe(true);
+});

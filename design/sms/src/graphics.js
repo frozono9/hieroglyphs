@@ -17,7 +17,7 @@ export const dayMark = `<svg viewBox="0 0 80 80" class="dayMark" aria-hidden="tr
 export const esc = (v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 export const btn = (action,html,cls='',label='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(action)}"${label?' aria-label="'+esc(label)+'"':''} ${extra}>${html}</button>`
 export const ib = (action,name,label,size=22,cls='')=>btn(action,icon(name,size,2),'iconButton '+cls,label)
-// Floating glass control, as in the system toolbars.
+// The same symbol can sit in a navigation bar, a sheet or over a photo.
 export const glass = (action,name,label,size=20,cls='')=>btn(action,icon(name,size,2.15),'glassBtn '+cls,label)
 export const big = (action,text,ico='',solid=false,cls='')=>btn(action,(ico?icon(ico,20,2.1):'')+`<span>${text}</span>`,'big'+(solid?' solid':'')+(cls?' '+cls:''))
 export const bubble = (content,mine=false,more='')=>`<div class="bubble ${mine?'mine':'theirs'} ${more}">${content}</div>`
@@ -55,14 +55,15 @@ export const status = (time)=>`<div class="status" aria-hidden="true">
   <rect x="47.5" y="1.2" width="25" height="12" rx="3.9" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.05"/><rect x="49.4" y="3.1" width="19" height="8.2" rx="2.3"/><path opacity=".45" d="M74.1 5.2v4a2.1 2.1 0 0 0 0-4Z"/>
   </svg></div>`
 
-// A guess becomes a row of letter tiles: the message, read by the game.
-export function tiles(record, {breaks=[], share=false, symbols=false, cls=''}={}) {
+// In messages each word stays together even if the feedback spans two lines.
+export function tiles(record, {breaks=[], share=false, symbols=false, cls='', wrap=false}={}) {
   const mark={correct:'✓',present:'↔',absent:'·'}
-  let html=''
+  const words=['']
   record.evaluation.forEach((e,i)=>{
-    if(breaks.includes(i))html+='<i class="gap"></i>'
-    html+=`<span class="t ${e.status}" style="--i:${i}">${share?'':esc(e.char)}${symbols&&!share?`<em>${mark[e.status]}</em>`:''}</span>`
+    if(breaks.includes(i))words.push('')
+    words[words.length-1]+=`<span class="t ${e.status}" style="--i:${i}">${share?'':esc(e.char)}${symbols&&!share?`<em>${mark[e.status]}</em>`:''}</span>`
   })
+  const html=wrap?words.map(w=>`<span class="feedbackWord">${w}</span>`).join(''):words.join('<i class="gap"></i>')
   return `<div class="tiles ${cls}">${html}</div>`
 }
 

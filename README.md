@@ -2,7 +2,9 @@
 
 [**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Historia](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
 
-Abre el mensaje de **Hoy** o **Avui**. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. El chat te devuelve la respuesta con una pista de color por letra.
+Abre el mensaje de **Hoy** o **Avui**. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Tu respuesta sale en una burbuja verde. Si fallas, el chat te contesta con una pista de color por letra.
+
+Puedes usar el teclado de colores del juego o tocar el campo de respuesta para escribir y editar con el del teléfono. En la bandeja, busca un reto por su pregunta o número. La conversación se juega en el dispositivo y no envía SMS.
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
