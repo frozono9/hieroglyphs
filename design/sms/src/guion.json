@@ -85,17 +85,17 @@
       [
         "story",
         "Seis conversaciones",
-        "El recorrido tiene seis paradas en Barcelona. Cada una abre un chat con seis retos y una página por recuperar."
+        "La bandeja de Historia reúne los mensajes de seis barrios de Barcelona. Cada barrio tiene seis retos y una página por recuperar."
       ],
       [
         "locked",
         "Un barrio por abrir",
-        "El candado te dice cuántos aciertos faltan para abrir la conversación del teatro. Cuentan los de cualquier barrio."
+        "El aviso dice cuántos aciertos faltan para abrir la conversación del teatro. Cuentan los retos de los barrios abiertos."
       ],
       [
         "level",
         "El Gòtic",
-        "La lista de preguntas permite elegir por dónde empezar. Cuatro aciertos en la misma parada recuperan la página."
+        "Abre cualquiera de las preguntas del chat para responder. El cuarto acierto en el barrio recupera la página."
       ]
     ]
   ],

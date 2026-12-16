@@ -69,6 +69,9 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await expect(page.locator('.sheet')).toContainText('4 aciertos');
   await press(page, 'close');
   await press(page, 'level:0');
+  await expect(page.getByRole('heading', { name: /El puerto/i })).toBeVisible();
+  await expect(page.locator('.chapterChat .challengeMessage')).toHaveCount(6);
+  await expect(page.locator('.chapterChat .messages')).toContainText('Con 4 aciertos recuperamos la página.');
   await press(page, 'slot:0');
   const puzzles = storyPuzzles('es');
   for (let i = 0; i < 4; i++) {
@@ -79,9 +82,16 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await expect(action(page, 'go:page')).toBeVisible();
   await press(page, 'go:unlocked');
   await press(page, 'level:1');
-  await expect(page.locator('.poster')).toContainText('La Boqueria');
+  await expect(page.locator('.chapterChat .contact')).toContainText('La Boqueria');
   await page.reload();
-  await expect(page.locator('.poster')).toContainText('La Boqueria');
+  await expect(page.locator('.chapterChat .contact')).toContainText('La Boqueria');
+  await press(page, 'back');
+  await press(page, 'level:0');
+  await expect(page.locator('.chapterChat .solvedMessage')).toHaveCount(4);
+  await expect(page.locator('.chapterChat .fileCard')).toContainText('PDF');
+  await press(page, 'news:0');
+  await expect(page.locator('.articlePage .byline')).toContainText(/El puerto/i);
+  await press(page, 'back');
   await press(page, 'back');
   await press(page, 'back');
   await expect(page.locator('.inbox')).toContainText('4 de 36');
