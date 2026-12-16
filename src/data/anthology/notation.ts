@@ -1,0 +1,103 @@
+import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
+import { describeScene } from '../../lib/describeScene';
+import { I18N } from '../i18n';
+import { batut, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
+import { cinema, element, row, stack, type } from '../editions/edition';
+import { keys } from './press';
+
+// One editorial record per line: category/difficulty[/credit], answer, reading,
+// artwork, question, optional hint for the player, and the complete explanation.
+// A space separates pieces, / starts a second row, // adds a line, {} encloses
+// another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
+// & is a card, % rotates, : adds a caption and _ a space. ¦ divides two columns.
+// Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
+const categories: Record<string, PuzzleCategory> = {
+  w: 'word', f: 'phrase', m: 'movie', p: 'person', l: 'place', c: 'culture',
+};
+const symbols = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
+  'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu ' +
+  'Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr ' +
+  'Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
+// Unicode property tables differ between the browser and the build machine
+// (e.g. the chess rook). Keep authored glyphs and their alt text consistent.
+const pictogram = /[\u2600-\u27bf\ufe0f\u{1f000}-\u{1faff}]/u;
+
+function piece(spelling: string): RebusToken {
+  const [base, sub, extra] = spelling.split(':');
+  const content = base.replace(/^[~!^&%]+/, '').replaceAll('_', ' ');
+  if (!content.trim() || extra !== undefined || sub === '') throw new Error('Malformed piece: ' + spelling);
+  if (content.startsWith('@')) {
+    if (base !== content || sub) throw new Error('Unsupported element modifier: ' + spelling);
+    const symbol = content.slice(1);
+    const atomicNumber = symbols.indexOf(symbol) + 1;
+    if (!atomicNumber) throw new Error('Unknown symbol ' + symbol);
+    return element(symbol, atomicNumber);
+  }
+  const token = type(content);
+  if (base.startsWith('&')) token.kind = 'badge';
+  else if (/^[+×=÷→←−-]$/.test(content)) token.kind = 'operator';
+  else if (pictogram.test(content) && content !== '♫') token.kind = 'emoji';
+  else if (content.length > 3) token.size = 'md';
+  if (base.startsWith('%')) token.rotate = 90;
+  if (base.includes('^')) token.flipX = true;
+  if (base.includes('!')) token.accent = true;
+  if (base.includes('~')) token.strike = true;
+  if (sub) token.sub = sub.replaceAll('_', ' ');
+  return token;
+}
+
+const pieces = (s: string) => s.trim().split(/\s+/).map(piece);
+export function artwork(composition: string): RebusScene {
+  const rows = composition.split(/ (\/{1,2}|¦) /);
+  if (rows.length > 3 || (/[{}]/.test(composition) &&
+      (rows.length !== 1 || !/^[^{}]+\{[^{}]+\}[^{}]*$/.test(composition)))) {
+    throw new Error('Unsupported layout: ' + composition);
+  }
+  if (composition.includes('{')) {
+    const [before, inside, after] = composition.split(/[{}]/);
+    return { layout: 'inside', tokens: pieces(before + after),
+      containerIndex: pieces(before).length - 1, bottomTokens: pieces(inside) };
+  }
+  const [top, separator, bottom] = rows;
+  if (!bottom) return row(...pieces(top));
+  if (separator === '¦') return { layout: 'split', tokens: pieces(top), bottomTokens: pieces(bottom) };
+  return stack(pieces(top), pieces(bottom), separator === '//');
+}
+
+function credit(code: string): Puzzle['source'] {
+  if (!code) return;
+  if (!/^[a-z]\d+$/.test(code)) throw new Error('Invalid reference: ' + code);
+  const n = Number(code.slice(1));
+  switch (code[0]) {
+    case 'v':
+      if (!keys[n]) throw new Error('Unknown press reference: ' + code);
+      return keys[n];
+    case 'b': return batut(n);
+    case 'a': return montesdeoca(n);
+    case 'o': return ocon(n);
+    case 'e': return esteban(Math.ceil(n / 15), (n - 1) % 15 + 1);
+    case 'x': return xerrem(n);
+    case 'r': return cinema(n);
+    case 't': return tocat(n);
+    default: throw new Error('Unknown reference ' + code);
+  }
+}
+
+export type Issue = Puzzle & { reading: string; sceneDescription: string };
+export function compile(lang: Language, lines: string, offset: number): Issue[] {
+  return lines.trim().split('\n').filter(Boolean).map((line, i) => {
+    const fields = line.trim().split('|');
+    const [key, answer, reading, composition, clue, extraHint, explanation] = fields;
+    const category = categories[key[0]];
+    const difficulty = Number(key[1]);
+    if (fields.length !== 7 || !category || (difficulty !== 1 && difficulty !== 2 && difficulty !== 3)) {
+      throw new Error('Check entry ' + key + ' ' + answer);
+    }
+    const scene = artwork(composition);
+    const description = describeScene(scene, I18N[lang], false);
+    const sceneDescription = (lang === 'ca' ? 'A la làmina, ' : 'En la lámina, ') + description + '.';
+    const number = offset + i + 1;
+    return { id: lang + '-v2-' + number, lang, number, answer, reading, category,
+      difficulty, scene, sceneDescription, clue, extraHint, explanation, source: credit(key.slice(2)) };
+  });
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Jeroglífico · Reto diario y modo historia</title>
+    <meta
+      name="description"
+      content="Descifra el reto diario en seis intentos o recorre Barcelona y recupera las páginas perdidas del periódico. En castellano y en català."
+    />
+    <meta name="theme-color" content="#dcecff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Jeroglífico · Reto diario y modo historia" />
+    <meta
+      property="og:description"
+      content="Adivina lo que dicen los emojis. Un reto al día y una historia de seis niveles por Barcelona. En castellano y en català."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Jeroglífico" />
+    <script>
+      // Apply the saved theme before the first paint (no light flash in dark mode).
+      try {
+        if (localStorage.getItem('jeroglific_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0c1030');
+        }
+        if (localStorage.getItem('jeroglific_contrast_v1') === 'high') {
+          document.documentElement.dataset.contrast = 'high';
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

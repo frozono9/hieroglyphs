@@ -1,0 +1,322 @@
+[
+  [
+    "Hoy, 8:34",
+    [
+      [
+        "inbox",
+        "La bandeja",
+        "La firma de Paco aparece junto al reto de las 8:34. Debajo tienes las conversaciones de Historia, Archivo y Clásicos."
+      ],
+      [
+        "daily",
+        "El del padre",
+        "La pregunta y los emojis llegan en dos mensajes. El campo indica cuántas letras tiene la respuesta."
+      ],
+      [
+        "typing",
+        "Responder",
+        "Escribes como en un SMS. El contador avanza con las letras y puedes dejar los espacios tal como los dirías."
+      ]
+    ]
+  ],
+  [
+    "El primer intento",
+    [
+      [
+        "wrong",
+        "Casi",
+        "Al enviar tu respuesta, las letras se giran y cambian de color. El teclado recuerda qué has probado."
+      ],
+      [
+        "hints",
+        "Pedir una pista",
+        "Puedes pedirle otra pista a tu padre o descubrir una letra. Cada reto permite destapar hasta tres."
+      ],
+      [
+        "clue",
+        "Otra manera de verlo",
+        "La pista llega en el hilo. Al subir la conversación vuelves a ver la pregunta y los intentos anteriores."
+      ]
+    ]
+  ],
+  [
+    "Dar con la respuesta",
+    [
+      [
+        "letter",
+        "Una letra",
+        "La letra descubierta queda puesta donde toca. Al escribir, el cursor se la salta."
+      ],
+      [
+        "win",
+        "¡Eso es!",
+        "Tu padre reacciona al acierto con un corazón y te explica el juego de palabras. El teclado se retira para dejarle sitio."
+      ],
+      [
+        "share",
+        "Sin destriparlo",
+        "Se comparte la pregunta con el resultado en colores. La solución se queda entre vosotros."
+      ]
+    ]
+  ],
+  [
+    "Aprender las reglas",
+    [
+      [
+        "loss",
+        "A la sexta",
+        "Si se acaban los intentos, recibes la explicación en el mismo tono. Siempre queda otro del archivo."
+      ],
+      [
+        "info",
+        "La ficha de Pare",
+        "Al tocar la P de Pare aparecen las reglas, tu racha diaria, el archivo y los mensajes originales de Paco."
+      ],
+      [
+        "help",
+        "Cómo se juega",
+        "Un ejemplo independiente enseña a leer el dibujo y a interpretar las letras sin contar el reto de hoy."
+      ]
+    ]
+  ],
+  [
+    "La edición perdida",
+    [
+      [
+        "story",
+        "Seis conversaciones",
+        "El recorrido tiene seis paradas en Barcelona. Cada una abre un chat con seis retos y una página por recuperar."
+      ],
+      [
+        "locked",
+        "Un barrio por abrir",
+        "El candado te dice cuántos aciertos faltan para abrir la conversación del teatro. Cuentan los de cualquier barrio."
+      ],
+      [
+        "level",
+        "El Gòtic",
+        "La lista de preguntas permite elegir por dónde empezar. Cuatro aciertos en la misma parada recuperan la página."
+      ]
+    ]
+  ],
+  [
+    "Dentro del barrio",
+    [
+      [
+        "mission",
+        "Una foto del puente",
+        "El barrio manda una foto y una pregunta. El teclado es el mismo que en el reto diario. Aquí hay intentos ilimitados."
+      ],
+      [
+        "skip",
+        "Dejarlo para luego",
+        "Pasar conserva lo que llevabas escrito. El hilo siguiente se abre sin quitarte ningún intento."
+      ],
+      [
+        "solved",
+        "Un acierto más",
+        "La solución va con su lectura y el progreso de la parada. Puedes abrir el siguiente mensaje con el pulgar."
+      ]
+    ]
+  ],
+  [
+    "El periódico",
+    [
+      [
+        "page",
+        "Página recuperada",
+        "El cuarto acierto trae una página como archivo adjunto. La puedes leer en ese momento."
+      ],
+      [
+        "unlocked",
+        "Un hilo nuevo",
+        "Con catorce aciertos aparece un mensaje del teatro. Puedes seguir en el Gòtic o cambiar de barrio."
+      ],
+      [
+        "album",
+        "Mis páginas",
+        "En el álbum se guardan las páginas recuperadas. Las que faltan te llevan al barrio en el que puedes conseguirlas."
+      ]
+    ]
+  ],
+  [
+    "La edición completa",
+    [
+      [
+        "newspaper",
+        "Seis crónicas",
+        "Al recuperar las seis páginas puedes leer el periódico entero. Los 36 aciertos le dan la edición de oro."
+      ],
+      [
+        "article",
+        "Leer una crónica",
+        "La foto de la conversación reaparece en el periódico. Desliza entre crónicas o vuelve a los titulares."
+      ],
+      [
+        "print",
+        "Preparar la impresión",
+        "Las seis noticias caben en un A4. El mismo botón permite imprimir la edición o guardarla en PDF."
+      ]
+    ]
+  ],
+  [
+    "El archivo",
+    [
+      [
+        "archive",
+        "Los 366 retos",
+        "Busca por número o por palabras de la pregunta entre 366 retos. Si te da igual por dónde empezar, toca «Al azar»."
+      ],
+      [
+        "filters",
+        "Acotar la búsqueda",
+        "Elige por tema, dificultad, procedencia o estado. Antes de aplicar ves cuántos retos quedan."
+      ],
+      [
+        "search",
+        "Una selección",
+        "Ocho preguntas difíciles de La Vanguardia siguen pendientes. Al terminar una puedes pasar a la siguiente de la selección."
+      ]
+    ]
+  ],
+  [
+    "Jugar con clásicos",
+    [
+      [
+        "backissue",
+        "Un número anterior",
+        "El archivo identifica la edición en la cabecera. La partida conserva los seis intentos del reto diario."
+      ],
+      [
+        "source",
+        "La fuente",
+        "Después de jugar puedes consultar la lectura y abrir la referencia de prensa de la adaptación."
+      ],
+      [
+        "classics",
+        "La biblioteca",
+        "Las nueve colecciones tienen iniciales propias. Cada fila indica el idioma original y el número de fichas."
+      ]
+    ]
+  ],
+  [
+    "El cuaderno",
+    [
+      [
+        "volume",
+        "Ángel Montesdeoca",
+        "Alterna entre las adaptaciones con emojis y el índice de la colección completa. El lector recuerda la ficha."
+      ],
+      [
+        "practice",
+        "Práctica libre",
+        "Los títulos de las colecciones se convierten en remitentes. Aquí no se gasta la racha ni hay límite de intentos."
+      ],
+      [
+        "solution",
+        "Consultar la solución",
+        "Si lees la respuesta, puedes volver a probar con la pregunta sola. Consultar no suma un acierto."
+      ]
+    ]
+  ],
+  [
+    "Dibujos y mensajes",
+    [
+      [
+        "booklet",
+        "El original",
+        "La cuadrícula sitúa la viñeta dentro del cuaderno de Ángel Montesdeoca. El lector de la maqueta usa una muestra."
+      ],
+      [
+        "crop",
+        "La viñeta",
+        "Una sola viñeta ocupa el ancho del chat. Para enseñar el formato usamos un dibujo propio de muestra."
+      ],
+      [
+        "create",
+        "Redactar un reto",
+        "El lápiz de la bandeja abre un borrador. Escribe la pregunta y coloca las piezas tal como las recibirá la otra persona."
+      ]
+    ]
+  ],
+  [
+    "Crear un jeroglífico",
+    [
+      [
+        "pieces",
+        "Editar las piezas",
+        "Toca una pieza para invertirla, tacharla o quitarla. El dibujo de arriba se actualiza al instante."
+      ],
+      [
+        "details",
+        "Guardar la respuesta",
+        "La respuesta, la explicación y la firma se escriben aparte. La solución queda oculta mientras el otro juega."
+      ],
+      [
+        "preview",
+        "Antes de enviarlo",
+        "El borrador se ve desde el lado de quien recibe el mensaje. Todavía puedes volver y corregirlo."
+      ]
+    ]
+  ],
+  [
+    "Compartir con alguien",
+    [
+      [
+        "invite",
+        "Preparar el enlace",
+        "La invitación enseña la pregunta y los emojis. La maqueta permite copiar el enlace sin enviar mensajes."
+      ],
+      [
+        "received",
+        "Un reto de casa",
+        "La firma sustituye a la P del padre para distinguir un reto recibido de un amigo. No hace falta importar contactos."
+      ],
+      [
+        "stats",
+        "Tu historial",
+        "La racha diaria, los resultados y el progreso en Historia viven en una sola página, fuera de las conversaciones."
+      ]
+    ]
+  ],
+  [
+    "Preferencias",
+    [
+      [
+        "settings",
+        "Ajustes",
+        "Idioma, apariencia, accesibilidad y accesos al historial y las reglas. La bandeja se queda despejada."
+      ],
+      [
+        "contrast",
+        "Alto contraste",
+        "Azul y naranja distinguen las letras. Los símbolos de posición añaden una segunda señal para prescindir del color."
+      ],
+      [
+        "dark",
+        "Por la noche",
+        "En oscuro se mantienen el tono del hilo y la jerarquía de las burbujas. La pista visual conserva sus colores."
+      ]
+    ]
+  ],
+  [
+    "En el teléfono",
+    [
+      [
+        "castellano",
+        "En castellano",
+        "Cambian la pregunta, el trato con papá y el teclado. Cada idioma tiene su propio catálogo."
+      ],
+      [
+        "origin",
+        "Cómo empezó",
+        "Aquí están los tres mensajes que Paco mandó a su hijo el 16 de diciembre. Las demás conversaciones son recreaciones."
+      ],
+      [
+        "install",
+        "En la pantalla de inicio",
+        "La P de Pare se convierte en el icono de la pantalla de inicio. Al abrir la PWA, el chat ocupa toda la pantalla."
+      ]
+    ]
+  ]
+]

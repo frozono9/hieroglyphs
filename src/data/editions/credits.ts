@@ -1,0 +1,39 @@
+export const montesdeoca = (n: number) => ({
+  collection: 'montesdeoca' as const, issue: n,
+  title: `Ángel Montesdeoca · n.º ${n}`,
+  url: `https://amontes.webs.ull.es/latexps/jeropag.pdf#page=${Math.ceil(n / 9)}`,
+});
+
+export const ocon = (n: number) => ({
+  collection: 'ocon' as const, issue: n,
+  title: `Pedro Ocón de Oro · 1972, n.º ${n}`,
+  url: `https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf#page=${n <= 6 ? 1 : n <= 18 ? 2 : 3}`,
+});
+
+export const esteban = (block: number, n: number) => ({
+  collection: 'esteban' as const, issue: (block - 1) * 15 + n,
+  title: `Jordi Esteban · bloc ${block}, núm. ${n}`,
+  url: `https://llengua.gencat.cat/web/.content/documents/aprendre/arxius/solucions.pdf#page=${block}`,
+});
+
+export const xerrem = (n: number) => ({
+  collection: 'xerrem' as const, issue: n,
+  title: `Projecte Xerrem · CAL, núm. ${n}`,
+  url: `https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=${14 + Math.ceil(n / 12)}`,
+});
+
+export const batut = (n: number) => ({
+  collection: 'municipis' as const, issue: n,
+  title: `Batut de Coco · Municipis ${n <= 40 ? 'I' : 'II'}, núm. ${n <= 40 ? n : n - 40}`,
+  url: `https://batutdecoco.blogspot.com/2015/${n <= 40 ? '03' : '12'}/jeroglifics-de-municipis-de-catalunya.html`,
+});
+
+// The website numbers articles. Our practice selection numbers the individual cards.
+export const tocat = (issue: number) => {
+  const article = issue === 1 ? 5 : issue <= 3 ? 7 : issue <= 9 ? 8 : 9;
+  return {
+    collection: 'tocat' as const, issue,
+    title: `Tocat del Bolet · Endevina la paraula ${article}`,
+    url: `https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-${article}/`,
+  };
+};

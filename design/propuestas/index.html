@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeroglífico · Propuestas de interfaz</title>
+<meta name="description" content="Veinte maneras de jugar en el móvil y cuatro adaptaciones para escritorio.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#fcfcf9;--ink:#1d1d1b;--sub:#62625c;--rule:#d8d8d2;--red:#bd361d;--serif:Georgia,'Times New Roman',serif}
+body,h1,p,figure,h2{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+html{scrollbar-gutter:stable}
+body:has(dialog[open]){overflow:hidden}
+button,a,select{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.35;cursor:default}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1974d5;outline-offset:3px}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.wrap{max-width:1760px;margin:auto;padding:0 clamp(16px,3.8vw,72px)}
+.mast{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 18px;padding:clamp(19px,2.4vw,36px) 0}
+h1{font:italic 700 clamp(38px,4.6vw,74px)/1 var(--serif);letter-spacing:-.065em}
+.mast p{grid-column:1/-1;font-size:clamp(14px,1.05vw,17px);margin-top:5px;color:var(--sub)}
+.pdf{font-weight:550;font-size:15px;text-decoration:none}
+.pdf svg{width:17px}
+nav{display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--rule);padding:4px 0}
+.filters{display:flex;align-items:center;gap:clamp(16px,2.3vw,34px);margin-right:auto}
+.filters button{font-size:15px;position:relative;font-weight:500;white-space:nowrap;color:var(--sub)}
+.filters button[aria-pressed=true]{color:var(--ink);font-weight:650}
+.filters button[aria-pressed=true]:after{content:"";position:absolute;bottom:-5px;height:3px;width:100%;background:var(--ink)}
+.count{font-size:12px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.primary{color:var(--bg);background:var(--ink);padding:0 16px;border-radius:4px;font-size:14px;font-weight:600;min-height:38px}
+#mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(18px,2.25vw,40px);padding-block:26px 52px}
+#mosaic[data-mode=desk]{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{align-self:start;min-width:0}
+.zoom{display:block;position:relative;width:100%;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--rule);background:#f0f0ec}
+.zoom img{width:100%;display:block}
+.zoom i{position:absolute;right:9px;bottom:9px;padding:7px;background:var(--bg);color:var(--ink);border-radius:3px;opacity:0}
+.zoom i svg{width:16px;height:16px}
+figcaption{display:flex;align-items:flex-start;justify-content:space-between;padding-top:12px}
+h2{font-size:clamp(18px,1.45vw,22px);font-weight:620;letter-spacing:-.04em}
+.num{color:var(--red);font-size:.77em;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin-right:10px}
+figcaption p,.cap{font-size:14px;color:var(--sub);margin-top:3px}
+.btnIcon{width:42px;height:42px;flex-shrink:0;border-radius:3px}
+.btnIcon:focus-visible{outline-offset:-3px}
+.fav{margin-right:-8px}
+.fav[aria-pressed=true]{color:var(--red)}
+.fav[aria-pressed=true] svg{fill:currentColor}
+#empty{text-align:center;padding:80px 10px 150px;color:var(--sub)}
+#empty button{display:flex;text-decoration:underline;margin:10px auto;color:var(--ink)}
+footer{display:flex;justify-content:space-between;gap:18px;align-items:baseline;color:var(--sub);font-size:13px;border-top:1px solid var(--rule);padding-block:18px 34px}
+dialog{background:var(--bg);color:var(--ink);position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;border:none;overscroll-behavior:contain}
+dialog::backdrop{background:var(--bg)}
+.viewer{width:min(97%,1380px);margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px 16px}
+.tools,.navside,.info,.actions{display:flex;align-items:center;gap:12px}
+.tools{flex-wrap:wrap;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--rule);margin-bottom:16px;position:sticky;top:0;background:var(--bg);z-index:1}
+.navside{gap:4px}
+#caption{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.info{width:min(100%,800px);margin:14px auto 0;justify-content:space-between;align-items:flex-start}
+.info p{font-size:15px;color:var(--sub);margin-top:4px;max-width:57ch}
+.actions{font-size:14px;flex-shrink:0}
+.actions button,.actions a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#imageArea{border:0;margin:auto;display:flex;justify-content:center;width:100%;touch-action:pan-y pinch-zoom}
+#imageArea img{display:block;width:100%;height:auto;max-width:none}
+.frame{width:min(100%,calc(100dvh - 210px));min-width:0;overflow:hidden;position:relative;box-shadow:0 0 0 1px var(--rule)}
+.frame.half{width:min(100%,max(238px,calc((100dvh - 210px) / 2)))}
+.frame.half img{width:200%!important}
+.frame.end img{margin-left:-100%}
+.frame.desk{width:min(100%,calc((100dvh - 212px) * var(--ratio)))}
+#switch{gap:4px;display:flex;flex-wrap:wrap}
+#switch button{min-height:36px;font-size:14px;padding:0 12px;color:var(--sub)}
+#switch button[aria-pressed=true]{border-radius:4px;background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+#duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,4vw,64px);max-width:1024px;margin:auto;width:100%}
+.pick{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:center}
+.pick select{-webkit-appearance:none;appearance:none;width:100%;max-width:420px;padding:0 28px 0 10px;height:44px;border-radius:4px;color:var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%231d1d1b' stroke-width='1.8'/%3E%3C/svg%3E") right 8px center/15px no-repeat;border:1px solid var(--rule);font-size:16px;cursor:pointer}
+.pick .frame{width:min(100%,max(240px,calc((100dvh - 235px)/2)))}
+.pick .drawing{width:100%;display:flex;justify-content:center;min-width:0}
+.pick img{width:100%;height:auto;display:block}
+.pick .sides{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.sides button{padding-inline:6px;min-height:36px;font-size:14px}
+.sides button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;font-weight:650}
+#match .cap{text-align:center;margin:15px auto 0}
+@media (hover:hover){.zoom:hover i{opacity:1}.btnIcon:hover{background:#e8e8e1}.primary:hover{background:var(--red)}a:hover,button:not(.primary):not(.zoom):not([aria-pressed=true]):hover{color:var(--red)}}
+@media(max-width:980px){#mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  nav{flex-wrap:wrap;gap:0;justify-content:space-between}.mast{align-items:flex-start;gap:7px}.mast p{margin-top:7px;max-width:32ch}.pdf{font-size:14px}
+  .filters{gap:14px}.filters button{font-size:14px}.count{display:none}.filters button:last-child .count{display:inline-flex}
+  .primary{font-size:13px;padding:0 10px;min-height:34px}
+  .tools{gap:6px;padding:6px 0;margin-bottom:12px}
+  .viewer{padding:0 10px 22px}.info{flex-wrap:wrap;gap:2px}.actions{gap:15px}
+  #caption{font-size:14px}.navside{gap:0}.info p{font-size:14px}
+  .frame{width:100%}.frame.half{width:min(100%,max(192px,calc((100dvh - 280px) / 2)))}
+  #switch{order:2;width:100%;justify-content:center}
+  #switch button{font-size:13px;padding-inline:9px}
+  .pick select{font-size:14px}.pick .sides{gap:0}.sides button{font-size:13px}
+}
+@media(max-width:560px){
+  #mosaic,#mosaic[data-mode=desk]{grid-template-columns:minmax(0,1fr);padding-block:20px 36px;gap:26px}
+  .filters{justify-content:space-between;width:100%}
+  nav{padding:0}.filters button[aria-pressed=true]:after{bottom:0}
+  .mast{padding:18px 0 10px;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .mast p{font-size:13px;max-width:none;grid-column:1/-1;margin:0}
+  .mast h1{font-size:34px}.mast .pdf{font-size:12px;gap:4px}
+  #compare{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:16px;min-height:44px;padding-inline:16px;border-radius:100px;font-size:14px;box-shadow:0 2px 6px #0002}
+  #mosaic figure:last-child{padding-bottom:30px}
+  #mosaic .fav{margin-right:0}
+  footer{flex-direction:column;gap:8px;padding-bottom:72px}
+  .viewer{width:100%;padding-inline:12px}
+  #duo{align-items:start;gap:10px}
+  .pick select{padding-inline:6px 21px;background-position:right 5px center}.info{margin-top:12px}
+}
+@media(max-width:350px){
+  #detail .btnIcon{width:36px}.tools{gap:4px}
+  #caption,.pick select{font-size:12px}
+  #switch button{padding:0 6px;font-size:12px}
+}
+@media(max-height:500px){.frame,.frame.half,.frame.desk{width:min(100%,600px)}.frame.half{width:min(100%,260px)}#duo{max-width:620px}.tools{position:static}}
+@media print{nav,.mast a,dialog,footer,.fav{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast"><h1>Jeroglífico</h1><a class="pdf" href="Jeroglifico.pdf" download>Guardar PDF <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><p>20 ideas para móvil y 4 versiones de escritorio</p></header>
+<nav aria-label="Explorar las propuestas"><div class="filters"></div><button class="primary" id="compare">Comparar</button></nav>
+<main><div id="mosaic"></div>
+<div id="empty" hidden>Pulsa el corazón de una propuesta para guardarla aquí.<button>Ver todas</button></div></main>
+<footer><span>Bocetos con ImageGen. Los mensajes de Paco son una recreación.</span><a href="prompts.md" download>Descargar instrucciones de generación</a></footer>
+</div>
+<dialog id="detail" aria-labelledby="headline"><div class="viewer">
+  <header class="tools">
+    <div class="navside"><button class="btnIcon" id="previous" aria-label="Anterior"></button><span id="caption"></span><button class="btnIcon" id="next" aria-label="Siguiente"></button></div>
+    <div id="switch" aria-label="Pantallas" role="group"></div>
+    <div class="navside"><button id="pair" class="primary">Comparar</button><button class="btnIcon" id="star"></button><button class="btnIcon close" aria-label="Cerrar"></button></div>
+  </header>
+  <div id="imageArea"></div>
+  <div class="info"><div><h2 id="headline"></h2><p id="description"></p></div><div class="actions">
+    <button id="related"></button><a id="direct" download>Guardar PNG</a>
+  </div></div>
+</div></dialog>
+<dialog id="match" aria-labelledby="matchTitle"><div class="viewer">
+  <header class="tools"><h2 id="matchTitle">Comparar en móvil</h2><button class="btnIcon close" aria-label="Cerrar"></button></header>
+  <div id="duo"></div>
+  <p class="cap">Puedes cambiar cada propuesta y elegir qué pantalla ver.</p>
+</div></dialog>
+<script>
+const ideas=[
+  {"n":1,"id":"01-domingo","title":"Domingo","desc":"El diario abre directamente por el pasatiempo. A un lado quedan los números anteriores, con un visto a lápiz en los que ya has resuelto.","left":"Reto diario","right":"Hemeroteca","play":0,"other":21},
+  {"n":2,"id":"02-pausa","title":"Pausa","desc":"Los ojos del nido miran hacia el acertijo. Al pulsar «Jugar», el dibujo deja todo el espacio a la pregunta y a las letras.","left":"Portada","right":"Reto diario","play":1,"other":0},
+  {"n":3,"id":"03-cromos","title":"El álbum","desc":"Cada barrio es un sello. Al completar la parada lo pegas en tu álbum y puedes abrir el siguiente.","left":"Álbum","right":"Reto con fichas","play":1,"other":0},
+  {"n":4,"id":"04-linea","title":"Línia 6","desc":"Cada nivel es una estación. La línea indica por dónde has pasado y cuántos aciertos llevas en cada parada.","left":"Ruta","right":"Reto diario","play":1,"other":0},
+  {"n":5,"id":"05-quadern","title":"Quadern","desc":"La partida está escrita a boli. Las correcciones en rojo te señalan el próximo destino en el mapa de Barcelona.","left":"Reto diario","right":"Mapa","play":0,"other":0},
+  {"n":6,"id":"06-teclas","title":"Calculadora","desc":"Una palanca cambia del reto de hoy a la historia. Las teclas pasan de servir para escribir a servir para elegir el barrio.","left":"Reto diario","right":"Niveles","play":0,"other":0},
+  {"n":7,"id":"07-isla","title":"Píxeles","desc":"Llevas el correo del puerto al observatorio. El palomo te espera donde dejaste la partida y las banderas marcan las paradas superadas.","left":"Mapa","right":"Reto diario","play":1,"other":22},
+  {"n":8,"id":"08-chat","title":"Paco","desc":"El reto llega a las 8:34, como el mensaje de Paco. Lo contestas en el chat y le puedes pedir otra pista si te atascas.","left":"El del pare","right":"Bandeja","play":0,"other":24},
+  {"n":9,"id":"09-imanes","title":"Imanes","desc":"El jeroglífico se monta con imanes de nevera. Cada lugar que visitas deja una foto y un nuevo número de color.","left":"Reto diario","right":"Niveles","play":0,"other":0},
+  {"n":10,"id":"10-nit","title":"Nit","desc":"Cada intento gasta una luna. De noche, la ruta por Barcelona se dibuja como una constelación que acaba en el observatorio.","left":"Reto diario","right":"Mapa","play":0,"other":0},
+  {"n":11,"id":"11-contraste","title":"Fotomontaje","desc":"Primero lees la pregunta. Luego miras el recorte entre las dos letras. El orden importa cuando un mismo dibujo admite varias lecturas.","left":"Portada","right":"Reto diario","play":1,"other":0},
+  {"n":12,"id":"12-estreno","title":"Sesión doble","desc":"Eliges una sesión de cine, personas o lugares. La entrada lleva impreso el jeroglífico y conserva una pestaña para la pista.","left":"Categorías","right":"Película","play":1,"other":0},
+  {"n":13,"id":"13-rueda","title":"La rueda","desc":"Deslizas el dedo de una letra a otra para formar la palabra. Las boyas del puerto te dejan saltar entre los seis retos.","left":"Rueda de letras","right":"Niveles","play":0,"other":0},
+  {"n":14,"id":"14-fichas","title":"Por piezas","desc":"Arrastras sílabas bajo los símbolos. Al acertar, tres flechas te explican por qué los dos números iguales se leen de manera distinta.","left":"Partida","right":"Solución","play":0,"other":23},
+  {"n":15,"id":"15-almanaque","title":"Almanaque","desc":"Al resolver el de hoy arrancas la hoja. Debajo asoma la fecha de mañana y la explicación se queda a la vista.","left":"Reto diario","right":"Solución","play":0,"other":0},
+  {"n":16,"id":"16-baldosas","title":"Rajoles","desc":"Cada acierto da color a una baldosa. Al completar los 36 retos tienes un mosaico de Barcelona.","left":"Mosaico","right":"Reto diario","play":1,"other":0},
+  {"n":17,"id":"17-directo","title":"Directo","desc":"Dos pestañas dan acceso al reto de hoy y a la historia. Las miniaturas dejan elegir por dónde empezar.","left":"Reto diario","right":"Nivel uno","play":0,"other":0},
+  {"n":18,"id":"18-mono","title":"Fieltro","desc":"El palomo de fieltro lleva el periódico en la cabeza. Durante la partida asoma por la esquina para ver cómo vas.","left":"Portada","right":"Reto diario","play":1,"other":0},
+  {"n":19,"id":"19-tinta","title":"Rasca","desc":"La ayuda está bajo una capa plateada. Puedes rascar solo una parte de la pista y volver a probar.","left":"Sin pista","right":"Pista abierta","play":0,"other":0},
+  {"n":20,"id":"20-taller","title":"Taller","desc":"Montas el jeroglífico con el dedo. Puedes mover, girar y tachar las piezas antes de mandárselo a alguien.","left":"Editor","right":"Reto recibido","play":1,"other":0},
+  {"n":21,"id":"21-domingo-web","title":"Domingo","desc":"La hemeroteca comparte mesa con el reto de hoy. Al escribir con el teclado físico queda más sitio para el grabado.","left":"Diario y archivo","right":"","play":0,"other":1},
+  {"n":22,"id":"22-isla-web","title":"Píxeles","desc":"La ciudad sigue a la vista mientras resuelves el acertijo. Cada bandera indica una parada de la ruta.","left":"Mapa y reto","right":"","play":0,"other":7},
+  {"n":23,"id":"23-fichas-web","title":"Por piezas","desc":"Cada símbolo tiene un hueco justo debajo. Al mover una pieza con el ratón puedes probar otra lectura sin volver a escribir.","left":"Arrastrar y soltar","right":"","play":0,"other":14},
+  {"n":24,"id":"24-chat-web","title":"Paco","desc":"El acertijo, tus intentos y las pistas quedan en el mismo hilo. La bandeja de la izquierda te deja cambiar de colección.","left":"Conversación","right":"","play":0,"other":8}
+];
+const $=q=>document.querySelector(q);
+const all=q=>[...document.querySelectorAll(q)];
+const get=n=>ideas[n-1];
+const num=n=>String(n).padStart(2,'0');
+const key='jeroglifico_design_favorites_v1';
+let saved;
+try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(n=>get(n)))}catch{saved=new Set()}
+const paths={heart:'M12 20.5 3.8 12.4C-2 6.7 5.6-.7 11 4.9L12 6l1-1.1c5.4-5.6 13 1.8 7.2 7.5Z',left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',close:'M5 5l14 14m-14 0L19 5',expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6'};
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>';
+const modes={all:'Todas',phone:'Móvil',desk:'Escritorio',saved:'Favoritas'};
+let mode='all',current=1,part=0;
+const list=m=>ideas.filter(p=>m==='all'||(m==='phone'&&p.right)||(m==='desk'&&!p.right)||(m==='saved'&&saved.has(p.n)));
+const source=(p,preview=false)=>preview?'vistas/'+p.id+'.webp':'png/'+p.id+'.png';
+function favorite(button,n){
+ const has=saved.has(n);
+ button.innerHTML=icon('heart');
+ button.setAttribute('aria-pressed',String(has));
+ button.setAttribute('aria-label',(has?'Quitar de favoritas. ':'Guardar en favoritas. ')+num(n)+' '+get(n).title);
+ button.title=has?'Quitar de favoritas':'Guardar en favoritas';
+ button.onclick=()=>{
+  if(saved.has(n))saved.delete(n);else saved.add(n);
+  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+  if(mode==='saved')populate();else{
+   favorite($('#fav'+n),n);
+   $('[data-mode="saved"] .count').textContent=saved.size;
+  }
+  if($('#detail').open)favorite($('#star'),n);
+ };
+}
+function dimensions(p){return p.right?[1254,1254]:p.n===22?[1586,992]:[1487,1058]}
+function tags(p){return p.right?p.left+' · '+p.right:'Escritorio · '+p.left}
+function name(p){return '<span class="num">'+num(p.n)+'</span>'+p.title}
+function populate(){
+ const filtered=list(mode);
+ for(const b of all('.filters button')){
+  b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
+  b.querySelector('.count').textContent=list(b.dataset.mode).length;
+ }
+ $('#empty').hidden=filtered.length>0;
+ $('#mosaic').dataset.mode=mode;
+ $('#mosaic').innerHTML=filtered.map(p=>{
+  const [w,h]=dimensions(p);
+  return '<figure><button class="zoom" data-n="'+p.n+'" aria-label="Abrir '+num(p.n)+' · '+p.title+'"><img loading="lazy" decoding="async" src="'+source(p,true)+'" alt="'+tags(p)+'" style="aspect-ratio:'+w+'/'+h+'"><i>'+icon('expand')+'</i></button>'+
+   '<figcaption><div><h2>'+name(p)+'</h2><p>'+tags(p)+'</p></div><button id="fav'+p.n+'" class="fav btnIcon"></button></figcaption></figure>';
+ }).join('');
+ for(const p of filtered)favorite($('#fav'+p.n),p.n);
+ for(const b of all('.zoom'))b.onclick=()=>openIdea(+b.dataset.n);
+}
+function filter(m){mode=m;populate();window.scrollTo(0,0)}
+$('.filters').innerHTML=Object.keys(modes).map(m=>'<button data-mode="'+m+'">'+modes[m]+' <span class="count"></span></button>').join('');
+all('.filters button').forEach(b=>b.onclick=()=>filter(b.dataset.mode));
+$('#empty button').onclick=()=>filter('all');
+const detail=$('#detail'),match=$('#match');
+const mobile=matchMedia('(max-width:560px)');
+function frame(p,view){
+ const [w,h]=dimensions(p);
+ const alt=view===1?p.left:view===2?p.right:tags(p);
+ return '<div class="frame'+(!p.right?' desk':view===1?' half':view===2?' half end':'')+
+ '" style="--ratio:'+w/h+'"><img src="'+source(p)+'" alt="'+p.title+'. '+alt+'. '+p.desc+'" width="'+w+'" height="'+h+'"></div>';
+}
+let deck=[];
+function openIdea(n,keepDeck=false){
+ const p=get(n);if(!p)return;
+ if(!keepDeck){
+  const pool=list(mode);
+  deck=(pool.some(i=>i.n===n)?pool:ideas).map(x=>x.n);
+ }
+ current=n;
+ part=mobile.matches&&p.right?p.play+1:0;
+ const index=deck.indexOf(n);
+ $('#caption').textContent=num(index+1)+' / '+num(deck.length);
+ $('#previous').disabled=$('#next').disabled=deck.length<2;
+ $('#headline').innerHTML=name(p)+(!p.right?' · Escritorio':'');
+ $('#description').textContent=p.desc;
+ $('#direct').href=source(p);
+ $('#related').hidden=!p.other;
+ $('#related').textContent=p.right?'Ver en escritorio':'Ver en móvil';
+ $('#related').onclick=()=>openIdea(p.other);
+ favorite($('#star'),n);
+ function display(view){
+  part=view;
+  $('#imageArea').innerHTML=frame(p,view);
+  all('#switch button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===view)));
+ }
+ $('#switch').hidden=!p.right;
+ $('#switch').innerHTML=['Ambas',p.left,p.right].map((s,i)=>'<button data-view="'+i+'">'+s+'</button>').join('');
+ all('#switch button').forEach(b=>b.onclick=()=>display(+b.dataset.view));
+ display(part);
+ if(!detail.open)detail.showModal();
+ detail.scrollTo(0,0);
+ try{history.replaceState(null,'','#'+num(n))}catch{}
+}
+function shift(d){
+ if(deck.length>1)openIdea(deck[(deck.indexOf(current)+d+deck.length)%deck.length],true)
+}
+$('#previous').innerHTML=icon('left');$('#previous').onclick=()=>shift(-1);
+$('#next').innerHTML=icon('right');$('#next').onclick=()=>shift(1);
+detail.onkeydown=e=>{
+ if(match.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')shift(1);
+ if(e.key==='ArrowLeft')shift(-1);
+};
+detail.onclose=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
+let startPoint;
+$('#imageArea').addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('#imageArea').addEventListener('touchend',e=>{
+ if(!startPoint||e.touches.length||window.visualViewport?.scale>1)return;
+ const x=e.changedTouches[0].clientX-startPoint.clientX;
+ const y=e.changedTouches[0].clientY-startPoint.clientY;
+ if(Math.abs(x)>62&&Math.abs(x)>Math.abs(y)*1.6)shift(x>0?-1:1);
+ startPoint=null;
+},{passive:true});
+function choose(panel,n){
+ const p=get(n);
+ const content=panel.querySelector('.drawing');
+ const sides=panel.querySelector('.sides');
+ sides.innerHTML=[p.left,p.right].map((s,i)=>'<button data-i="'+i+'">'+s+'</button>').join('');
+ const show=i=>{
+  content.innerHTML=frame(p,i+1);
+  [...sides.children].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+ };
+ [...sides.children].forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ show(p.play);
+}
+function compare(from){
+ const toPhone=n=>get(n).right?n:get(n).other;
+ const preferred=[...new Set([...(from?[toPhone(from)]:[]),...[...saved].map(toPhone),8,16])];
+ const group=$('#duo');group.innerHTML='';
+ for(let i=0;i<2;i++){
+  const panel=document.createElement('section');panel.className='pick';
+  panel.innerHTML='<select aria-label="Propuesta '+(i+1)+'">'+list('phone').map(p=>'<option value="'+p.n+'">'+num(p.n)+' · '+p.title+'</option>').join('')+'</select><div class="drawing"></div><div class="sides"></div>';
+  group.append(panel);
+  const sel=panel.querySelector('select');
+  sel.value=String(preferred[i]);
+  sel.onchange=()=>choose(panel,+sel.value);sel.onchange();
+ }
+ match.showModal();
+}
+$('#compare').onclick=()=>compare();
+$('#pair').onclick=()=>compare(current);
+all('.close').forEach(b=>{b.innerHTML=icon('close');b.onclick=()=>b.closest('dialog').close()});
+populate();
+const readHash=()=>{const n=Number(location.hash.slice(1));if(Number.isInteger(n)&&get(n))openIdea(n)};
+readHash();
+addEventListener('hashchange',readHash);
+</script>
+</body>
+</html>
