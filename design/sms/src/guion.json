@@ -25,7 +25,7 @@
       [
         "wrong",
         "Casi",
-        "Tu respuesta sale en verde. Debajo llega la corrección, letra a letra. El teclado recuerda qué has probado."
+        "Tu respuesta sale en verde. Debajo llega la corrección, letra a letra. Puedes releer los intentos anteriores en el chat."
       ],
       [
         "hints",
@@ -105,7 +105,7 @@
       [
         "mission",
         "Una foto del puente",
-        "El barrio manda una foto y una pregunta. El teclado es el mismo que en el reto diario. Aquí hay intentos ilimitados."
+        "El barrio manda una foto y una pregunta. Responde con el teclado del teléfono. Aquí tienes intentos ilimitados."
       ],
       [
         "skip",
@@ -305,7 +305,7 @@
       [
         "castellano",
         "En castellano",
-        "El chat se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su propio catálogo y su teclado."
+        "El chat se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su propio catálogo y guarda tus partidas por separado."
       ],
       [
         "guide",

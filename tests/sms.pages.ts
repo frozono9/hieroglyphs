@@ -39,8 +39,9 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await press(page, 'hint:letter');
   await page.keyboard.type(word.slice(1, 3));
   await page.reload();
-  await expect(page.locator('.draft .known')).toHaveText(word[0]);
-  await expect(page.locator('.draft')).toHaveText(word.slice(0, 3));
+  await expect(page.locator('.draftPreview .known')).toHaveText(word[0]);
+  await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
+  await expect(page.locator('.smsInput')).toHaveValue(word.slice(1, 3));
   await answer(page, word.slice(3));
   await expect(action(page, 'go:share')).toBeVisible();
   await page.reload();
@@ -59,7 +60,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await page.clock.setFixedTime(new Date('2026-12-17T07:34:01Z'));
   await page.reload();
   await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[1].clue);
-  await expect(page.locator('.keyboard')).toBeVisible();
+  await expect(page.locator('.smsInput')).toBeVisible();
 });
 
 test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progreso por idioma', async ({ page }) => {
@@ -106,7 +107,7 @@ test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio',
   await page.goto('./propuesta/#win');
   await expect(page.locator('.messages')).toContainText('Blaumut');
   await page.goto('./#daily');
-  await expect(page.locator('.keyboard')).toBeVisible();
+  await expect(page.locator('.smsInput')).toBeVisible();
   await page.goto('./clasico/');
   await expect(page.locator('#root')).not.toBeEmpty();
 });
@@ -185,35 +186,117 @@ test('La respuesta se envía en su propia burbuja y la corrección llega por sep
   await press(page, 'go:daily');
   await expect(input).toHaveValue('Entre');
   await input.fill(getPuzzlesByLang('es')[0].answer);
-  await press(page, 'key:send');
+  await page.locator('.composer .send').tap();
   await expect(action(page, 'go:share')).toBeVisible();
   await expect(page.locator('.messages .mine').last()).toContainText(getPuzzlesByLang('es')[0].answer);
 });
 
-test('Al abrirse el teclado del teléfono desaparece el del juego sin perder el borrador', async ({ page }) => {
-  await page.goto('./#daily');
-  await press(page, 'foldKeyboard');
-  await expect(page.locator('.keyboard')).toBeHidden();
-  const input = page.locator('.smsInput');
-  await input.tap();
+test('El chat usa el editor nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await action(page, 'go:daily').tap();
+  const input = page.getByRole('textbox', { name: /Respuesta/ });
+  await expect(page.locator('.keyboard, .keyRow, [data-do^="key:"]')).toHaveCount(0);
   await expect(input).toBeFocused();
-  await expect(page.locator('.keyboard')).toBeVisible();
-  // Simulate the smaller visual viewport provided by an on-screen keyboard.
-  await page.setViewportSize({ width: 390, height: 490 });
-  await expect(page.locator('.keyboard')).toBeHidden();
+  await expect(input).toHaveAttribute('inputmode', 'text');
+  await expect(input).toHaveAttribute('enterkeyhint', 'send');
+  await expect(input).toHaveAttribute('lang', 'es');
+  await expect(input).toHaveCSS('font-size', '17px');
   await input.fill('Entre');
   await input.press('ArrowLeft');
   await input.press('Backspace');
   await expect(input).toHaveValue('Ente');
   await expect(page.locator('#counter')).toHaveText('4/11');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.keyboard')).toBeVisible();
-  await press(page, 'key:del');
-  await press(page, 'key:R');
-  await expect(input).toHaveValue('Entr');
+  await page.keyboard.insertText('r');
+  await expect(input).toHaveValue('Entre');
   await press(page, 'go:hints');
   await press(page, 'close');
-  await expect(input).toHaveValue('Entr');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('Entre');
+  await input.selectText();
+  await page.keyboard.insertText('Maravillosa');
+  await expect(page.locator('#counter')).toHaveText('11/11');
+  const field = await input.elementHandle();
+  await page.locator('.composer .send').tap();
+  await expect(page.locator('.bubble.mine')).toHaveText('Maravillosa');
+  await expect(input).toBeFocused();
+  await page.keyboard.insertText('Árbol');
+  await input.press('ArrowLeft');
+  await expect(page.locator('.feedbackWord')).toBeVisible();
+  await expect(page.locator('.typing')).toHaveCount(0);
+  await expect(input).toHaveValue('Árbol');
+  expect(await field!.evaluate(el => el === document.activeElement && (el as HTMLInputElement).selectionStart)).toBe(4);
+  await input.fill(getPuzzlesByLang('es')[0].answer);
+  await input.press('Enter');
+  await expect(action(page, 'go:share')).toBeVisible();
+  await expect(input).toHaveCount(0);
+});
+
+test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y cerrar', async ({ page, context, browserName }) => {
+  // Emulate iOS reporting a shorter visual viewport, with the layout viewport
+  // unchanged. The keyboard's size and the indicator inset are independent.
+  const visual = async (height: number, top: number, event = 'resize') => {
+    await page.evaluate(({ height, top, event }) => {
+      Object.defineProperty(visualViewport, 'height', { configurable: true, value: height });
+      Object.defineProperty(visualViewport, 'offsetTop', { configurable: true, value: top });
+      visualViewport!.dispatchEvent(new Event(event));
+    }, { height, top, event });
+  };
+  const cdp = browserName === 'chromium' ? await context.newCDPSession(page) : null;
+  const safeArea = async (top: number, bottom: number) => {
+    if (cdp) return cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } });
+    await page.evaluate(({ top, bottom }) => {
+      document.documentElement.style.setProperty('--safe-top', top + 'px');
+      document.documentElement.style.setProperty('--safe-bottom', bottom + 'px');
+    }, { top, bottom });
+  };
+  const bounds = (selector: string) => page.locator(selector).evaluate(node => {
+    const { top, bottom, width } = node.getBoundingClientRect();
+    return [top, bottom, width].map(Math.round);
+  });
+  const canvas = () => page.evaluate(() =>
+    ['html', 'body', '#layout', '#stage', '#phone'].map(s => getComputedStyle(document.querySelector(s)!).backgroundColor),
+  );
+  const input = page.locator('.smsInput');
+  await page.goto('./');
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/);
+  await expect(page.locator('meta[name=apple-mobile-web-app-status-bar-style]')).toHaveAttribute('content', 'black-translucent');
+  await expect(page.locator('meta[name=apple-mobile-web-app-capable]')).toHaveAttribute('content', 'yes');
+  await safeArea(59, 34);
+  await visual(810, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
+  expect(await canvas()).toEqual(Array(5).fill('rgb(255, 255, 255)'));
+  await action(page, 'go:daily').tap();
+  await expect(input).toBeFocused();
+  await expect.poll(async () => (await bounds('.smsInput'))[1]).toBe(844 - 34 - 9);
+  await visual(460, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 460, 390]);
+  await visual(460, 20, 'scroll');
+  await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
+  expect((await bounds('.smsInput'))[1]).toBe(480 - 6);
+  await input.fill('Entre');
+  await action(page, 'go:hints').tap();
+  await action(page, 'hint:letter').tap();
+  await expect(input).toBeFocused();
+  await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
+  await input.blur();
+  await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
+  await visual(810, 0);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(0, 0, 0)'));
+  await page.setViewportSize({ width: 844, height: 390 });
+  await safeArea(0, 21);
+  await visual(369, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 390, 844]);
+  expect((await bounds('.smsInput'))[1]).toBe(390 - 21 - 9);
+  await input.tap();
+  await visual(175, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 175, 844]);
+  expect((await bounds('.smsInput'))[1]).toBe(175 - 6);
+  await visual(369, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 390, 844]);
+  expect((await bounds('.smsInput'))[1]).toBe(390 - 21 - 9);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBe(390);
 });
 
 test('Una frase larga conserva palabras enteras y letras legibles en una pantalla de 320 px', async ({ page }) => {
@@ -221,7 +304,7 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./?reto=ca-' + puzzle.number);
   await page.locator('.smsInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
-  await press(page, 'key:send');
+  await page.locator('.composer .send').tap();
   const words = page.locator('.feedbackWord');
   await expect(words).toHaveCount(puzzle.answer.split(/\s+/).map(normalizeToInputLetters).filter(Boolean).length);
   const layout = await words.evaluateAll(nodes => nodes.map(node => {

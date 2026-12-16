@@ -4,7 +4,7 @@
 
 Abre el mensaje de **Hoy** o **Avui**. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Tu respuesta sale en una burbuja verde. Si fallas, el chat te contesta con una pista de color por letra.
 
-Puedes usar el teclado de colores del juego o tocar el campo de respuesta para escribir y editar con el del teléfono. En la bandeja, busca un reto por su pregunta o número. La conversación se juega en el dispositivo y no envía SMS.
+Escribe con el teclado de tu teléfono. Pulsa **Enviar** o toca la flecha verde para responder. Si pides una letra, aparecerá encima del campo y el juego la añadirá por ti. En la bandeja puedes buscar un reto por su pregunta o número. La conversación se juega en el dispositivo y no envía SMS.
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
@@ -15,7 +15,7 @@ El chat estrena reto cada día a las **8:34**, hora local. Elige **ES** o **CA**
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en la historia o jugar un número de la hemeroteca.
-- **[Modo historia](https://frozono9.github.io/hieroglyphs/#story)**. En *La edición perdida*, un palomo recorre Barcelona en busca de seis páginas. Cada parada tiene seis retos que puedes abrir en cualquier orden. Si te atascas, pulsa **Pasar**. Los intentos son ilimitados y el teclado recuerda los colores de todos ellos. Los aciertos abren conversaciones nuevas y recuperan las páginas del periódico.
+- **[Modo historia](https://frozono9.github.io/hieroglyphs/#story)**. En *La edición perdida*, un palomo recorre Barcelona en busca de seis páginas. Cada parada tiene seis retos que puedes abrir en cualquier orden. Si te atascas, pulsa **Pasar**. Los intentos son ilimitados y las correcciones se quedan en el chat. Los aciertos abren conversaciones nuevas y recuperan las páginas del periódico.
 - **Hemeroteca**. Abre cualquiera de las 366 partidas del idioma elegido. Hay filtros por tipo de respuesta, dificultad, prensa y retos pendientes. También puedes saltar de página o jugar uno al azar.
 - **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y la historia.
 

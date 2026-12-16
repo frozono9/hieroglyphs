@@ -63,7 +63,7 @@ const html=`<!DOCTYPE html>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
 </head>
-<body>
+<body${play?' class="flat playingApp"':''}>
   <div id="layout">
     <aside id="studio" lang="es"></aside>
     <div id="stage">

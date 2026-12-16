@@ -6,7 +6,7 @@ import {setCalendarDate,icon,dayMark,face,status,esc,btn,ib,glass,big,bubble,sta
 import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
-import {normalizeToInputLetters as letters, buildGuessRecord, getKeyboardStatuses, decodeCustomPuzzle} from '../../../src/lib/gameEngine'
+import {normalizeToInputLetters as letters, buildGuessRecord, decodeCustomPuzzle} from '../../../src/lib/gameEngine'
 import {library} from '../../../src/data/classics/library'
 import {challengeUrl} from '../../../src/lib/challenge'
 
@@ -18,7 +18,7 @@ const params=new URLSearchParams(location.search)
 const play=__PLAY__
 let edition=play?editionDate():new Date(2026,11,16,8,34)
 const shot=!play&&params.has('shot')
-const flat=play||params.has('phone')||shot
+const flat=play||params.has('phone')||shot||matchMedia('(pointer:coarse)').matches
 document.body.classList.toggle('playingApp',play)
 const useDark=matchMedia('(prefers-color-scheme: dark)')
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
@@ -115,7 +115,7 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   const store=mode==='practice'||mode==='crop'?(practiceMap[volume]??={}):progress
   const playing=store[p.id]||empty(p)
   if(play)playing.playedOn=getLocalDateKey(edition)
-  g={mode,p,state:playing,store,keyMode:'letters',caps:!playing.draft,info:false,shown:0,hold:false}
+  g={mode,p,state:playing,store,info:false,shown:0,hold:false}
   store[p.id]=playing;priorAward=playing.award||null;view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push'){
@@ -483,7 +483,7 @@ function submit(quiet=false){
  const next=isFree?{...s,status:record.isWin?'won':'playing',guesses:[...s.guesses,record]}:applyGuess(p,s,guess)
  next.events=[...s.events,ev];next.draft=''
  g.state=store[p.id]=next
- g.caps=true;g.keyMode='letters';currentHint=''
+ currentHint=''
  priorAward=null
  if(record.isWin&&mode==='mission'){
     priorAward=next.award=storyAward(prev,journey(),level+1)
@@ -492,26 +492,17 @@ function submit(quiet=false){
  if(play){
     if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)
  }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
- if(!quiet)reply(record.isWin)
+ if(!quiet){
+   const editor=$('.smsInput')
+   if(editor)editor.value=''
+   reply(record.isWin)
+ }
 }
-function keypad(){
- const {p,keyMode,caps,state}=g
- const ca=(g.keyboardLang||p.lang)==='ca',alpha=keyMode==='letters'
- const map=getKeyboardStatuses(state.guesses,state.earlierKeys)
- const main=alpha?['QWERTYUIOP','ASDFGHJKL'+(ca?'Ç':'Ñ'),'ZXCVBNM']:['1234567890','-/:;()€&@"',".,?!'"]
- const ready=combined().length===letters(p.answer).length
- const key=(value,html,cls='',label='',extra='')=>btn('key:'+value,html,'key '+cls,label,extra)
- const keys=main.map((r,i)=>{
-  let sequence=Array.from(r,c=>key(c,`<span>${esc(caps?c:c.toLowerCase())}</span>`,map[c]??'',map[c]?c+' · '+meaning(map[c]):c)).join('')
-  if(i===2)sequence=key('shift',alpha?icon('ArrowBigUp',21,1.9):'ABC',alpha&&caps?'shift fn cap':'shift fn',t('Majúscules','Mayúsculas'))+sequence+key('del',icon('Delete',22,1.9),'del fn',t('Esborra','Borrar'))
-  return `<div class="keyRow k${i+1}">${sequence}</div>`
- }).join('')
- const send=key('send',ready?t('envia','enviar'):ca?'retorn':'intro','fn return'+(ready?' ready':''))
- return `<div class="keyboard">${keys}<div class="keyRow k4">${key('toggle',alpha?'123':'ABC','fn')+key('space',ca?'espai':'espacio','space')+send}</div><div class="kbExtras">${btn('key:language',icon('Globe',24,1.65),'kx',t('Canvia el teclat','Cambiar teclado'))}${btn('foldKeyboard',icon('KeyboardOff',23,1.65),'kx',t('Amaga el teclat','Ocultar teclado'))}</div></div>`
-}
-function composerText(){
- const {p,state:s}=g
- if(!s.revealedIndices.length)return (s.draft?`<span class="typed">${esc(s.draft)}</span>`:'')+'<i class="caret"></i>'+(!s.draft?`<span class="placeholder">${words(p)}</span>`:'')
+// The keyboard, caret, selection, dictation and accent menus belong to the OS.
+// Only revealed letters need a separate preview of the completed answer.
+function hintSlots(){
+ const s=g.state
+ if(!s.revealedIndices.length)return ''
  const raw=combined(s.draft,true)
  let cursor=false
  return `<span class="slots">${Array.from(raw,(c,i)=>{
@@ -528,35 +519,28 @@ function composer(){
  const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),t('Demana una pista','Pide una pista'),'chip')
  const left=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',t('Solució','Solución'),'chip quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span>`
  const lower=`<div class="shortcuts">${left}${hintLink}</div>`
+ const slots=state.revealedIndices.length?`<div class="draftPreview" aria-hidden="true">${hintSlots()}</div>`:''
  const label=t('Resposta','Respuesta')+' · '+words(p)
- const input=`<label class="draft" data-do="focus"><span class="draftPreview" aria-hidden="true">${composerText()}</span><input class="smsInput" type="text" aria-label="${label}" placeholder="${words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences" enterkeyhint="send"></label>`
- const field=`<form class="composer">${btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:''}</span>${btn('key:send',icon('ArrowUp',19,3.2),'send'+(used===len?' ready':''),t('Envia','Enviar'))}</div></form>`
- return lower+field+keypad()
+ const input=`<input class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
+ const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Envia','Enviar')}">${icon('ArrowUp',19,3.2)}</button>`
+ return lower+slots+`<form class="composer">${btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:''}</span>${send}</div></form>`
 }
-function typeKey(c){
+function editMessage(input){
  const {p,state:s}=g
- const cap=letters(p.answer).length-s.revealedIndices.length
- if(c==='send')return submit()
- if(c==='del')s.draft=s.draft.slice(0,-1)
- else if(c==='space'){if(s.draft&&!s.draft.endsWith(' ')&&!s.revealedIndices.length&&letters(s.draft).length<cap)s.draft+=' '}
- else if(c==='shift'){g.caps=!g.caps;g.keyMode='letters'}
- else if(c==='toggle')g.keyMode=g.keyMode==='letters'?'numbers':'letters'
- else if(c==='language'){g.keyboardLang=(g.keyboardLang||p.lang)==='ca'?'es':'ca';g.keyMode='letters'}
- else if((letters(c)||/[-'.]/.test(c))&&letters(s.draft).length<cap&&s.draft.length<cap*3){
-  s.draft+=g.caps?c.toUpperCase():c.toLowerCase()
-  g.caps=false
+ const len=letters(p.answer).length, known=s.revealedIndices.length
+ const text=input.value.normalize('NFC')
+ const count=known+letters(text).length
+ if(count>len||text.length>len*3){
+   input.value=s.draft
+   return
  }
- if(!s.draft&&c!=='shift')g.caps=true
- updateDraft()
-}
-function updateDraft(){
- const s=g.state, input=$('.smsInput'),d=$('.draftPreview')
- if(input.value!==s.draft)input.value=s.draft
- d.innerHTML=composerText();followCaret(d)
- const count=s.revealedIndices.length+letters(s.draft).length,len=letters(g.p.answer).length
- const counter=$('#counter');counter.textContent=count?count+'/'+len:'';counter.classList.toggle('full',count===len)
+ s.draft=text
+ const preview=$('.draftPreview')
+ if(preview){preview.innerHTML=hintSlots();followCaret(preview)}
+ const counter=$('#counter')
+ counter.textContent=count?count+'/'+len:''
+ counter.classList.toggle('full',count===len)
  $('.composer .send').classList.toggle('ready',count===len)
- $('.keyboard').outerHTML=keypad()
  persist(true)
  paintStudio()
 }
@@ -564,30 +548,9 @@ function followCaret(preview){
  const current=preview.querySelector('.here')
  preview.scrollLeft=current?Math.max(0,current.offsetLeft-preview.clientWidth*.68):preview.scrollWidth
 }
-// A tap in the message field invokes the phone's own keyboard. Keep the
-// coloured one available when the browser has no on-screen keyboard.
-let inputHeight=0
-function editMessage(input){
- const {p,state:s}=g
- const cap=letters(p.answer).length-s.revealedIndices.length
- const text=input.value.normalize('NFC').slice(0,cap*3)
- if(letters(text).length>cap){
-   input.value=s.draft
-   return
- }
- s.draft=text
- g.caps=!s.draft
- updateDraft()
-}
-function sizeKeyboard(){
- const chat=$('.chat:not(.done)')
- if(!chat)return
- const h=window.visualViewport?.height||window.innerHeight
- const native=!!$('.smsInput:focus')&&h<inputHeight-90
- if(chat.classList.toggle('nativeKeys',native)){
-   const scroll=chat.querySelector('.scroll')
-   scroll.scrollTop=scroll.scrollHeight
- }
+function resumeDraft(editor){
+ editor.focus({preventScroll:true})
+ editor.setSelectionRange(editor.value.length,editor.value.length)
 }
 function shareText(invite=false){
  const p=invite?getDraft():g.p
@@ -809,7 +772,7 @@ function settings(){
  const langs=bar('lang',[['Català','ca'],['Castellano','es']],prefs.lang)
  const themes=bar('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'B',status:'correct'},{char:'L',status:'present'},{char:'A',status:'absent'},{char:'U',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
- return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte, la seva història i el seu teclat.','Cada idioma tiene su reto, su historia y su teclado.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${play?'':group(notificationOption())}${items}${classic}<div class="colophon">${face('daily','tiny')}<span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
+ return navPage(name(7),`<h3 class="groupTitle">${t('Idioma','Idioma')}</h3>${langs}<p class="note">${t('Cada idioma té el seu repte i la seva història.','Cada idioma tiene su reto y su historia.')}</p><h3 class="groupTitle">${t('Aparença','Aspecto')}</h3>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast','slate')+sampleRow)}${play?'':group(notificationOption())}${items}${classic}<div class="colophon">${face('daily','tiny')}<span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t('Les 48 pantalles','Las 48 pantallas'),'textLink')}</div>`,'','','','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -951,16 +914,48 @@ function fit(){
    }
  }
 }
+// In an installed iOS app the visual viewport can be shorter than the
+// screen even at rest. Keep the canvas full size. Move the controls into
+// the visible area only when a text editor has a software keyboard.
+let restHeight=0,restWidth=0,resizeFrame=0
+function syncViewport(){
+ if(!flat||shot)return
+ const root=document.documentElement,vv=window.visualViewport
+ const editing=phone.querySelector('input:focus,textarea:focus,[contenteditable="true"]:focus')
+ const layout=Math.max(root.clientHeight||0,window.innerHeight)
+ const height=Math.round(vv?.height||window.innerHeight)
+ if(!editing||restWidth!==window.innerWidth){
+   restWidth=window.innerWidth
+   restHeight=layout
+ }
+ const open=!!editing&&(vv?.scale??1)<1.02&&Math.max(restHeight,layout)-height>90
+ document.body.classList.toggle('withKeyboard',open)
+ if(open){
+   root.style.setProperty('--view-height',height+'px')
+   root.style.setProperty('--view-top',Math.max(0,Math.round(vv?.offsetTop||0))+'px')
+ }else{
+   root.style.removeProperty('--view-height')
+   root.style.removeProperty('--view-top')
+ }
+}
 function resize(){
+ resizeFrame=0
  if(!flat&&window.innerWidth>=830&&window.innerHeight>=520){
    document.body.style.setProperty('--scale',Math.min(1,(window.innerHeight-70)/876,(window.innerWidth-440)/417))
  }
- if(window.visualViewport)document.documentElement.style.setProperty('--win',visualViewport.height+'px')
- sizeKeyboard()
+ const chat=phone.querySelector('.chat .scroll')
+ const atEnd=chat&&chat.scrollHeight-chat.clientHeight-chat.scrollTop<4
+ syncViewport()
+ const foot=phone.querySelector('.page:not(.chat) .foot')
+ if(foot)phone.querySelector('.scroll').style.setProperty('--footH',foot.offsetHeight+'px')
  fit()
+ if(atEnd)chat.scrollTop=chat.scrollHeight
 }
+function scheduleResize(){
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)
+}
+let mountedGame
 function render(chosen='',returnTo){
- const editing=!!$('.smsInput:focus')&&!sheet&&phone.dataset.view===view
  const active=menuActive()
  const dark=prefs.theme==='dark'||prefs.theme==='system'&&useDark.matches
  if(play)setCalendarDate(edition,prefs.lang)
@@ -968,15 +963,37 @@ function render(chosen='',returnTo){
  document.body.classList.toggle('darkStage',dark)
  phone.dataset.view=view
  document.documentElement.lang=prefs.lang
- document.querySelector('meta[name=theme-color]').content=dark?'#000000':'#ffffff'
  document.title=name(1)+' · '+(play?'8:34':list.find(x=>x.id===active)?.title||'8:34')
  const content=games.includes(view)?gamePage():(views[view]||inbox)()
  const clock=['mission','page','story','level','album','newspaper','article','print'].includes(view)?(view==='page'?'10:31':'10:12'):['create','details','preview','received'].includes(view)?'18:07':view==='daily'&&g.state.events.length?'8:35':'8:34'
- phone.innerHTML=status(clock)+content+`<div class="home" aria-hidden="true"></div>`+(sheet?overlays(sheet):'')+(indexOpen?picker():'')
+ const field=$('.smsInput')
+ const thread=games.includes(view)&&!indexOpen&&!sheet&&!g.info&&g.state.status==='playing'?g:null
+ if(thread&&thread===mountedGame&&field){
+   // During a reply only the messages and counters change. Leave the actual
+   // editor in the document, including its cursor and any active composition.
+   const template=document.createElement('template')
+   template.innerHTML=content
+   const next=template.content
+   $('.chat').className=next.querySelector('.chat').className
+   for(const selector of ['.messages','.shortcuts','#counter','.send']){
+     phone.querySelector(selector).replaceWith(next.querySelector(selector))
+   }
+   const preview=$('.draftPreview'),slots=next.querySelector('.draftPreview')
+   if(preview)preview.remove()
+   if(slots)$('.composer').before(slots)
+   $('.status strong').textContent=clock
+ }else{
+   phone.innerHTML=status(clock)+content+`<div class="home" aria-hidden="true"></div>`+(sheet?overlays(sheet):'')+(indexOpen?picker():'')
+ }
+ mountedGame=thread
+ const background=getComputedStyle(phone.querySelector('.page')).backgroundColor
+ const surface=background==='rgba(0, 0, 0, 0)'?getComputedStyle(phone).backgroundColor:background
+ document.documentElement.style.setProperty('--surface',surface)
+ document.querySelector('meta[name=theme-color]').content=surface
+ syncViewport()
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
  if(indexOpen&&sheet)phone.querySelector('.veil').inert=true
- if(editing)phone.querySelector('.smsInput')?.focus({preventScroll:true})
  const preview=phone.querySelector('.draftPreview')
  if(preview)followCaret(preview)
  const scroll=phone.querySelector('.scroll'),foot=phone.querySelector('.page:not(.chat) .foot')
@@ -1071,17 +1088,6 @@ function dispatch(cmd){
     archivePage=0
     return navigate('archive')
   }
-  case 'focus':{
-    const input=$('.smsInput')
-    if(input&&!input.matches(':focus'))input.focus({preventScroll:true})
-    return
-  }
-  case 'foldKeyboard':{
-    $('.smsInput')?.blur()
-    $('.chat').classList.add('folded')
-    return
-  }
-  case 'key':return typeKey(cmd.slice(4))
   case 'hint':if(g.hold)return;return hint(v)
   case 'copy':case 'share-device':return shareOrCopy(id)
   case 'level':if(!chapter(num).available){locked=num;return showPanel('locked')};level=num;return navigate('level')
@@ -1164,19 +1170,13 @@ function dispatch(cmd){
 }
 document.addEventListener('click',e=>{
  const hit=e.target.closest('[data-do]')
- if(hit&&!hit.disabled)dispatch(hit.dataset.do)
-})
-document.addEventListener('focusin',e=>{
- if(!e.target.matches('.smsInput'))return
- inputHeight ||= window.visualViewport?.height||window.innerHeight
- $('.chat')?.classList.remove('folded')
- sizeKeyboard()
-})
-document.addEventListener('focusout',e=>{
- if(!e.target.matches('.smsInput'))return
- requestAnimationFrame(()=>{
-   if(!$('.smsInput:focus')){inputHeight=0;sizeKeyboard()}
- })
+ if(!hit||hit.disabled)return
+ const before=$('.smsInput')
+ dispatch(hit.dataset.do)
+ // iOS accepts focus during the original tap. Never open the keyboard from
+ // a timer, a refresh or an incoming response.
+ const after=$('.smsInput')
+ if(after&&after!==before&&!sheet&&!indexOpen)resumeDraft(after)
 })
 document.addEventListener('pointerdown',e=>{
  if(e.target.closest('.composer .send')&&$('.smsInput:focus'))e.preventDefault()
@@ -1217,8 +1217,12 @@ document.addEventListener('keydown',e=>{
  if(!play&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}
  if(sheet||indexOpen||!games.includes(view)||g.state.status!=='playing'||g.info||g.hold)return
  if(e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return
- const k=e.key==='Enter'?'send':e.key==='Backspace'?'del':e.key===' '?'space':e.key.length===1?e.key:null
- if(k){e.preventDefault();typeKey(k)}
+ // A physical keystroke can begin a reply after a reload or a tap outside
+ // the field. Once focused, normal text editing handles every key.
+ if(e.key.length===1||e.key==='Backspace'||e.key==='Enter'){
+   const editor=$('.smsInput')
+   if(editor)resumeDraft(editor)
+ }
 })
 let startX
 phone.addEventListener('touchstart',e=>{startX=e.touches[0]?.clientX},{passive:true})
@@ -1228,8 +1232,14 @@ phone.addEventListener('touchend',e=>{
 },{passive:true})
 function swipeArticle(dx){const arrows=phone.querySelectorAll('.pager .glassBtn');arrows[dx<0?1:0]?.click()}
 phone.addEventListener('scroll',e=>{if(e.target.classList?.contains('scroll'))edge(e.target)},{capture:true,passive:true})
-window.addEventListener('resize',resize)
-window.visualViewport?.addEventListener('resize',resize)
+window.addEventListener('resize',scheduleResize)
+window.addEventListener('pageshow',scheduleResize)
+window.visualViewport?.addEventListener('resize',scheduleResize)
+window.visualViewport?.addEventListener('scroll',scheduleResize)
+phone.addEventListener('focusin',e=>{
+ if(e.target.matches('input,textarea,[contenteditable="true"]'))resize()
+})
+phone.addEventListener('focusout',scheduleResize)
 useDark.addEventListener('change',()=>{if(prefs.theme==='system')render()})
 // Only real game routes can be opened in the published PWA. A link such as
 // #win or #solved must never create a win or unlock a neighbourhood.
