@@ -51,6 +51,13 @@ En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección
 
 ## Propuestas de interfaz
 
+La [maqueta SMS](https://frozono9.github.io/hieroglyphs/propuesta/) reúne 48 vistas y estados de ejemplo. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero y el lector de PDF.
+
+- [PDF interactivo de las 48 vistas](design/sms/Jeroglifics-SMS.pdf)
+- [Capturas a tamaño completo](design/sms/Pantallas-SMS.zip)
+- [Paquete de la PWA para un servidor HTTPS](design/sms/Jeroglifics-PWA.zip)
+- [Estudios de composición y fotografía con ImageGen](design/sms/arte/prompts.md)
+
 La [galería de diseño](design/propuestas/index.html) reúne 20 ideas para móvil y 4 versiones de escritorio. Puedes abrirla directamente, comparar dos pantallas o marcar favoritas en tu navegador. También está disponible como [PDF con índice enlazado](design/propuestas/Jeroglifico.pdf). En [las instrucciones de ImageGen](design/propuestas/prompts.md) encontrarás cada original en PNG. Estas maquetas se guardan por separado y quedan fuera de la compilación en `dist/`.
 
 ## Compilar y publicar la app móvil
