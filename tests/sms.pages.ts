@@ -291,16 +291,16 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await safeArea(59, 34);
   await visual(810, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
-  expect(await canvas()).toEqual(Array(5).fill('rgb(250, 247, 241)'));
+  expect(await canvas()).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   await action(page, 'go:daily').tap();
   await expect(input).not.toBeFocused();
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(250, 247, 241)'));
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   const checkEditor = async (bottom: number, inset: number) => {
     const field = (await bounds('.answerInput'))[1];
     const hint = (await bounds('.shortcuts [data-do="go:hints"]'))[1];
     expect(field).toBeLessThan(hint);
     expect(hint).toBeLessThanOrEqual(bottom - inset);
-    expect(bottom - inset - hint).toBeLessThanOrEqual(10);
+    expect((await bounds('.answerInput'))[0]).toBeGreaterThanOrEqual((await bounds('.gameBar'))[1]);
   };
   await checkEditor(844, 34);
   await input.tap();
@@ -319,11 +319,12 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   await visual(810, 0);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(25, 24, 22)'));
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(19, 24, 35)'));
   await page.setViewportSize({ width: 844, height: 390 });
   await safeArea(0, 21);
   await visual(369, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 390, 844]);
+  await input.scrollIntoViewIfNeeded();
   await checkEditor(390, 21);
   await input.tap();
   await visual(175, 0);
@@ -331,6 +332,7 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await checkEditor(175, 0);
   await visual(369, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 390, 844]);
+  await input.scrollIntoViewIfNeeded();
   await checkEditor(390, 21);
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBe(390);
 });
@@ -397,4 +399,37 @@ test('El ancla del Puerto se lee en la partida y el dibujo se puede ampliar sin 
   await expect(page.locator('.feedbackWord').first()).toBeVisible();
   await page.getByRole('button', { name: 'Ver el jeroglífico' }).tap();
   await expect(dialog).toContainText('Ana y Mari');
+});
+
+test('La partida y su resultado se desplazan como una sola página', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 320, height: 410 });
+  await page.goto('./#daily');
+  for (const attempt of ['Maravillosa', 'Entretenida', 'Celebración', 'xxxxxxxxxxx', 'yyyyyyyyyyy']) {
+    await page.locator('.answerInput').fill(attempt);
+    await page.locator('.composer .send').tap();
+  }
+  const scroll = page.locator('.game .scroll');
+  const footer = scroll.locator('.foot');
+  await expect(footer).toHaveCount(1);
+  await page.locator('.answerInput').blur();
+  await expect(scroll.locator('.board .attempt')).toHaveCount(5);
+  await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  if (browserName === 'chromium') {
+    const send = await scroll.locator('.send').boundingBox();
+    await page.mouse.move(send!.x + send!.width / 2, send!.y + send!.height / 2);
+    await page.mouse.wheel(0, -1000);
+  } else {
+    // Playwright's mobile WebKit does not accept wheel events.
+    await scroll.evaluate(el => { el.scrollTop = 0; });
+  }
+  await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(0);
+  await expect(page.locator('.game .clue')).toBeInViewport();
+  await expect(footer).not.toBeInViewport({ ratio: 1 });
+  await page.locator('.puzzle .rebusButton').tap();
+  await press(page, 'close');
+  await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(0);
+  await page.locator('.answerInput').fill(getPuzzlesByLang('es')[0].answer);
+  await page.locator('.composer .send').tap();
+  await expect(scroll.locator('.result')).toBeVisible();
+  await expect(scroll.locator('.foot [data-do="go:share"]')).toBeInViewport();
 });

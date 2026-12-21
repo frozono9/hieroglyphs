@@ -118,10 +118,10 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
 function sync(label,body,how='push'){
   if (how==='push')historyPath.push({view,g,scroll:$('.scroll')?.scrollTop||0,level,articleNo})
   sheet='';currentHint='';indexOpen=false
-  body();render(label)
+  body();render(label,0)
 }
 function clearSheet(){
-  sheet='';render('')
+  sheet='';render('',savedScroll)
 }
 function showPanel(kind){
   if(!sheet)savedScroll=$('.scroll')?.scrollTop||0
@@ -225,7 +225,7 @@ function sample(id){
 const backBtn=()=>ib('back','ChevronLeft',t('Enrere','Volver'),26,'back')
 // One header for every screen: a way back, the title and at most one action.
 const bar=(title='',right='',left=backBtn(),cls='')=>`<header class="bar ${cls}"><div class="side">${left}</div><h1 class="barTitle">${title}</h1><div class="side end">${right}</div></header>`
-const page=(header,content,foot='',cls='')=>`<section class="page ${cls}">${header}<div class="scroll">${content}</div>${foot?`<div class="foot">${foot}</div>`:''}</section>`
+const page=(header,content,foot='',cls='')=>`<section class="page ${cls}">${header}<div class="scroll">${content}${foot?`<div class="foot">${foot}</div>`:''}</div></section>`
 const paragraph=(p,cls='')=>`<p class="note ${cls}">${p}</p>`
 const intro=(text,kicker='')=>`<div class="intro">${kicker?`<p class="kicker">${kicker}</p>`:''}<p>${text}</p></div>`
 const segment=(id,pairs,val)=>`<div class="segment">${pairs.map(([label,code])=>btn(id+':'+code,label,val===code?'chosen':'','','aria-pressed="'+(val===code)+'"')).join('')}</div>`
@@ -569,7 +569,7 @@ function levelView(){
    const state=done?esc(p.answer):started?t('Començat','Empezado'):t(...difficulty[p.difficulty||1])
    return btn('slot:'+i,`<span class="num">${done?icon('Check',16,3):i+1}</span><span class="rowText"><b>${esc(p.clue)}</b><small>${state}</small></span>${icon('ChevronRight',18,2.2)}`,'row challenge'+(done?' solved':''))
  }).join('')
- const head=`${photo(level,'levelHero',l.title)}<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(6,l.solved)}<span>${t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)} · ${goal}</span></div></div>`
+ const head=`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(6,l.solved)}<span>${t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)} · ${goal}</span></div></div>`
  return page(bar(esc(l.title),ib(go('album'),'Newspaper',name(6),22)),head+pageLink+group(options,'challenges'),'','levelPage')
 }
 function lockedMessage(){
@@ -937,12 +937,13 @@ function resize(){
    document.body.style.setProperty('--scale',Math.min(1,(window.innerHeight-70)/876,(window.innerWidth-440)/417))
  }
  const board=phone.querySelector('.game .scroll')
- const atEnd=board&&board.scrollHeight-board.clientHeight-board.scrollTop<4
+ const keyboardWasOpen=document.body.classList.contains('withKeyboard')
  syncViewport()
+ const keyboardOpened=!keyboardWasOpen&&document.body.classList.contains('withKeyboard')
  // Only a new size can change the fit. Scrolling the visual viewport cannot.
  const size=phone.clientWidth+'x'+phone.clientHeight
  if(size!==lastFit){lastFit=size;fit()}
- if(atEnd)board.scrollTop=board.scrollHeight
+ if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
 function scheduleResize(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)
@@ -950,6 +951,7 @@ function scheduleResize(){
 let mountedGame
 function render(chosen='',returnTo){
  const active=menuActive()
+ const previousScroll=phone.dataset.view===view?$('.scroll')?.scrollTop:0
  const dark=prefs.theme==='dark'||prefs.theme==='system'&&useDark.matches
  phone.classList.toggle('dark',dark);phone.classList.toggle('hc',prefs.contrast)
  document.body.classList.toggle('darkStage',dark)
@@ -957,6 +959,7 @@ function render(chosen='',returnTo){
  document.documentElement.lang=prefs.lang
  document.title=name(1)+' · '+(play?'8:34':list.find(x=>x.id===active)?.title||'8:34')
  const content=games.includes(view)?gamePage():(views[view]||inbox)()
+ const focusNewResult=justAdded
  justAdded=false
  const field=$('.answerInput')
  const thread=games.includes(view)&&!indexOpen&&!sheet&&!g.info&&g.state.status==='playing'?g:null
@@ -990,8 +993,9 @@ function render(chosen='',returnTo){
  if(party&&!sheet&&games.includes(view)&&g.state.status==='won')setTimeout(confetti,250)
  party=false
  if(returnTo!=null)scroll.scrollTop=returnTo
- else if(games.includes(view)&&g.state.events.length)scroll.scrollTop=scroll.scrollHeight
  else if(sheet)scroll.scrollTop=savedScroll
+ else if(focusNewResult)scroll.scrollTop=scroll.scrollHeight
+ else scroll.scrollTop=previousScroll||0
  if(indexOpen)phone.querySelector('.pickerIndex .active')?.scrollIntoView({block:'center'})
  edge(scroll)
  if(sheet==='puzzleArt')phone.querySelector('.sheet .close').focus({preventScroll:true})

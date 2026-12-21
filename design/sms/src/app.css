@@ -346,7 +346,6 @@ b,strong{font-weight:600}
 .thumbPhoto{width:56px;height:56px;border-radius:14px;flex:none}
 .level.locked .thumbPhoto{filter:grayscale(1);opacity:.55}
 .level .pips{margin-top:4px}
-.levelHero{height:clamp(120px,24cqh,200px);margin-bottom:14px}
 .levelPage .reward{margin:0 auto 14px;width:calc(100% - 2*var(--pad));max-width:480px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--fill);color:var(--ink2);font-variant-numeric:tabular-nums}
 .issue .num{min-width:42px;width:auto;padding:0 8px;border-radius:15px}
@@ -626,4 +625,61 @@ b,strong{font-weight:600}
 }
 @media screen and (display-mode:standalone),(display-mode:fullscreen){
  .playingApp #phone{--top:max(4px,var(--safe-top));--bottom:var(--safe-bottom)}
+}
+
+/* Each screen has one scroll area. Its actions are part of the content. */
+.scroll{
+ -webkit-overflow-scrolling:touch;
+ padding-bottom:calc(var(--bottom) + 18px);
+}
+.scroll:has(>.foot){padding-bottom:0}
+.scroll>.foot{background:none;max-width:520px}
+.game .scroll{display:block}
+.game .scroll:has(>.foot){padding-bottom:0}
+.game .foot{padding:10px var(--pad) calc(var(--bottom) + 14px)}
+.game .shortcuts{padding-bottom:0}
+.withKeyboard .game:not(.done) .foot{
+ position:sticky;bottom:0;z-index:3;
+ padding-bottom:2px;background:var(--bg)
+}
+.withKeyboard .game:not(.done) .scroll{scroll-padding-bottom:98px}
+
+/* Clean, high-contrast puzzle pages. Colour marks the clue and primary action. */
+:root{background:var(--surface,#fff);color:#182033}
+body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
+#phone:not(.dark,.hc){
+ --bg:#fff;--bg2:#f0f3f8;--card:#fff;--ink:#182033;--ink2:#2b384e;
+ --sub:#46546b;--mute:#536078;--line:#dbe1ec;--line2:#7b89a0;
+ --fill:#243c660c;--fill2:#243c661d;--tint:#2549cc;--tintInk:#fff;--soft:#edf1ff;
+}
+#phone.dark:not(.hc){
+ --bg:#131823;--bg2:#20283a;--card:#1a2130;--ink:#f3f6ff;--ink2:#e1e9fa;
+ --sub:#b9c5db;--mute:#acbad1;--line:#374258;--line2:#8b9ab2;
+ --tint:#aabaff;--tintInk:#142044;--soft:#29385e;
+}
+.today{
+ align-items:flex-start;text-align:left;gap:12px;padding:20px;
+ border:0;border-radius:20px;background:var(--soft)
+}
+.today .kicker{justify-content:flex-start}
+.today .badge{display:none}
+.today .clue{max-width:24ch}
+.today .cta{width:auto;padding-inline:16px;min-height:44px;border-radius:10px}
+.today .rebus{margin-block:2px}
+.modes.list,.levels.list,.challenges.list{border:0;border-radius:0}
+.modes .row,.levels .row,.challenges .row{padding-inline:0}
+.modes .row+.row::before,.levels .row+.row::before,.challenges .row+.row::before{left:0}
+.game .puzzle{margin-block:0;gap:14px;padding-top:18px;padding-bottom:8px}
+.game .puzzle .clue{font-size:clamp(23px,7cqw,34px)}
+.game .rebusButton{margin-top:0;background:var(--soft);border-radius:16px;padding:10px}
+.game .board:empty{display:none}
+.composer{border:0;border-radius:0;padding:2px 0;background:none}
+.composer:focus-within{box-shadow:none}
+.slotWord>span{box-shadow:inset 0 0 0 1px var(--line2);border-radius:7px}
+.slotWord .got{box-shadow:inset 0 0 0 1px var(--tint)}
+.send{background:var(--soft);border-radius:11px;color:var(--tint)}
+@container (height < 300px){
+ .game .puzzle{gap:8px;padding-block:4px}
+ .game .rebusButton{padding-block:3px}
+ .withKeyboard .game:not(.done) .scroll{scroll-padding-bottom:78px}
 }
