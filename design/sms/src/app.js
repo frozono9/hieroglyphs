@@ -1,7 +1,7 @@
 import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
-import {editionDate,remaining,label,relativeDay,clockTime,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
+import {editionDate,remaining,label,clockTime,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
 import {setCalendarDate,icon,dayMark,face,status,esc,btn,ib,glass,big,bubble,stamp,sub,row,simple,photo,art,tiles,hue} from './graphics'
 import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
@@ -41,7 +41,6 @@ const saveError=()=>notify(t('No s’ha pogut desar la partida en aquest disposi
 function persist(typing=false){
  if(play&&progress)saveBook(prefs,progress,practiceMap,saveError,typing)
 }
-const deliveryDay=()=>play?relativeDay(edition,prefs.lang):t('Avui','Hoy')
 const msgTime=sampleTime=>play?clockTime():sampleTime
 const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('Dimecres, 16 de desembre de 2026','Miércoles, 16 de diciembre de 2026'):t('Dimecres, 16 de desembre','Miércoles, 16 de diciembre')
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
@@ -312,19 +311,21 @@ function history(){
  }
  return out
 }
+function puzzleAttachment(p,showZoom=true){
+ const zoom=showZoom?`<span class="rebusZoom" aria-hidden="true">${icon('Maximize2',16,2)}</span>`:''
+ return btn(go('puzzleArt'),art(p,'jumbo')+zoom,'rebusAttachment',t('Amplia el jeroglífic','Amplía el jeroglífico'))
+}
 function firstMessages(){
  const {p,mode}=g
- const daily=mode==='daily',story=mode==='mission',reader=mode==='practice'||mode==='crop'
+ const story=mode==='mission',reader=mode==='practice'||mode==='crop'
+ if(mode==='daily')return [M('d',`<h1>${esc(p.clue)}</h1>${puzzleAttachment(p,false)}`)]
  const out=[]
- if(daily)out.push(M('s',`<div class="smsType">${t('Missatge de text','Mensaje de texto')} · SMS</div>`+stamp(deliveryDay(),'8:34')))
- else if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))))
+ if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))))
  else if(reader)out.push(M('s',stamp(`N.º ${issue}`,p.lang==='ca'?'· Català':'· Castellano')))
  else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),msgTime('18:07'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
  else out.push(M('s',stamp('N.º '+p.number,'· '+t(...categories[p.category]))))
  if(mode==='crop')out.push(M('x',`<div class="drawing"><div class="paperMeta"><b>${issue}</b><span>${t('Mostra','Muestra')}</span></div><p>${esc(p.clue)}</p>${art(p,'inked')}</div>`))
- else out.push(M('b',esc(p.clue)),M('j',btn(go('puzzleArt'),art(p,'jumbo')
-   +`<span class="rebusZoom" aria-hidden="true">${icon('Maximize2',16,2)}</span>`,
-   'rebusAttachment',t('Amplia el jeroglífic','Amplía el jeroglífico'))))
+ else out.push(M('b',esc(p.clue)),M('j',puzzleAttachment(p)))
  return out
 }
 function explanation(p){
@@ -389,12 +390,12 @@ function messageHeader(){
  if(mode==='backissue')return sender(name(4)+' · '+p.number,'cal',backBtn(),go('archive'),glass(go('info'),'Info',t('Informació','Información'),20))
  if(mode==='received')return sender(esc(p.author)||t('Un amic','Un amigo'),esc([...p.author||'J'][0].toUpperCase()),backBtn(),go('info'))
  if(mode==='practice'||mode==='crop')return sender(esc(roster[volume][1]),roster[volume][0],backBtn(),go('volume'),glass(go('volume'),'BookOpen',name(5),19))
- return sender(name(0))
+ return top(name(1),glass(go('info'),'Info',t('Informació','Información'),19),backBtn(),'dailyNav')
 }
 function gamePage(){
  const done=g.state.status!=='playing'||g.info
  const msgs=[...firstMessages(),...history(),...(done?result():[])]
- return page(messageHeader(),`<div class="messages" role="log" aria-label="${t('Missatges','Mensajes')}">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat '+(done?'done ':'')+(g.mode==='mission'?'quest ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
+ return page(messageHeader(),`<div class="messages" role="log" aria-label="${t('Missatges','Mensajes')}">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat '+(done?'done ':'')+(g.mode==='daily'?'dailyPlate ':g.mode==='mission'?'quest ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
 }
 function resultNav(){
  const {mode}=g
@@ -522,16 +523,18 @@ function hintSlots(){
 function composer(){
  const {p,mode,state}=g
  const used=state.revealedIndices.length+letters(state.draft).length, len=letters(p.answer).length
- const isFree=free()
- const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),t('Demana una pista','Pide una pista'),'chip')
+ const isFree=free(),daily=mode==='daily'
+ const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),daily?t('Pista','Pista'):t('Demana una pista','Pide una pista'),'chip')
  const left=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',t('Solució','Solución'),'chip quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span>`
- const reopen=mode==='crop'?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),19,'rebusShortcut')
- const lower=`<div class="shortcuts">${left}${reopen}${hintLink}</div>`
+ const reopen=mode==='crop'||daily&&!state.events.length?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),19,'rebusShortcut')
+ const lower=`<div class="shortcuts">${daily?hintLink+reopen+left:left+reopen+hintLink}</div>`
  const slots=state.revealedIndices.length?`<div class="draftPreview" aria-hidden="true">${hintSlots()}</div>`:''
  const label=t('Resposta','Respuesta')+' · '+words(p)
- const input=`<input class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
- const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Envia','Enviar')}">${icon('ArrowUp',19,3.2)}</button>`
- return lower+slots+`<form class="composer">${btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:''}</span>${send}</div></form>`
+ const input=`<input class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${daily?t('La teva resposta','Tu respuesta'):words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
+ const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Envia','Enviar')}">${icon(daily?'ArrowRight':'ArrowUp',daily?22:19,daily?2:3.2)}</button>`
+ const extras=daily?'':btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))
+ const form=`<form class="composer">${extras}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:daily?esc(words(p)):''}</span>${send}</div></form>`
+ return daily?slots+form+lower:lower+slots+form
 }
 function editMessage(input){
  const {p,state:s}=g
@@ -546,7 +549,7 @@ function editMessage(input){
  const preview=$('.draftPreview')
  if(preview){preview.innerHTML=hintSlots();followCaret(preview)}
  const counter=$('#counter')
- counter.textContent=count?count+'/'+len:''
+ counter.textContent=count?count+'/'+len:g.mode==='daily'?words(p):''
  counter.classList.toggle('full',count===len)
  $('.composer .send').classList.toggle('ready',count===len)
  persist(true)
@@ -1213,7 +1216,7 @@ document.addEventListener('click',e=>{
  // iOS accepts focus during the original tap. Never open the keyboard from
  // a timer, a refresh or an incoming response.
  const after=$('.smsInput')
- if(after&&after!==before&&!sheet&&!indexOpen)resumeDraft(after)
+ if(after&&after!==before&&!sheet&&!indexOpen&&hit.dataset.do!==go('daily'))resumeDraft(after)
 })
 document.addEventListener('pointerdown',e=>{
  if(e.target.closest('.composer .send')&&$('.smsInput:focus'))e.preventDefault()

@@ -970,3 +970,76 @@ label.field input,label.field textarea{width:100%;text-align:center;min-height:3
 .guide .msg.first{margin-top:14px}
 .guide .rebus{margin:8px 0}
 .guide .foot{background:linear-gradient(transparent,var(--bg) 26%)}
+
+/* Reto diario · propuesta 08 */
+#phone[data-view=daily]{
+ --dailySurface:#faf7f1;
+ --dailyInk:#25231f;
+ --dailyLine:#938b80;
+ --dailyAccent:#12695e;
+ background:var(--dailySurface)
+}
+#phone.dark[data-view=daily]{
+ --dailySurface:#191816;
+ --dailyInk:#f7f2e9;
+ --dailyLine:#9d9488;
+ --dailyAccent:#8bd5c3
+}
+#phone.hc[data-view=daily]{
+ --dailySurface:var(--bg);
+ --dailyInk:var(--ink);
+ --dailyLine:var(--ink);
+ --dailyAccent:var(--tint)
+}
+.dailyPlate{background:var(--dailySurface);color:var(--dailyInk)}
+.dailyPlate .dailyNav::after,.dailyPlate .foot{background:var(--dailySurface)}
+.dailyPlate .dailyNav .navTitle{font-size:clamp(20px,6cqw,26px);font-weight:750;max-width:none}
+.dailyPlate .dailyNav .glassBtn{color:var(--dailyAccent)}
+.dailyPlate .scroll{padding-top:calc(var(--top) + var(--navH) + 8px);scroll-padding-top:calc(var(--top) + var(--navH) + 8px)}
+.dailyPlate .kd{width:100%;margin:0 auto;text-align:center;padding:clamp(12px,7cqh,65px) 0}
+.dailyPlate:not(.later,.done) .messages{flex:1}
+.dailyPlate:not(.later,.done) .kd{margin-block:auto}
+.dailyPlate .kd h1{
+ max-width:32ch;margin-inline:auto;font-size:clamp(22px,6.65cqw,34px);line-height:1.16;
+ font-weight:700;letter-spacing:-.03em;text-wrap:balance
+}
+.dailyPlate .rebusAttachment{
+ border:0;background:none;margin-top:clamp(15px,6cqh,52px);padding:0 6px;border-radius:12px
+}
+.dailyPlate .rebusAttachment .rebus{
+ font-size:clamp(61px,24cqw,112px);min-height:0;
+ max-height:clamp(100px,28cqh,218px)
+}
+.dailyPlate .composer{width:100%;max-width:480px;margin-inline:auto;padding:0 18px}
+.dailyPlate .composer .field{
+ height:48px;border-radius:15px;
+ background:transparent;box-shadow:inset 0 0 0 1px var(--dailyLine);
+ padding-left:13px
+}
+.dailyPlate .composer .field:focus-within{box-shadow:inset 0 0 0 2px var(--dailyAccent)}
+.dailyPlate .send,.dailyPlate .send.ready{width:40px;height:40px;color:var(--dailyAccent);background:none;transform:none}
+.dailyPlate .composer .smsInput{color:var(--dailyInk);caret-color:var(--dailyAccent)}
+.dailyPlate .shortcuts{
+ width:100%;max-width:480px;margin-inline:auto;
+ padding:0 18px calc(var(--bottom) + 8px);min-height:44px
+}
+.dailyPlate .shortcuts .chip,.dailyPlate .rebusShortcut{min-height:44px;color:var(--dailyAccent)}
+.dailyPlate .shortcuts .chip{padding-inline:6px;font-weight:600}
+.dailyPlate .attempts{padding:0 6px}
+.dailyPlate.done .foot{background:var(--dailySurface)}
+@container (height < 600px){
+ .dailyPlate .kd{padding-block:12px}
+ .dailyPlate .rebusAttachment{margin-top:14px}
+ .dailyPlate .rebusAttachment .rebus{font-size:clamp(52px,20cqw,82px);max-height:110px}
+}
+@container (height < 270px){
+ .dailyPlate .kd{display:flex;align-items:center;gap:12px;padding-block:4px}
+ .dailyPlate .kd h1{flex:1;font-size:18px}
+ .dailyPlate .rebusAttachment{flex:1;min-width:0;margin:0}
+ .dailyPlate .rebusAttachment .rebus{font-size:44px;max-height:65px}
+ .dailyPlate:not(.done) .foot{display:flex}
+ .dailyPlate .composer .field{height:38px}
+ .dailyPlate .send,.dailyPlate .send.ready{height:32px}
+ .dailyPlate .shortcuts{min-height:32px;padding-bottom:var(--bottom)}
+ .dailyPlate .shortcuts .chip,.dailyPlate .rebusShortcut{min-height:32px;height:32px}
+}
