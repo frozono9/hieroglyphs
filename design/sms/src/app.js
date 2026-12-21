@@ -1,7 +1,7 @@
 import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
-import {editionDate,remaining,label,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
+import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
 import {icon,dayMark,status,esc,btn,ib,big,sub,row,photo,art,tiles} from './graphics'
 import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
@@ -42,7 +42,6 @@ function persist(typing=false){
 const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('dimecres, 16 de desembre de 2026','miércoles, 16 de diciembre de 2026'):t('dimecres, 16 de desembre','miércoles, 16 de diciembre')
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
 const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
-const nextMessage=()=>play&&getLocalDateKey(edition)!==getLocalDateKey()?t('avui','hoy'):t('demà','mañana')
 const books=Object.entries(library)
 const stats=[3,8,7,5,2,1]
 const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,query:''})
@@ -234,7 +233,6 @@ const group=(html,cls='')=>`<div class="list ${cls}">${html}</div>`
 const breaksOf=p=>{const w=p.answer.trim().split(/\s+/).map(letters).filter(Boolean);let s=0;return w.slice(0,-1).map(x=>s+=x.length)}
 const pips=(n,on,cls='')=>`<span class="pips ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
 const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="width:${Math.round(value*100/total)}%"></i></span>`
-const countdown=()=>`<div class="countdown"><span>${t('Pròxim repte','Próximo reto')}</span><b>${nextMessage()} · 8:34</b><time>${play?remaining():'23 h 59 min'}</time></div>`
 
 /* ---------- Today ---------- */
 // The daily puzzle comes first. One tap opens it, whatever state it is in.
@@ -255,7 +253,7 @@ function inbox(){
    row(go('create'),'PencilLine',t('Crea un jeroglífic','Crea un jeroglífico'),t('Envia’l a qui vulguis','Envíaselo a quien quieras')),'modes')
  const language=play?btn('switchLang',prefs.lang==='ca'?'ES':'CA','langBtn',t('Canvia al castellà','Cambiar a catalán')):''
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
- return page(bar(name(1),ib(go('settings'),'Settings',name(7),22),language,'brandBar'),card+(done?countdown():'')+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
+ return page(bar(name(1),ib(go('settings'),'Settings',name(7),22),language,'brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
 }
 
 /* ---------- Puzzle ---------- */
@@ -310,8 +308,7 @@ function result(){
    more+=`<div class="progress">${pips(6,l.solved)}<span><b>${esc(l.title)}</b> · ${l.solved} ${t('de','de')} 6${l.complete?'':' · '+t('pàgina a ','página a ')+SOLVES_PER_PAGE+t(' encerts',' aciertos')}</span></div>`
    if(priorAward?.page)more+=reward(go('page'),'Newspaper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')
    if(priorAward?.unlocked)more+=reward('go:unlocked','MapPin',priorAward.unlocked.title,t('Barri nou','Barrio nuevo'))
- }else if(mode==='daily')more+=countdown()
- else if(free())more+=paragraph(t('Pràctica lliure · Sense límit d’intents','Práctica libre · Sin límite de intentos'),'center')
+ }else if(free())more+=paragraph(t('Pràctica lliure · Sense límit d’intents','Práctica libre · Sin límite de intentos'),'center')
  return `<section class="result ${won?'won':'lost'}" tabindex="-1"><p class="verdict">${verdict}</p><p class="answer">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</section>`
 }
 function gameHeader(){
@@ -1256,13 +1253,7 @@ function updateLocation(){
 }
 function refreshDay(){
  const next=editionDate()
- if(getLocalDateKey(next)===getLocalDateKey(edition)){
-   const countdown=phone.querySelector('.countdown time')
-   if(countdown)countdown.textContent=remaining()
-   const info=phone.querySelector('.countdown>b')
-   if(info)info.textContent=nextMessage()+' · 8:34'
-   return
- }
+ if(getLocalDateKey(next)===getLocalDateKey(edition))return
  persist()
  edition=next
  progress=progressForDay(progress,today(),edition)

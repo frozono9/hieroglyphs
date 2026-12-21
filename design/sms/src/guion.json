@@ -50,7 +50,7 @@
       [
         "win",
         "¡Acertado!",
-        "Al acertar se retira el teclado y aparecen la solución, su lectura y la cuenta atrás del siguiente reto."
+        "Al acertar se retira el teclado y aparecen la solución y su lectura."
       ],
       [
         "share",
@@ -69,8 +69,8 @@
       ],
       [
         "next",
-        "Hasta mañana",
-        "Con el reto resuelto, la portada muestra el resultado y cuánto falta para el siguiente."
+        "Resultado guardado",
+        "La portada muestra el resultado guardado y permite consultarlo de nuevo."
       ],
       [
         "help",

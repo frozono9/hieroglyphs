@@ -10,13 +10,6 @@ export function editionDate(now=new Date()){
   return date
 }
 
-export function remaining(now=new Date()){
-  const next=editionDate(now)
-  next.setDate(next.getDate()+1)
-  const minutes=Math.ceil((next-now)/60000)
-  return Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min'
-}
-
 export function label(date,lang,options){
   return new Intl.DateTimeFormat(lang==='ca'?'ca-ES':'es-ES',options).format(date)
 }

@@ -178,9 +178,6 @@ b,strong{font-weight:600}
 .today.done .state{color:var(--ok)}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--tint);color:var(--tintInk);font-weight:650;font-size:17px}
 .today.done .cta{background:var(--soft);color:var(--tint)}
-.countdown{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;margin:14px auto 0;width:calc(100% - 2*var(--pad));max-width:480px;padding:12px 16px;border-radius:16px;background:var(--fill);font-size:14px;color:var(--sub)}
-.countdown b{grid-column:1;font-size:15px;color:var(--ink);font-weight:600}
-.countdown time{grid-column:2;grid-row:1/3;align-self:center;font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .homeLinks{display:flex;justify-content:center;gap:22px;padding-top:12px}
 .modes .rowIcon{background:var(--fill);color:var(--ink2)}
 
@@ -244,7 +241,6 @@ b,strong{font-weight:600}
 .explanation{font-size:16.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty;max-width:34ch}
 .result .list{width:100%;margin-top:8px}
 .result>.row{margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.result .countdown{width:100%;margin-top:10px}
 .levelPage .progress{justify-content:flex-start}
 .progress{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14.5px;color:var(--sub);padding-top:6px}
 .progress b{color:var(--ink)}

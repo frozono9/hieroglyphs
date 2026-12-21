@@ -46,6 +46,8 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(action(page, 'go:share')).toBeVisible();
   await page.reload();
   await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
+  await expect(page.locator('.result')).not.toContainText('Próximo reto');
+  await expect(page.locator('.countdown')).toHaveCount(0);
   await press(page, 'back');
   await press(page, 'go:settings');
   await press(page, 'go:stats');
@@ -53,7 +55,8 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
   await page.goto('./#win');
   await expect(page.locator('.inbox')).toContainText('Acertado');
-  await expect(page.locator('.countdown')).toContainText('mañana · 8:34');
+  await expect(page.locator('.inbox')).not.toContainText('Próximo reto');
+  await expect(page.locator('.countdown')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
   await page.goto('./#daily');
   await page.reload();
