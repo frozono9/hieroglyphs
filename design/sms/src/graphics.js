@@ -62,5 +62,5 @@ export function art(p, cls=''){
   const upper=tokens.map((t,i)=>tok(t,layout==='inside'&&i===containerIndex?`<i class="inside">${inner}</i>`:'')).join('')
   const alt=esc(p.sceneDescription||tokens.map(t=>t.content).join(' '))
   const second=layout!=='inside'&&inner?`<div class="pieceRow ${divider?'ruled':''}">${inner}</div>`:''
-  return `<div class="rebus ${cls}" role="img" aria-label="${alt}"><div class="piecesArt ${layout}"><div class="pieceRow">${upper}</div>${second}</div></div>`
+  return `<div class="rebus ${cls}" role="img" aria-label="${alt}"><div class="piecesArt layout-${layout}"><div class="pieceRow">${upper}</div>${second}</div></div>`
 }

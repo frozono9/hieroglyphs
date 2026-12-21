@@ -566,8 +566,12 @@ function levelView(){
  const options=l.puzzles.map((p,i)=>{
    const done=solved(p),saved=progress[p.id]
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
-   const state=done?esc(p.answer):started?t('Començat','Empezado'):t(...difficulty[p.difficulty||1])
-   return btn('slot:'+i,`<span class="num">${done?icon('Check',16,3):i+1}</span><span class="rowText"><b>${esc(p.clue)}</b><small>${state}</small></span>${icon('ChevronRight',18,2.2)}`,'row challenge'+(done?' solved':''))
+   const state=done?t('Resolt','Resuelto'):started?t('Començat','Empezado'):''
+   const label=t('Repte ','Reto ')+(i+1)+(state?' · '+state:'')
+   const number=`<span class="num" aria-hidden="true">${i+1}</span>`
+   const drawing=`<span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>`
+   const mark=done?`<span class="challengeMark" aria-hidden="true">${icon('Check',14,2.5)}</span>`:''
+   return btn('slot:'+i,number+drawing+mark,'row challenge'+(done?' solved':''),label)
  }).join('')
  const head=`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(6,l.solved)}<span>${t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)} · ${goal}</span></div></div>`
  return page(bar(esc(l.title),ib(go('album'),'Newspaper',name(6),22)),head+pageLink+group(options,'challenges'),'','levelPage')
@@ -981,6 +985,7 @@ function render(chosen='',returnTo){
  mountedGame=thread
  const background=getComputedStyle(phone.querySelector('.page')).backgroundColor
  const surface=background==='rgba(0, 0, 0, 0)'?getComputedStyle(phone).backgroundColor:background
+ document.documentElement.style.colorScheme=dark?'dark':'light'
  document.documentElement.style.setProperty('--surface',surface)
  document.querySelector('meta[name=theme-color]').content=surface
  syncViewport()

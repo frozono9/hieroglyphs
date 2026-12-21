@@ -62,6 +62,17 @@ const html=`<!DOCTYPE html>
 <title>Jeroglífics · 8:34</title>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
+<script>
+  (() => {
+    let theme = 'system';
+    ${play ? "try { theme = JSON.parse(localStorage.getItem('jeroglifics-sms-v1:prefs'))?.theme || theme; } catch {}" : '// The walkthrough uses system colours until its selected screen loads.'}
+    const dark = theme === 'dark' || theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches;
+    const surface = dark ? '#000000' : '#ffffff';
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.documentElement.style.setProperty('--surface', surface);
+    document.querySelector('meta[name=theme-color]').content = surface;
+  })();
+</script>
 </head>
 <body${play?' class="flat playingApp"':''}>
   <div id="layout">

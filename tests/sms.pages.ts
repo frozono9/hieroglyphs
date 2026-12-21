@@ -72,6 +72,11 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await press(page, 'level:0');
   await expect(page.getByRole('heading', { name: /El puerto/i })).toBeVisible();
   await expect(page.locator('.levelPage .challenge')).toHaveCount(6);
+  await expect(page.locator('.levelPage .challenge .storyIcon')).toHaveCount(6);
+  await expect(page.getByRole('button', { name: 'Reto 1', exact: true })).toBeVisible();
+  for (const puzzle of storyPuzzles('es').slice(0, 6)) {
+    await expect(page.locator('.levelPage')).not.toContainText(puzzle.clue);
+  }
   await expect(page.locator('.levelPage')).toContainText('Con 4 aciertos recuperas la página.');
   await press(page, 'slot:0');
   const puzzles = storyPuzzles('es');
@@ -90,6 +95,7 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await press(page, 'back');
   await press(page, 'level:0');
   await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await expect(page.locator('.levelPage .reward')).toContainText('El Palomo');
   await press(page, 'news:0');
   await expect(page.locator('.articlePage .byline')).toContainText(/El puerto/i);
@@ -319,7 +325,18 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   await visual(810, 0);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(19, 24, 35)'));
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(0, 0, 0)'));
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', 'rgb(0, 0, 0)');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await input.tap();
+  await visual(460, 20);
+  await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
+  await checkEditor(480, 0);
+  await expect(page.locator('.game .foot')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(0, 0, 0)'));
+  await input.blur();
+  await visual(810, 0);
+  await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   await page.setViewportSize({ width: 844, height: 390 });
   await safeArea(0, 21);
   await visual(369, 0);
@@ -359,7 +376,14 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
 
 test('El ancla del Puerto se lee en la partida y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('./?modo=historia&l=es&nivel=1&j=6');
+  await page.goto('./?modo=historia&l=es&nivel=1');
+  const preview = action(page, 'slot:5');
+  await expect(preview.locator('.storyIcon .emoji .g')).toHaveText(['👨‍✈️', '⚓️']);
+  const previewSizes = await preview.locator('.storyIcon .emoji .g').evaluateAll(nodes =>
+    nodes.map(n => n.getBoundingClientRect().height),
+  );
+  expect(Math.min(...previewSizes)).toBeGreaterThanOrEqual(24);
+  await preview.tap();
   const attachment = page.locator('.rebusButton');
   await expect(page.locator('.puzzle')).toContainText('¿Vinieron las dos hermanas, Ana y Mari?');
   await expect(attachment).toBeInViewport({ ratio: 1 });
