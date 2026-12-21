@@ -311,22 +311,16 @@ function history(){
  }
  return out
 }
-function puzzleAttachment(p,showZoom=true){
- const zoom=showZoom?`<span class="rebusZoom" aria-hidden="true">${icon('Maximize2',16,2)}</span>`:''
- return btn(go('puzzleArt'),art(p,'jumbo')+zoom,'rebusAttachment',t('Amplia el jeroglífic','Amplía el jeroglífico'))
+function puzzleAttachment(p){
+ return btn(go('puzzleArt'),art(p,'jumbo'),'rebusAttachment',t('Amplia el jeroglífic','Amplía el jeroglífico'))
 }
 function firstMessages(){
  const {p,mode}=g
- const story=mode==='mission',reader=mode==='practice'||mode==='crop'
- if(mode==='daily')return [M('d',`<h1>${esc(p.clue)}</h1>${puzzleAttachment(p,false)}`)]
- const out=[]
- if(story)out.push(M('s',stamp(t('Avui','Hoy'),msgTime('10:12'))))
- else if(reader)out.push(M('s',stamp(`N.º ${issue}`,p.lang==='ca'?'· Català':'· Castellano')))
- else if(mode==='received')out.push(M('s',stamp(t('Avui','Hoy'),msgTime('18:07'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')))
- else out.push(M('s',stamp('N.º '+p.number,'· '+t(...categories[p.category]))))
- if(mode==='crop')out.push(M('x',`<div class="drawing"><div class="paperMeta"><b>${issue}</b><span>${t('Mostra','Muestra')}</span></div><p>${esc(p.clue)}</p>${art(p,'inked')}</div>`))
- else out.push(M('b',esc(p.clue)),M('j',puzzleAttachment(p)))
- return out
+ if(mode==='crop'){
+   const drawing=`<div class="drawing"><div class="paperMeta"><b>${issue}</b><span>${t('Mostra','Muestra')}</span></div><p>${esc(p.clue)}</p>${art(p,'inked')}</div>`
+   return [M('x',drawing)]
+ }
+ return [M('d',`<h1>${esc(p.clue)}</h1>${puzzleAttachment(p)}`)]
 }
 function explanation(p){
  let exp=esc(p.explanation)
@@ -386,16 +380,17 @@ function renderMsgs(all){
 }
 function messageHeader(){
  const {p,mode}=g
- if(mode==='mission')return sender(chapter().title,level,backBtn(),go('level'),glass(go('level'),'List',t('Tots els reptes','Todos los retos'),19))
- if(mode==='backissue')return sender(name(4)+' · '+p.number,'cal',backBtn(),go('archive'),glass(go('info'),'Info',t('Informació','Información'),20))
- if(mode==='received')return sender(esc(p.author)||t('Un amic','Un amigo'),esc([...p.author||'J'][0].toUpperCase()),backBtn(),go('info'))
- if(mode==='practice'||mode==='crop')return sender(esc(roster[volume][1]),roster[volume][0],backBtn(),go('volume'),glass(go('volume'),'BookOpen',name(5),19))
- return top(name(1),glass(go('info'),'Info',t('Informació','Información'),19),backBtn(),'dailyNav')
+ const information=glass(go('info'),'Info',t('Informació','Información'),19)
+ if(mode==='mission')return top(esc(chapter().title),glass(go('level'),'List',t('Tots els reptes','Todos los retos'),19),backBtn(),'puzzleNav')
+ if(mode==='backissue')return top(name(4)+' · '+p.number,information,backBtn(),'puzzleNav')
+ if(mode==='received')return top(esc(p.author)||t('Un amic','Un amigo'),information,backBtn(),'puzzleNav')
+ if(mode==='practice'||mode==='crop')return top(esc(roster[volume][1]),glass(go('volume'),'BookOpen',name(5),19),backBtn(),'puzzleNav')
+ return top(name(1),information,backBtn(),'puzzleNav')
 }
 function gamePage(){
  const done=g.state.status!=='playing'||g.info
  const msgs=[...firstMessages(),...history(),...(done?result():[])]
- return page(messageHeader(),`<div class="messages" role="log" aria-label="${t('Missatges','Mensajes')}">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat '+(done?'done ':'')+(g.mode==='daily'?'dailyPlate ':g.mode==='mission'?'quest ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
+ return page(messageHeader(),`<div class="messages" role="log" aria-label="${t('Missatges','Mensajes')}">${renderMsgs(msgs)}</div>`,done?resultNav():composer(),'chat puzzlePlate '+(done?'done ':'')+(g.state.events.length?'later ':'')+(g.mode==='crop'?'cropped':''))
 }
 function resultNav(){
  const {mode}=g
@@ -506,35 +501,36 @@ function submit(quiet=false){
    reply(record.isWin)
  }
 }
-// The keyboard, caret, selection, dictation and accent menus belong to the OS.
-// Only revealed letters need a separate preview of the completed answer.
-function hintSlots(){
- const s=g.state
- if(!s.revealedIndices.length)return ''
+// These boxes reflect the answer while one native text field handles editing.
+function answerSlots(){
+ const {p,state:s}=g
+ const lengths=p.answer.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
  const raw=combined(s.draft,true)
- let cursor=false
- return `<span class="slots">${Array.from(raw,(c,i)=>{
-   const isKnown=s.revealedIndices.includes(i)
-   const blank=c==='_'
-   const here=blank&&!cursor?(cursor=true,' here'):''
-   return `<span class="${isKnown?'known':blank?'blank'+here:'got'}">${blank?'':esc(c)}</span>`
- }).join('')}</span>`
+ let i=0
+ const groups=lengths.map(length=>{
+   const cells=Array.from({length},()=>{
+     const c=raw[i]
+     const state=s.revealedIndices.includes(i++)?'known':c==='_'?'blank':'got'
+     return `<span class="${state}">${c==='_'?'':esc(c)}</span>`
+   }).join('')
+   return `<span class="slotWord">${cells}</span>`
+ }).join('')
+ return `<span class="slots" style="--longest:${Math.max(...lengths)}">${groups}</span>`
 }
 function composer(){
  const {p,mode,state}=g
  const used=state.revealedIndices.length+letters(state.draft).length, len=letters(p.answer).length
- const isFree=free(),daily=mode==='daily'
- const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),daily?t('Pista','Pista'):t('Demana una pista','Pide una pista'),'chip')
+ const isFree=free()
+ const hintLink=isFree?btn('hint:author',t('Una pista','Una pista'),'chip'):btn(go('hints'),'Pista','chip')
  const left=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'chip quiet'):isFree?btn('reveal',t('Solució','Solución'),'chip quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} de 6</span>`
- const reopen=mode==='crop'||daily&&!state.events.length?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),19,'rebusShortcut')
- const lower=`<div class="shortcuts">${daily?hintLink+reopen+left:left+reopen+hintLink}</div>`
- const slots=state.revealedIndices.length?`<div class="draftPreview" aria-hidden="true">${hintSlots()}</div>`:''
+ const reopen=mode==='crop'||!state.events.length?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),19,'rebusShortcut')
+ const lower=`<div class="shortcuts">${hintLink}${reopen}${left}</div>`
+ const slots=`<label class="draftPreview" for="puzzleAnswer" aria-hidden="true">${answerSlots()}</label>`
  const label=t('Resposta','Respuesta')+' · '+words(p)
- const input=`<input class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${daily?t('La teva resposta','Tu respuesta'):words(p)}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
- const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Envia','Enviar')}">${icon(daily?'ArrowRight':'ArrowUp',daily?22:19,daily?2:3.2)}</button>`
- const extras=daily?'':btn('extras',icon('Plus',22,2.1),'plus',t('Més opcions','Más opciones'))
- const form=`<form class="composer">${extras}<div class="field">${input}<span id="counter" class="${used===len?'full':''}">${used?used+'/'+len:daily?esc(words(p)):''}</span>${send}</div></form>`
- return daily?slots+form+lower:lower+slots+form
+ const input=`<input id="puzzleAnswer" class="smsInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" placeholder="${t('La teva resposta','Tu respuesta')}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
+ const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Envia','Enviar')}">${icon('ArrowRight',22,2)}</button>`
+ const form=`<form class="composer"><div class="field">${input}${send}</div></form>`
+ return slots+form+lower
 }
 function editMessage(input){
  const {p,state:s}=g
@@ -546,18 +542,10 @@ function editMessage(input){
    return
  }
  s.draft=text
- const preview=$('.draftPreview')
- if(preview){preview.innerHTML=hintSlots();followCaret(preview)}
- const counter=$('#counter')
- counter.textContent=count?count+'/'+len:g.mode==='daily'?words(p):''
- counter.classList.toggle('full',count===len)
+ $('.draftPreview').innerHTML=answerSlots()
  $('.composer .send').classList.toggle('ready',count===len)
  persist(true)
  paintStudio()
-}
-function followCaret(preview){
- const current=preview.querySelector('.here')
- preview.scrollLeft=current?Math.max(0,current.offsetLeft-preview.clientWidth*.68):preview.scrollWidth
 }
 function resumeDraft(editor){
  editor.focus({preventScroll:true})
@@ -588,57 +576,45 @@ function sharing(invite){
 /* ---------- Story ---------- */
 function story(){
  const j=journey()
- const threads=j.levels.map((l,i)=>{
-   const fresh=l.available&&!l.puzzles.some(p=>{
-     const state=progress[p.id]
-     return state?.draft||state?.events?.length||state?.guesses?.length
-   })
-   const count=l.available?l.solved+'/'+l.puzzles.length:''
-   const first=l.puzzles[0]
-   const preview=!l.available?t('Conversa tancada · S’obre amb ','Conversación cerrada · Se abre con ')+l.threshold+t(' encerts',' aciertos')
-     :l.complete?t('Fitxer adjunt · Pàgina recuperada','Archivo adjunto · Página recuperada')
-     :l.solved?t('Et queden reptes al xat.','Te quedan retos en el chat.')
-     :esc(first.clue)
-   return thread('level:'+i,face(i),esc(l.title),count,preview,fresh?'unread':l.available?'':'locked')
+ const neighborhoods=j.levels.map((l,i)=>{
+   const label=l.available?t(`${l.solved} de ${l.puzzles.length} resolts`,`${l.solved} de ${l.puzzles.length} resueltos`)
+     :t(`S’obre amb ${l.threshold} encerts`,`Se abre con ${l.threshold} aciertos`)
+   const symbol=l.available?(l.complete?'Check':'ChevronRight'):'LockKeyhole'
+   return btn('level:'+i,`<span><b>${esc(l.title)}</b><small>${label}</small></span>${icon(symbol,17,2)}`,'chapterRow')
  }).join('')
  const pages=t(`${j.pagesFound} de 6 pàgines recuperades`,`${j.pagesFound} de 6 páginas recuperadas`)
  return page(top(name(3),glass(go('album'),'Newspaper',name(6),19)),
-   head(name(3),pages,'','storyTitle')+`<div class="threads">${threads}</div>`,'','story inbox titled')
+   head(name(3),pages,'','storyTitle')+`<div class="chapterList">${neighborhoods}</div>`,'','story titled')
 }
 
 function levelView(){
  const l=chapter()
- const status=t(`${l.solved} de ${l.puzzles.length} resolts`,`${l.solved} de ${l.puzzles.length} resueltos`)
  const remaining=SOLVES_PER_PAGE-l.solved
- const intro=renderStatic([
-   M('s',`<div class="smsType">${t('Missatge de text','Mensaje de texto')} · SMS</div>`),
-   M('b',esc(l.intro)),
-   M('p',btn('photo',photo(level,'attached',l.title),'attachment',l.title)),
-   M('b',l.complete?t('Ja tenim la pàgina del barri!','¡Ya tenemos la página del barrio!')
-     :remaining===1?t('Amb un encert més recuperem la pàgina.','Con un acierto más recuperamos la página.')
-     :t(`Amb ${remaining} encerts recuperem la pàgina.`,`Con ${remaining} aciertos recuperamos la página.`)),
-   ...(l.complete?[M('f',fileLink('news:'+level,null,paperName(),esc(l.title)+' · PDF'))]:[]),
-   M('a',status),
- ])
+ const goal=l.complete?t('Pàgina recuperada','Página recuperada')
+   :remaining===1?t('Amb un encert més recuperem la pàgina.','Con un acierto más recuperamos la página.')
+   :t(`Amb ${remaining} encerts recuperem la pàgina.`,`Con ${remaining} aciertos recuperamos la página.`)
+ const attachment=l.complete?fileLink('news:'+level,null,paperName(),esc(l.title)+' · PDF'):''
  const options=l.puzzles.map((p,i)=>{
    const done=solved(p),saved=progress[p.id]
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
-   const label=done?t('Resolt','Resuelto'):started?t('Continua','Continuar'):words(p)
+   const label=done?t('Resolt','Resuelto'):started?t('Continua','Continuar'):t('Repte ','Reto ')+(i+1)
    const meta=done?esc(p.answer):t(...difficulty[p.difficulty])
    return btn('slot:'+i,`<span class="challengeCopy"><b>${esc(p.clue)}</b><small>${label} · ${meta}</small></span>${icon(done?'Check':'ChevronRight',16,2.4)}`,
-     'challengeMessage msg bubble theirs tail'+(done?' solvedMessage':''))
+     'challengeMessage chapterRow'+(done?' solvedMessage':''))
  }).join('')
  const title=esc(l.title)
- const header=sender(title,level,backBtn(),null,glass(go('album'),'Newspaper',name(6),19))
- return page(header,`<div class="messages">${intro}<div class="challengeMessages" aria-label="${t('Reptes','Retos')}">${options}</div></div>`,'','chat chapterChat')
+ const header=top(title,glass(go('album'),'Newspaper',name(6),19))
+ const details=`<p class="chapterIntro">${esc(l.intro)}</p><p class="chapterGoal">${goal}</p>${attachment}`
+ return page(header,head(title,t(`${l.solved} de ${l.puzzles.length} resolts`,`${l.solved} de ${l.puzzles.length} resueltos`))+
+   `<div class="messages chapterContent">${details}<div class="chapterList" aria-label="${t('Reptes','Retos')}">${options}</div></div>`,'','chapterChat titled')
 }
 
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
  const gap=l.threshold-j.totalSolved
- const prompt=gap===1?t('Et falta un encert per obrir el xat.','Te falta un acierto para abrir el chat.')
-   :t(`Et falten ${gap} encerts per obrir el xat.`,`Te faltan ${gap} aciertos para abrir el chat.`)
- return `<div class="lockedMessage">${face(locked,'mini')}<div class="bubble theirs">${prompt}<small>${t('Compten els reptes dels barris oberts.','Cuentan los retos de los barrios abiertos.')}</small></div></div>`
+ const prompt=gap===1?t('Et falta un encert per obrir el barri.','Te falta un acierto para abrir el barrio.')
+   :t(`Et falten ${gap} encerts per obrir el barri.`,`Te faltan ${gap} aciertos para abrir el barrio.`)
+ return paragraph(prompt)+paragraph(t('Compten els reptes dels barris oberts.','Cuentan los retos de los barrios abiertos.'))
    +big('suggest',t('Ves a un repte pendent','Ir a un reto pendiente'),'ArrowRight',true)
 }
 const headline=(i)=>chapters[prefs.lang][i]
@@ -773,9 +749,10 @@ function details(){
 }
 function preview(){
  const p=getDraft()
- g&&(g.shown=1e9)
- const msgs=[M('s',stamp(t('Vista prèvia','Vista previa'),'· '+t('així ho rebrà','así lo recibirá'))),M('b',t('A veure si el treus!','¡A ver si lo sacas!')),M('b',esc(p.clue)),M('j',art(p,'jumbo'))]
- return page(sender(esc(p.author),esc(Array.from(p.author)[0].toUpperCase()),backBtn(),go('details'),glass(go('create'),'Pencil',t('Edita','Editar'),18)),`<div class="messages">${renderStatic(msgs)}</div><div class="fauxComposer"><span>${words(p)}</span>${icon('ArrowUp',15,3)}</div>`,`<div class="pair">${btn('try',t('Prova’l','Pruébalo'),'big glassy')}${big(go('invite'),t('Envia’l','Envíalo'),'Send',true)}</div>`,'chat done preview')
+ const header=top(t('Vista prèvia','Vista previa'),glass(go('create'),'Pencil',t('Edita','Editar'),18))
+ const body=`<div class="messages"><div class="kd"><h1>${esc(p.clue)}</h1>${art(p,'jumbo')}</div></div>`
+ const actions=`<div class="pair">${btn('try',t('Prova’l','Pruébalo'),'big glassy')}${big(go('invite'),t('Envia’l','Envíalo'),'Send',true)}</div>`
+ return page(header,body,actions,'chat puzzlePlate done preview')
 }
 
 /* ---------- Daily thread, rules and preferences ---------- */
@@ -786,7 +763,7 @@ function info(){
  const daily=!g||g.mode==='daily'
  const avatar=daily?'daily':g.mode==='backissue'?'cal':esc(Array.from(g.p.author||'J')[0].toUpperCase())
  const text=daily?name(0):g.mode==='backissue'?name(4):esc(g.p.author)
- const title=daily?t('Cada matí a les 8:34','Cada mañana a las 8:34'):words(g.p)
+ const title=daily?t('Cada matí a les 8:34','Cada mañana a las 8:34'):esc(g.p.clue)
  const about=daily?t('Tens sis intents per resoldre el jeroglífic d’avui. Si t’encalles, demana una pista.','Tienes seis intentos para resolver el jeroglífico de hoy. Si te atascas, pide una pista.'):t('Tens sis intents per trobar la resposta.','Tienes seis intentos para dar con la respuesta.')
  const action=(id,ico,label)=>btn(go(id),`${icon(ico,21,2)}<span>${label}</span>`,'action')
  const actions=`<div class="actions">${action('help','CircleHelp',t('Regles','Reglas'))}${action('stats','ChartNoAxesColumn',t('Ratxa','Racha'))}${action('archive','Calendar',name(4))}${action('guide','Lightbulb',t('Exemple','Ejemplo'))}</div>`
@@ -1008,18 +985,15 @@ function render(chosen='',returnTo){
  const field=$('.smsInput')
  const thread=games.includes(view)&&!indexOpen&&!sheet&&!g.info&&g.state.status==='playing'?g:null
  if(thread&&thread===mountedGame&&field){
-   // During a reply only the messages and counters change. Leave the actual
+   // During a reply only the messages and answer preview change. Leave the actual
    // editor in the document, including its cursor and any active composition.
    const template=document.createElement('template')
    template.innerHTML=content
    const next=template.content
    $('.chat').className=next.querySelector('.chat').className
-   for(const selector of ['.messages','.shortcuts','#counter','.send']){
+   for(const selector of ['.messages','.shortcuts','.draftPreview','.send']){
      phone.querySelector(selector).replaceWith(next.querySelector(selector))
    }
-   const preview=$('.draftPreview'),slots=next.querySelector('.draftPreview')
-   if(preview)preview.remove()
-   if(slots)$('.composer').before(slots)
    $('.status strong').textContent=clock
  }else{
    phone.innerHTML=status(clock)+content+`<div class="home" aria-hidden="true"></div>`+(sheet?overlays(sheet):'')+(indexOpen?picker():'')
@@ -1033,8 +1007,6 @@ function render(chosen='',returnTo){
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
  if(indexOpen&&sheet)phone.querySelector('.veil').inert=true
- const preview=phone.querySelector('.draftPreview')
- if(preview)followCaret(preview)
  const scroll=phone.querySelector('.scroll'),foot=phone.querySelector('.page:not(.chat) .foot')
  if(foot)scroll.style.setProperty('--footH',foot.offsetHeight+'px')
  fit()
@@ -1216,7 +1188,7 @@ document.addEventListener('click',e=>{
  // iOS accepts focus during the original tap. Never open the keyboard from
  // a timer, a refresh or an incoming response.
  const after=$('.smsInput')
- if(after&&after!==before&&!sheet&&!indexOpen&&hit.dataset.do!==go('daily'))resumeDraft(after)
+ if(after&&after!==before&&!sheet&&!indexOpen&&!(hit.dataset.do===go('daily')||hit.dataset.do.startsWith('slot:')))resumeDraft(after)
 })
 document.addEventListener('pointerdown',e=>{
  if(e.target.closest('.composer .send')&&$('.smsInput:focus'))e.preventDefault()

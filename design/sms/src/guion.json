@@ -10,12 +10,12 @@
       [
         "daily",
         "El mensaje de Hoy",
-        "La pregunta y los emojis llegan en dos mensajes. El campo indica cuántas letras tiene la respuesta."
+        "La pregunta y los emojis ocupan el centro. Las casillas muestran cómo se separan las palabras."
       ],
       [
         "typing",
         "Responder",
-        "Escribes como en un SMS. El contador avanza con las letras y puedes dejar los espacios tal como los dirías."
+        "Escribe con el teclado del teléfono. Las casillas se llenan al escribir y la flecha envía tu respuesta."
       ]
     ]
   ],
@@ -85,7 +85,7 @@
       [
         "story",
         "Seis conversaciones",
-        "La bandeja de Historia reúne los mensajes de seis barrios de Barcelona. Cada barrio tiene seis retos y una página por recuperar."
+        "Historia reúne seis barrios de Barcelona. Cada barrio tiene seis retos y una página por recuperar."
       ],
       [
         "locked",
@@ -95,7 +95,7 @@
       [
         "level",
         "El Gòtic",
-        "Abre cualquiera de las preguntas del chat para responder. El cuarto acierto en el barrio recupera la página."
+        "Abre cualquiera de los retos del barrio para responder. El cuarto acierto en el barrio recupera la página."
       ]
     ]
   ],
@@ -105,7 +105,7 @@
       [
         "mission",
         "El dibujo del barrio",
-        "El dibujo tiene su propio mensaje. Tócalo para ampliarlo. En Historia puedes responder tantas veces como quieras."
+        "El dibujo ocupa el centro de la partida. Tócalo para ampliarlo. En Historia puedes responder tantas veces como quieras."
       ],
       [
         "skip",

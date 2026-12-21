@@ -82,9 +82,9 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await expect(action(page, 'go:page')).toBeVisible();
   await press(page, 'go:unlocked');
   await press(page, 'level:1');
-  await expect(page.locator('.chapterChat .contact')).toContainText('La Boqueria');
+  await expect(page.locator('.chapterChat h1')).toContainText('La Boqueria');
   await page.reload();
-  await expect(page.locator('.chapterChat .contact')).toContainText('La Boqueria');
+  await expect(page.locator('.chapterChat h1')).toContainText('La Boqueria');
   await press(page, 'back');
   await press(page, 'level:0');
   await expect(page.locator('.chapterChat .solvedMessage')).toHaveCount(4);
@@ -144,10 +144,10 @@ test('El tutorial se lee como un chat y deja intacto el reto de Hoy', async ({ p
   await page.goto('./#guide');
   await expect(page.locator('.guide')).toContainText('GA + LEÓN = GALEÓN');
   await press(page, 'go:daily');
-  await expect(page.locator('.dailyNav .navTitle')).toHaveText('Jeroglíficos');
+  await expect(page.locator('.puzzleNav .navTitle')).toHaveText('Jeroglíficos');
   await expect(page.getByRole('heading', { name: getPuzzlesByLang('es')[0].clue })).toBeVisible();
-  await expect(page.locator('.dailyPlate .rebusAttachment')).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.dailyPlate .plus')).toHaveCount(0);
+  await expect(page.locator('.puzzlePlate .rebusAttachment')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.puzzlePlate .plus')).toHaveCount(0);
   await expect(action(page, 'go:hints')).toHaveText('Pista');
   await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
   await press(page, 'go:info');
@@ -222,7 +222,7 @@ test('El chat usa el editor nativo, conserva el cursor y permite corregir y envi
   await input.press('ArrowLeft');
   await input.press('Backspace');
   await expect(input).toHaveValue('Ente');
-  await expect(page.locator('#counter')).toHaveText('4/11');
+  await expect(page.locator('.draftPreview .got')).toHaveCount(4);
   await page.keyboard.insertText('r');
   await expect(input).toHaveValue('Entre');
   await press(page, 'go:hints');
@@ -231,7 +231,7 @@ test('El chat usa el editor nativo, conserva el cursor y permite corregir y envi
   await expect(input).toHaveValue('Entre');
   await input.selectText();
   await page.keyboard.insertText('Maravillosa');
-  await expect(page.locator('#counter')).toHaveText('11/11');
+  await expect(page.locator('.draftPreview .got')).toHaveCount(11);
   const field = await input.elementHandle();
   await page.locator('.composer .send').tap();
   await expect(page.locator('.bubble.mine')).toHaveText('Maravillosa');
@@ -281,7 +281,7 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await safeArea(59, 34);
   await visual(810, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
-  expect(await canvas()).toEqual(Array(5).fill('rgb(255, 255, 255)'));
+  expect(await canvas()).toEqual(Array(5).fill('rgb(250, 247, 241)'));
   await action(page, 'go:daily').tap();
   await expect(input).not.toBeFocused();
   await expect.poll(canvas).toEqual(Array(5).fill('rgb(250, 247, 241)'));
@@ -351,12 +351,21 @@ test('El ancla del Puerto se lee en el chat y el dibujo se puede ampliar sin per
   const attachment = page.locator('.rebusAttachment');
   await expect(page.locator('.messages')).toContainText('¿Vinieron las dos hermanas, Ana y Mari?');
   await expect(attachment).toBeInViewport({ ratio: 1 });
+  const groupSizes = () => page.locator('.draftPreview .slotWord').evaluateAll(words =>
+    words.map(word => word.children.length),
+  );
+  expect(await groupSizes()).toEqual([4, 2]);
+  await expect(page.locator('.draftPreview .blank')).toHaveCount(6);
+  await expect(page.locator('.puzzlePlate')).not.toContainText('4 + 2 letras');
+
   const glyphs = attachment.locator('.emoji .g');
   await expect(glyphs).toHaveText(['👨‍✈️', '⚓️']);
   const iconSizes = await glyphs.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height));
   expect(iconSizes[1]).toBeGreaterThanOrEqual(50);
   expect(iconSizes[0]).toBeCloseTo(iconSizes[1]);
   await page.locator('.smsInput').fill('Mari');
+  await expect(page.locator('.draftPreview .got')).toHaveText(['M', 'A', 'R', 'I']);
+  expect(await groupSizes()).toEqual([4, 2]);
   await attachment.tap();
   const dialog = page.getByRole('dialog', { name: 'Jeroglífico' });
   await expect(dialog.getByRole('img', { name: /junto a un ancla/i })).toBeVisible();
