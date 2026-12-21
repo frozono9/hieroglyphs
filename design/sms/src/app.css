@@ -694,3 +694,7 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .challengeDrawing .rebus{font-size:30px;max-height:46px}
 .storyIcon .tok .cap{display:none}
 .challengeMark{position:absolute;top:3px;right:4px;color:var(--ok)}
+
+.numberedLevels{margin-top:12px}
+.numberedLevels .row{min-height:64px}
+.numberedLevels .locked .num{color:var(--mute)}

@@ -6,18 +6,29 @@ import { buildGuessRecord, getKeyboardStatuses, MAX_ATTEMPTS } from './gameEngin
 import type { ProgressMap } from './storage';
 
 export function journeyFor(lang: Language, progress: ProgressMap, bookmark?: string | null) {
-  const catalogue = storyPuzzles(lang);
+  const definitions = LEVEL_THRESHOLDS.map((threshold, i) => ({ ...chapters[lang][i], threshold }));
+  return journeyFromCatalogue(storyPuzzles(lang), definitions, progress, bookmark);
+}
+
+type LevelDefinition = Pick<StoryLevel, 'title' | 'intro' | 'threshold'>;
+
+export function journeyFromCatalogue(
+  catalogue: Puzzle[],
+  definitions: LevelDefinition[],
+  progress: ProgressMap,
+  bookmark?: string | null,
+) {
   let totalSolved = 0;
   let pagesFound = 0;
-  const levels: StoryLevel[] = LEVEL_THRESHOLDS.map((threshold, i) => {
-    const available = totalSolved >= threshold;
+  const levels: StoryLevel[] = definitions.map((definition, i) => {
+    const available = totalSolved >= definition.threshold;
     const puzzles = catalogue.slice(i * LEVEL_SIZE, (i + 1) * LEVEL_SIZE);
     // Only earlier, playable chapters can open a chapter. Never trust a saved count or a link.
     const solved = available ? puzzles.filter(p => progress[p.id]?.status === 'won').length : 0;
-    const complete = solved >= SOLVES_PER_PAGE;
+    const complete = solved >= Math.min(SOLVES_PER_PAGE, puzzles.length);
     if (complete) pagesFound++;
     totalSolved += solved;
-    return { number: i + 1, ...chapters[lang][i], threshold, available, complete, solved, puzzles };
+    return { number: i + 1, ...definition, available, complete, solved, puzzles };
   });
 
   const open = levels.filter(l => l.available);
@@ -25,14 +36,14 @@ export function journeyFor(lang: Language, progress: ProgressMap, bookmark?: str
   const unread = (p: Puzzle) => progress[p.id]?.status !== 'won';
   const recent = entries.find(p => p.id === bookmark && unread(p));
   const wins = entries.filter(p => !unread(p)).map(p => progress[p.id]);
-  const pending = open.slice().reverse().filter(l => l.solved < LEVEL_SIZE);
+  const pending = open.slice().reverse().filter(l => l.solved < l.puzzles.length);
   // Start at the latest unlocked stop. When the route ends, collect any missing pages.
   const goal = pending.find(l => !l.complete) ?? pending[0];
   const suggested = recent ?? goal?.puzzles.find(unread);
   const currentLevel = suggested?.story?.level ?? open.length;
   const nextLevel = levels.find(l => !l.available);
   return {
-    levels, totalSolved, pagesFound, currentLevel, suggested, nextLevel,
+    levels, totalSolved, totalPuzzles: catalogue.length, pagesFound, currentLevel, suggested, nextLevel,
     firstTry: wins.filter(win => attemptCount(win) === 1).length,
     unassisted: wins.filter(win => !win.extraHintUsed && !win.revealedIndices.length).length,
     nextGoal: nextLevel?.threshold ?? catalogue.length,

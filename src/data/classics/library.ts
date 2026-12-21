@@ -15,6 +15,8 @@ const adaptations = (lang: Language, extra: string) => [
 const spanish = adaptations('es', es);
 const catalan = adaptations('ca', ca);
 
+export const playableClassics = (lang: Language) => lang === 'ca' ? catalan : spanish;
+
 function volume(title: string, lang: Language, book: Book) {
   const local = lang === 'ca' ? catalan : spanish;
   const newspaper = book.startsWith('lv-');

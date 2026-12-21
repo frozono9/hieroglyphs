@@ -1,6 +1,6 @@
 # Jeroglíficos · Jeroglífics
 
-[**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Historia](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
+[**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Niveles](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
 
 El reto de **Hoy** o **Avui** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Cada intento queda como una fila de fichas de colores, palabra a palabra, que indica qué letras están en su sitio.
 
@@ -14,34 +14,21 @@ Hay reto nuevo cada día a las **8:34**, hora local. Elige **ES** o **CA** en la
 
 ## Qué puedes jugar
 
-- **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en la historia o jugar un número de la hemeroteca.
-- **[Modo historia](https://frozono9.github.io/hieroglyphs/#story)**. En *La edición perdida*, un palomo recorre Barcelona en busca de seis páginas. Cada parada tiene seis retos que puedes abrir en cualquier orden. Si te atascas, pulsa **Pasar**. Los intentos son ilimitados y puedes consultar las correcciones en cada reto. Los aciertos abren otros barrios y recuperan las páginas del periódico.
+- **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en Niveles o jugar un número de la hemeroteca.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 70 niveles en castellano y 69 en catalán. Cada nivel tiene hasta seis retos y cada cuatro aciertos se abre otro. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **Hemeroteca**. Abre cualquiera de las 366 partidas del idioma elegido. Hay filtros por tipo de respuesta, dificultad, prensa y retos pendientes. También puedes saltar de página o jugar uno al azar.
-- **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y la historia.
+- **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y el progreso de Niveles.
 
 El juego incluye **826 jeroglíficos distintos con lámina, pista y explicación**, sin repetir respuestas dentro de un idioma. La hemeroteca y el reto diario comparten el mismo catálogo. Clásicos permite volver a jugar adaptaciones de los demás modos y añade 22 fichas exclusivas.
 
-| Edición | Diario y hemeroteca | Historia | Solo en Clásicos | Total |
-| --- | ---: | ---: | ---: | ---: |
-| Castellano | 366 | 36 | 14 | 416 |
-| Català | 366 | 36 | 8 | 410 |
+| Edición | Retos diarios y de hemeroteca | Retos en Niveles | Niveles |
+| --- | ---: | ---: | ---: |
+| Castellano | 366 | 416 | 70 |
+| Català | 366 | 410 | 69 |
 
-## Cómo avanzar en la historia
+## Cómo avanzar en Niveles
 
-Cada idioma tiene su propio progreso. Puedes empezar por [El puerto](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1) o [El port](https://frozono9.github.io/hieroglyphs/?modo=historia&l=ca&nivel=1).
-
-| Nivel | Parada | Aciertos acumulados para abrirla |
-| --- | --- | ---: |
-| 1 | El puerto | 0 |
-| 2 | La Boqueria | 4 |
-| 3 | El Gótico | 9 |
-| 4 | El teatro | 14 |
-| 5 | El parque | 19 |
-| 6 | El observatorio | 25 |
-
-Cada reto resuelto cuenta una vez. Por ejemplo, con cuatro en el puerto y cuatro en la Boqueria estás a un acierto de abrir el Gótico. Ese acierto puede salir de cualquiera de las dos paradas. Abrir un enlace de una parada bloqueada muestra el objetivo y permite volver a jugar.
-
-**Cuatro aciertos en la misma parada** recuperan una página. Al reunir las seis puedes leer e imprimir [tu periódico](https://frozono9.github.io/hieroglyphs/#album) con las seis crónicas y tus resultados. La edición de oro se consigue con los 36 retos.
+Cada idioma tiene su propio progreso. Empieza por el nivel 1 en [castellano](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1) o [catalán](https://frozono9.github.io/hieroglyphs/?modo=historia&l=ca&nivel=1). Los seis primeros conservan sus retos, enlaces y partidas guardadas. Los nuevos niveles reúnen los retos del archivo y las fichas exclusivas de Clásicos. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
 
 ## Jugar con el cuaderno de Ángel Montesdeoca
 

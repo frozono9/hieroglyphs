@@ -7,6 +7,7 @@ import {getPuzzlesByLang} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
+import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord, decodeCustomPuzzle} from '../../../src/lib/gameEngine'
 import {library} from '../../../src/data/classics/library'
 import {challengeUrl} from '../../../src/lib/challenge'
@@ -31,7 +32,7 @@ const categories={all:['Tots els temes','Todos los temas'],phrase:['Frases','Fra
 const difficulty=[['Tots','Todos'],['Fàcil','Fácil'],['Mitjà','Medio'],['Difícil','Difícil']]
 const prefs = play?localPlayer():{lang:'ca', theme:'light', contrast:false, alarm:true}
 const t=(ca,es)=>prefs.lang==='ca'?ca:es
-const name=n=>names[prefs.lang][n]
+const name=n=>play&&n===3?t('Nivells','Niveles'):names[prefs.lang][n]
 const go=(id)=>'go:'+id
 const today=()=>play?getDailyPuzzle(getPuzzlesByLang(prefs.lang),edition):getPuzzlesByLang(prefs.lang)[prefs.lang==='ca'?30:0]
 const historyForPlayer=()=>historyStats(edition,prefs.lang)
@@ -68,7 +69,7 @@ function notify(text){
  toastTimer=setTimeout(()=>note.classList.remove('visible'),2300)
 }
 const allStory=()=>storyPuzzles(prefs.lang)
-const journey=()=>journeyFor(prefs.lang,progress)
+const journey=()=>play?numberedJourney(prefs.lang,progress):journeyFor(prefs.lang,progress)
 const chapter=(i=level)=>journey().levels[i]
 const solved=(p)=>progress[p.id]?.status==='won'
 const empty=p=>({puzzleId:p.id,guesses:[],status:'playing',revealedIndices:[],extraHintUsed:false,events:[],draft:''})
@@ -131,6 +132,7 @@ function showPanel(kind){
 function navigate(id,how='push'){
  // Older links and the walkthrough opened a contact card. The rules replace it.
  if(id==='info')id='help'
+ if(play&&['album','page','newspaper','article','print'].includes(id))id='story'
  if(id==='unlocked'&&priorAward?.unlocked)locked=priorAward.unlocked.number-1
  if(loadSheet(id))return showPanel(id)
  const before=view
@@ -247,7 +249,7 @@ function inbox(){
  const card=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}${day?'':`<span class="badge">${t('Nou','Nuevo')}</span>`}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread')+(done?' done':''))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const modes=group(
-   row(go('story'),'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} 36`)+
+   row(go('story'),play?'List':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
    row(go('archive'),'CalendarDays',name(4),t('366 reptes','366 retos'))+
    row(go('classics'),'BookOpen',name(5),t('9 col·leccions','9 colecciones'))+
    row(go('create'),'PencilLine',t('Crea un jeroglífic','Crea un jeroglífico'),t('Envia’l a qui vulguis','Envíaselo a quien quieras')),'modes')
@@ -275,7 +277,7 @@ function board(){
 function kicker(){
  const {p,mode}=g
  if(mode==='daily')return name(0)+' · '+dailyDate()
- if(mode==='mission')return t('Repte ','Reto ')+(slot+1)+t(' de 6 · ',' de 6 · ')+t(...difficulty[p.difficulty||1])
+ if(mode==='mission')return t('Repte ','Reto ')+(slot+1)+' de '+chapter().puzzles.length+' · '+t(...difficulty[p.difficulty||1])
  if(mode==='backissue')return 'N.º '+p.number+' · '+t(...categories[p.category]||categories.all)
  if(mode==='received')return t('Un repte de ','Un reto de ')+(esc(p.author)||t('un amic','un amigo'))
  return t('Fitxa ','Ficha ')+issue
@@ -305,9 +307,10 @@ function result(){
  if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
  if(mode==='mission'){
    const l=chapter()
-   more+=`<div class="progress">${pips(6,l.solved)}<span><b>${esc(l.title)}</b> · ${l.solved} ${t('de','de')} 6${l.complete?'':' · '+t('pàgina a ','página a ')+SOLVES_PER_PAGE+t(' encerts',' aciertos')}</span></div>`
-   if(priorAward?.page)more+=reward(go('page'),'Newspaper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')
-   if(priorAward?.unlocked)more+=reward('go:unlocked','MapPin',priorAward.unlocked.title,t('Barri nou','Barrio nuevo'))
+   const size=l.puzzles.length
+   more+=`<div class="progress">${pips(size,l.solved)}<span><b>${esc(l.title)}</b> · ${l.solved} de ${size}</span></div>`
+   if(!play&&priorAward?.page)more+=reward(go('page'),'Newspaper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')
+   if(priorAward?.unlocked)more+=reward('go:unlocked','ArrowRight',play?journey().levels[priorAward.unlocked.number-1].title:priorAward.unlocked.title,play?t('Nivell desbloquejat','Nivel desbloqueado'):t('Barri nou','Barrio nuevo'))
  }else if(free())more+=paragraph(t('Pràctica lliure · Sense límit d’intents','Práctica libre · Sin límite de intentos'),'center')
  return `<section class="result ${won?'won':'lost'}" tabindex="-1"><p class="verdict">${verdict}</p><p class="answer">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</section>`
 }
@@ -328,8 +331,11 @@ function gamePage(){
 function resultNav(){
  const {mode}=g
  if(mode==='mission'){
-   const next=nextInLevel(chapter(),g.p,progress)
-   return big(next?'nextSlot':go('level'),next?t('Següent repte','Siguiente reto'):chapter().title,'ArrowRight',true)
+   const current=chapter()
+   if(nextInLevel(current,g.p,progress))return big('nextSlot',t('Següent repte','Siguiente reto'),'ArrowRight',true)
+   const next=play?chapter(level+1):null
+   if(next?.available)return big('level:'+(level+1),next.title,'ArrowRight',true)
+   return big(play?go('story'):go('level'),play?name(3):current.title,'ArrowRight',true)
  }
  if(free())return `<div class="pair">${g.info?btn('retry',t('Torna-hi','Reintentar'),'big soft'):''}${big('nextIssue',t('Següent fitxa','Siguiente ficha'),'ArrowRight',true)}</div>`
  const second=mode==='received'?btn(go('create'),t('Respon amb un repte','Responde con un reto'),'big soft'):mode==='daily'&&g.state.status==='won'?btn(go('story'),name(3),'big soft'):btn('nextArchive',t('Un altre','Otro'),'big soft')
@@ -544,6 +550,17 @@ function sharing(invite){
 /* ---------- Story ---------- */
 function story(){
  const j=journey()
+ if(play){
+   const cards=j.levels.map((l,i)=>{
+     const size=l.puzzles.length
+     const caption=l.available?t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
+       :t(`S’obre amb ${l.threshold} encerts`,`Se abre con ${l.threshold} aciertos`)
+     return btn('level:'+i,`<span class="num" aria-hidden="true">${l.number}</span><span class="rowText"><b>${esc(l.title)}</b><small>${caption}</small></span>${icon(l.available?(l.solved===size?'Check':'ChevronRight'):'LockKeyhole',17,2)}`,'row level'+(l.available?'':' locked'))
+   }).join('')
+   const description=t(`${j.levels.length} nivells · ${j.totalSolved} de ${j.totalPuzzles} reptes resolts.`,`${j.levels.length} niveles · ${j.totalSolved} de ${j.totalPuzzles} retos resueltos.`)
+   const resume=j.suggested?big('suggest',j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'),'ArrowRight',true,'inline'):''
+   return page(bar(name(3)),intro(description)+resume+group(cards,'levels numberedLevels'),'','story')
+ }
  const cards=j.levels.map((l,i)=>{
    const label=l.available?(l.complete?t('Pàgina recuperada · ','Página recuperada · '):'')+t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)
      :t(`S’obre amb ${l.threshold} encerts`,`Se abre con ${l.threshold} aciertos`)
@@ -559,7 +576,7 @@ function levelView(){
  const goal=l.complete?t('Pàgina recuperada','Página recuperada')
    :left===1?t('Amb un encert més recuperes la pàgina.','Con un acierto más recuperas la página.')
    :t(`Amb ${left} encerts recuperes la pàgina.`,`Con ${left} aciertos recuperas la página.`)
- const pageLink=l.complete?reward('news:'+level,'Newspaper',paperName()+' · '+t('pàgina ','página ')+(level+1),esc(l.headline)):''
+ const pageLink=!play&&l.complete?reward('news:'+level,'Newspaper',paperName()+' · '+t('pàgina ','página ')+(level+1),esc(l.headline)):''
  const options=l.puzzles.map((p,i)=>{
    const done=solved(p),saved=progress[p.id]
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
@@ -570,17 +587,19 @@ function levelView(){
    const mark=done?`<span class="challengeMark" aria-hidden="true">${icon('Check',14,2.5)}</span>`:''
    return btn('slot:'+i,number+drawing+mark,'row challenge'+(done?' solved':''),label)
  }).join('')
- const head=`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(6,l.solved)}<span>${t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)} · ${goal}</span></div></div>`
- return page(bar(esc(l.title),ib(go('album'),'Newspaper',name(6),22)),head+pageLink+group(options,'challenges'),'','levelPage')
+ const size=l.puzzles.length
+ const status=t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
+ const head=play?intro(status):`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(size,l.solved)}<span>${status} · ${goal}</span></div></div>`
+ return page(bar(esc(l.title),play?'':ib(go('album'),'Newspaper',name(6),22)),head+pageLink+group(options,'challenges'),'','levelPage')
 }
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
  const gap=l.threshold-j.totalSolved
- const prompt=gap===1?t('Et falta un encert per obrir el barri.','Te falta un acierto para abrir el barrio.')
-   :t(`Et falten ${gap} encerts per obrir el barri.`,`Te faltan ${gap} aciertos para abrir el barrio.`)
- return paragraph(prompt)+paragraph(t('Compten els reptes dels barris oberts.','Cuentan los retos de los barrios abiertos.'))
-   +big('suggest',t('Ves a un repte pendent','Ir a un reto pendiente'),'ArrowRight',true)
+ const prompt=gap===1?t('Et falta un encert per obrir el nivell.','Te falta un acierto para abrir el nivel.')
+   :t(`Et falten ${gap} encerts per obrir el nivell.`,`Te faltan ${gap} aciertos para abrir el nivel.`)
+ return paragraph(prompt)+big('suggest',t('Ves a un repte pendent','Ir a un reto pendiente'),'ArrowRight',true)
 }
+
 const headline=(i)=>chapters[prefs.lang][i]
 const paperName=()=>t('El Colom','El Palomo')
 const journalHeader=(compact=false)=>`<div class="masthead${compact?' compact':''}"><div class="mastTop"><span>${t('Barcelona','Barcelona')}</span><span>${t('Diari de les 8:34','Diario de las 8:34')}</span><span>${journey().totalSolved}/36</span></div><strong>${paperName()}</strong><div class="mastBottom"><span>${journey().allSolved?t('Edició d’or','Edición de oro'):t('Edició especial','Edición especial')}</span><span>${dailyDate(true)}</span></div></div>`
@@ -762,7 +781,7 @@ function statistics(){
  const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta el repte del dia per començar una ratxa.','Acierta el reto del día para empezar una racha.')):t('Sis dies seguits. Un encert més i en tindràs set.','Seis días seguidos. Un acierto más y completas la semana.')
  const chart=scores.map((val,i)=>`<div class="dist${val===max?' best':''}"><span>${i+1}</span><div><i style="width:${Math.max(9,val/max*100)}%"><b>${val}</b></i></div></div>`).join('')
  const j=journey()
- return page(bar(t('Estadístiques','Estadísticas')),`${streak}${paragraph(response,'center')}${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}${group(row(go('story'),'Map',t('L’edició perduda','La edición perdida'),`${j.totalSolved}/36 · ${j.pagesFound} ${t('de 6 pàgines','de 6 páginas')}`))}`,'','stats')
+ return page(bar(t('Estadístiques','Estadísticas')),`${streak}${paragraph(response,'center')}${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}${group(row(go('story'),'List',name(3),`${j.totalSolved}/${j.totalPuzzles}`))}`,'','stats')
 }
 function guide(){
  const pieces={scene:{layout:'row',tokens:[
@@ -792,8 +811,10 @@ function overlays(id){
      +option('hint:letter','Type',t('Descobreix una lletra','Descubre una letra'),s.revealedIndices.length+' de '+limit+t(' utilitzades',' usadas'),s.revealedIndices.length>=limit))
  }else if(id==='unlocked'){
    const j=journey(),l=j.levels[locked]
-   title=t('Barri nou','Barrio nuevo')
-   content=`${photo(locked,'unlockPhoto',l.title)}<h3 class="sheetLead">${esc(l.title)}</h3>${paragraph(esc(l.intro))}${paragraph(j.totalSolved+t(' encerts en total',' aciertos en total'))}${big('level:'+locked,t('Ves al barri','Ir al barrio'),'ArrowRight',true)}${btn('close',t('Més tard','Más tarde'),'big soft')}`
+   title=play?t('Nivell desbloquejat','Nivel desbloqueado'):t('Barri nou','Barrio nuevo')
+   const summary=play?'':`${photo(locked,'unlockPhoto',l.title)}${paragraph(esc(l.intro))}`
+   const label=play?t('Ves al nivell','Ir al nivel'):t('Ves al barri','Ir al barrio')
+   content=`<h3 class="sheetLead">${esc(l.title)}</h3>${summary}${big('level:'+locked,label,'ArrowRight',true)}${btn('close',t('Més tard','Más tarde'),'big soft')}`
  }else if(id==='filters'){
    title=t('Filtres','Filtros');content=filters();action=btn('reset',t('Neteja','Limpiar'),'barLink')
  }else if(id==='share'||id==='invite'){
@@ -1072,7 +1093,7 @@ function dispatch(cmd){
   case 'back':return back()
   case 'hint':return hint(v)
   case 'copy':case 'share-device':return shareOrCopy(id)
-  case 'level':if(!chapter(num).available){locked=num;return showPanel('locked')};level=num;return navigate('level')
+  case 'level':{const target=chapter(num);if(!target)return;if(!target.available){locked=num;return showPanel('locked')}level=num;return navigate('level')}
   case 'suggest':{
     const p=journey().suggested
     if(p){level=p.story.level-1;slot=p.story.slot-1;return navigate('mission')}
@@ -1272,7 +1293,7 @@ function startPlayer(received,linked){
  else if(['ca','es'].includes(requestedLang))prefs.lang=requestedLang
  fresh()
  view='inbox'
- const first=hash()==='info'?'help':hash()
+ const first=hash()==='info'?'help':hash()==='album'?'story':hash()
  if(received){
    custom=received;game('received')
  }else if(linked&&Number(linked[2])>0&&Number(linked[2])<=366){
@@ -1281,10 +1302,11 @@ function startPlayer(received,linked){
  }else if(params.get('modo')==='historia'){
    const n=Number(params.get('nivel'))-1,k=Number(params.get('j'))-1
    view='story'
-   if(Number.isInteger(n)&&n>=0&&n<6){
-     if(chapter(n).available){
+   const target=Number.isInteger(n)&&n>=0?chapter(n):null
+   if(target){
+     if(target.available){
        level=n;view='level'
-       if(Number.isInteger(k)&&k>=0&&k<6){slot=k;game('mission')}
+       if(Number.isInteger(k)&&k>=0&&k<target.puzzles.length){slot=k;game('mission')}
      }else{locked=n;sheet='locked'}
    }
  }else if(params.has('libro')){
