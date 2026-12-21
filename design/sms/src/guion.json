@@ -4,18 +4,18 @@
     [
       [
         "inbox",
-        "La bandeja",
-        "Abre el mensaje de Hoy o busca una pregunta o un número en el archivo. El lápiz abre un mensaje nuevo."
+        "Hoy primero",
+        "El reto del día ocupa la portada con su pregunta y sus emojis. Un toque lo abre o lo retoma donde lo dejaste."
       ],
       [
         "daily",
-        "El mensaje de Hoy",
-        "La pregunta y los emojis ocupan el centro. Las casillas muestran cómo se separan las palabras."
+        "El reto",
+        "Pregunta grande, dibujo grande y las casillas de la respuesta. Nada más compite con el jeroglífico."
       ],
       [
         "typing",
-        "Responder",
-        "Escribe con el teclado del teléfono. Las casillas se llenan al escribir y la flecha envía tu respuesta."
+        "Escribir en las casillas",
+        "Se escribe con el teclado del teléfono directamente en las casillas, agrupadas por palabra. La flecha comprueba la respuesta."
       ]
     ]
   ],
@@ -25,17 +25,17 @@
       [
         "wrong",
         "Casi",
-        "Tu respuesta sale en verde. Debajo llega la corrección, letra a letra. Puedes releer los intentos anteriores en el chat."
+        "Cada intento queda como una fila de fichas de colores, palabra a palabra, debajo del dibujo."
       ],
       [
         "hints",
         "Pedir una pista",
-        "Puedes pedir una pista escrita o descubrir una letra. Cada reto permite destapar hasta tres."
+        "Una pista escrita o una letra descubierta. Cada reto permite destapar hasta tres letras."
       ],
       [
         "clue",
         "Otra manera de verlo",
-        "La pista llega en el hilo. Al subir la conversación vuelves a ver la pregunta y los intentos anteriores."
+        "La pista se suma a la lista, entre los intentos, sin tapar la pregunta ni el dibujo."
       ]
     ]
   ],
@@ -45,17 +45,17 @@
       [
         "letter",
         "Una letra",
-        "La letra descubierta queda puesta donde toca. Al escribir, el cursor se la salta."
+        "La letra descubierta queda fija en su casilla. Al escribir, el cursor se la salta."
       ],
       [
         "win",
-        "¡Eso es!",
-        "Al acertar se retira el teclado y llega la explicación. Puedes compartir el resultado o seguir con la historia."
+        "¡Acertado!",
+        "Al acertar se retira el teclado y aparecen la solución, su lectura y la cuenta atrás del siguiente reto."
       ],
       [
         "share",
         "Sin destriparlo",
-        "Se comparte la pregunta con el resultado en colores. La solución se queda entre vosotros."
+        "Se comparte la pregunta con el resultado en colores. La solución no viaja."
       ]
     ]
   ],
@@ -65,17 +65,17 @@
       [
         "loss",
         "A la sexta",
-        "Si se acaban los intentos, recibes la explicación en el mismo tono. Siempre queda otro del archivo."
+        "Si se acaban los intentos, la solución llega con su explicación. Siempre queda otro en el archivo."
       ],
       [
-        "info",
-        "El reto diario",
-        "Toca el amanecer para consultar la hora del siguiente reto, tu racha, las reglas y un ejemplo resuelto."
+        "next",
+        "Hasta mañana",
+        "Con el reto resuelto, la portada muestra el resultado y cuánto falta para el siguiente."
       ],
       [
         "help",
         "Cómo se juega",
-        "Un ejemplo independiente enseña a leer el dibujo y a interpretar las letras sin contar el reto de hoy."
+        "Cuatro pasos con un ejemplo propio: leer el dibujo, escribir, mirar los colores y los seis intentos."
       ]
     ]
   ],
@@ -84,18 +84,18 @@
     [
       [
         "story",
-        "Seis conversaciones",
+        "Seis barrios",
         "Historia reúne seis barrios de Barcelona. Cada barrio tiene seis retos y una página por recuperar."
       ],
       [
         "locked",
         "Un barrio por abrir",
-        "El aviso dice cuántos aciertos faltan para abrir la conversación del teatro. Cuentan los retos de los barrios abiertos."
+        "El aviso dice cuántos aciertos faltan para abrir el barrio. Cuentan los retos de los barrios abiertos."
       ],
       [
         "level",
         "El Gòtic",
-        "Abre cualquiera de los retos del barrio para responder. El cuarto acierto en el barrio recupera la página."
+        "La foto, la meta y los seis retos del barrio. El cuarto acierto recupera la página."
       ]
     ]
   ],
@@ -104,18 +104,18 @@
     [
       [
         "mission",
-        "El dibujo del barrio",
-        "El dibujo ocupa el centro de la partida. Tócalo para ampliarlo. En Historia puedes responder tantas veces como quieras."
+        "Un reto del barrio",
+        "La misma pantalla que el reto diario. En Historia puedes intentarlo tantas veces como quieras."
       ],
       [
         "skip",
         "Dejarlo para luego",
-        "Pasar conserva lo que llevabas escrito. El hilo siguiente se abre sin quitarte ningún intento."
+        "Pasar conserva lo escrito, los intentos y las pistas. El siguiente reto se abre al momento."
       ],
       [
         "solved",
         "Un acierto más",
-        "La solución va con su lectura y el progreso de la parada. Puedes abrir el siguiente mensaje con el pulgar."
+        "La solución va con su lectura y el progreso del barrio. El botón lleva al siguiente reto."
       ]
     ]
   ],
@@ -125,17 +125,17 @@
       [
         "page",
         "Página recuperada",
-        "El cuarto acierto trae una página como archivo adjunto. La puedes leer en ese momento."
+        "El cuarto acierto del barrio desbloquea una página del periódico. Se puede leer en ese momento."
       ],
       [
         "unlocked",
-        "Un hilo nuevo",
-        "Con catorce aciertos aparece un mensaje del teatro. Puedes seguir en el Gòtic o cambiar de barrio."
+        "Un barrio nuevo",
+        "Con catorce aciertos se abre el teatro. Puedes ir ahora o seguir en el barrio."
       ],
       [
         "album",
         "Mis páginas",
-        "En el álbum se guardan las páginas recuperadas. Las que faltan te llevan al barrio en el que puedes conseguirlas."
+        "Las páginas recuperadas se guardan aquí. Las que faltan llevan al barrio donde se consiguen."
       ]
     ]
   ],
@@ -145,17 +145,17 @@
       [
         "newspaper",
         "Seis crónicas",
-        "Al recuperar las seis páginas puedes leer el periódico entero. Los 36 aciertos le dan la edición de oro."
+        "Con las seis páginas puedes leer el periódico entero. Los 36 aciertos dan la edición de oro."
       ],
       [
         "article",
         "Leer una crónica",
-        "La foto de la conversación reaparece en el periódico. Desliza entre crónicas o vuelve a los titulares."
+        "La foto del barrio reaparece en el periódico. Desliza entre crónicas o vuelve a las páginas."
       ],
       [
         "print",
         "Preparar la impresión",
-        "Las seis noticias caben en un A4. El mismo botón permite imprimir la edición o guardarla en PDF."
+        "Las seis noticias caben en un A4. El mismo botón imprime la edición o la guarda en PDF."
       ]
     ]
   ],
@@ -165,17 +165,17 @@
       [
         "archive",
         "Los 366 retos",
-        "Busca por número o por palabras de la pregunta entre 366 retos. Si te da igual por dónde empezar, toca «Al azar»."
+        "Busca al escribir, por número o por palabras de la pregunta. Si te da igual por dónde empezar, toca el dado."
       ],
       [
         "filters",
         "Acotar la búsqueda",
-        "Elige por tema, dificultad, procedencia o estado. Antes de aplicar ves cuántos retos quedan."
+        "Elige tema, dificultad, procedencia o estado. Antes de aplicar ves cuántos retos quedan."
       ],
       [
         "search",
         "Una selección",
-        "Ocho preguntas difíciles de La Vanguardia siguen pendientes. Al terminar una puedes pasar a la siguiente de la selección."
+        "Preguntas difíciles de La Vanguardia que siguen pendientes. Al terminar una pasas a la siguiente."
       ]
     ]
   ],
@@ -185,7 +185,7 @@
       [
         "backissue",
         "Un número anterior",
-        "El archivo identifica la edición en la cabecera. La partida conserva los seis intentos del reto diario."
+        "La cabecera indica el número del archivo. La partida conserva los seis intentos del reto diario."
       ],
       [
         "source",
@@ -195,7 +195,7 @@
       [
         "classics",
         "La biblioteca",
-        "Las nueve colecciones tienen iniciales propias. Cada fila indica el idioma original y el número de fichas."
+        "Nueve colecciones con su idioma, su número de fichas y la primera pregunta."
       ]
     ]
   ],
@@ -205,37 +205,37 @@
       [
         "volume",
         "Ángel Montesdeoca",
-        "Alterna entre las adaptaciones con emojis y el índice de la colección completa. El lector recuerda la ficha."
+        "Alterna entre las adaptaciones con emojis y el índice de la colección completa. Se recuerda la última ficha."
       ],
       [
         "practice",
         "Práctica libre",
-        "Los títulos de las colecciones se convierten en remitentes. Aquí no se gasta la racha ni hay límite de intentos."
+        "En los clásicos no hay límite de intentos y no cuenta para la racha."
       ],
       [
         "solution",
         "Consultar la solución",
-        "Si lees la respuesta, puedes volver a probar con la pregunta sola. Consultar no suma un acierto."
+        "Si lees la respuesta, puedes volver a probar. Consultarla no suma un acierto."
       ]
     ]
   ],
   [
-    "Dibujos y mensajes",
+    "Dibujos y retos",
     [
       [
         "booklet",
         "El original",
-        "La cuadrícula sitúa la viñeta dentro del cuaderno de Ángel Montesdeoca. El lector de la maqueta usa una muestra."
+        "La cuadrícula sitúa la viñeta dentro del cuaderno de Ángel Montesdeoca. La maqueta usa una muestra."
       ],
       [
         "crop",
         "La viñeta",
-        "Una sola viñeta ocupa el ancho del chat. Para enseñar el formato usamos un dibujo propio de muestra."
+        "Una viñeta en tinta ocupa el lugar del dibujo. Para enseñar el formato usamos un dibujo propio."
       ],
       [
         "create",
-        "Redactar un reto",
-        "El lápiz de la bandeja abre un borrador. Escribe la pregunta y coloca las piezas tal como las recibirá la otra persona."
+        "Crear un reto",
+        "Escribe la pregunta y coloca las piezas tal como las verá la otra persona."
       ]
     ]
   ],
@@ -245,17 +245,17 @@
       [
         "pieces",
         "Editar las piezas",
-        "Toca una pieza para invertirla, tacharla o quitarla. El dibujo de arriba se actualiza al instante."
+        "Toca una pieza para invertirla, tacharla o quitarla. El dibujo se actualiza al instante."
       ],
       [
         "details",
         "Guardar la respuesta",
-        "La respuesta, la explicación y la firma se escriben aparte. La solución queda oculta mientras el otro juega."
+        "La respuesta, la explicación y la firma se escriben aparte. Quedan ocultas mientras el otro juega."
       ],
       [
         "preview",
         "Antes de enviarlo",
-        "El borrador se ve desde el lado de quien recibe el mensaje. Todavía puedes volver y corregirlo."
+        "El reto se ve tal como lo recibirá la otra persona. Todavía puedes corregirlo."
       ]
     ]
   ],
@@ -265,17 +265,17 @@
       [
         "invite",
         "Preparar el enlace",
-        "La invitación enseña la pregunta y los emojis. La maqueta permite copiar el enlace sin enviar mensajes."
+        "La invitación enseña la pregunta y los emojis. El enlace lleva la respuesta codificada."
       ],
       [
         "received",
         "Un reto de un amigo",
-        "La inicial del autor identifica los retos recibidos por enlace. No hace falta importar contactos."
+        "El reto recibido por enlace se juega en la misma pantalla, con el nombre de quien lo creó."
       ],
       [
         "stats",
         "Tu historial",
-        "La racha diaria, los resultados y el progreso en Historia viven en una sola página, fuera de las conversaciones."
+        "La racha diaria, los resultados por intento y el progreso en Historia, en una sola página."
       ]
     ]
   ],
@@ -285,17 +285,17 @@
       [
         "settings",
         "Ajustes",
-        "Idioma, apariencia, accesibilidad y accesos al historial y las reglas. La bandeja se queda despejada."
+        "Idioma, apariencia, accesibilidad y accesos a las reglas y al historial."
       ],
       [
         "contrast",
         "Alto contraste",
-        "Azul y naranja distinguen las letras. Los símbolos de posición añaden una segunda señal para prescindir del color."
+        "Azul y naranja distinguen las letras. Los símbolos de posición añaden una segunda señal además del color."
       ],
       [
         "dark",
         "Por la noche",
-        "En oscuro se mantienen el tono del hilo y la jerarquía de las burbujas. La pista visual conserva sus colores."
+        "En oscuro se mantienen la jerarquía y los colores de las fichas."
       ]
     ]
   ],
@@ -305,17 +305,17 @@
       [
         "castellano",
         "En castellano",
-        "El chat se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su propio catálogo y guarda tus partidas por separado."
+        "El reto se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su catálogo y guarda tus partidas por separado."
       ],
       [
         "guide",
         "Un ejemplo resuelto",
-        "La conversación enseña a quitar dos letras del primer dibujo y sumar el segundo para formar la respuesta."
+        "Tres pasos enseñan a quitar letras con el signo menos y sumar el segundo dibujo."
       ],
       [
         "install",
         "En la pantalla de inicio",
-        "El amanecer del reto de hoy es también el icono de la aplicación. La PWA se abre a pantalla completa."
+        "El amanecer de las 8:34 es el icono de la aplicación. Se abre a pantalla completa y funciona sin conexión."
       ]
     ]
   ]

@@ -31,36 +31,37 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
   await expect(page.locator('.inbox')).toContainText('0 de 36');
-  await expect(page.locator('.today .tl b')).toHaveText('Hoy');
-  await expect(page.locator('.today .dayMark')).toBeVisible();
+  await expect(page.locator('.today .kicker')).toContainText('Hoy');
+  await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
-  await expect(page.locator('.messages')).toContainText(puzzle.clue);
+  await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
   await press(page, 'go:hints');
   await press(page, 'hint:letter');
   await page.keyboard.type(word.slice(1, 3));
   await page.reload();
   await expect(page.locator('.draftPreview .known')).toHaveText(word[0]);
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
-  await expect(page.locator('.smsInput')).toHaveValue(word.slice(1, 3));
+  await expect(page.locator('.answerInput')).toHaveValue(word.slice(1, 3));
   await answer(page, word.slice(3));
   await expect(action(page, 'go:share')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.messages')).toContainText(puzzle.answer, { ignoreCase: true });
+  await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
   await press(page, 'back');
   await press(page, 'go:settings');
   await press(page, 'go:stats');
-  await expect(page.locator('.streak .big>b')).toHaveText('1');
+  await expect(page.locator('.streakCount')).toHaveText('1');
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
   await page.goto('./#win');
   await expect(page.locator('.inbox')).toContainText('Acertado');
+  await expect(page.locator('.countdown')).toContainText('mañana · 8:34');
   await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
   await page.goto('./#daily');
   await page.reload();
-  await expect(page.locator('.messages')).toContainText(puzzle.clue);
+  await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
   await page.clock.setFixedTime(new Date('2026-12-17T07:34:01Z'));
   await page.reload();
-  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[1].clue);
-  await expect(page.locator('.smsInput')).toBeVisible();
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[1].clue);
+  await expect(page.locator('.answerInput')).toBeVisible();
 });
 
 test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progreso por idioma', async ({ page }) => {
@@ -70,25 +71,26 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await press(page, 'close');
   await press(page, 'level:0');
   await expect(page.getByRole('heading', { name: /El puerto/i })).toBeVisible();
-  await expect(page.locator('.chapterChat .challengeMessage')).toHaveCount(6);
-  await expect(page.locator('.chapterChat .messages')).toContainText('Con 4 aciertos recuperamos la página.');
+  await expect(page.locator('.levelPage .challenge')).toHaveCount(6);
+  await expect(page.locator('.levelPage')).toContainText('Con 4 aciertos recuperas la página.');
   await press(page, 'slot:0');
   const puzzles = storyPuzzles('es');
   for (let i = 0; i < 4; i++) {
-    await expect(page.locator('.messages')).toContainText(puzzles[i].clue);
+    await expect(page.locator('.puzzle')).toContainText(puzzles[i].clue);
     await answer(page, puzzles[i].answer);
     if (i !== 3) await press(page, 'nextSlot');
   }
   await expect(action(page, 'go:page')).toBeVisible();
   await press(page, 'go:unlocked');
+  await expect(page.getByRole('dialog')).toContainText('La Boqueria');
   await press(page, 'level:1');
-  await expect(page.locator('.chapterChat h1')).toContainText('La Boqueria');
+  await expect(page.locator('.levelPage h1')).toContainText('La Boqueria');
   await page.reload();
-  await expect(page.locator('.chapterChat h1')).toContainText('La Boqueria');
+  await expect(page.locator('.levelPage h1')).toContainText('La Boqueria');
   await press(page, 'back');
   await press(page, 'level:0');
-  await expect(page.locator('.chapterChat .solvedMessage')).toHaveCount(4);
-  await expect(page.locator('.chapterChat .fileCard')).toContainText('PDF');
+  await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(4);
+  await expect(page.locator('.levelPage .reward')).toContainText('El Palomo');
   await press(page, 'news:0');
   await expect(page.locator('.articlePage .byline')).toContainText(/El puerto/i);
   await press(page, 'back');
@@ -99,25 +101,23 @@ test('Historia empieza en el puerto, desbloquea la Boqueria y conserva el progre
   await expect(page.locator('.inbox')).toContainText('0 de 36');
   await page.reload();
   await expect(page.locator('.inbox')).toContainText('Jeroglífics');
-  await expect(page.locator('.today .tl b')).toHaveText('Avui');
+  await expect(page.locator('.today .kicker')).toContainText('Avui');
   await press(page, 'switchLang');
   await expect(page.locator('.inbox')).toContainText('4 de 36');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
   await page.goto('./#archive');
-  await press(page, 'find');
-  await page.locator('[name=query]').fill('366');
-  await page.keyboard.press('Enter');
+  await page.getByRole('searchbox').fill('366');
   await expect(page.locator('.issue')).toHaveCount(1);
   await press(page, 'archive:0');
-  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
   await page.reload();
-  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
   await page.goto('./propuesta/#win');
-  await expect(page.locator('.messages')).toContainText('Blaumut');
+  await expect(page.locator('.result')).toContainText('Blaumut');
   await page.goto('./#daily');
-  await expect(page.locator('.smsInput')).toBeVisible();
+  await expect(page.locator('.answerInput')).toBeVisible();
   await page.goto('./clasico/');
   await expect(page.locator('#root')).not.toBeEmpty();
 });
@@ -140,53 +140,61 @@ test('La PWA funciona sin red tras abrirla una vez', async ({ page, context, bro
   }
 });
 
-test('El tutorial se lee como un chat y deja intacto el reto de Hoy', async ({ page }) => {
+test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ page }) => {
   await page.goto('./#guide');
   await expect(page.locator('.guide')).toContainText('GA + LEÓN = GALEÓN');
   await press(page, 'go:daily');
-  await expect(page.locator('.puzzleNav .navTitle')).toHaveText('Jeroglíficos');
+  await expect(page.locator('.gameBar .barTitle')).toHaveText('Jeroglíficos');
   await expect(page.getByRole('heading', { name: getPuzzlesByLang('es')[0].clue })).toBeVisible();
-  await expect(page.locator('.puzzlePlate .rebusAttachment')).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.puzzlePlate .plus')).toHaveCount(0);
+  await expect(page.locator('.rebusButton')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.bubble, .avatar, .typing, .thread')).toHaveCount(0);
   await expect(action(page, 'go:hints')).toHaveText('Pista');
   await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
-  await press(page, 'go:info');
-  await expect(page.locator('.contactCard h1')).toHaveText('Hoy');
-  await expect(page.locator('.dayMark').first()).toBeVisible();
+  await press(page, 'go:help');
+  await expect(page.locator('.howto')).toContainText('Mira los colores');
   await press(page, 'go:guide');
   await expect(page.locator('.guide')).toBeVisible();
+  await press(page, 'back');
+  await press(page, 'back');
+  await expect(page.locator('.answerInput')).toBeVisible();
 });
 
-test('La bandeja permite buscar mensajes, abrir una ficha y cancelar sin revelar soluciones', async ({ page }) => {
+test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', async ({ page }) => {
   const puzzle = getPuzzlesByLang('es')[0];
   await page.goto('./');
   await expect(page.locator('.today.unread')).toContainText(puzzle.clue);
+  await press(page, 'go:archive');
   const search = page.getByRole('searchbox');
-  await search.fill('monologo');
-  await expect(page.locator('.mailMatches .today')).toContainText(puzzle.clue);
-  await expect(page.locator('.mailMatches')).not.toContainText(puzzle.answer);
+  await search.tap();
+  await search.pressSequentially('monologo');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('monologo');
+  await expect(page.locator('.issue')).toContainText([puzzle.clue]);
+  await expect(page.locator('.archiveResults')).not.toContainText(puzzle.answer);
   await search.fill('366');
-  await press(page, 'openIssue:366');
-  await expect(page.locator('.messages')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await press(page, 'archive:0');
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
   await press(page, 'back');
+  await expect(search).toHaveValue('366');
   await search.fill('xxzzxx');
-  await expect(page.locator('.mailMatches')).toContainText('Sin resultados');
-  await press(page, 'cancelSearch');
+  await expect(page.locator('.archiveResults')).toContainText('No hay retos');
+  await press(page, 'all');
   await expect(search).toHaveValue('');
-  await expect(page.locator('.mailList')).toBeVisible();
+  await expect(page.locator('.issue')).toHaveCount(8);
+  await press(page, 'back');
   await press(page, 'go:daily');
   await press(page, 'back');
   await expect(page.locator('.today.unread')).toHaveCount(0);
 });
 
-test('La respuesta se envía en su propia burbuja y la corrección llega por separado', async ({ page }) => {
+test('Cada intento queda como una fila de fichas de colores por palabra', async ({ page }) => {
   await page.goto('./#daily');
   const input = page.getByRole('textbox', { name: /Respuesta/ });
   await input.fill('Maravillosa');
   await input.press('Enter');
-  await expect(page.locator('.messages .bubble.mine')).toHaveText('Maravillosa');
-  await expect(page.locator('.messages .mine .tiles')).toHaveCount(0);
-  await expect(page.locator('.messages .theirs .tiles .t')).toHaveCount(11);
+  await expect(page.locator('.board .attempt')).toHaveCount(1);
+  await expect(page.locator('.attempt .sr')).toContainText('Maravillosa');
+  await expect(page.locator('.attempt .t')).toHaveCount(11);
   for (const width of [347, 320, 390]) {
     await page.setViewportSize({ width, height: 752 });
     await expect.poll(() => page.locator('.feedbackWord .t').evaluateAll(nodes =>
@@ -196,16 +204,17 @@ test('La respuesta se envía en su propia burbuja y la corrección llega por sep
   await expect(page.locator('.attempts')).toContainText('Intento 2 de 6');
   await input.fill('Entre');
   await press(page, 'back');
-  await expect(page.locator('.today')).toContainText('Borrador');
+  await expect(page.locator('.today')).toContainText('Intento 2 de 6');
+  await expect(page.locator('.today')).toContainText('Continuar');
   await press(page, 'go:daily');
   await expect(input).toHaveValue('Entre');
   await input.fill(getPuzzlesByLang('es')[0].answer);
   await page.locator('.composer .send').tap();
   await expect(action(page, 'go:share')).toBeVisible();
-  await expect(page.locator('.messages .mine').last()).toContainText(getPuzzlesByLang('es')[0].answer);
+  await expect(page.locator('.attempt.win .sr')).toContainText(getPuzzlesByLang('es')[0].answer);
 });
 
-test('El chat usa el editor nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
+test('El reto usa el teclado nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
   await action(page, 'go:daily').tap();
@@ -220,6 +229,7 @@ test('El chat usa el editor nativo, conserva el cursor y permite corregir y envi
   await expect(input).toHaveCSS('font-size', '17px');
   await input.fill('Entre');
   await input.press('ArrowLeft');
+  await expect(page.locator('.draftPreview .activeCell')).toHaveText('E');
   await input.press('Backspace');
   await expect(input).toHaveValue('Ente');
   await expect(page.locator('.draftPreview .got')).toHaveCount(4);
@@ -230,16 +240,16 @@ test('El chat usa el editor nativo, conserva el cursor y permite corregir y envi
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('Entre');
   await input.selectText();
+  await expect(page.locator('.draftPreview .selectedCell')).toHaveCount(5);
   await page.keyboard.insertText('Maravillosa');
   await expect(page.locator('.draftPreview .got')).toHaveCount(11);
   const field = await input.elementHandle();
   await page.locator('.composer .send').tap();
-  await expect(page.locator('.bubble.mine')).toHaveText('Maravillosa');
+  await expect(page.locator('.attempt .sr')).toContainText('Maravillosa');
   await expect(input).toBeFocused();
   await page.keyboard.insertText('Árbol');
   await input.press('ArrowLeft');
   await expect(page.locator('.feedbackWord')).toBeVisible();
-  await expect(page.locator('.typing')).toHaveCount(0);
   await expect(input).toHaveValue('Árbol');
   expect(await field!.evaluate(el => el === document.activeElement && (el as HTMLInputElement).selectionStart)).toBe(4);
   await input.fill(getPuzzlesByLang('es')[0].answer);
@@ -273,7 +283,7 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   const canvas = () => page.evaluate(() =>
     ['html', 'body', '#layout', '#stage', '#phone'].map(s => getComputedStyle(document.querySelector(s)!).backgroundColor),
   );
-  const input = page.locator('.smsInput');
+  const input = page.locator('.answerInput');
   await page.goto('./');
   await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/);
   await expect(page.locator('meta[name=apple-mobile-web-app-status-bar-style]')).toHaveAttribute('content', 'black-translucent');
@@ -286,7 +296,7 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect(input).not.toBeFocused();
   await expect.poll(canvas).toEqual(Array(5).fill('rgb(250, 247, 241)'));
   const checkEditor = async (bottom: number, inset: number) => {
-    const field = (await bounds('.smsInput'))[1];
+    const field = (await bounds('.answerInput'))[1];
     const hint = (await bounds('.shortcuts [data-do="go:hints"]'))[1];
     expect(field).toBeLessThan(hint);
     expect(hint).toBeLessThanOrEqual(bottom - inset);
@@ -329,7 +339,7 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   const puzzle = getPuzzlesByLang('ca').reduce((a, b) => a.answer.length > b.answer.length ? a : b);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./?reto=ca-' + puzzle.number);
-  await page.locator('.smsInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
+  await page.locator('.answerInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
   await page.locator('.composer .send').tap();
   const words = page.locator('.feedbackWord');
   await expect(words).toHaveCount(puzzle.answer.split(/\s+/).map(normalizeToInputLetters).filter(Boolean).length);
@@ -345,25 +355,35 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   expect(layout.every(word => word.visible && word.legible)).toBe(true);
 });
 
-test('El ancla del Puerto se lee en el chat y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
+test('El ancla del Puerto se lee en la partida y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=6');
-  const attachment = page.locator('.rebusAttachment');
-  await expect(page.locator('.messages')).toContainText('¿Vinieron las dos hermanas, Ana y Mari?');
+  const attachment = page.locator('.rebusButton');
+  await expect(page.locator('.puzzle')).toContainText('¿Vinieron las dos hermanas, Ana y Mari?');
   await expect(attachment).toBeInViewport({ ratio: 1 });
   const groupSizes = () => page.locator('.draftPreview .slotWord').evaluateAll(words =>
     words.map(word => word.children.length),
   );
   expect(await groupSizes()).toEqual([4, 2]);
+  const rows = await page.locator('.draftPreview .slotWord').evaluateAll(words =>
+    new Set(words.map(word => Math.round(word.getBoundingClientRect().top))).size,
+  );
+  expect(rows).toBe(1);
   await expect(page.locator('.draftPreview .blank')).toHaveCount(6);
-  await expect(page.locator('.puzzlePlate')).not.toContainText('4 + 2 letras');
+  await expect(page.locator('.game')).not.toContainText('4 + 2 letras');
 
   const glyphs = attachment.locator('.emoji .g');
   await expect(glyphs).toHaveText(['👨‍✈️', '⚓️']);
   const iconSizes = await glyphs.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height));
   expect(iconSizes[1]).toBeGreaterThanOrEqual(50);
   expect(iconSizes[0]).toBeCloseTo(iconSizes[1]);
-  await page.locator('.smsInput').fill('Mari');
+  const editor = page.locator('.answerInput');
+  const firstCell = page.locator('.draftPreview .blank').first();
+  const cellRect = (await firstCell.boundingBox())!;
+  const fieldRect = (await editor.boundingBox())!;
+  await editor.tap({ position: { x: cellRect.x - fieldRect.x + 3, y: cellRect.y - fieldRect.y + 3 } });
+  await expect(editor).toBeFocused();
+  await page.keyboard.type('Mari');
   await expect(page.locator('.draftPreview .got')).toHaveText(['M', 'A', 'R', 'I']);
   expect(await groupSizes()).toEqual([4, 2]);
   await attachment.tap();
@@ -371,9 +391,9 @@ test('El ancla del Puerto se lee en el chat y el dibujo se puede ampliar sin per
   await expect(dialog.getByRole('img', { name: /junto a un ancla/i })).toBeVisible();
   expect(await dialog.locator('.emoji .g').last().evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThan(iconSizes[1]);
   await dialog.getByRole('button', { name: 'Cerrar' }).tap();
-  await expect(page.locator('.smsInput')).toHaveValue('Mari');
-  await page.locator('.smsInput').fill('Marina');
-  await page.locator('.smsInput').press('Enter');
+  await expect(page.locator('.answerInput')).toHaveValue('Mari');
+  await page.locator('.answerInput').fill('Marina');
+  await page.locator('.answerInput').press('Enter');
   await expect(page.locator('.feedbackWord').first()).toBeVisible();
   await page.getByRole('button', { name: 'Ver el jeroglífico' }).tap();
   await expect(dialog).toContainText('Ana y Mari');

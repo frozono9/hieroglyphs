@@ -2,15 +2,15 @@
 
 [**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Historia](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
 
-Abre el mensaje de **Hoy** o **Avui**. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Tu respuesta sale en una burbuja verde. Si fallas, el chat te contesta con una pista de color por letra.
+El reto de **Hoy** o **Avui** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Cada intento queda como una fila de fichas de colores, palabra a palabra, que indica qué letras están en su sitio.
 
-Escribe con el teclado de tu teléfono. Las casillas muestran las palabras de la respuesta y se llenan al escribir. Pulsa **Enviar** o toca la flecha verde. Si pides una letra, el juego la coloca en su casilla. En la bandeja puedes buscar un reto por su pregunta o número. La conversación se juega en el dispositivo y no envía SMS.
+Escribe con el teclado de tu teléfono directamente en las casillas, agrupadas por palabra. Puedes tocar una casilla para corregirla. Pulsa **Enviar** en el teclado o toca la flecha. Si pides una letra, el juego la coloca en su casilla. En el archivo puedes buscar un reto por su pregunta o número mientras escribes.
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
 En el iPhone, abre el juego en Safari y toca **Compartir → Añadir a la pantalla de inicio**. En Android, abre el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
-El chat estrena reto cada día a las **8:34**, hora local. Elige **ES** o **CA** en la bandeja. La partida, las letras que has destapado y los niveles se guardan en ese navegador. Tras la primera carga puedes jugar sin conexión. Los enlaces a fuentes externas requieren internet.
+Hay reto nuevo cada día a las **8:34**, hora local. Elige **ES** o **CA** en la portada. La partida, las letras que has destapado y los niveles se guardan en ese navegador. Tras la primera carga puedes jugar sin conexión. Los enlaces a fuentes externas requieren internet.
 
 ## Qué puedes jugar
 
@@ -53,10 +53,10 @@ En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección
 
 ## Propuestas de interfaz
 
-La [maqueta SMS](https://frozono9.github.io/hieroglyphs/propuesta/) reúne 48 vistas y estados de ejemplo. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero y el lector de PDF.
+El [recorrido de diseño](https://frozono9.github.io/hieroglyphs/propuesta/) reúne 48 vistas y estados de ejemplo de la app, con el estilo de la propuesta 08. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero y el lector de PDF.
 
-- [PDF interactivo de las 48 vistas](design/sms/Jeroglifics-SMS.pdf)
-- [Capturas a tamaño completo](design/sms/Pantallas-SMS.zip)
+- [PDF interactivo de la propuesta SMS anterior](design/sms/Jeroglifics-SMS.pdf)
+- [Capturas de la propuesta SMS anterior](design/sms/Pantallas-SMS.zip)
 - [Paquete de la PWA para un servidor HTTPS](design/sms/Jeroglifics-PWA.zip)
 - [Estudios de composición y fotografía con ImageGen](design/sms/arte/prompts.md)
 
