@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, cubaAmerica, elDiluvio, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, ocon, sigloPintoresco, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, cubaAmerica, elDiluvio, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, museoUniversal, ocon, sigloPintoresco, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -76,6 +76,7 @@ function credit(code: string): Puzzle['source'] {
     case 'v':
       if (!keys[n]) throw new Error('Unknown press reference: ' + code);
       return keys[n];
+    case 'm': return museoUniversal(code.slice(1));
     case 'k': return gatoNegro(n);
     case 'i': return ilustracionBarcelonesa(n);
     case 's': return sigloPintoresco(code.slice(1));

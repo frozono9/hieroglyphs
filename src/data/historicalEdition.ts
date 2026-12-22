@@ -34,4 +34,5 @@ export const library = {
   gato: volume('El Gato Negro', 5),
   barcelonesa: volume('La Ilustración Barcelonesa', 6),
   siglo: volume('El Siglo Pintoresco', 7),
+  museo: volume('El Museo Universal', 8),
 };

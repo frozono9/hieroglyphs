@@ -92,3 +92,19 @@ export function sigloPintoresco(code: string) {
     url: `https://archive.org/details/elsiglopintoresc0${match[1]}madr/page/n${Number(match[2])}`,
   };
 }
+
+const museoScans: Record<string, string> = {
+  '57': 'ElMuseoUniversal1857',
+  // The archive uses a later magazine title for this scan. The masthead reads El Museo Universal.
+  '59': 'LaIlustracinEspaolaYAmericana1859',
+  '69': 'ElMuseoUniversal1869',
+};
+
+export function museoUniversal(code: string) {
+  const year = code.slice(0, 2);
+  if (!/^\d{5}$/.test(code) || !museoScans[year]) throw new Error('Invalid El Museo Universal reference');
+  return {
+    title: `El Museo Universal · 18${year}`,
+    url: `https://archive.org/details/${museoScans[year]}/page/n${Number(code.slice(2))}`,
+  };
+}

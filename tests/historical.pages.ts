@@ -25,14 +25,14 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 239');
+  await expect(page.locator('.inbox')).toContainText('0 de 251');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(22);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(23);
   await page.goto('./historicos/#classics');
   await expect(page.locator('.books')).not.toContainText('Demófilo');
   await expect(page.locator('.books')).toContainText('Blanco y Negro');
-  await expect(page.locator('.books .book')).toHaveCount(6);
-  for (const [title, number] of [['El Gato Negro', 939], ['La Ilustración Barcelonesa', 940], ['El Siglo Pintoresco', 941]] as const) {
+  await expect(page.locator('.books .book')).toHaveCount(7);
+  for (const [title, number] of [['El Gato Negro', 939], ['La Ilustración Barcelonesa', 940], ['El Siglo Pintoresco', 941], ['El Museo Universal', 951]] as const) {
     await page.locator('.books .book').filter({ hasText: title }).click();
     await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === number)!.clue);
     await page.goto('./historicos/#classics');
@@ -48,9 +48,9 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await answer(page, getPuzzlesByLang('es')[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 239');
+  await expect(page.locator('.inbox')).toContainText('1 de 251');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 351');
+  await expect(page.locator('.inbox')).toContainText('0 de 363');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {

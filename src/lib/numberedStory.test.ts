@@ -7,7 +7,7 @@ import { numberedJourney } from './numberedStory';
 import type { ProgressMap } from './storage';
 
 describe('numbered levels', () => {
-  for (const [lang, count, size] of [['es', 29, 351]] as const) {
+  for (const [lang, count, size] of [['es', 30, 363]] as const) {
     it(`uses the entire ${lang} catalogue once and preserves the original puzzle IDs`, () => {
       const journey = numberedJourney({});
       const puzzles = journey.levels.flatMap(level => level.puzzles);
