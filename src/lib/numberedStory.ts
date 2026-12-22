@@ -30,8 +30,8 @@ function makeLevels(lang: Language) {
   };
 }
 
-const levels = { ca: makeLevels('ca'), es: makeLevels('es') };
+const levels = makeLevels('es');
 
-export function numberedJourney(lang: Language, progress: ProgressMap) {
-  return journeyFromCatalogue(levels[lang].catalogue, levels[lang].definitions, progress);
+export function numberedJourney(progress: ProgressMap) {
+  return journeyFromCatalogue(levels.catalogue, levels.definitions, progress);
 }

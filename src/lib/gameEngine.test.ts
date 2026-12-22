@@ -12,7 +12,7 @@ import {
   normalizeToInputLetters,
   parseAnswerSlots,
 } from './gameEngine';
-import { PUZZLES_CA, PUZZLES_ES } from '../data/puzzles';
+import { PUZZLES_ES } from '../data/puzzles';
 import type { Puzzle, PuzzleProgress } from '../types/game';
 
 describe('gameEngine', () => {
@@ -52,7 +52,7 @@ describe('gameEngine', () => {
   });
 
   it('accepts relaxed Ñ/N and Ç/C and alternate answers', () => {
-    const puzzle: Puzzle = { ...PUZZLES_CA[0], answer: 'Barça', acceptedAnswers: ['Peña'] };
+    const puzzle: Puzzle = { ...PUZZLES_ES[0], answer: 'Barça', acceptedAnswers: ['Peña'] };
     expect(buildGuessRecord('BARCA', puzzle).isWin).toBe(true);
     expect(buildGuessRecord('PEÑA', puzzle).isWin).toBe(true);
     expect(buildGuessRecord('PENA', puzzle).isWin).toBe(true);
@@ -84,7 +84,7 @@ describe('gameEngine', () => {
   });
 
   it('generates WhatsApp-friendly share text', () => {
-    const puzzle = PUZZLES_CA[0];
+    const puzzle = PUZZLES_ES[0];
     const rec = buildGuessRecord(puzzle.answer, puzzle);
     const prog: PuzzleProgress = {
       puzzleId: puzzle.id,
@@ -93,19 +93,18 @@ describe('gameEngine', () => {
       revealedIndices: [],
       extraHintUsed: false,
     };
-    const text = buildShareText(puzzle, prog, 'Frase feta', 3);
-    expect(text).toContain('JEROGLÍFIC #1');
+    const text = buildShareText(puzzle, prog, 'Palabra', 3);
+    expect(text).toContain('JEROGLÍFICO #1');
     expect(text).toContain('1/6');
     expect(text).toContain('🟩'.repeat(8));
     expect(text).not.toContain(puzzle.answer);
     expect(text).not.toContain(puzzle.source!.url);
-    expect(text).toContain('Ratxa: 3');
+    expect(text).toContain('Racha: 3');
   });
 
   it('starts on the first issue and advances by local calendar date', () => {
     expect(getDailyPuzzle(PUZZLES_ES, new Date(2026, 11, 16))).toBe(PUZZLES_ES[0]);
-    expect(getDailyPuzzle(PUZZLES_CA, new Date(2026, 11, 16))).toBe(PUZZLES_CA[0]);
-    expect(getDailyPuzzle(PUZZLES_CA, new Date(2026, 11, 17))).toBe(PUZZLES_CA[1]);
+    expect(getDailyPuzzle(PUZZLES_ES, new Date(2026, 11, 17))).toBe(PUZZLES_ES[1]);
   });
 
   it('changes at local midnight even across a daylight saving transition', () => {

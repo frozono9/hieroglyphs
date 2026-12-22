@@ -23,13 +23,12 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+01:00'));
 });
 
-for (const lang of ['es', 'ca'] as const) {
+for (const lang of ['es'] as const) {
   test('full story in ' + lang + ' with all pages, unlocks, awards and replays', async ({ page }) => {
     test.setTimeout(150_000);
     const problems: string[] = [];
     page.on('pageerror', err => problems.push(err.message));
     await page.goto('/');
-    if (lang === 'ca') await page.locator('.lang button[lang="ca"]').click();
     await page.locator('.cover-journey').click();
     await expect(page.locator('.stop__button[data-open=true]')).toHaveCount(1);
     const story = storyPuzzles(lang);
@@ -71,12 +70,12 @@ for (const lang of ['es', 'ca'] as const) {
         if (slot === SOLVES_PER_PAGE) {
           await expect(page.locator('.win-prize')).toBeVisible();
           if (level < 6) await expect(page.locator('.win-prize button')).toBeVisible();
-          else await expect(page.locator('.btn--next')).toHaveText(lang === 'ca' ? 'Llegir el diari' : 'Leer el periódico');
+          else await expect(page.locator('.btn--next')).toHaveText('Leer el periódico');
         }
-        if (p.number === 34) await expect(page.locator('.win-prize b')).toContainText(lang === 'ca' ? 'diari' : 'periódico');
+        if (p.number === 34) await expect(page.locator('.win-prize b')).toContainText('periódico');
         await checkWidth(page);
         if (p.number === story.length) {
-          await expect(page.locator('.win-prize b')).toContainText(lang === 'ca' ? 'Edició d’or' : 'Edición de oro');
+          await expect(page.locator('.win-prize b')).toContainText('Edición de oro');
           await page.locator('.btn--next').click();
           return;
         }
@@ -156,11 +155,6 @@ test('passing, history navigation, drafts, hints and continuing are per puzzle a
   await page.locator('.cover-journey').click();
   await page.locator('.journey-resume').click();
   await expect(page.locator('.tiles--active .tile--typed')).toHaveText(['X', 'Y', 'Z']);
-  await page.locator('.lang button[lang="ca"]').click();
-  await expect(page.locator('.progress-note__line strong')).toHaveText('0/36');
-  await page.locator('.journey-resume').click();
-  await expect(page.locator('.clue__text')).toHaveText(storyPuzzles('ca')[0].clue);
-  await expect(page.locator('.tiles--active .tile--typed')).toHaveCount(0);
   await page.goto('/?modo=historia&l=es&nivel=1&j=4');
   await expect(page.locator('.clue__hint')).toContainText(es[3].extraHint);
   await page.goto('/?modo=diario&l=es');
@@ -200,8 +194,7 @@ test('unlimited tries keep the earlier count and sharing never exposes the solut
 
 test('each daily date counts once and tomorrow changes the cover without interrupting the story', async ({ page }) => {
   await page.goto('/');
-  for (const lang of ['es', 'ca'] as const) {
-    await page.locator(`.lang button[lang="${lang}"]`).click();
+  for (const lang of ['es'] as const) {
     await page.locator('.cover-daily').click();
     await expect(page.locator('.clue__text')).toHaveText(getPuzzlesByLang(lang)[0].clue);
     await guess(page, getPuzzlesByLang(lang)[0].answer);
@@ -213,17 +206,17 @@ test('each daily date counts once and tomorrow changes the cover without interru
   }
   await page.locator('.cover-journey').click();
   await page.locator('.journey-resume').click();
-  await expect(page.locator('.clue__text')).toHaveText(storyPuzzles('ca')[0].clue);
+  await expect(page.locator('.clue__text')).toHaveText(storyPuzzles('es')[0].clue);
   await page.keyboard.type('T');
   await page.clock.setFixedTime(new Date('2026-12-17T00:01:00+01:00'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.locator('.clue__text')).toHaveText(storyPuzzles('ca')[0].clue);
+  await expect(page.locator('.clue__text')).toHaveText(storyPuzzles('es')[0].clue);
   await expect(page.locator('.tiles--active .tile--typed')).toHaveText(['T']);
   await page.locator('.brand').click();
   await expect(page.locator('.dateline time')).toHaveAttribute('datetime', '2026-12-17');
   await page.locator('.cover-daily').click();
-  await expect(page.locator('.clue__text')).toHaveText(getPuzzlesByLang('ca')[1].clue);
-  await guess(page, getPuzzlesByLang('ca')[1].answer);
+  await expect(page.locator('.clue__text')).toHaveText(getPuzzlesByLang('es')[1].clue);
+  await guess(page, getPuzzlesByLang('es')[1].answer);
   await expect(page.locator('.result__stats b')).toHaveText('2');
   await page.locator('.brand').click();
   await expect(page.locator('.dateline__streak strong')).toHaveText('2');
@@ -265,10 +258,7 @@ test('a different stop can supply the ninth win and the earlier page stays earne
   await expect(page.locator('.picker h1')).toHaveText('El Gótico');
   await page.reload();
   await expect(page.locator('.picker h1')).toHaveText('El Gótico');
-  await page.locator('.lang button[lang="ca"]').click();
-  await expect(chapter(page, 3)).toHaveAttribute('data-open', 'false');
-  await expect(page.locator('.page-counter b')).toHaveText('0/6');
-  await page.locator('.lang button[lang="es"]').click();
+  await page.goto('/?modo=historia');
   await expect(page.locator('.progress-note__line strong')).toHaveText('9/36');
   await expect(chapter(page, 3)).toHaveAttribute('data-open', 'true');
 });

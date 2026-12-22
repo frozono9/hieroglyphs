@@ -57,8 +57,7 @@ function AnswerForm({ ca, solved, onWin, next, issue, book, puzzle }: {
   const isMontes = book === 'montesdeoca';
   const display = solved || reveal;
   const lang = library[book].lang;
-  const label = lang === 'ca' ? (ca ? 'Resposta en català' : 'Respuesta en catalán')
-    : (ca ? 'Resposta en castellà' : 'Respuesta en castellano');
+  const label = ca ? 'Resposta en castellà' : 'Respuesta en castellano';
   const letters = puzzle ? normalizeToInputLetters(puzzle.answer).length : classicInfo(issue).letters;
   const submit = () => {
     const correct = isMontes ? checkClassic(issue, guess) : puzzle && isWinningGuess(guess, puzzle);
@@ -182,7 +181,7 @@ function Volume({ lang, issue, book, onHome, onNumber, reader }: Props & { reade
           <select aria-label={ca ? 'Col·lecció' : 'Colección'} value={book}
             onChange={e => onNumber(e.target.value as Book)}>
             {books.map(key => <option key={key} value={key}>
-              {library[key].title} · {library[key].lang.toUpperCase()} ({library[key].size})
+              {library[key].title} ({library[key].size})
             </option>)}
           </select>
           <ChevronDown aria-hidden="true" />
@@ -242,9 +241,7 @@ function Volume({ lang, issue, book, onHome, onNumber, reader }: Props & { reade
       <div className="classic-foot">
         <span>{ca ? 'Intents il·limitats. No afecta la ratxa.' : 'Intentos ilimitados. No afecta a la racha.'}</span>
         {isMontes && view === 'native' && <span>{currentSolved} / {numbers.length} {ca ? 'amb emojis' : 'con emojis'}</span>}
-        {book === 'esteban' && <span>Bloc {Math.ceil(n / 15)} · Núm. {(n - 1) % 15 + 1}</span>}
         {book === 'ocon' && <a {...external} href="https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf">Juan Luis Roldán · CC BY-NC 4.0 <ExternalLink /></a>}
-        {book === 'xerrem' && <a {...external} href="https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=15">Projecte Xerrem · CAL · CC BY-NC <ExternalLink /></a>}
       </div>
     </main>
   );

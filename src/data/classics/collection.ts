@@ -2,7 +2,7 @@
 export const LAST_DRAWING = 1161;
 export const COLLECTION_SIZE = 1163;
 export const CLASSICS_BOOKMARK = 'jeroglific_classic_page_v1';
-export const books = ['montesdeoca', 'ocon', 'esteban', 'xerrem', 'lv-es', 'lv-ca', 'municipis', 'cine', 'tocat'] as const;
+export const books = ['montesdeoca', 'ocon', 'lv-es', 'cine'] as const;
 export type Book = typeof books[number];
 export const bookFrom = (s: string | null): Book => books.find(book => s === book) ?? 'montesdeoca';
 export const bookmarkKey = (book: Book) => book === 'montesdeoca' ? CLASSICS_BOOKMARK : CLASSICS_BOOKMARK + '_' + book;

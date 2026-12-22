@@ -7,9 +7,9 @@ import { numberedJourney } from './numberedStory';
 import type { ProgressMap } from './storage';
 
 describe('numbered levels', () => {
-  for (const [lang, count, size] of [['es', 14, 171], ['ca', 15, 189]] as const) {
+  for (const [lang, count, size] of [['es', 14, 171]] as const) {
     it(`uses the entire ${lang} catalogue once and preserves the original puzzle IDs`, () => {
-      const journey = numberedJourney(lang, {});
+      const journey = numberedJourney({});
       const puzzles = journey.levels.flatMap(level => level.puzzles);
       expect(journey.levels).toHaveLength(count);
       expect(journey.totalPuzzles).toBe(size);
@@ -27,20 +27,20 @@ describe('numbered levels', () => {
   }
 
   it('allows the last level to be completed once every earlier goal is met', () => {
-    const initial = numberedJourney('ca', {});
+    const initial = numberedJourney({});
     const won = initial.levels.flatMap(level => level.puzzles.slice(0, 8));
     const progress: ProgressMap = Object.fromEntries(won.map(puzzle => [
       puzzle.id,
       { puzzleId: puzzle.id, guesses: [buildGuessRecord(puzzle.answer, puzzle)],
         status: 'won', revealedIndices: [], extraHintUsed: false },
     ]));
-    expect(numberedJourney('ca', progress).levels.at(-1)).toMatchObject({
+    expect(numberedJourney(progress).levels.at(-1)).toMatchObject({
       available: true, complete: true, solved: 8,
     });
   });
 
   it('unlocks levels from saved earlier victories and ignores wins in locked levels', () => {
-    const initial = numberedJourney('es', {});
+    const initial = numberedJourney({});
     const won = initial.levels.slice(0, 3).flatMap(level => level.puzzles.slice(0, 8));
     const lockedPuzzle = initial.levels.at(-1)!.puzzles[0];
     const progress: ProgressMap = Object.fromEntries([...won, lockedPuzzle].map(puzzle => [
@@ -48,20 +48,20 @@ describe('numbered levels', () => {
       { puzzleId: puzzle.id, guesses: [buildGuessRecord(puzzle.answer, puzzle)],
         status: 'won', revealedIndices: [], extraHintUsed: false },
     ]));
-    const journey = numberedJourney('es', progress);
+    const journey = numberedJourney(progress);
     expect(journey.totalSolved).toBe(24);
     expect(journey.levels[3].available).toBe(true);
     expect(journey.levels.at(-1)?.solved).toBe(0);
   });
 
   it('keeps every puzzle a player could open when levels had six challenges', () => {
-    for (const lang of ['es', 'ca'] as const) {
-      const puzzles = numberedJourney(lang, {}).levels.flatMap(level => level.puzzles);
+    {
+      const puzzles = numberedJourney({}).levels.flatMap(level => level.puzzles);
       const progress: ProgressMap = {};
       for (let old = 0; old < Math.ceil(puzzles.length / LEVEL_SIZE); old++) {
         // The least progress that opened this former level.
         const reachable = puzzles.slice(old * LEVEL_SIZE, (old + 1) * LEVEL_SIZE);
-        const open = numberedJourney(lang, progress).levels.filter(l => l.available).flatMap(l => l.puzzles);
+        const open = numberedJourney(progress).levels.filter(l => l.available).flatMap(l => l.puzzles);
         expect(reachable.every(p => open.includes(p))).toBe(true);
         for (const p of reachable.slice(0, SOLVES_PER_PAGE)) progress[p.id] = {
           puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)],

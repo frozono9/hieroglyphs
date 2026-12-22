@@ -1,7 +1,7 @@
 {
   "name": "Jeroglífico · Reto diario y modo historia",
   "short_name": "Jeroglífico",
-  "description": "Un jeroglífico al día y una aventura de seis niveles por Barcelona. En castellano y en català.",
+  "description": "Un jeroglífico al día y una aventura de seis niveles por Barcelona.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

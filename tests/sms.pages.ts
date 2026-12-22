@@ -10,12 +10,12 @@ const root = resolve('dist-pages');
 const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
 const press = (page: Page, name: string) => action(page, name).click();
 // The archive only holds puzzles solved in the levels. Start with whole levels won.
-const winLevels = async (page: Page, lang: 'es' | 'ca', count: number) => {
-  const won = numberedJourney(lang, {}).levels.slice(0, count).flatMap(l => l.puzzles);
+const winLevels = async (page: Page, count: number) => {
+  const won = numberedJourney({}).levels.slice(0, count).flatMap(l => l.puzzles);
   await page.addInitScript(({ key, saved }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(saved));
   }, {
-    key: 'jeroglifics-sms-v1:games:' + lang,
+    key: 'jeroglifics-sms-v1:games:es',
     saved: Object.fromEntries(won.map(p => [p.id, {
       puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)], status: 'won',
       revealedIndices: [], extraHintUsed: false, draft: '', events: [],
@@ -83,7 +83,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.answerInput')).toBeVisible();
 });
 
-test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({ page }) => {
+test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
   await page.goto('./#story');
   await expect(page.locator('.levelGrid .levelTile')).toHaveCount(14);
   await expect(page.locator('.levelTile.locked')).toHaveCount(13);
@@ -125,13 +125,6 @@ test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({
   await press(page, 'back');
   await press(page, 'back');
   await expect(page.locator('.inbox')).toContainText('8 de 171');
-  await press(page, 'switchLang');
-  await expect(page.locator('.inbox')).toContainText('0 de 189');
-  await page.reload();
-  await expect(page.locator('.inbox')).toContainText('Jeroglífics');
-  await expect(page.locator('.today .kicker')).toContainText('Avui');
-  await press(page, 'switchLang');
-  await expect(page.locator('.inbox')).toContainText('8 de 171');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
@@ -147,11 +140,32 @@ test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio',
   await page.goto('./?reto=es-32');
   await expect(page.locator('.inbox .today')).toBeVisible();
   await page.goto('./propuesta/#win');
-  await expect(page.locator('.result')).toContainText('Blaumut');
+  await expect(page.locator('.result')).toContainText('Chocolate');
   await page.goto('./#daily');
   await expect(page.locator('.answerInput')).toBeVisible();
   await page.goto('./clasico/');
   await expect(page.locator('#root')).not.toBeEmpty();
+});
+
+test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta la partida guardada', async ({ page }) => {
+  // Someone who had been playing in Catalan keeps that progress for a future version.
+  await page.addInitScript(() => {
+    localStorage.setItem('jeroglifics-sms-v1:prefs', JSON.stringify({ lang: 'ca', theme: 'dark' }));
+    localStorage.setItem('jeroglifics-sms-v1:games:ca', '{"ca-v2-1":{"status":"won"}}');
+  });
+  for (const link of ['./', './?reto=ca-1', './?modo=historia&l=ca&nivel=1&j=2']) {
+    await page.goto(link);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('.today .kicker')).toContainText('Hoy');
+  }
+  await expect(action(page, 'switchLang')).toHaveCount(0);
+  await press(page, 'go:settings');
+  await expect(page.locator('.settings')).not.toContainText(/Idioma|Català/);
+  await page.goto('./#classics');
+  await expect(page.locator('.book')).toHaveCount(4);
+  await page.goto('./?libro=5&ficha=1');
+  await expect(page.locator('.barTitle')).toContainText('La Vanguardia');
+  expect(await page.evaluate(() => localStorage.getItem('jeroglifics-sms-v1:games:ca'))).toContain('ca-v2-1');
 });
 
 test('La PWA funciona sin red tras abrirla una vez', async ({ page, context, browserName, baseURL }) => {
@@ -192,7 +206,7 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
 });
 
 test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', async ({ page }) => {
-  const won = await winLevels(page, 'es', 4);
+  const won = await winLevels(page, 4);
   const last = won[41];
   await page.goto('./');
   await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
@@ -463,9 +477,9 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
 });
 
 test('Una frase larga conserva palabras enteras y letras legibles en una pantalla de 320 px', async ({ page }) => {
-  const puzzle = getPuzzlesByLang('ca').reduce((a, b) => a.answer.length > b.answer.length ? a : b);
+  const puzzle = getPuzzlesByLang('es').reduce((a, b) => a.answer.length > b.answer.length ? a : b);
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('./?reto=ca-' + puzzle.number);
+  await page.goto('./?reto=es-' + puzzle.number);
   await page.locator('.answerInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
   await page.locator('.composer .send').tap();
   const words = page.locator('.feedbackWord');
@@ -572,7 +586,7 @@ test('El nivel 4 abre con las partidas antiguas y su progreso es independiente d
     puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)], status: 'won' as const,
     revealedIndices: [], extraHintUsed: false, draft: '', events: [],
   }]));
-  const extra = numberedJourney('es', oldProgress).levels[3].puzzles[0];
+  const extra = numberedJourney(oldProgress).levels[3].puzzles[0];
   await page.addInitScript(saved => {
     localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify(saved));
   }, oldProgress);

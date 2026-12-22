@@ -21,12 +21,12 @@ export const page = (lang: Language, screen: Screen, level?: number): Route =>
   ({ lang, screen, level, challenge: null, filter: fullArchive });
 
 export function game(puzzle: Puzzle, filter = fullArchive): Route {
-  return { ...page(puzzle.lang, 'game', puzzle.story?.level), challenge: puzzle, filter };
+  return { ...page('es', 'game', puzzle.story?.level), challenge: puzzle, filter };
 }
 
-export function readRoute(search: string, preferred: Language, saved: ProgressMap): Route {
+export function readRoute(search: string, saved: ProgressMap): Route {
   const params = new URLSearchParams(search);
-  const { lang, challenge } = initialGame(search, preferred);
+  const { lang, challenge } = initialGame(search);
   if (challenge) return game(challenge, archiveFromSearch(search, challenge));
   switch (params.get('modo')) {
     case 'historia': {
@@ -53,7 +53,7 @@ export function readRoute(search: string, preferred: Language, saved: ProgressMa
   }
 }
 
-export function addressFor(route: Route, base: string, preferred: Language) {
+export function addressFor(route: Route, base: string) {
   const { challenge, filter, lang, screen, level } = route;
   if (challenge) return archiveAddress(challengeUrl(challenge, base), filter);
   const url = new URL(base);
@@ -67,8 +67,7 @@ export function addressFor(route: Route, base: string, preferred: Language) {
     url.searchParams.set('ficha', String(route.issue ?? 1));
   }
   if (screen === 'level' || screen === 'journey') url.searchParams.set('modo', 'historia');
-  if (screen === 'cover' && lang !== preferred) url.searchParams.set('modo', 'inicio');
-  if (screen === 'journey' || screen === 'level' || lang !== preferred) url.searchParams.set('l', lang);
+  if (screen === 'journey' || screen === 'level') url.searchParams.set('l', lang);
   if (screen === 'level') url.searchParams.set('nivel', String(level));
   return url.href;
 }

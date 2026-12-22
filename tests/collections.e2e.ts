@@ -43,7 +43,7 @@ test('browse the entire archive, jump to the last issue and switch filters witho
 test('every archive thumbnail fits its frame, including captions and reversed pieces', async ({ page, isMobile }) => {
   test.setTimeout(60_000);
   if (isMobile) await page.setViewportSize({ width: 320, height: 568 });
-  for (const lang of ['es', 'ca'] as const) {
+  for (const lang of ['es'] as const) {
     const catalogue = getPuzzlesByLang(lang);
     await page.goto('/?reto=' + lang + '-1');
     await page.getByRole('button', { name: 'Hemeroteca', exact: true }).first().click();
@@ -150,11 +150,9 @@ test('originals link to the exact page without exposing the answer or accepting 
   await expect(page.locator('.classic-resolution strong')).toHaveText('Sobreseído');
   await page.reload();
   await expect(page.locator('.classic-resolution strong')).toHaveText('Sobreseído');
-  await page.locator('.lang button[lang="ca"]').click();
-  await expect(page.locator('.classic-resolution strong')).toHaveText('Sobreseído');
-  await page.getByRole('button', {name:'Següent',exact:true}).click();
+  await page.getByRole('button', {name:'Siguiente',exact:true}).click();
   await expect(page).toHaveURL(/ficha=1(?:&|$)/);
-  await expect(page.locator('#classic-guess')).toHaveAccessibleName('Resposta en castellà');
+  await expect(page.locator('#classic-guess')).toHaveAccessibleName('Respuesta en castellano');
 });
 
 test('a PDF stays optional and the game and cover do not fetch the reader engine', async ({page}) => {
@@ -162,12 +160,12 @@ test('a PDF stays optional and the game and cover do not fetch the reader engine
   page.on('request', req => history.push(req.url()));
   await page.goto('/?modo=diario');
   await expect(page.locator('.clue__text')).toBeVisible();
-  await page.goto('/?modo=clasicos&coleccion=esteban&ficha=1');
+  await page.goto('/?modo=clasicos&coleccion=ocon&ficha=1');
   await expect(page.locator('#classic-guess')).toBeVisible();
   expect(history.filter(url => /pdf\.worker|openBooklet|\.pdf$/.test(url))).toEqual([]);
   await page.getByRole('button', {name:'Ver solución'}).click();
-  await expect(page.locator('.classic-resolution strong')).toHaveText('Ovella');
-  await expect(page.locator('.classic-score')).toContainText('0 / 60');
+  await expect(page.locator('.classic-resolution strong')).toHaveText(library.ocon.native.get(1)!.answer);
+  await expect(page.locator('.classic-score')).toContainText('0 / 20');
   await page.getByRole('button', {name:'Reintentar'}).click();
   await expect(page.locator('#classic-guess')).toHaveValue('');
 });

@@ -48,18 +48,18 @@ photos.forEach((p,n)=>{style=style.replace('%%foto'+n+'%%',p)})
 const license = readFileSync('node_modules/lucide-react/LICENSE','utf8')
 const ofl = readFileSync(fontDir+'../LICENSE','utf8')
 const html=`<!DOCTYPE html>
-<html lang="ca">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jeroglífics">
+<meta name="apple-mobile-web-app-title" content="Jeroglíficos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Un jeroglífico de emojis cada día a las 8:34. Resuélvelo en seis intentos, en castellano o en català.">
+<meta name="description" content="Un jeroglífico de emojis cada día a las 8:34. Resuélvelo en seis intentos.">
 <meta name="referrer" content="no-referrer">
-<title>Jeroglífics · 8:34</title>
+<title>Jeroglíficos · 8:34</title>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
 <script>
@@ -78,7 +78,7 @@ const html=`<!DOCTYPE html>
   <div id="layout">
     <aside id="studio" lang="es"></aside>
     <div id="stage">
-      <main id="phone" aria-label="Jeroglífics"></main>
+      <main id="phone" aria-label="Jeroglíficos"></main>
     </div>
   </div>
   <div id="toast" role="status"></div>

@@ -3,7 +3,7 @@ import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import { ArrowLeft, ArrowRight, Lightbulb, SkipForward } from 'lucide-react';
-import type { Language, PlayerStats, PuzzleProgress } from './types/game';
+import type { PlayerStats, PuzzleProgress } from './types/game';
 import { I18N } from './data/i18n';
 import { useGameSession } from './lib/useGameSession';
 import {
@@ -119,7 +119,7 @@ function bringResultIntoView(stage: HTMLElement | null, result: HTMLElement | nu
 export function App() {
   const {
     lang, puzzles, dailyPuzzle, activePuzzle, nextPuzzle, isDaily, dateKey, shareLink,
-    progressMap, setProgressMap, selectPuzzle: handleSelectPuzzle, selectLanguage, archiveFilter, inSeries,
+    progressMap, setProgressMap, selectPuzzle: handleSelectPuzzle, archiveFilter, inSeries,
     journey, route, activeLevel, goHome, goDaily, goJourney, goLevel, goEdition, goClassics, resume, storyStarted,
   } = useGameSession();
   const browsing = route.screen !== 'game';
@@ -247,10 +247,6 @@ export function App() {
     stageRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [viewKey]);
-
-  const handleLanguage = (next: Language) => {
-    if (next !== lang) selectLanguage(next);
-  };
 
   const handleChar = useCallback(
     (char: string) => {
@@ -538,14 +534,14 @@ export function App() {
       data-phase={finished ? 'done' : revealing ? 'revealing' : 'playing'}>
       {route.screen !== 'cover' && (
         <TopBar lang={lang} theme={theme} highContrast={highContrast} onHome={goHome} otherMode={otherMode}
-          onLanguage={handleLanguage} onTheme={setTheme} onHighContrast={setHighContrast} setSheet={setSheet} />
+          onTheme={setTheme} onHighContrast={setHighContrast} setSheet={setSheet} />
       )}
 
       {route.screen === 'cover' && (
         <Cover {...overview} dateKey={dateKey} streak={streak} daily={dailyPuzzle}
           archiveSize={puzzles.length} onClassics={() => goClassics()}
           dailyProgress={progressMap[dailyPuzzle.id]} onDaily={goDaily} onJourney={goJourney}
-          onLanguage={handleLanguage} onMenu={() => setSheet('menu')} onStats={() => setSheet('stats')}
+          onMenu={() => setSheet('menu')} onStats={() => setSheet('stats')}
           onHelp={() => setSheet('help')} onArchive={() => setSheet('archive')} />
       )}
       {route.screen === 'journey' && (
@@ -772,7 +768,6 @@ export function App() {
           theme={theme}
           highContrast={highContrast}
           t={t}
-          onLanguage={handleLanguage}
           onTheme={setTheme}
           onHighContrast={setHighContrast}
           onHelp={() => setSheet('help')}

@@ -68,13 +68,12 @@ export function readChallenge(search: string): Puzzle | null {
   return puzzles.find(p => p.number === Number(match[2])) ?? null;
 }
 
-/** Accept the short language/number links used by the first browser prototype too. */
-export function initialGame(search: string, preferred: Language) {
+/** Accept the short number links used by the first browser prototype too. */
+export function initialGame(search: string) {
   const challenge = readChallenge(search);
-  if (challenge) return { lang: challenge.lang, challenge };
+  if (challenge) return { lang: 'es' as Language, challenge };
   const params = new URLSearchParams(search);
-  const requested = params.get('l');
-  const lang: Language = requested === 'ca' || requested === 'es' ? requested : preferred;
+  const lang: Language = 'es';
   const number = params.get('n');
   return {
     lang,

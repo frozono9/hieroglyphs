@@ -12,7 +12,6 @@ interface MenuModalProps {
   otherMode?: ModeShortcut;
   highContrast: boolean;
   t: Translations;
-  onLanguage: (lang: Language) => void;
   onTheme: (theme: ThemeMode) => void;
   onHighContrast: (on: boolean) => void;
   onHelp: () => void;
@@ -26,7 +25,6 @@ export function MenuModal({
   otherMode,
   highContrast,
   t,
-  onLanguage,
   onTheme,
   onHighContrast,
   onHelp,
@@ -53,25 +51,6 @@ export function MenuModal({
       </nav>
 
       <div className="settings">
-        <div className="setting">
-          <span className="setting__label" id="menu-lang">
-            {t.language}
-          </span>
-          <div className="segmented" role="group" aria-labelledby="menu-lang">
-            {(['es', 'ca'] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                lang={code}
-                aria-pressed={lang === code}
-                onClick={() => onLanguage(code)}
-              >
-                {t.languageNames[code]}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="setting">
           <span className="setting__label" id="menu-theme">
             {t.theme}

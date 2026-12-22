@@ -1,9 +1,8 @@
 import type { Language } from '../../types/game';
-import { STORY_CA } from './ca';
 import { STORY_ES } from './es';
 
 export function storyPuzzles(lang: Language) {
-  return lang === 'ca' ? STORY_CA : STORY_ES;
+  return lang === 'es' ? STORY_ES : [];
 }
 
 export const chapters = {

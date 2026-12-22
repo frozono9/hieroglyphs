@@ -4,7 +4,6 @@ import { getDailyPuzzle, getLocalDateKey } from './gameEngine';
 
 export const PROGRESS_KEY = 'jeroglific_progress_v1';
 export const STATS_KEY = 'jeroglific_stats_v1';
-const LANG_KEY = 'jeroglific_lang_v1';
 const THEME_KEY = 'jeroglific_theme_v1';
 
 export type ProgressMap = Record<string, PuzzleProgress>;
@@ -47,7 +46,7 @@ export function inferDailyWins(progress: ProgressMap): string[] {
     if (entry?.status !== 'won' || !entry.playedOn || !/^\d{4}-\d{2}-\d{2}$/.test(entry.playedOn)) continue;
     const date = new Date(entry.playedOn + 'T12:00:00');
     if (getLocalDateKey(date) !== entry.playedOn) continue;
-    if (['es', 'ca'].some(lang => getDailyPuzzle(getPuzzlesByLang(lang as Language), date).id === id)) {
+    if (getDailyPuzzle(getPuzzlesByLang('es'), date).id === id) {
       wins.add(entry.playedOn);
     }
   }
@@ -107,7 +106,7 @@ export function recordGameOutcome(
   return stats;
 }
 
-/** Consecutive calendar days with a daily win, in either language, up to today or yesterday. */
+/** Consecutive calendar days with a daily win, up to today or yesterday. */
 export function dailyStreak(stats: PlayerStats, dateKey: string): number {
   const wins = new Set(stats.dailyWins);
   const day = new Date(`${dateKey}T12:00:00`);
@@ -126,26 +125,6 @@ export function storyBookmark(lang: Language): string | null {
 
 export function rememberStory(lang: Language, id: string) {
   try { localStorage.setItem('jeroglific_bookmark_' + lang, id); } catch { /* Optional on private browsers. */ }
-}
-
-export function loadLanguage(): Language {
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved === 'ca' || saved === 'es') return saved;
-    const navLang = navigator.language?.toLowerCase() ?? '';
-    if (navLang.startsWith('ca')) return 'ca';
-  } catch {
-    // ignore
-  }
-  return 'es';
-}
-
-export function saveLanguage(lang: Language): void {
-  try {
-    localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    // ignore
-  }
 }
 
 export type ThemeMode = 'light' | 'dark';

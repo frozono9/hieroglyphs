@@ -195,7 +195,7 @@
       [
         "classics",
         "La biblioteca",
-        "Nueve colecciones con su idioma, su número de fichas y la primera pregunta."
+        "Cuatro colecciones con su número de fichas y la primera pregunta."
       ]
     ]
   ],
@@ -255,7 +255,7 @@
       [
         "settings",
         "Ajustes",
-        "Idioma, apariencia, accesibilidad y accesos a las reglas y al historial."
+        "Apariencia, accesibilidad y accesos a las reglas y al historial."
       ],
       [
         "contrast",
@@ -272,11 +272,6 @@
   [
     "En el teléfono",
     [
-      [
-        "castellano",
-        "En castellano",
-        "El reto se llama Hoy en castellano y Avui en catalán. Cada idioma tiene su catálogo y guarda tus partidas por separado."
-      ],
       [
         "guide",
         "Un ejemplo resuelto",

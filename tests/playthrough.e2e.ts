@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { I18N } from '../src/data/i18n';
-import { PUZZLES_CA, PUZZLES_ES } from '../src/data/puzzles';
+import { PUZZLES_ES } from '../src/data/puzzles';
 import { encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
 import type { Puzzle } from '../src/types/game';
 
-const issues = [...PUZZLES_ES, ...PUZZLES_CA];
+const issues = PUZZLES_ES;
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 async function closeDialog(page: Page) {
@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+01:00'));
 });
 
-for (const edition of [PUZZLES_ES, PUZZLES_CA]) {
+for (const edition of [PUZZLES_ES]) {
   test(`all ${edition[0].lang} drawings, answers, and sources`, async ({ page }) => {
     test.setTimeout(600_000);
     const errors: string[] = [];
@@ -96,8 +96,8 @@ test('drawings and keyboards fit and individual answer words stay together', asy
 });
 
 test('the on-screen keys work, including backspace, and a completed game survives a refresh', async ({ page }) => {
-  const puzzle = PUZZLES_CA[1];
-  const t = I18N.ca;
+  const puzzle = PUZZLES_ES[1];
+  const t = I18N.es;
   await openPuzzle(page, puzzle);
   const keyboard = page.getByRole('group', { name: t.keyboardLabel });
   const tap = (name: string) => keyboard.getByRole('button', { name, exact: true }).click();
@@ -174,7 +174,7 @@ test('archive categories filter the library and reopening a link keeps the selec
   await archive.locator('.archive__grid button').first().click();
   await page.reload();
   await expect(page.getByText(films[0].clue)).toBeVisible();
-  await openPuzzle(page, PUZZLES_CA[14]);
+  await openPuzzle(page, PUZZLES_ES[14]);
   await page.goto('/?modo=diario');
   await expect(page.getByText(PUZZLES_ES[0].clue)).toBeVisible();
 });
@@ -191,7 +191,7 @@ test('a saved archive result never spoils the next day', async ({ page }) => {
   await expect(page.locator('.tiles--active .tile')).toHaveCount(normalizeToInputLetters(p.answer).length);
 });
 
-for (const edition of [PUZZLES_ES, PUZZLES_CA]) {
+for (const edition of [PUZZLES_ES]) {
   const lang = edition[0].lang;
   test(`play the advanced La Vanguardia collection in ${lang} without leaving the selection`, async ({ page, isMobile }) => {
     const t = I18N[lang];
@@ -266,19 +266,18 @@ test('menu choices survive reload and keyboard shortcuts leave a dialog alone', 
   } else {
     await button(page, `${t.theme}: ${t.themeDark}`).click();
   }
-  await page.locator('.lang button[lang="ca"]').click();
-  await expect(page.getByText(PUZZLES_CA[0].clue)).toBeVisible();
+  await expect(page.getByText(PUZZLES_ES[0].clue)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(PUZZLES_CA[0].clue)).toBeVisible();
+  await expect(page.getByText(PUZZLES_ES[0].clue)).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
-test('high contrast remains available across desktop, compact navigation and languages', async ({ page, isMobile }) => {
+test('high contrast remains available across desktop and compact navigation', async ({ page, isMobile }) => {
   const desktop = { width: 1024, height: 768 };
   const compact = { width: 375, height: 812 };
   await page.setViewportSize(isMobile ? compact : desktop);
   await page.goto('/?modo=diario');
-  async function toggle(lang: 'es' | 'ca', mobile: boolean, wasOn: boolean) {
+  async function toggle(lang: 'es', mobile: boolean, wasOn: boolean) {
     const t = I18N[lang];
     if (mobile) {
       await button(page, t.navMenu).click();
@@ -297,13 +296,12 @@ test('high contrast remains available across desktop, compact navigation and lan
   }
   await toggle('es', isMobile, false);
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
-  await page.locator('.lang button[lang="ca"]').click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
   await page.setViewportSize(isMobile ? desktop : compact);
-  await toggle('ca', !isMobile, true);
+  await toggle('es', !isMobile, true);
   await page.reload();
-  await expect(page.getByText(PUZZLES_CA[0].clue)).toBeVisible();
+  await expect(page.getByText(PUZZLES_ES[0].clue)).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-contrast', 'high');
 });
 
@@ -339,7 +337,7 @@ test('a custom answer containing digits can be entered entirely on screen', asyn
 test('long questions leave the answer and hint button above the keyboard on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const longest = (edition: Puzzle[], n: number) => [...edition].sort((a, b) => b.clue.length - a.clue.length).slice(0, n);
-  for (const puzzle of [...longest(PUZZLES_ES, 3), ...longest(PUZZLES_CA, 2)]) {
+  for (const puzzle of longest(PUZZLES_ES, 4)) {
     await openPuzzle(page, puzzle, true);
     await expect.poll(() => page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();

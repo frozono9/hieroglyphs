@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PUZZLES_CA, PUZZLES_ES } from '../data/puzzles';
+import { PUZZLES_ES } from '../data/puzzles';
 import type { Puzzle, PuzzleProgress } from '../types/game';
 import { archiveAddress, archiveFromSearch, challengeUrl, initialGame, readChallenge } from './challenge';
 import { fullArchive } from './rotation';
 import { buildShareText, decodeCustomPuzzle, encodeCustomPuzzle } from './gameEngine';
 
 const address = 'https://ejemplo.test/juego/?custom=old&irrelevant=xyz#foo';
-const sample: Puzzle = { ...PUZZLES_CA[0], isCustom: true, number: 0, author: 'Paco' };
+const sample: Puzzle = { ...PUZZLES_ES[0], isCustom: true, number: 0, author: 'Paco' };
 const progress: PuzzleProgress = {
   status: 'playing', puzzleId: 'test', guesses: [], extraHintUsed: false, revealedIndices: [],
 };
@@ -25,17 +25,19 @@ describe('challenge links', () => {
     expect(archiveFromSearch('?serie=lv&nivel=3', sample)).toEqual(fullArchive);
   });
 
-  it('respects linked editions and still supports existing language and archive bookmarks', () => {
-    expect(initialGame('?l=ca&n=5', 'es')).toEqual({ lang: 'ca', challenge: PUZZLES_CA[4] });
-    expect(initialGame('?l=es', 'ca')).toEqual({ lang: 'es', challenge: null });
-    expect(initialGame('?n=3', 'ca').challenge).toEqual(PUZZLES_CA[2]);
-    expect(initialGame('?reto=ca-1&l=es&n=4', 'es').challenge).toEqual(PUZZLES_CA[0]);
-    expect(initialGame('?l=fr&n=-1', 'es')).toEqual({ lang: 'es', challenge: null });
-    expect(initialGame('', 'ca')).toEqual({ lang: 'ca', challenge: null });
+  it('supports old bookmarks and leads the Catalan ones to the Spanish game', () => {
+    expect(initialGame('?n=3').challenge).toEqual(PUZZLES_ES[2]);
+    expect(initialGame('?reto=es-1&n=4').challenge).toEqual(PUZZLES_ES[0]);
+    expect(initialGame('?reto=ca-1')).toEqual({ lang: 'es', challenge: null });
+    expect(initialGame('?l=ca')).toEqual({ lang: 'es', challenge: null });
+    expect(initialGame('?l=fr&n=-1')).toEqual({ lang: 'es', challenge: null });
+    // A friend's own puzzle still opens, whatever its language.
+    const custom = new URL(challengeUrl({ ...sample, lang: 'ca' }, address)).search;
+    expect(initialGame(custom)).toMatchObject({ lang: 'es', challenge: { lang: 'ca', answer: sample.answer } });
   });
 
   it('resolves every shared issue by language and number without embedding its answer', () => {
-    for (const p of [...PUZZLES_CA, ...PUZZLES_ES]) {
+    for (const p of PUZZLES_ES) {
       const url = new URL(challengeUrl(p, address));
       expect(url.href).toBe(`https://ejemplo.test/juego/?reto=${p.lang}-${p.number}`);
       expect(readChallenge(url.search)).toEqual(p);

@@ -4,31 +4,6 @@ import type { ThemeMode } from '../lib/storage';
 import { I18N } from '../data/i18n';
 import { BrandMark } from './BrandMark';
 
-interface LanguageProps {
-  lang: Language;
-  onLanguage: (lang: Language) => void;
-}
-
-export function LanguageSwitch({ lang, onLanguage }: LanguageProps) {
-  const t = I18N[lang];
-  return (
-    <div className="lang" role="group" aria-label={t.language}>
-      {(['es', 'ca'] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          aria-pressed={lang === code}
-          aria-label={`${code.toUpperCase()} · ${t.languageNames[code]}`}
-          onClick={() => onLanguage(code)}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function modeShortcut(lang: Language, toStory: boolean, run: () => void) {
   const ca = lang === 'ca';
   return toStory
@@ -39,7 +14,8 @@ export function modeShortcut(lang: Language, toStory: boolean, run: () => void) 
 export type ModeShortcut = ReturnType<typeof modeShortcut>;
 export type NavSheet = 'stats' | 'archive' | 'menu' | 'help';
 
-interface TopBarProps extends LanguageProps {
+interface TopBarProps {
+  lang: Language;
   theme: ThemeMode;
   highContrast: boolean;
   onHome: () => void;
@@ -50,7 +26,7 @@ interface TopBarProps extends LanguageProps {
 }
 
 export function TopBar({
-  lang, theme, highContrast, onHome, otherMode, onLanguage, onTheme, onHighContrast, setSheet,
+  lang, theme, highContrast, onHome, otherMode, onTheme, onHighContrast, setSheet,
 }: TopBarProps) {
   const t = I18N[lang];
   const ca = lang === 'ca';
@@ -68,7 +44,6 @@ export function TopBar({
       </button>
 
       <nav className="nav">
-        <LanguageSwitch lang={lang} onLanguage={onLanguage} />
         <button type="button" className="nav__btn nav__mode" onClick={otherMode.run}
           aria-label={otherMode.label} title={otherMode.label}>
           <otherMode.Icon aria-hidden="true" />

@@ -12,7 +12,7 @@ const empty = (p: Puzzle): PuzzleProgress => ({
 });
 const won = (p: Puzzle) => applyGuess(p, empty(p), p.answer);
 
-for (const language of ['es', 'ca'] as const) {
+for (const language of ['es'] as const) {
   const story = storyPuzzles(language);
   const daily = getPuzzlesByLang(language);
   describe('campaign ' + language, () => {
@@ -67,7 +67,6 @@ for (const language of ['es', 'ca'] as const) {
         expect(storyAward(after, after, level)).toBeNull();
       }
       expect(journeyFor(language, all).suggested).toBeUndefined();
-      expect(journeyFor(language === 'es' ? 'ca' : 'es', all).totalSolved).toBe(0);
     });
 
     it('lets a skipped earlier problem open a later stage and refuses locked bookmarks', () => {
@@ -115,13 +114,11 @@ it('counts calendar days, including the night the clocks change, once per date',
 
 it('retains existing daily wins without turning old archive and story wins into streaks', () => {
   const spanish = getPuzzlesByLang('es');
-  const catalan = getPuzzlesByLang('ca');
   const saved: ProgressMap = {};
   const add = (p: Puzzle, playedOn: string) => { saved[p.id] = { ...won(p), playedOn }; };
   add(spanish[0], '2026-12-16');
-  add(catalan[0], '2026-12-16');
-  add(catalan[1], '2026-12-17');
-  add(storyPuzzles('ca')[2], '2026-12-18');
+  add(spanish[1], '2026-12-17');
+  add(storyPuzzles('es')[2], '2026-12-18');
   add(spanish[3], '2026-12-18');
   add(spanish[2], '2026-02-31');
   expect(inferDailyWins(saved)).toEqual(['2026-12-16', '2026-12-17']);

@@ -1,5 +1,7 @@
 # El truco detrás del dibujo
 
+Este documento recoge también las referencias de la edición catalana. La aplicación ya solo se publica en castellano. Los retos CA, las colecciones en catalán y sus enlaces funcionan en la rama [`catala`](https://github.com/frozono9/hieroglyphs/tree/catala).
+
 De todas las referencias, empezaría con [Xurroglífic](https://xurroglific.cat/) para jugar una partida en catalán y con [Batut de Coco](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html) para ver cómo se representaban municipios de Catalunya con emoticonos por WhatsApp en 2015. La gracia de los mejores ejemplos es que, una vez resueltos, puedes volver a mirar el dibujo y justificar cada trozo de la respuesta.
 
 La referencia más directa para el reto diario es [Emojigrames, els nous jeroglífics](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html), de Màrius Serra, disponible también [en castellano](https://www.lavanguardia.com/opinion/20200323/4840615491/emojigramas-nuevos-jeroglificos.html). La columna de marzo de 2020 documenta cadenas de WhatsApp sobre grupos musicales y expresiones populares. Prueba CA 31, 🔵 🤫, primero a secas y luego sabiendo que buscas el nombre de un grupo catalán. La pregunta hace el trabajo que hacía el tema de la lista.
@@ -84,7 +86,7 @@ La [guía del Logo Quiz clásico](https://www.supercheats.com/android/logo-quiz/
 | Campaña | Procedencia de los 36 retos |
 | --- | --- |
 | [Castellano](src/data/story/es.ts) | 21 adaptaciones de [Ángel Montesdeoca](https://amontes.webs.ull.es/otrashtm/jerosol.htm), 3 de [Pedro Ocón de Oro, recopiladas por Juan Luis Roldán](https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf) y 12 de [*Blanco y Negro*](src/data/anthology/blanco-y-negro.ts). |
-| [Català](src/data/story/ca.ts) | 24 de [Jordi Esteban](https://llengua.gencat.cat/web/.content/documents/aprendre/arxius/solucions.pdf), 9 del [Projecte Xerrem de la CAL](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=26), 1 a partir de [Màrius Serra en La Vanguardia](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html) y 2 de [Batut de Coco](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html). |
+| [Català](https://github.com/frozono9/hieroglyphs/blob/catala/src/data/story/ca.ts) | 24 de [Jordi Esteban](https://llengua.gencat.cat/web/.content/documents/aprendre/arxius/solucions.pdf), 9 del [Projecte Xerrem de la CAL](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=26), 1 a partir de [Màrius Serra en La Vanguardia](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html) y 2 de [Batut de Coco](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html). |
 
 El enlace de cada adaptación identifica el número o la página. Las preguntas, las pistas y las explicaciones se han redactado para el contexto de la aventura. Los PDF de Roldán y la CAL indican licencias de atribución y uso no comercial. Queda pendiente revisar las condiciones del material de terceros antes de una explotación comercial.
 

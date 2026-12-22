@@ -1,4 +1,4 @@
-import type { Language, Puzzle } from '../types/game';
+import type { Puzzle } from '../types/game';
 import { getDailyPuzzle, getLocalDateKey } from './gameEngine';
 import type { ProgressMap } from './storage';
 
@@ -18,10 +18,7 @@ export function inCollection(puzzle: Puzzle, { category, difficulty }: ArchiveFi
 
 // Start with an editorial mix of word breaks, spatial tricks, sounds and titles.
 // Issue numbers are permanent, also when puzzles are added or withdrawn.
-const sampler: Record<Language, number[]> = {
-  es: [14, 25, 11, 3, 5, 376, 20, 367, 9, 12, 384, 149, 370, 103, 374, 29],
-  ca: [3, 31, 11, 43, 24, 2, 5, 130, 8, 12, 50, 15, 224, 287, 69, 84],
-};
+const sampler = [14, 25, 11, 3, 5, 376, 20, 367, 9, 12, 384, 149, 370, 103, 374, 29];
 
 /** Leave tomorrow's puzzle for tomorrow whenever there's something else to play. */
 export function nextChallenge(
@@ -38,7 +35,7 @@ export function nextChallenge(
     p.id !== active.id && inCollection(p, filter) && (!progress[p.id] || progress[p.id].status === 'playing')
   );
   const choices = available.filter(p => p.id !== upcoming?.id && p.id !== daily?.id).reverse();
-  for (const number of sampler[active.lang]) {
+  for (const number of sampler) {
     const choice = choices.find(p => p.number === number);
     if (choice) return choice;
   }

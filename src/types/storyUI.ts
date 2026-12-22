@@ -33,7 +33,6 @@ export interface CoverProps extends StoryOverview {
   dailyProgress?: PuzzleProgress;
   onDaily: () => void;
   onJourney: () => void;
-  onLanguage: (language: Language) => void;
   onMenu: () => void;
   onStats: () => void;
   onHelp: () => void;

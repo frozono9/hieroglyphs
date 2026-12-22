@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PUZZLES_CA, PUZZLES_ES } from '../data/puzzles';
+import { PUZZLES_ES } from '../data/puzzles';
 import type { Puzzle, PuzzleProgress } from '../types/game';
 import { getDailyPuzzle, getLocalDateKey } from './gameEngine';
 import { fullArchive, inCollection, nextChallenge, progressForDay, type ArchiveFilter } from './rotation';
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe('daily and archive', () => {
-  for (const puzzles of [PUZZLES_ES, PUZZLES_CA]) {
+  for (const puzzles of [PUZZLES_ES]) {
     it(`keeps an unfiltered ${puzzles[0].lang} archive run apart from today's game and suggests a mix of categories`, () => {
       const progress: ProgressMap = {};
       let active: Puzzle = puzzles[100];
@@ -94,10 +94,10 @@ describe('daily and archive', () => {
   });
 
   it('does not open a solved screen when the calendar wraps around', () => {
-    const old = PUZZLES_CA[0];
+    const old = PUZZLES_ES[0];
     const past = { [old.id]: { ...solved(old), playedOn: getLocalDateKey(start) } };
-    const nextRotation = new Date(2026, 11, 16 + PUZZLES_CA.length);
-    expect(getDailyPuzzle(PUZZLES_CA, nextRotation)).toBe(old);
+    const nextRotation = new Date(2026, 11, 16 + PUZZLES_ES.length);
+    expect(getDailyPuzzle(PUZZLES_ES, nextRotation)).toBe(old);
     expect(progressForDay(past, old, nextRotation)[old.id]).toBeUndefined();
   });
 });

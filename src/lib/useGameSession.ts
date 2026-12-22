@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPuzzlesByLang } from '../data/puzzles';
-import type { Language, Puzzle } from '../types/game';
+import type { Puzzle } from '../types/game';
 import { challengeUrl, readChallenge } from './challenge';
 import { getDailyPuzzle, getLocalDateKey } from './gameEngine';
 import { fullArchive, nextChallenge, progressForDay, type ArchiveFilter } from './rotation';
-import { loadLanguage, loadProgressMap, PROGRESS_KEY, rememberStory, saveLanguage, storyBookmark } from './storage';
+import { loadProgressMap, PROGRESS_KEY, rememberStory, storyBookmark } from './storage';
 import { journeyFor, nextInLevel } from './story';
 import { addressFor, canOpen, game, page, readRoute, type Route } from './navigation';
 import { useLocalDay } from './useLocalDay';
 import { issueNumber, lastBook, lastIssue, type Book } from '../data/classics/collection';
 
-const readLocation = () => readRoute(window.location.search, loadLanguage(), loadProgressMap());
+const readLocation = () => readRoute(window.location.search, loadProgressMap());
 
 /** Keep the daily calendar, numbered newspaper links and the six-stop route independent. */
 export function useGameSession() {
@@ -45,7 +45,7 @@ export function useGameSession() {
       next = { ...page(next.lang, 'journey'), locked: next.level };
     }
     const previous = window.location.href;
-    const address = addressFor(next, previous, loadLanguage());
+    const address = addressFor(next, previous);
     if (intent === 'back' && window.history.state?.from === address && address !== previous) {
       window.history.back();
       return;
@@ -58,7 +58,7 @@ export function useGameSession() {
   }, [saved]);
 
   useEffect(() => {
-    const canonical = addressFor(route, window.location.href, loadLanguage());
+    const canonical = addressFor(route, window.location.href);
     if (canonical !== window.location.href) window.history.replaceState(window.history.state, '', canonical);
     if (route.challenge?.story) {
       rememberStory(route.lang, route.challenge.id);
@@ -94,13 +94,6 @@ export function useGameSession() {
     navigate(followCalendar ? page(puzzle.lang, 'game') : game(selected, filter), replace ? 'replace' : 'push');
   }, [dailyPuzzle.id, navigate]);
 
-  const selectLanguage = useCallback((language: Language) => {
-    saveLanguage(language);
-    // Each language has its own route and unlocks. Never switch to the other edition's solution.
-    const inStory = challenge?.story || ['journey', 'edition', 'level'].includes(screen);
-    navigate({ ...page(language, inStory ? 'journey' : screen), issue: route.issue, book: route.book }, 'replace');
-  }, [challenge, navigate, route.issue, route.book, screen]);
-
   const goHome = () => navigate(page(lang, 'cover'), 'back');
   const goDaily = () => navigate(page(lang, 'game'));
   const goJourney = () => navigate(page(lang, 'journey'), screen === 'cover' ? 'push' : 'back');
@@ -114,7 +107,7 @@ export function useGameSession() {
   };
   return {
     lang, puzzles, dailyPuzzle, activePuzzle, nextPuzzle, isDaily, dateKey, shareLink, journey,
-    progressMap, setProgressMap, selectPuzzle, selectLanguage, archiveFilter, inSeries, route, activeLevel, storyStarted,
+    progressMap, setProgressMap, selectPuzzle, archiveFilter, inSeries, route, activeLevel, storyStarted,
     goHome, goDaily, goJourney, goLevel, goEdition, goClassics, resume,
   };
 }

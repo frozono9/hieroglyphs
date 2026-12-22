@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { buildGuessRecord, normalizeToInputLetters, parseAnswerSlots } from '../lib/gameEngine';
-import { PUZZLES_ES, PUZZLES_CA, puzzleByNumber } from './puzzles';
+import { getPuzzlesByLang, PUZZLES_ES, puzzleByNumber } from './puzzles';
 
-const catalogue = [...PUZZLES_ES, ...PUZZLES_CA];
+const catalogue = PUZZLES_ES;
 
 describe('published puzzles', () => {
+  it('publishes no Catalan puzzles', () => {
+    expect(getPuzzlesByLang('ca')).toEqual([]);
+    expect(puzzleByNumber('ca', 1)).toBeUndefined();
+  });
+
   it('keeps archive numbers unique and old saved games out of the new edition', () => {
     expect(new Set(catalogue.map(p => p.id)).size).toBe(catalogue.length);
-    for (const edition of [PUZZLES_ES, PUZZLES_CA]) {
-      expect(edition).toHaveLength(edition === PUZZLES_ES ? 121 : 148);
+    for (const edition of [PUZZLES_ES]) {
+      expect(edition).toHaveLength(121);
       expect(new Set(edition.map(p => normalizeToInputLetters(p.answer))).size).toBe(edition.length);
       expect(new Set(edition.map(p => JSON.stringify(p.scene))).size).toBe(edition.length);
       expect(new Set(edition.map(p => p.category)).size).toBe(6);

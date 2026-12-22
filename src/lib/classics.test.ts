@@ -51,23 +51,24 @@ describe('the complete numbered collection', () => {
 describe('practice editions', () => {
   it('counts shared cards only once and keeps reader exclusives distinct', () => {
     const all = books.flatMap(book => [...library[book].native.values()]);
-    for (const lang of ['es', 'ca'] as const) {
+    for (const lang of ['es'] as const) {
       const local = [...getPuzzlesByLang(lang), ...storyPuzzles(lang), ...all.filter(p => p.lang === lang)];
       const distinct = new Map(local.map(p => [p.id, p]));
-      expect(distinct.size).toBe(lang === 'es' ? 171 : 189);
+      expect(distinct.size).toBe(171);
       expect(new Set([...distinct.values()].map(p => normalizeToInputLetters(p.answer))).size).toBe(distinct.size);
     }
     expect(library.montesdeoca.native.size).toBe(57);
-    expect(library['lv-ca'].size + library['lv-es'].size).toBe(42);
+    expect(library['lv-es'].size).toBe(29);
+    // Links and saved practice point at these places.
+    expect(books.map(book => library[book].shelf)).toEqual([0, 1, 4, 7]);
   });
 
-  it('covers the matchboxes, exercise sheets, Xerrem cards, towns and press selections', () => {
-    for (const [id, size] of [['ocon', 20], ['esteban', 60], ['xerrem', 36], ['municipis', 64], ['cine', 6], ['tocat', 16]] as const) {
+  it('covers the matchboxes, films and press selection', () => {
+    for (const [id, size] of [['ocon', 20], ['cine', 6]] as const) {
       expect(library[id].size).toBe(size);
       expect(library[id].numbers).toEqual(library[id].all);
     }
     expect(library['lv-es'].size).toBeGreaterThanOrEqual(29);
-    expect(library['lv-ca'].size).toBeGreaterThanOrEqual(13);
   });
 
   it('aligns the adaptation with the correct source, language, answer and issue', () => {

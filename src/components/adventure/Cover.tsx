@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { formatCountdown, getMillisecondsUntilMidnight } from '../../lib/gameEngine';
 import type { CoverProps } from '../../types/storyUI';
 import { I18N } from '../../data/i18n';
-import { LanguageSwitch } from '../TopBar';
 import { BrandMark } from '../BrandMark';
 import { Plate, describeScene } from '../RebusCard';
 import { cx } from '../cx';
@@ -22,7 +21,7 @@ function Countdown() {
 
 export function Cover({
   lang, dateKey, daily, dailyProgress, streak, totalSolved, pagesFound, currentLevel, storyStarted, levels,
-  onDaily, onJourney, onMenu, onLanguage, onStats, onHelp, onArchive, onClassics, archiveSize,
+  onDaily, onJourney, onMenu, onStats, onHelp, onArchive, onClassics, archiveSize,
 }: CoverProps) {
   const t = I18N[lang];
   const ca = lang === 'ca';
@@ -46,7 +45,7 @@ export function Cover({
   return (
     <main className="cover">
       <header className="masthead">
-        <LanguageSwitch lang={lang} onLanguage={onLanguage} />
+        <span aria-hidden="true" />
         <h1 className="masthead__title">
           <BrandMark className="masthead__eye" />
           {t.brand}
