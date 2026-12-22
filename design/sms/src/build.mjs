@@ -12,12 +12,11 @@ const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
 const historical=process.argv.includes('--historical')
-const play=historical||process.argv.includes('--play')
 const pages=fileURLToPath(new URL('../../../dist-pages/',import.meta.url))
-const output=play?pages+(historical?'historicos/':''):base
+const output=pages+(historical?'historicos/':'')
 mkdirSync(output,{recursive:true})
 const write=(name,body)=>writeFileSync(output+name,body)
-if(play)for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
+for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
   copyFileSync(base+name,output+name)
 }
 const names=new Set(readdirSync(base+'src').filter(f=>f.endsWith('.js')).flatMap(f=>
@@ -27,11 +26,11 @@ for(const name of names) if (lucide[name] && typeof lucide[name]==='object'){
   paths[name]=renderToStaticMarkup(createElement(lucide[name])).replace(/^<svg[^>]*>|<\/svg>$/g,'')
 }
 const bundle=await build({
-  metafile:historical,
+  metafile:true,
   entryPoints:[base+'src/app.js'],target:'es2020',bundle:true,format:'iife',write:false,minify:true,
-  define:{__PLAY__:JSON.stringify(play),__HISTORICAL__:JSON.stringify(historical)},
+  define:{__PLAY__:'true',__HISTORICAL__:'true',__SEPARATE_ARCHIVE__:JSON.stringify(historical)},
   plugins:[{name:'sms-assets',setup(b){
-    if(historical){
+    {
       // Redirect at build time so the distributable contains no modern editions.
       b.onLoad({filter:/guion\.json$/},()=>({contents:'[]',loader:'json'}))
       const data=file=>fileURLToPath(new URL('../../../src/data/'+file,import.meta.url))
@@ -45,7 +44,7 @@ const bundle=await build({
     b.onLoad({filter:/.*/,namespace:'lucide'},()=>({contents:JSON.stringify(paths),loader:'json'}))
   }}],
 })
-if(historical){
+{
   const excluded=Object.keys(bundle.metafile.inputs).filter(path=>
     /src\/data\/(?:classics\/|(?:story|editions)\/es\.|anthology\/(?:bonus-es|es|press|intro-clues|level-extras)\.)/.test(path))
   if(excluded.length)throw new Error('Modern sources in historical edition: '+excluded.join(', '))
@@ -84,7 +83,7 @@ const html=`<!DOCTYPE html>
 <script>
   (() => {
     let theme = 'system';
-    ${play ? `try { theme = JSON.parse(localStorage.getItem('${historical?'jeroglifics-1880-v1':'jeroglifics-sms-v1'}:prefs'))?.theme || theme; } catch {}` : '// The walkthrough uses system colours until its selected screen loads.'}
+    try { theme = JSON.parse(localStorage.getItem('${historical?'jeroglifics-1880-v1':'jeroglifics-sms-v1'}:prefs'))?.theme || theme; } catch {}
     const dark = theme === 'dark' || theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches;
     const surface = dark ? '#000000' : '#ffffff';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
@@ -93,7 +92,7 @@ const html=`<!DOCTYPE html>
   })();
 </script>
 </head>
-<body${play?' class="flat playingApp"':''}>
+<body class="flat playingApp">
   <div id="layout">
     <aside id="studio" lang="es"></aside>
     <div id="stage">

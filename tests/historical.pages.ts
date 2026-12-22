@@ -42,7 +42,7 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await page.goto('./historicos/');
   await expect(page.locator('.inbox')).toContainText('1 de 323');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 483');
+  await expect(page.locator('.inbox')).toContainText('0 de 323');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {
@@ -52,7 +52,7 @@ test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => 
   const sample = process.env.ALL_HISTORICAL ? puzzles : puzzles.filter(p =>
     [355, 367, 497, 855, 866].includes(p.number) || p.number >= 867);
   for (const p of sample) {
-    await page.goto('./historicos/?reto=es-' + p.number);
+    await page.goto('./?reto=es-' + p.number);
     await expect(page.locator('.clue').first()).toHaveText(p.clue);
     if (p.number === 941) {
       await expect(page.locator('.puzzle .rebusInset')).toHaveText(['QUI', 'NO', 'SI']);

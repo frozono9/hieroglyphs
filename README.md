@@ -4,7 +4,7 @@
 
 [**Edición histórica de 323 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La edición histórica tiene 29 niveles de 10 a 12 retos y guarda sus partidas por separado. Reúne 323 jeroglíficos de ocho publicaciones de 1845 a 1911 adaptados con emojis. La edición general añade 112 adaptaciones de otras fuentes y 48 jeroglíficos de IA. Para distribuir únicamente la histórica usa el contenido de `dist-pages/historicos/` tras ejecutar `pnpm build:pages`.
+La web y la edición histórica comparten **323 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Cada intento queda como una fila de fichas de colores, palabra a palabra, que indica qué letras están en su sitio.
 
@@ -19,10 +19,10 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 36 niveles, con 13 a 15 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
-- **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta, dificultad y prensa. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 29 niveles, con 10 a 12 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta y dificultad. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 
-La edición general tiene **483 retos en Niveles**, de los cuales 385 entran en Hoy. En Niveles hay 323 históricos, 112 adaptaciones de otras fuentes y 48 retos de IA. En Hoy hay 311 históricos y 74 de otras fuentes. La [edición histórica](https://frozono9.github.io/hieroglyphs/historicos/) usa únicamente los 323 históricos en ambos modos.
+Hoy y Niveles utilizan los mismos 323 retos. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## La versión en catalán
 
@@ -30,13 +30,13 @@ La aplicación es solo en castellano. La edición catalana se guarda completa en
 
 ## Cómo avanzar en Niveles
 
-Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los seis primeros empiezan con ocho retos fáciles. Incluyen tres retos de IA por nivel, intercalados con los originales. Del 7 al 24 hay uno de IA de dificultad media por nivel y del 25 al 36 uno difícil. Al resolverlos se indica su procedencia. El progreso de Niveles se guarda por separado de la racha diaria.
+Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los seis primeros niveles indican la inicial de la respuesta en los retos de dificultad media y alta.
 
 En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección, ejemplos de prensa y el criterio de selección.
 
 ## Propuestas de interfaz
 
-El [recorrido de diseño](https://frozono9.github.io/hieroglyphs/propuesta/) reúne vistas y estados de ejemplo de la app, con el estilo de la propuesta 08. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero.
+Las maquetas anteriores se conservan como documentación del diseño y quedan fuera del juego.
 
 - [PDF interactivo de la propuesta SMS anterior](design/sms/Jeroglifics-SMS.pdf)
 - [Capturas de la propuesta SMS anterior](design/sms/Pantallas-SMS.zip)
@@ -55,46 +55,25 @@ pnpm build:pages
 pnpm exec vite preview --outDir dist-pages --host 127.0.0.1 --port 4176
 ```
 
-El resultado en `dist-pages/` incluye el juego móvil en la raíz, el tablero en `clasico/` y la maqueta en `propuesta/`. El [flujo de publicación](.github/workflows/pages.yml) comprueba el catálogo y despliega esa carpeta en GitHub Pages al actualizar `main`.
+El [flujo de publicación](.github/workflows/pages.yml) despliega `dist-pages/`. Las rutas antiguas `clasico/` y `propuesta/` sirven el juego actual. La ruta `historicos/` conserva el espacio de guardado de la edición independiente.
 
 Para ejecutar las pruebas móviles del sitio ya compilado, instala los navegadores como se explica más abajo y ejecuta `pnpm test:pages`. Con `PAGES_URL=https://frozono9.github.io/hieroglyphs/ pnpm test:pages` puedes comprobar el despliegue público.
 
-## Desarrollo local de la versión clásica
-
-Con Node 22.12 o posterior y pnpm, ejecuta desde la raíz del proyecto
+## Desarrollo y comprobaciones
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev --host 127.0.0.1 --port 5174 --strictPort
-```
-
-Abre [la portada](http://127.0.0.1:5174/) o [el reto 14](http://127.0.0.1:5174/?reto=es-14). La dirección local solo funciona en el ordenador que sirve el juego.
-
-La versión clásica conserva la hemeroteca completa. En **Hemeroteca → La Vanguardia** hay 29 adaptaciones. Puedes empezar por la [serie difícil](http://127.0.0.1:5174/?reto=es-9&serie=lv&nivel=3). Al elegir un tema o un nivel, el botón de siguiente reto recorre solo esa selección. El marcador del navegador conserva los filtros y el botón de compartir envía solo la partida.
-
-## Comprobaciones
-
-```sh
+pnpm dev --host 127.0.0.1 --port 5174
 pnpm test
 pnpm build
-```
-
-Las pruebas unitarias comprueban las lecturas, la evaluación de letras repetidas, la rotación diaria, las rachas, los umbrales de desbloqueo, los premios y los enlaces compartidos. El resultado de producción queda en `dist/`.
-
-Para comprobar la interfaz en Chromium y WebKit, instala los navegadores de Playwright la primera vez. Si hay una instalación local de Chrome en macOS, la prueba de escritorio utiliza ese navegador.
-
-```sh
 pnpm exec playwright install chromium webkit
-pnpm test:e2e
+ALL_HISTORICAL=1 pnpm test:e2e
 ```
 
-La suite compila el sitio y utiliza el puerto local 4175 durante las pruebas. Recorre la campaña completa, comprueba los resultados, las pistas, la continuidad al recargar, el cambio de día y la resolución de los retos de hemeroteca. Intercepta la copia del resultado en el navegador de pruebas y no envía mensajes.
+El servidor local muestra la compilación móvil. Reinícialo para incorporar cambios. La orden `pnpm build` genera también una copia de producción en `dist/`. Las pruebas con `ALL_HISTORICAL=1` comprueban los 323 enlaces en Chromium y WebKit.
 
 ## Contenido y partidas
 
-- Los primeros 31 retos se mantienen en [editions/es.ts](src/data/editions/es.ts). Los demás están en [anthology/es.ts](src/data/anthology/es.ts) y [anthology/blanco-y-negro.ts](src/data/anthology/blanco-y-negro.ts). Una línea como `-12` indica doce fichas retiradas: las siguientes conservan su número. Cada línea contiene el código de categoría, dificultad y fuente, la respuesta, la lectura, el dibujo, la pregunta, la pista y la explicación. [notation.ts](src/data/anthology/notation.ts) describe los signos. El orden fija los enlaces y los identificadores de las partidas guardadas.
-- [library.ts](src/data/classics/library.ts) reúne las adaptaciones y las [fichas exclusivas](src/data/anthology/bonus-es.ts).
-- La campaña se define en [story/es.ts](src/data/story/es.ts). El orden de las fichas determina la parada y el número. Los identificadores incluyen una versión para poder cambiar de campaña sin arrastrar respuestas. Las reglas están en [collection.ts](src/data/story/collection.ts) y [story.ts](src/lib/story.ts).
-- En `reading` se escribe la lectura de las piezas ya descifradas. La prueba verifica que coincide con la solución al normalizar los acentos, los espacios y la puntuación. En `sceneDescription` se describe lo que se ve para quien usa un lector de pantalla.
-- La fecha local selecciona un reto a partir del 16 de diciembre de 2026. Tras completar el catálogo se reinicia la rotación. La hemeroteca de la versión clásica permite jugar cualquier número desde el principio.
-- Los intentos, borradores, pistas, estadísticas y preferencias se guardan en el navegador mediante `localStorage`. Los datos no se sincronizan entre dispositivos. Los enlaces `?modo=historia&l=es&nivel=1&j=4` señalan una ficha concreta de la historia. Los enlaces `?reto=es-31` identifican el número. El juego ya no permite crear retos. Los enlaces `?custom=…` creados antes siguen funcionando e incluyen todos los datos del reto, también la solución codificada. No contienen ningún secreto ni necesitan una cuenta.
+- [Catálogo](src/data/historical.ts) y [niveles](src/data/historicalEdition.ts). El empaquetador rechaza las colecciones retiradas. Las fuentes de desarrollo del prototipo anterior quedan fuera de la publicación.
+- [Notación](src/data/anthology/notation.ts). Cada ficha contiene la respuesta, la lectura del dibujo, la escena, la pregunta, la pista y la explicación. Los créditos enlazan el original.
+- Los intentos, borradores, pistas, estadísticas y preferencias se guardan en el navegador mediante `localStorage`. Los datos no se sincronizan entre dispositivos.
+- Los enlaces como `?reto=es-355` identifican el número de la ficha. Las direcciones con números retirados o con retos personalizados vuelven a la portada.

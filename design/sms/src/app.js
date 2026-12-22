@@ -8,7 +8,7 @@ import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
 import {numberedJourney} from '../../../src/lib/numberedStory'
-import {normalizeToInputLetters as letters, buildGuessRecord, decodeCustomPuzzle} from '../../../src/lib/gameEngine'
+import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
 import {challengeUrl} from '../../../src/lib/challenge'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
@@ -45,17 +45,8 @@ const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2
 const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
 const stats=[3,8,7,5,2,1]
 const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,query:''})
-const example=()=>prefs.lang==='ca'?{
-  clue:'Què portarem de postres?',answer:'Meló',explanation:'La mel amb una O al darrere fa meló.',author:'Laia',
-  category:'word',scene:{layout:'row',tokens:[{kind:'emoji',content:'🍯'},{kind:'text',content:'O'}]},
-}:{
-  clue:'¿Qué animal cambia de color?',answer:'Camaleón',explanation:'Cama y león, todo junto.',author:'Laia',
-  category:'word',scene:{layout:'row',tokens:[{kind:'emoji',content:'🛏️'},{kind:'emoji',content:'🦁'}]},
-}
-function examplePuzzle(){
- const p=example()
- return {...p,id:'sample',lang:prefs.lang,isCustom:true,extraHint:t('Posa nom al que hi ha dins del pot.','¿Dónde duermes por la noche?')}
-}
+const example=()=>puzzleByNumber('es',357)
+const examplePuzzle=example
 let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, archivePage, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
 const loadSheet=(id)=>['hints','share','locked','filters','skip','unlocked','install','puzzleArt'].includes(id)
 const games=['daily','mission','backissue','replay','received']
@@ -691,7 +682,7 @@ function source(){
 /* ---------- Rules, records and preferences ---------- */
 function help(){
  const eg=example()
- const guess=t('More','Caminaré')
+ const guess='Piedra'
  const rec=buildGuessRecord(guess,{...eg,id:'x'})
  const legend=['correct','present','absent'].map((s,i)=>`<div class="legend"><span class="tiles mini"><span class="t ${s}">${['M','O','R'][i]}${prefs.contrast?`<em>${['✓','↔','·'][i]}</em>`:''}</span></span><span><b>${meaning(s)}</b><small>${[t('La lletra ja és on toca.','La letra ya está en su sitio.'),t('Hi és, però en una altra casella.','Está, pero en otra casilla.'),t('No surt a la resposta.','No sale en la respuesta.')][i]}</small></span></div>`).join('')
  const steps=`<ol class="steps">
@@ -726,17 +717,13 @@ function statistics(){
  return page(bar(t('Estadístiques','Estadísticas')),`${streak}${paragraph(response,'center')}${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}${group(row(go('story'),'List',name(3),`${j.totalSolved}/${j.totalPuzzles}`))}`,'','stats')
 }
 function guide(){
- const pieces={scene:{layout:'row',tokens:[
-   {content:t('🦆','🐈'),kind:'emoji'},{content:'−',kind:'operator'},
-   {content:t('EC','TO'),kind:'text'},{content:'+',kind:'operator'},
-   {content:t('🧊','🦁'),kind:'emoji'}
- ]}}
+ const pieces=example()
  const steps=[
-   t('Primer, digues què hi veus: un ànec i un glaçó.','Primero, di lo que ves: un gato y un león.'),
-   t('El signe menys treu <b>EC</b> d’<b>ÀNEC</b>. Queda <b>ÀN</b>.','El signo menos quita <b>TO</b> de <b>GATO</b>. Queda <b>GA</b>.'),
-   t('El signe més hi afegeix el que hi ha al glaçó, <b>GEL</b>.','El signo más añade <b>LEÓN</b>.'),
+   'El símbolo <b>π</b> se lee <b>PI</b>.',
+   'A su derecha hay una <b>RATA</b>.',
+   'Junta los dos sonidos para descubrir quién subió al barco.',
  ].map((s,i)=>`<li><b>${i+1}</b><div><p>${s}</p></div></li>`).join('')
- const body=`<div class="puzzle"><p class="kicker">${t('Exemple','Ejemplo')}</p><h2 class="clue">${t('Qui té ales i una aurèola?','¿Qué barco transportaba tesoros por el Atlántico?')}</h2>${art(pieces,'small')}</div><ol class="steps">${steps}</ol><p class="solution">${t('ÀN + GEL = ÀNGEL','GA + LEÓN = GALEÓN')}</p>`
+ const body=`<div class="puzzle"><p class="kicker">Ejemplo</p><h2 class="clue">${esc(pieces.clue)}</h2>${art(pieces,'small')}</div><ol class="steps">${steps}</ol><p class="solution">PI + RATA = PIRATA</p>`
  return page(bar(t('Un exemple resolt','Un ejemplo resuelto')),body,big(go('daily'),t('Juga al d’avui','Jugar al de hoy'),'ArrowRight',true),'guide')
 }
 
@@ -1248,7 +1235,7 @@ window.addEventListener('hashchange',()=>{
  }else sample(hash())
 })
 resize()
-const received=params.get('custom')&&decodeCustomPuzzle(params.get('custom'))
+const received=null
 const linked=/^(ca|es)-(\d+)$/.exec(params.get('reto')||'')
 if(play){
  startPlayer(received,linked)

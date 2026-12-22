@@ -16,6 +16,10 @@ const places = levels.flatMap(({ size }, i) =>
   Array.from({ length: size }, (_, j) => ({ level: i + 1, slot: j + 1 })));
 const catalogue = entries.map((p, index) => ({
   ...p, id: 'level-v1-' + p.id, number: index + 1, story: places[index],
+  // Give beginners a head start without revealing letters in their saved input.
+  clue: places[index].level <= 6 && p.difficulty > 1
+    ? p.clue + ' Empieza por «' + p.answer.match(/\p{L}/u)![0].toUpperCase() + '».'
+    : p.clue,
 }));
 export const numberedJourney = (progress: ProgressMap) => journeyFromCatalogue(catalogue, levels, progress);
 

@@ -6,18 +6,7 @@ De todas las referencias, empezaría con [Xurroglífic](https://xurroglific.cat/
 
 La referencia más directa para el reto diario es [Emojigrames, els nous jeroglífics](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html), de Màrius Serra, disponible también [en castellano](https://www.lavanguardia.com/opinion/20200323/4840615491/emojigramas-nuevos-jeroglificos.html). La columna de marzo de 2020 documenta cadenas de WhatsApp sobre grupos musicales y expresiones populares. Prueba CA 31, 🔵 🤫, primero a secas y luego sabiendo que buscas el nombre de un grupo catalán. La pregunta hace el trabajo que hacía el tema de la lista.
 
-## Cuatro para probar antes de ver las soluciones
-
-Estos enlaces abren el juego local en el puerto 5174. Cada uno empieza una serie de adaptaciones de *La Vanguardia*. La hemeroteca del juego incluye 29 en castellano y 12 en catalán. La aventura catalana incluye otro ejemplo de Màrius Serra. Hay viñetas de prensa, soluciones publicadas al día siguiente, juegos comentados en columnas y una versión de RAC1. El enlace a la fuente aparece al terminar cada partida.
-
-| Prueba | Qué mirar al jugar |
-| --- | --- |
-| [🔵 🤫 · Quin grup toca aquesta nit a la festa major?](http://127.0.0.1:5174/?reto=ca-31&serie=lv) | ¿Cambia lo que ves cuando sabes que es un grupo de música? |
-| [2 P 2 · ¿Qué somos tú, yo y un pingüino?](http://127.0.0.1:5174/?reto=es-14&serie=lv) | ¿Qué te hace descartar la primera lectura de las cifras? |
-| [🇵🇹 RÍA · ¿Por qué me has dado las gracias?](http://127.0.0.1:5174/?reto=es-9&serie=lv&nivel=3) | La frase tiene tres palabras. ¿Podrías reconstruirla sin ver las casillas? |
-| [T’acosto a casa o ja t’espaviles?](http://127.0.0.1:5174/?reto=ca-15&serie=lv&nivel=3) | ¿Qué pieza te permite pasar de una fila a la otra? |
-
-Las dos últimas entradas limitan la serie al nivel más alto. Para comparar con los dibujos de origen, los enlaces que siguen pueden revelar las respuestas.
+Las colecciones modernas se documentan como antecedentes del diseño. Quedan fuera del catálogo publicado.
 
 ## Tres pruebas de imprenta
 
@@ -48,21 +37,20 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 ## Procedencia de los retos de Hoy y Niveles
 
-La retirada de Clásicos mantiene los retos compartidos con otros modos. Esta tabla cuenta los catálogos jugables de la edición general. Cada columna cuenta los retos de ese modo, por lo que las columnas se solapan.
+[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 323 jeroglíficos. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA.
 
-| Procedencia | Hoy | Niveles |
-|---|---:|---:|
-| Prensa histórica | 311 | 323 |
-| Ángel Montesdeoca | 24 | 57 |
-| Pedro Ocón de Oro | 15 | 20 |
-| La Vanguardia | 29 | 29 |
-| Retos Matemáticos | 6 | 6 |
-| [Selección de IA para Niveles](src/data/anthology/level-extras.ts) | 0 | 48 |
-| **Total** | **385** | **483** |
+| Publicación | Retos |
+|---|---:|
+| Blanco y Negro | 212 |
+| El Museo Universal | 60 |
+| El Diluvio | 26 |
+| El Garbanzo | 12 |
+| El Siglo Pintoresco | 5 |
+| La Ilustración Barcelonesa | 5 |
+| El Gato Negro | 2 |
+| Cuba y América | 1 |
 
-Los 48 jeroglíficos de IA se recuperaron de la primera versión en castellano del catálogo (commit `366c090`) y se revisaron para Niveles. Las [preguntas de iniciación](src/data/anthology/intro-clues.ts) solo se aplican en los seis primeros niveles de la edición general. La dificultad se estima según las operaciones necesarias y las ayudas del enunciado.
-
-La edición histórica solo usa los 323 de prensa histórica en ambos modos. Los recuentos se basan en los créditos de [Hoy](src/data/puzzles.ts), [Niveles](src/lib/numberedStory.ts) y la [edición histórica](src/data/historicalEdition.ts). Citar una fuente no acredita permiso para explotar una adaptación. Véanse los [artículos 21, 27 y 41 de la Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930#a21) y el [criterio de selección histórica](investigacion/jeroglificos-1909.md#criterio-de-derechos).
+La selección se basa en los plazos españoles para obras anónimas, seudónimas y de autor identificado. Se mantienen los créditos y enlaces disponibles. Los originales se adaptan con emojis sin reproducir los facsímiles. Si se identifica la autoría de una pieza sin firma, habrá que comprobar de nuevo el plazo. Véanse los artículos 27, 30 y 41 y la disposición transitoria cuarta de la [Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930).
 
 ### Fuentes de las antiguas colecciones
 
@@ -110,13 +98,13 @@ El enlace de cada adaptación identifica el número o la página. Las preguntas,
 
 ## Blanco y Negro, 1893-1909
 
-La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 212 retos en castellano, 200 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 212 retos en castellano, todos disponibles en Hoy y Niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
 
 Se han usado originales sin firma visible y otros con firma de A. Novejarque (Ángel Novejarque Iranzo, 1876-1922), Teodoro Gascón y el Doctor Thebussem. Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 
 La [selección de 1893](investigacion/jeroglificos-1023-1034.md) incorpora doce láminas con sus soluciones.
 
-La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 jeroglíficos. La [tercera selección](investigacion/jeroglificos-867-890.md) añade 24 más de 1894 a 1905. Los números 498 a 854 quedan retirados. La edición general conserva 112 fichas de otras colecciones.
+La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 jeroglíficos. La [tercera selección](investigacion/jeroglificos-867-890.md) añade 24 más de 1894 a 1905. Los números 498 a 854 quedan retirados.
 
 ## Prensa de Madrid, Barcelona y La Habana, 1845–1911
 
@@ -143,7 +131,7 @@ La [selección de 24 jeroglíficos](investigacion/jeroglificos-891-914.md) incor
 
 Un fallo que merece una prueba específica es mezclar idiomas al compartir. El propio diario recogió [quejas por desajustes entre las ediciones](https://www.lavanguardia.com/encatala/20260215/11466516/jeroglifics-irresolubles.amp.html). Aquí cada enlace indica idioma y número, y la escena, su pista y su solución se cargan de una misma ficha.
 
-La dificultad de cada ficha es una estimación editorial. Las pruebas automáticas verifican las letras, los enlaces internos y la resolución. Las 57 adaptaciones de Montesdeoca se contrastan con el índice del [solucionario numerado](https://amontes.webs.ull.es/otrashtm/jerosol.htm), omitiendo acentos y puntuación. Las 57 están en Niveles y 24 también entran en Hoy. Para calibrar la diversión falta observar a personas que no hayan visto las respuestas. Una prueba útil es anotar qué leen de entrada, qué les ayuda a seguir y si, al conocer la solución, pueden volver a explicarla sin leer el texto.
+La dificultad de cada ficha es una estimación editorial. Las pruebas automáticas verifican las letras, los enlaces internos y la resolución. Para calibrar la diversión falta observar a personas que no hayan visto las respuestas. Una prueba útil es anotar qué leen de entrada, qué les ayuda a seguir y si, al conocer la solución, pueden volver a explicarla sin leer el texto.
 
 <details>
 <summary>Índice de prensa · 41 fechas localizadas entre 1979 y 2026</summary>

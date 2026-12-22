@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "pnpm build:pages && vite preview --outDir dist-pages",
+    "build": "pnpm build:pages && node scripts/copy-dist.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "pnpm build && playwright test",
+    "test:e2e": "pnpm build:pages && pnpm test:pages",
     "build:pages": "tsc -b && node scripts/build-pages.mjs",
     "test:pages": "playwright test -c playwright.pages.config.ts"
   },

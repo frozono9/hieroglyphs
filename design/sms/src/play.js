@@ -24,8 +24,8 @@ export function relativeDay(date,lang){
   return lang==='ca'?'Ahir':'Ayer'
 }
 
-// Keeps the published game and the artboards independent, including offline.
-const prefix=__HISTORICAL__?'jeroglifics-1880-v1:':'jeroglifics-sms-v1:'
+// Keeps the published game and the standalone historical edition independent, including offline.
+const prefix=__SEPARATE_ARCHIVE__?'jeroglifics-1880-v1:':'jeroglifics-sms-v1:'
 function read(key){
   try{
     const item=JSON.parse(localStorage.getItem(prefix+key))
@@ -40,6 +40,14 @@ export function localPlayer(){
 }
 export function loadBook(lang){
   const progress=read('games:'+lang),practice=read('books:'+lang)
+  // These twelve puzzles used chapter IDs in the original game.
+  if(!__SEPARATE_ARCHIVE__ && lang==='es'){
+    const opening=['1-1','1-2','1-3','2-3','3-1','3-4','4-1','4-3','5-1','6-2','6-4','6-5']
+    opening.forEach((slot,i)=>{
+      const old=progress['story-v2-es-'+slot], puzzleId='level-v1-es-v2-'+(355+i)
+      if(old && !progress[puzzleId])progress[puzzleId]={...old,puzzleId}
+    })
+  }
   return {progress,practice}
 }
 
