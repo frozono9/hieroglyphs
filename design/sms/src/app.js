@@ -263,7 +263,7 @@ function inbox(){
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
    row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos'))+
-   row(go('classics'),'BookOpen',name(5),__HISTORICAL__?'1 colección':Object.keys(library).length+t(' col·leccions',' colecciones')),'modes')
+   row(go('classics'),'BookOpen',name(5),Object.keys(library).length+t(' col·leccions',' colecciones')),'modes')
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
  return page(bar(name(1),ib(go('settings'),'Settings',name(7),22),'','brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
 }

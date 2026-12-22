@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, elDiluvio, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -9,7 +9,7 @@ import { keys } from './press';
 // artwork, question, optional hint for the player, and the complete explanation.
 // A space separates pieces, / starts a second row, // adds a line, {} encloses
 // another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
-// & is a card, % rotates, : adds a caption and _ a space. ¦ divides two columns.
+// & is a card, < shrinks, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
 const categories: Record<string, PuzzleCategory> = {
   w: 'word', f: 'phrase', m: 'movie', p: 'person', l: 'place', c: 'culture',
@@ -24,7 +24,7 @@ const pictogram = /[\u2600-\u27bf\ufe0f\u{1f000}-\u{1faff}]/u;
 
 function piece(spelling: string): RebusToken {
   const [base, sub, extra] = spelling.split(':');
-  const content = base.replace(/^[~!^&%]+/, '').replaceAll('_', ' ');
+  const content = base.replace(/^[<~!^&%]+/, '').replaceAll('_', ' ');
   if (!content.trim() || extra !== undefined || sub === '') throw new Error('Malformed piece: ' + spelling);
   if (content.startsWith('@')) {
     if (base !== content || sub) throw new Error('Unsupported element modifier: ' + spelling);
@@ -38,7 +38,8 @@ function piece(spelling: string): RebusToken {
   else if (/^[+×=÷→←−-]$/.test(content)) token.kind = 'operator';
   else if (pictogram.test(content) && content !== '♫') token.kind = 'emoji';
   else if (content.length > 3) token.size = 'md';
-  if (base.startsWith('%')) token.rotate = 90;
+  if (base.startsWith('<')) token.size = 'sm';
+  if (base.startsWith('%')) token.rotate = base.startsWith('%%') ? 180 : 90;
   if (base.includes('^')) token.flipX = true;
   if (base.includes('!')) token.accent = true;
   if (base.includes('~')) token.strike = true;
@@ -72,6 +73,7 @@ function credit(code: string): Puzzle['source'] {
     case 'v':
       if (!keys[n]) throw new Error('Unknown press reference: ' + code);
       return keys[n];
+    case 'd': return elDiluvio(code.slice(1));
     case 'b': return batut(n);
     case 'a': return montesdeoca(n);
     case 'o': return ocon(n);

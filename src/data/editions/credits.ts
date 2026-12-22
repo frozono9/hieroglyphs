@@ -48,3 +48,14 @@ export const blancoYNegro = (year: string, leaf: number, credit: 'n' | 'j' | 'g'
     url: `https://archive.org/details/blancoynegro${volumes[year]}unse/page/n${leaf}`,
   };
 };
+
+// YY MM NNN PP, where PP is the PDF page including the cover.
+export function elDiluvio(code: string) {
+  const match = /^(05|06|07)(0[1-9]|1[0-2])(\d{3})(\d{2})$/.exec(code);
+  if (!match || !Number(match[3]) || !Number(match[4])) throw new Error('Invalid El Diluvio reference: ' + code);
+  const [, year, month, issue, page] = match;
+  return {
+    title: `El Diluvio · 19${year} · n.º ${Number(issue)}`,
+    url: `https://ddd.uab.cat/pub/dilsupilu/dilsupilu_a19${year}m${Number(month)}n${Number(issue)}.pdf#page=${Number(page)}`,
+  };
+}

@@ -1,4 +1,4 @@
-// Blanco y Negro. See investigacion/jeroglificos-855-866.md and jeroglificos-867-890.md.
+// Blanco y Negro. See investigacion/jeroglificos-855-866.md, jeroglificos-867-890.md and jeroglificos-891-914.md.
 export default `
 w2n99809|Candorosa|CAN DO ROSA|🐕 DO:♫ 🌹|¿Cómo era de niña la que nunca pensaba mal de nadie?|Al perro dale un nombre de tres letras.|El CAN, la nota DO y la ROSA forman CANDOROSA.
 f2n0570|A quemarropa|A QUEMA RROPA|A 🔥:verbo 👔 👖|¿Cómo le disparó desde tan cerca?|La letra es quien prende fuego a las prendas.|A QUEMA ROPA. Al unir las dos últimas palabras se duplica la erre para mantener su sonido.
@@ -36,4 +36,8 @@ w3n05957|Evaporación|E VA POR ACIÓN|E 🚶 / ACIÓN|¿Qué proceso hace que de
 f2n051018|Caer en saco roto|CAER EN SACO ROTO|⬇️:infinitivo / 🛍️:con_agujero|¿Qué les suele pasar a los consejos que nadie escucha?|Usa un verbo para la flecha. Lo de abajo ya no sirve para guardar grano.|La flecha indica CAER. El destino es un SACO ROTO. Los consejos que caen ahí se pierden.
 w3n051053|Trasparencia|TRAS PAR EN CI A|4 CI{A}|¿Qué propiedad permite ver a través del cristal? Usa la variante que empieza por «tras».|Empieza por «tras». ¿Qué clase de número es el cuatro? ¿Qué hay en CI?|TRAS un número PAR, EN las letras CI hay una A. «Trasparencia» es la variante que da la revista. Hoy suele escribirse TRANSPARENCIA.
 f3n051073|Cuestión pendiente|CUESTIÓN PENDIENTE|🪝 / 🗯️:discusión|¿Cómo llamas a un asunto que aún queda por resolver?|Busca un sinónimo de disputa y otro de colgada.|Una disputa es una CUESTIÓN. Si cuelga de un gancho está PENDIENTE. Es un asunto sin resolver.
+w1n941123|Pardos|PAR DOS|2 □ 2|¿De qué color son los osos de la cordillera Cantábrica?|Cuenta las cifras como contarías los zapatos que hacen juego. Luego lee una de ellas.|Las cifras forman un PAR. Cada una es un DOS. Al juntar las dos palabras sale PARDOS.
+w2j98477|Condado|CON DADO|🧍 🎲|¿Qué territorio gobernaba un conde?|¿Con qué aparece el hombre en el dibujo? Empieza por una preposición.|El hombre aparece CON un DADO. Al quitar el artículo y unir las piezas se lee CONDADO.
+w2j98907|Repatriado|RE PATRIA DO|RE:♫ 🇪🇸:país_natal DO:♫|¿Qué condición adquiere quien regresa a su país tras una evacuación?|Entre las dos notas, piensa en el nombre que damos a la tierra donde nacimos.|Entre RE y DO está la PATRIA del viajero. RE PATRIA DO se convierte en REPATRIADO.
+f3n05540|Dos grandes capitales|DOS GRANDES CAPITALES|💰:Vanderbilt 🏛️:Roma|¿Qué tienen en común la fortuna de los Vanderbilt y la ciudad de Roma?|Una palabra sirve tanto para una suma de dinero como para la sede de un gobierno.|La fortuna de los Vanderbilt es un gran capital. Roma es una gran capital. En plural son DOS GRANDES CAPITALES.
 `;
