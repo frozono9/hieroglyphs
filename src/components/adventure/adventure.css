@@ -399,7 +399,7 @@
 
 .cover-links {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .cover-links button {
@@ -422,8 +422,6 @@
   transition: transform 0.08s, box-shadow 0.08s, background-color 0.2s;
 }
 .cover-links button:nth-child(2) { --tint: var(--red-wash); --tone: var(--red); }
-.cover-links button:nth-child(3) { --tint: var(--sun-wash); --tone: var(--sun-2); }
-.dark .cover-links button:nth-child(3) { --tone: var(--sun); }
 .cover-links button:active { transform: translateY(3px); box-shadow: none; }
 @media (hover: hover) {
   .cover-links button:hover { background: var(--tint); }
@@ -1192,7 +1190,7 @@
   .gazette__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .newsprint:not(:nth-child(3n)) { border-right: 0; }
   .newsprint:nth-child(odd) { border-right: 1px solid var(--news-rule); }
-  .cover-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cover-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 680px) {
@@ -1242,7 +1240,7 @@
   .edition-card__sub { grid-area: 3/1/4/-1; margin: 6px 0 0; font-size: clamp(12.5px, 3.3vw, 14px); }
   .cover-long, .cover-links__full { display: none; }
   .cover-short, .cover-links__short { display: inline; }
-  .cover-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cover-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .cover-links button {
     flex-direction: column;
     justify-content: center;
@@ -1376,7 +1374,7 @@
   .edition-card__sub, .edition-card .issue-kicker { display: none; }
   .edition-card h2 { font-size: 24px; margin: 0; text-align: center; }
   .edition-card .play-btn { font-size: 14px; min-height: 40px; padding: 8px 14px; }
-  .cover-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .cover-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .cover-links button { min-height: 44px; padding: 4px 10px 4px 5px; font-size: 13px; }
   .cover-links button svg { width: 17px; height: 17px; padding: 5px; }
 }

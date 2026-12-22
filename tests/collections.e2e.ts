@@ -1,8 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { library } from '../src/data/classics/library';
-import { books } from '../src/data/classics/collection';
-import { CLASSICS_SCORES, scoreKey } from '../src/lib/classics';
-import { PROGRESS_KEY, STATS_KEY } from '../src/lib/storage';
 import { getPuzzlesByLang } from '../src/data/puzzles';
 
 test.beforeEach(async ({ page }) => {
@@ -94,78 +90,11 @@ test('a draft counts as started and an archive run keeps the pending filter and 
   await expect(page.locator('.tiles--active')).toBeVisible();
 });
 
-test('independent practice has real challenges, local scoring and a bookmark in every volume', async ({page}) => {
-  await page.goto('/');
-  await page.getByRole('button', {name:'Clásicos', exact:true}).click();
-  const select = page.locator('.classic-select select');
-  const answer = page.locator('#classic-guess');
-  for (const book of books) {
-    await select.selectOption(book);
-    const p = library[book].native.get(1)!;
-    await expect(page.getByText(p.clue, {exact:true})).toBeVisible();
-    await expect(page.getByText(p.explanation)).toHaveCount(0);
-    await answer.fill('No encaja');
-    await answer.press('Enter');
-    await expect(page.getByRole('alert')).toBeVisible();
-    await page.getByRole('button', {name:'Dame una pista'}).click();
-    await expect(page.getByText(p.extraHint)).toBeVisible();
-    await answer.fill(p.answer.toUpperCase());
-    await answer.press('Enter');
-    await expect(page.locator('.classic-resolution strong')).toHaveText(p.answer);
-    await expect(page.getByText(p.explanation)).toBeVisible();
-    await page.getByRole('button', {name:'Siguiente pendiente'}).click();
-    await expect(page).toHaveURL(/ficha=2(?:&|$)/);
-    await expect(answer).toHaveValue('');
-    await expect(page.locator('.classic-score')).toContainText('1 /');
-    expect(await page.evaluate(k => localStorage.getItem(k), scoreKey(book))).toBe('[1]');
-  }
-  await page.reload();
-  await expect(select).toHaveValue(books[books.length-1]);
-  await select.selectOption('ocon');
-  await expect(page).toHaveURL(/coleccion=ocon&ficha=2/);
-  const unrelated = await page.evaluate(keys => keys.map(k => localStorage.getItem(k)), [PROGRESS_KEY, STATS_KEY]);
-  expect(unrelated).toEqual([null, null]);
-  await page.goto('/?modo=clasicos');
-  await expect(select).toHaveValue('ocon');
-  await expect(page.locator('input[name=numero]')).toHaveValue('2');
-});
-
-test('originals link to the exact page without exposing the answer or accepting the wrong document', async ({page}) => {
-  const n = library.montesdeoca.all.find(i => i > 950 && !library.montesdeoca.native.has(i))!;
-  await page.goto('/?modo=clasicos&ficha=' + n);
-  const file = page.locator('input[type=file]');
-  await expect(page.getByRole('link', {name:'Ver dibujo'})).toHaveAttribute('href', /jeropag\.pdf#page=106$/);
-  await expect(page.locator('.classic-locator__page [aria-current]')).toHaveText(String(n));
-  await expect(page.getByRole('link', {name:'Solución del autor'})).toHaveAttribute('href', new RegExp('jerosol.htm#s' + n + '$'));
-  await file.setInputFiles({ name:'wrong.pdf', mimeType:'application/pdf', buffer:Buffer.from('other document') });
-  await expect(page.getByText(/archivo original jeropag/)).toBeVisible();
-  expect(await page.evaluate(k => localStorage.getItem(k), CLASSICS_SCORES)).toBeNull();
-  const issue = page.locator('input[name=numero]');
-  await issue.fill('1163');
-  await issue.press('Enter');
-  await expect(page.locator('.classic-art h2')).toBeVisible();
-  await expect(file).toHaveCount(0);
-  await page.locator('#classic-guess').fill('sobreseido');
-  await page.locator('#classic-guess').press('Enter');
-  await expect(page.locator('.classic-resolution strong')).toHaveText('Sobreseído');
-  await page.reload();
-  await expect(page.locator('.classic-resolution strong')).toHaveText('Sobreseído');
-  await page.getByRole('button', {name:'Siguiente',exact:true}).click();
-  await expect(page).toHaveURL(/ficha=1(?:&|$)/);
-  await expect(page.locator('#classic-guess')).toHaveAccessibleName('Respuesta en castellano');
-});
-
-test('a PDF stays optional and the game and cover do not fetch the reader engine', async ({page}) => {
-  const history: string[] = [];
-  page.on('request', req => history.push(req.url()));
-  await page.goto('/?modo=diario');
-  await expect(page.locator('.clue__text')).toBeVisible();
+test('retired reader links open the cover without loading the PDF reader', async ({page}) => {
+  const requests: string[] = [];
+  page.on('request', req => requests.push(req.url()));
   await page.goto('/?modo=clasicos&coleccion=ocon&ficha=1');
-  await expect(page.locator('#classic-guess')).toBeVisible();
-  expect(history.filter(url => /pdf\.worker|openBooklet|\.pdf$/.test(url))).toEqual([]);
-  await page.getByRole('button', {name:'Ver solución'}).click();
-  await expect(page.locator('.classic-resolution strong')).toHaveText(library.ocon.native.get(1)!.answer);
-  await expect(page.locator('.classic-score')).toContainText('0 / 20');
-  await page.getByRole('button', {name:'Reintentar'}).click();
-  await expect(page.locator('#classic-guess')).toHaveValue('');
+  await expect(page.locator('.cover-links')).toBeVisible();
+  await expect(page.getByRole('button', {name: /clásicos/i})).toHaveCount(0);
+  expect(requests.filter(url => /ClassicsReader|pdf\.worker|openBooklet|\.pdf$/.test(url))).toEqual([]);
 });

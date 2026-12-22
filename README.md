@@ -1,6 +1,6 @@
 # Jeroglíficos
 
-[**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Niveles](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive) · [Clásicos](https://frozono9.github.io/hieroglyphs/#classics)
+[**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Niveles](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive)
 
 [**Edición histórica de 323 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
@@ -21,9 +21,8 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
 - **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 36 niveles, con 12 o 13 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta, dificultad y prensa. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
-- **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre cuatro colecciones. Escribe la respuesta y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y el progreso de Niveles.
 
-El juego incluye **435 retos distintos con lámina, pista y explicación**, sin repetir respuestas. De ellos, 385 entran en el reto diario. El reto diario y Niveles comparten catálogo. Clásicos permite volver a jugar adaptaciones de los demás modos y añade 14 fichas exclusivas.
+La edición general tiene **435 retos en Niveles**, de los cuales 385 entran en Hoy. En Niveles hay 323 históricos y 112 adaptaciones de otras fuentes. En Hoy hay 311 históricos y 74 de otras fuentes. La [edición histórica](https://frozono9.github.io/hieroglyphs/historicos/) usa únicamente los 323 históricos en ambos modos.
 
 ## La versión en catalán
 
@@ -31,19 +30,13 @@ La aplicación es solo en castellano. La edición catalana se guarda completa en
 
 ## Cómo avanzar en Niveles
 
-Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los tres primeros reúnen los retos de la historia original y conservan las partidas guardadas. Los demás reúnen los retos del diario y las fichas exclusivas de Clásicos. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
-
-## Jugar con el cuaderno de Ángel Montesdeoca
-
-En [Clásicos → Ángel Montesdeoca](https://frozono9.github.io/hieroglyphs/clasico/?modo=clasicos&ficha=1), **Con emojis** recorre 57 adaptaciones. **Colección completa** permite comprobar las 1.163 entradas del [solucionario del autor](https://amontes.webs.ull.es/otrashtm/jerosol.htm), incluidas esas 57. El [cuaderno de dibujos](https://amontes.webs.ull.es/latexps/jeropag.pdf) contiene 1.161 viñetas en 129 páginas. Las dos últimas respuestas tienen su propia adaptación en el juego.
-
-Para consultar un dibujo, abre la página indicada y mira la posición marcada en la cuadrícula. Si has guardado el cuaderno del autor, **Abrir mi PDF** muestra una viñeta cada vez dentro del juego. El lector reconoce el archivo original de 129 páginas, lo procesa en el dispositivo y lo cierra al salir de Clásicos. No hay que subir el documento. Ni el PDF ni el texto del solucionario se distribuyen en la aplicación.
+Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los tres primeros reúnen los retos de la historia original y conservan las partidas guardadas. Los demás reúnen los retos del diario y 14 fichas adicionales. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
 
 En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección, ejemplos de prensa y el criterio de selección.
 
 ## Propuestas de interfaz
 
-El [recorrido de diseño](https://frozono9.github.io/hieroglyphs/propuesta/) reúne vistas y estados de ejemplo de la app, con el estilo de la propuesta 08. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero y el lector de PDF.
+El [recorrido de diseño](https://frozono9.github.io/hieroglyphs/propuesta/) reúne vistas y estados de ejemplo de la app, con el estilo de la propuesta 08. En el teléfono puedes abrir el índice desde Ajustes. En el ordenador también puedes usar las flechas del teclado. Los ejemplos se mantienen separados de tu progreso. La [versión clásica](https://frozono9.github.io/hieroglyphs/clasico/) conserva el tablero.
 
 - [PDF interactivo de la propuesta SMS anterior](design/sms/Jeroglifics-SMS.pdf)
 - [Capturas de la propuesta SMS anterior](design/sms/Pantallas-SMS.zip)
@@ -100,7 +93,7 @@ La suite compila el sitio y utiliza el puerto local 4175 durante las pruebas. Re
 ## Contenido y partidas
 
 - Los primeros 31 retos se mantienen en [editions/es.ts](src/data/editions/es.ts). Los demás están en [anthology/es.ts](src/data/anthology/es.ts) y [anthology/blanco-y-negro.ts](src/data/anthology/blanco-y-negro.ts). Una línea como `-12` indica doce fichas retiradas: las siguientes conservan su número. Cada línea contiene el código de categoría, dificultad y fuente, la respuesta, la lectura, el dibujo, la pregunta, la pista y la explicación. [notation.ts](src/data/anthology/notation.ts) describe los signos. El orden fija los enlaces y los identificadores de las partidas guardadas.
-- [library.ts](src/data/classics/library.ts) reúne las adaptaciones y las [fichas exclusivas](src/data/anthology/bonus-es.ts). El índice local contiene las longitudes y las huellas de las respuestas normalizadas. Se puede regenerar desde una copia local del HTML original con `python3 scripts/index_collection.py /ruta/jerosol.htm`.
+- [library.ts](src/data/classics/library.ts) reúne las adaptaciones y las [fichas exclusivas](src/data/anthology/bonus-es.ts).
 - La campaña se define en [story/es.ts](src/data/story/es.ts). El orden de las fichas determina la parada y el número. Los identificadores incluyen una versión para poder cambiar de campaña sin arrastrar respuestas. Las reglas están en [collection.ts](src/data/story/collection.ts) y [story.ts](src/lib/story.ts).
 - En `reading` se escribe la lectura de las piezas ya descifradas. La prueba verifica que coincide con la solución al normalizar los acentos, los espacios y la puntuación. En `sceneDescription` se describe lo que se ve para quien usa un lector de pantalla.
 - La fecha local selecciona un reto a partir del 16 de diciembre de 2026. Tras completar el catálogo se reinicia la rotación. La hemeroteca de la versión clásica permite jugar cualquier número desde el principio.

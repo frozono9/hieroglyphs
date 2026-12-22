@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
@@ -43,7 +43,6 @@ import { useDraft } from './lib/useDraft';
 import { applyGuess, attemptCount, journeyFor, storyAward, type StoryAward } from './lib/story';
 
 type SheetKind = 'none' | 'hints' | NavSheet;
-const ClassicsReader = lazy(() => import('./components/classics/ClassicsReader'));
 
 const CONTRAST_KEY = 'jeroglific_contrast_v1';
 const MAX_REVEALED_LETTERS = 3;
@@ -120,12 +119,12 @@ export function App() {
   const {
     lang, puzzles, dailyPuzzle, activePuzzle, nextPuzzle, isDaily, dateKey, shareLink,
     progressMap, setProgressMap, selectPuzzle: handleSelectPuzzle, archiveFilter, inSeries,
-    journey, route, activeLevel, goHome, goDaily, goJourney, goLevel, goEdition, goClassics, resume, storyStarted,
+    journey, route, activeLevel, goHome, goDaily, goJourney, goLevel, goEdition, resume, storyStarted,
   } = useGameSession();
   const browsing = route.screen !== 'game';
   const inStory = Boolean(activePuzzle.story);
   const ca = lang === 'ca';
-  const viewKey = browsing ? [route.screen, lang, route.level, route.book, route.issue].join('/') : activePuzzle.id;
+  const viewKey = browsing ? [route.screen, lang, route.level].join('/') : activePuzzle.id;
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [highContrast, setHighContrast] = useState(loadContrast);
   const [stats, setStats] = useState<PlayerStats>(() => loadStats());
@@ -211,7 +210,6 @@ export function App() {
   const section = activeLevel ? `${levelLabel(lang, activeLevel.number)} · ${activeLevel.title}`
     : route.screen === 'journey' ? (ca ? 'L’edició perduda' : 'La edición perdida')
     : route.screen === 'edition' ? (ca ? 'El meu diari' : 'Mi periódico')
-    : route.screen === 'classics' ? (ca ? 'Clàssics' : 'Clásicos') + ' · ' + route.issue
     : isDaily ? (ca ? 'Repte diari' : 'Reto diario')
     : !browsing && !activePuzzle.isCustom ? t.numberShort(activePuzzle.number) : t.subtitle;
   useEffect(() => {
@@ -539,7 +537,7 @@ export function App() {
 
       {route.screen === 'cover' && (
         <Cover {...overview} dateKey={dateKey} streak={streak} daily={dailyPuzzle}
-          archiveSize={puzzles.length} onClassics={() => goClassics()}
+          archiveSize={puzzles.length}
           dailyProgress={progressMap[dailyPuzzle.id]} onDaily={goDaily} onJourney={goJourney}
           onMenu={() => setSheet('menu')} onStats={() => setSheet('stats')}
           onHelp={() => setSheet('help')} onArchive={() => setSheet('archive')} />
@@ -553,13 +551,6 @@ export function App() {
       {route.screen === 'edition' && (
         <Edition lang={lang} journey={journey} onJourney={goJourney} onLevel={goLevel} onContinue={resume} />
       )}
-      {route.screen === 'classics' && (
-        <Suspense fallback={<main className="adventure" aria-busy="true">{section}…</main>}>
-          <ClassicsReader lang={lang} book={route.book ?? 'montesdeoca'} issue={route.issue ?? 1}
-            onHome={goHome} onNumber={goClassics} />
-        </Suspense>
-      )}
-
       {!browsing && (
         <main className="game">
           <div className="stage" ref={stageRef}>
@@ -743,7 +734,6 @@ export function App() {
           progressMap={progressMap}
           t={t}
           onSelect={handleSelectPuzzle}
-          onClassics={() => { closeSheet(); goClassics(); }}
           onClose={closeSheet}
         />
       )}

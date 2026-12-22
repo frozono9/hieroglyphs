@@ -180,7 +180,7 @@
     ]
   ],
   [
-    "Jugar con clásicos",
+    "Archivo y fuentes",
     [
       [
         "backissue",
@@ -191,46 +191,6 @@
         "source",
         "La fuente",
         "Después de jugar puedes consultar la lectura y abrir la referencia de prensa de la adaptación."
-      ],
-      [
-        "classics",
-        "La biblioteca",
-        "Cuatro colecciones con su número de fichas y la primera pregunta."
-      ]
-    ]
-  ],
-  [
-    "El cuaderno",
-    [
-      [
-        "volume",
-        "Ángel Montesdeoca",
-        "Alterna entre las adaptaciones con emojis y el índice de la colección completa. Se recuerda la última ficha."
-      ],
-      [
-        "practice",
-        "Práctica libre",
-        "En los clásicos no hay límite de intentos y no cuenta para la racha."
-      ],
-      [
-        "solution",
-        "Consultar la solución",
-        "Si lees la respuesta, puedes volver a probar. Consultarla no suma un acierto."
-      ]
-    ]
-  ],
-  [
-    "El dibujo original",
-    [
-      [
-        "booklet",
-        "El original",
-        "La cuadrícula sitúa la viñeta dentro del cuaderno de Ángel Montesdeoca. La maqueta usa una muestra."
-      ],
-      [
-        "crop",
-        "La viñeta",
-        "Una viñeta en tinta ocupa el lugar del dibujo. Para enseñar el formato usamos un dibujo propio."
       ]
     ]
   ],

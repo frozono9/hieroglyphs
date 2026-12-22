@@ -37,7 +37,6 @@ export interface CoverProps extends StoryOverview {
   onStats: () => void;
   onHelp: () => void;
   onArchive: () => void;
-  onClassics: () => void;
   archiveSize: number;
 }
 

@@ -439,25 +439,6 @@ b,strong{font-weight:600}
 .decode{display:inline-block;font-weight:700;letter-spacing:.14em;font-size:14px;padding:7px 14px;border-radius:12px;background:var(--fill);color:var(--ink2)}
 .source>p:last-child{font-size:17px;line-height:1.45;color:var(--ink2);text-wrap:pretty;max-width:34ch}
 
-/* ---------- Classics ---------- */
-.volume .segment{margin-bottom:4px}
-.previewCard{display:flex;flex-direction:column;align-items:center;gap:14px;margin:12px auto 0;width:calc(100% - 2*var(--pad));max-width:480px;padding:20px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
-.previewCard .clue{font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
-.booklet{display:flex;flex-direction:column;gap:10px}
-.docCard,.pdfLocation{display:flex;align-items:center;gap:16px;margin:0 auto;width:calc(100% - 2*var(--pad));max-width:480px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.docCard>span:last-child,.pdfLocation>div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
-.docCard b{font-size:17px;font-weight:600}
-.docCard small{font-size:13.5px;color:var(--sub)}
-.docIcon{width:52px;height:64px;border-radius:8px;background:var(--paper);color:var(--paperInk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;box-shadow:inset 0 0 0 .5px var(--paperLine),0 6px 14px -8px rgba(0,0,0,.4)}
-.docIcon small{font-size:9px!important;font-weight:800;letter-spacing:.08em;color:var(--red)!important}
-.pdfLocation b{font-size:24px;font-weight:700}
-.pdfLocation span{font-size:15px;color:var(--sub)}
-.pdfPage{width:120px;flex:none;background:var(--paper);border-radius:6px;padding:9px 8px 8px;box-shadow:inset 0 0 0 .5px var(--paperLine),0 10px 20px -12px rgba(0,0,0,.45)}
-.pdfHead{display:block;height:4px;width:60%;margin:0 auto 7px;border-radius:2px;background:var(--paperLine)}
-.pdfGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.pdfGrid button{aspect-ratio:1;border-radius:4px;font-size:10px;font-weight:600;color:color-mix(in srgb,var(--paperInk) 68%,transparent);box-shadow:inset 0 0 0 .5px var(--paperLine);display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.pdfGrid button.on{background:var(--ok);color:#fff}
-
 /* ---------- Rules, records and preferences ---------- */
 .steps{list-style:none;padding:4px var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 .steps>li{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
@@ -714,7 +695,7 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .stagger .puzzle .tok:nth-child(2){animation-delay:200ms}
 .stagger .puzzle .tok:nth-child(3){animation-delay:260ms}
 .stagger .puzzle .tok:nth-child(n+4){animation-delay:320ms}
-.stagger :is(.today,.modes .row,.books .row,.issues .row){animation:land .34s ease-out backwards}
+.stagger :is(.today,.modes .row,.issues .row){animation:land .34s ease-out backwards}
 .stagger .row:nth-child(2){animation-delay:50ms}
 .stagger .row:nth-child(3){animation-delay:100ms}
 .stagger .row:nth-child(n+4){animation-delay:150ms}

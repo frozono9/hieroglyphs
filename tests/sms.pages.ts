@@ -161,10 +161,12 @@ test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta
   await expect(action(page, 'switchLang')).toHaveCount(0);
   await press(page, 'go:settings');
   await expect(page.locator('.settings')).not.toContainText(/Idioma|Català/);
-  await page.goto('./#classics');
-  await expect(page.locator('.book')).toHaveCount(4);
-  await page.goto('./?libro=5&ficha=1');
-  await expect(page.locator('.barTitle')).toContainText('La Vanguardia');
+  for (const link of ['#classics', '?libro=5&ficha=1#volume', '?libro=2&ficha=1#practice', '?libro=1#booklet']) {
+    await page.goto('./' + link);
+    await expect(page.locator('.inbox')).toBeVisible();
+    await expect(page.locator('.inbox')).not.toContainText('Clásicos');
+    await expect(page.locator('.books, .booklet, .previewCard')).toHaveCount(0);
+  }
   expect(await page.evaluate(() => localStorage.getItem('jeroglifics-sms-v1:games:ca'))).toContain('ca-v2-1');
 });
 

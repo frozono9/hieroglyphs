@@ -28,20 +28,12 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await expect(page.locator('.inbox')).toContainText('0 de 323');
   await page.locator('[data-do="go:story"]').first().click();
   await expect(page.locator('.levelGrid .levelTile')).toHaveCount(29);
-  await page.goto('./historicos/#classics');
-  await expect(page.locator('.books')).not.toContainText('Demófilo');
-  await expect(page.locator('.books')).toContainText('Blanco y Negro');
-  await expect(page.locator('.books .book')).toHaveCount(8);
-  for (const [title, number] of [['El Gato Negro', 939], ['La Ilustración Barcelonesa', 940], ['El Siglo Pintoresco', 941], ['El Museo Universal', 951], ['El Garbanzo', 999]] as const) {
-    await page.locator('.books .book').filter({ hasText: title }).click();
-    await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === number)!.clue);
-    await page.goto('./historicos/#classics');
+  for (const link of ['#classics', '?libro=5&ficha=1#volume', '?libro=2&ficha=1#practice', '?libro=1#booklet']) {
+    await page.goto('./historicos/' + link);
+    await expect(page.locator('.inbox')).toBeVisible();
+    await expect(page.locator('.inbox')).not.toContainText('Clásicos');
+    await expect(page.locator('.books, .booklet, .previewCard')).toHaveCount(0);
   }
-  await page.locator('.books .book').filter({ hasText: 'Cuba y América' }).click();
-  await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === 927)!.clue);
-  await page.goto('./historicos/#classics');
-  await page.locator('.books .book').filter({ hasText: 'El Diluvio' }).click();
-  await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === 895)!.clue);
   await page.goto('./historicos/?reto=es-14');
   await expect(page.locator('.inbox')).toBeVisible();
   await page.goto('./historicos/?modo=historia&l=es&nivel=1&j=1');

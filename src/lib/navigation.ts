@@ -1,11 +1,10 @@
 import { archiveAddress, archiveFromSearch, challengeUrl, initialGame } from './challenge';
 import { fullArchive, type ArchiveFilter } from './rotation';
 import { journeyFor } from './story';
-import { bookFrom, issueNumber, lastBook, lastIssue, type Book } from '../data/classics/collection';
 import type { Language, Puzzle } from '../types/game';
 import type { ProgressMap } from './storage';
 
-export type Screen = 'cover' | 'journey' | 'level' | 'edition' | 'game' | 'classics';
+export type Screen = 'cover' | 'journey' | 'level' | 'edition' | 'game';
 export interface Route {
   screen: Screen;
   lang: Language;
@@ -13,8 +12,6 @@ export interface Route {
   filter: ArchiveFilter;
   level?: number;
   locked?: number;
-  issue?: number;
-  book?: Book;
 }
 
 export const page = (lang: Language, screen: Screen, level?: number): Route =>
@@ -39,11 +36,6 @@ export function readRoute(search: string, saved: ProgressMap): Route {
       return target ? game(target) : page(lang, 'level', n);
     }
     case 'edicion': return page(lang, 'edition');
-    case 'clasicos': {
-      const book = params.has('coleccion') || params.has('ficha') ? bookFrom(params.get('coleccion')) : lastBook();
-      return { ...page(lang, 'classics'), book,
-        issue: params.has('ficha') ? issueNumber(Number(params.get('ficha'))) : lastIssue(book) };
-    }
     case 'diario': return page(lang, 'game');
     default:
       // Honour bookmarks from before the cover existed.
@@ -61,11 +53,6 @@ export function addressFor(route: Route, base: string) {
   url.search = '';
   if (screen === 'game') url.searchParams.set('modo', 'diario');
   if (screen === 'edition') url.searchParams.set('modo', 'edicion');
-  if (screen === 'classics') {
-    url.searchParams.set('modo', 'clasicos');
-    if (route.book && route.book !== 'montesdeoca') url.searchParams.set('coleccion', route.book);
-    url.searchParams.set('ficha', String(route.issue ?? 1));
-  }
   if (screen === 'level' || screen === 'journey') url.searchParams.set('modo', 'historia');
   if (screen === 'journey' || screen === 'level') url.searchParams.set('l', lang);
   if (screen === 'level') url.searchParams.set('nivel', String(level));

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Shuffle, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Shuffle, X } from 'lucide-react';
 import type { Puzzle, PuzzleCategory } from '../types/game';
 import type { Translations } from '../data/i18n';
 import type { ProgressMap } from '../lib/storage';
@@ -19,7 +19,6 @@ interface ArchiveModalProps {
   initialFilter: ArchiveFilter;
   onSelect: (puzzle: Puzzle, filter: ArchiveFilter) => void;
   onClose: () => void;
-  onClassics: () => void;
 }
 
 const CATEGORY_ORDER: PuzzleCategory[] = ['phrase', 'word', 'movie', 'person', 'place', 'culture'];
@@ -36,7 +35,6 @@ export function ArchiveModal({
   t,
   onSelect,
   onClose,
-  onClassics,
 }: ArchiveModalProps) {
   const [filter, updateFilter] = useState(initialFilter);
   const [chosenPage, pickPage] = useState<number>();
@@ -117,8 +115,6 @@ export function ArchiveModal({
       size="lg"
     >
       <div className="archive__extra">
-        <button type="button" onClick={onClassics}><BookOpen aria-hidden="true" />
-          {ca ? 'Col·leccions de clàssics' : 'Colecciones de clásicos'}</button>
         {pending.length > 0 && <button type="button" onClick={randomPuzzle}>
           <Shuffle aria-hidden="true" />{ca ? 'A l’atzar' : 'Al azar'}
         </button>}

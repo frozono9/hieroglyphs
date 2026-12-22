@@ -46,23 +46,38 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 - **Escribir dos ediciones.** Traducir una pregunta suele romper la relación entre el sonido y el dibujo. Màrius Serra explica la tradición de Néstor Macià en [L’any dels jeroglífics](https://www.lavanguardia.com/encatala/20140113/54399057469/l-any-dels-jeroglifics-marius-serra-opi.html) y habla de sus sucesores en [La Punta de la Lengua](https://www.lavanguardia.com/opinion/20220620/8351356/punta-lengua.html). Sus ejemplos inspiran CA 15 y CA 30.
 - **Dejar sitio al cine y a los libros.** En [Retos Matemáticos](https://retomania.blogspot.com/2020/03/jeroglificos-peliculas-de-cine.html) y en [Tocat del Bolet](https://tocatdelbolet.cat/tag/jeroglifics/) hay títulos que se reconstruyen por piezas. En ES 3 hasta la letra duplicada del título se puede explicar.
 
-## Las nueve colecciones de práctica
+## Procedencia de los retos de Hoy y Niveles
 
-Cada enlace de la primera columna abre la primera ficha de la colección. Desde la portada, el botón **Clásicos** recuerda dónde lo dejaste. Los números corresponden a fichas de práctica. Una adaptación también puede estar en la hemeroteca o la aventura con otro número.
+La retirada de Clásicos mantiene los retos compartidos con otros modos. Esta tabla cuenta los catálogos jugables de la edición general. Cada columna cuenta los retos de ese modo, por lo que las columnas se solapan.
 
-| Abrir en el juego | Fichas | Qué incluye y de dónde viene |
+| Procedencia | Hoy | Niveles |
+|---|---:|---:|
+| Prensa histórica | 311 | 323 |
+| Ángel Montesdeoca | 24 | 57 |
+| Pedro Ocón de Oro | 15 | 20 |
+| La Vanguardia | 29 | 29 |
+| Retos Matemáticos | 6 | 6 |
+| **Total** | **385** | **435** |
+
+La edición histórica solo usa los 323 de prensa histórica en ambos modos. Los recuentos se basan en los créditos de [Hoy](src/data/puzzles.ts), [Niveles](src/lib/numberedStory.ts) y la [edición histórica](src/data/historicalEdition.ts). Citar una fuente no acredita permiso para explotar una adaptación. Véanse los [artículos 21, 27 y 41 de la Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930#a21) y el [criterio de selección histórica](investigacion/jeroglificos-1909.md#criterio-de-derechos).
+
+### Fuentes de las antiguas colecciones
+
+Las referencias catalanas corresponden a la rama `catala`.
+
+| Fuente | Fichas | Qué incluye y de dónde viene |
 |---|---:|---|
-| [Ángel Montesdeoca](http://127.0.0.1:5174/?modo=clasicos&ficha=1) | 1.163 | Todas las entradas del [solucionario numerado](https://amontes.webs.ull.es/otrashtm/jerosol.htm). Hay 57 adaptaciones con emojis. El resto se juega con el [cuaderno de 129 páginas](https://amontes.webs.ull.es/latexps/jeropag.pdf), por enlace o abriendo el PDF en el dispositivo. |
-| [Pedro Ocón de Oro](http://127.0.0.1:5174/?modo=clasicos&coleccion=ocon&ficha=1) | 20 | Las veinte fichas de la [recopilación de 1972 publicada por Juan Luis Roldán](https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf). |
-| [Jordi Esteban](http://127.0.0.1:5174/?modo=clasicos&coleccion=esteban&ficha=1) | 60 | Los cuatro bloques de quince de [Llengua Catalana](https://llengua.gencat.cat/ca/serveis/aprendre_catala/a-catalunya/aprendre-jugant/jeroglifics/), con el número del bloque y la posición original. |
-| [Xerrem · CAL](http://127.0.0.1:5174/?modo=clasicos&coleccion=xerrem&ficha=1) | 36 | Las tres láminas de doce ejercicios del [cuaderno de la Coordinadora d’Associacions per la Llengua Catalana](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=15). |
-| [La Vanguardia · ES](http://127.0.0.1:5174/?modo=clasicos&coleccion=lv-es&ficha=1) | 29 | Selección de la edición en castellano. Cuando solo se pudo consultar la clave, la fecha del crédito es la del ejemplar que la publica. |
-| [La Vanguardia · CA](http://127.0.0.1:5174/?modo=clasicos&coleccion=lv-ca&ficha=1) | 13 | La selección en catalán reúne las fichas de hemeroteca y la de la aventura. [Índice de créditos adicionales](src/data/anthology/press.ts). |
-| [Municipis · Batut de Coco](http://127.0.0.1:5174/?modo=clasicos&coleccion=municipis&ficha=1) | 64 | Las [40 localidades de la primera serie](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html) y las [24 de la segunda](https://batutdecoco.blogspot.com/2015/12/jeroglifics-de-municipis-de-catalunya.html). Dos topónimos se comparten con las fichas de Esteban y Xerrem. |
-| [Cine · Retos Matemáticos](http://127.0.0.1:5174/?modo=clasicos&coleccion=cine&ficha=1) | 6 | Los seis títulos de [Jeroglíficos de películas de cine](https://retomania.blogspot.com/2020/03/jeroglificos-peliculas-de-cine.html) en el orden de los dibujos. |
-| [Tocat del Bolet](http://127.0.0.1:5174/?modo=clasicos&coleccion=tocat&ficha=1) | 16 | Selección de las entregas [5](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-5/), [7](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-7/), [8](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-8/) y [9](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-9/). |
+| Ángel Montesdeoca | 57 | Adaptaciones con emojis del [solucionario numerado](https://amontes.webs.ull.es/otrashtm/jerosol.htm) y el [cuaderno de 129 páginas](https://amontes.webs.ull.es/latexps/jeropag.pdf). |
+| Pedro Ocón de Oro | 20 | Las veinte fichas de la [recopilación de 1972 publicada por Juan Luis Roldán](https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf). |
+| Jordi Esteban | 60 | Los cuatro bloques de quince de [Llengua Catalana](https://llengua.gencat.cat/ca/serveis/aprendre_catala/a-catalunya/aprendre-jugant/jeroglifics/), con el número del bloque y la posición original. |
+| Xerrem · CAL | 36 | Las tres láminas de doce ejercicios del [cuaderno de la Coordinadora d’Associacions per la Llengua Catalana](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=15). |
+| La Vanguardia · ES | 29 | Selección de la edición en castellano. Cuando solo se pudo consultar la clave, la fecha del crédito es la del ejemplar que la publica. |
+| La Vanguardia · CA | 13 | La selección en catalán reúne las fichas de hemeroteca y la de la aventura. [Índice de créditos adicionales](src/data/anthology/press.ts). |
+| Municipis · Batut de Coco | 64 | Las [40 localidades de la primera serie](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html) y las [24 de la segunda](https://batutdecoco.blogspot.com/2015/12/jeroglifics-de-municipis-de-catalunya.html). Dos topónimos se comparten con las fichas de Esteban y Xerrem. |
+| Cine · Retos Matemáticos | 6 | Los seis títulos de [Jeroglíficos de películas de cine](https://retomania.blogspot.com/2020/03/jeroglificos-peliculas-de-cine.html) en el orden de los dibujos. |
+| Tocat del Bolet | 16 | Selección de las entregas [5](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-5/), [7](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-7/), [8](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-8/) y [9](https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-9/). |
 
-El cuaderno de Montesdeoca acaba en la [viñeta 1.161](https://amontes.webs.ull.es/latexps/jeropag.pdf#page=129). Las claves [1.162](https://amontes.webs.ull.es/otrashtm/jerosol.htm#s1162) y [1.163](https://amontes.webs.ull.es/otrashtm/jerosol.htm#s1163) se han convertido en dos láminas propias. La aplicación comprueba la respuesta en el dispositivo, permite consultar la fuente y guarda el número resuelto. El [script de indexación](scripts/index_collection.py) contempla una errata de la ficha 285 y las lecturas alternativas de la 445.
+El cuaderno de Montesdeoca acaba en la [viñeta 1.161](https://amontes.webs.ull.es/latexps/jeropag.pdf#page=129). Las claves [1.162](https://amontes.webs.ull.es/otrashtm/jerosol.htm#s1162) y [1.163](https://amontes.webs.ull.es/otrashtm/jerosol.htm#s1163) se han convertido en dos láminas propias. El [script de indexación](scripts/index_collection.py) contempla una errata de la ficha 285 y las lecturas alternativas de la 445.
 
 ## Otros juegos que merece la pena abrir
 
@@ -125,7 +140,7 @@ La [selección de 24 jeroglíficos](investigacion/jeroglificos-891-914.md) incor
 
 Un fallo que merece una prueba específica es mezclar idiomas al compartir. El propio diario recogió [quejas por desajustes entre las ediciones](https://www.lavanguardia.com/encatala/20260215/11466516/jeroglifics-irresolubles.amp.html). Aquí cada enlace indica idioma y número, y la escena, su pista y su solución se cargan de una misma ficha.
 
-La dificultad de cada ficha es una estimación editorial. Las pruebas automáticas verifican las letras, los enlaces internos y la resolución. Las 57 adaptaciones de Montesdeoca se contrastan con el índice del [solucionario numerado](https://amontes.webs.ull.es/otrashtm/jerosol.htm), omitiendo acentos y puntuación. Hay 24 en la hemeroteca, 21 en la historia y 12 exclusivas de Clásicos. Para calibrar la diversión falta observar a personas que no hayan visto las respuestas. Una prueba útil es anotar qué leen de entrada, qué les ayuda a seguir y si, al conocer la solución, pueden volver a explicarla sin leer el texto.
+La dificultad de cada ficha es una estimación editorial. Las pruebas automáticas verifican las letras, los enlaces internos y la resolución. Las 57 adaptaciones de Montesdeoca se contrastan con el índice del [solucionario numerado](https://amontes.webs.ull.es/otrashtm/jerosol.htm), omitiendo acentos y puntuación. Las 57 están en Niveles y 24 también entran en Hoy. Para calibrar la diversión falta observar a personas que no hayan visto las respuestas. Una prueba útil es anotar qué leen de entrada, qué les ayuda a seguir y si, al conocer la solución, pueden volver a explicarla sin leer el texto.
 
 <details>
 <summary>Índice de prensa · 41 fechas localizadas entre 1979 y 2026</summary>

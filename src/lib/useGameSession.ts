@@ -8,7 +8,6 @@ import { loadProgressMap, PROGRESS_KEY, rememberStory, storyBookmark } from './s
 import { journeyFor, nextInLevel } from './story';
 import { addressFor, canOpen, game, page, readRoute, type Route } from './navigation';
 import { useLocalDay } from './useLocalDay';
-import { issueNumber, lastBook, lastIssue, type Book } from '../data/classics/collection';
 
 const readLocation = () => readRoute(window.location.search, loadProgressMap());
 
@@ -99,8 +98,6 @@ export function useGameSession() {
   const goJourney = () => navigate(page(lang, 'journey'), screen === 'cover' ? 'push' : 'back');
   const goLevel = (n: number) => navigate(page(lang, 'level', n), screen === 'game' ? 'back' : 'push');
   const goEdition = () => navigate(page(lang, 'edition'));
-  const goClassics = (book: Book = lastBook(), n = lastIssue(book)) => navigate({ ...page(lang, 'classics'), book, issue: issueNumber(n) },
-    screen === 'classics' ? 'replace' : 'push');
   const resume = () => {
     if (journey.suggested) selectPuzzle(journey.suggested);
     else goEdition();
@@ -108,6 +105,6 @@ export function useGameSession() {
   return {
     lang, puzzles, dailyPuzzle, activePuzzle, nextPuzzle, isDaily, dateKey, shareLink, journey,
     progressMap, setProgressMap, selectPuzzle, archiveFilter, inSeries, route, activeLevel, storyStarted,
-    goHome, goDaily, goJourney, goLevel, goEdition, goClassics, resume,
+    goHome, goDaily, goJourney, goLevel, goEdition, resume,
   };
 }
