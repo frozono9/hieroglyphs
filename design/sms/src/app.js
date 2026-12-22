@@ -757,13 +757,12 @@ function help(){
 }
 function settings(){
  const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio')))
- const classic=play?group(`<a href="./clasico/" class="row"><span class="rowIcon">${icon('BookOpen',20,2)}</span><span class="rowText"><b>${t('Versió clàssica','Versión clásica')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`):''
  const langs=segment('lang',[['Català','ca'],['Castellano','es']],prefs.lang)
  const themes=segment('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'B',status:'correct'},{char:'L',status:'present'},{char:'A',status:'absent'},{char:'U',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
  const alarm=play?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
- return page(bar(name(7)),`<h2 class="groupTitle">${t('Idioma','Idioma')}</h2>${langs}<p class="note">${t('Cada idioma té el seu repte i els seus nivells.','Cada idioma tiene su reto y sus niveles.')}</p><h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${classic}${colophon}`,'','settings')
+ return page(bar(name(7)),`<h2 class="groupTitle">${t('Idioma','Idioma')}</h2>${langs}<p class="note">${t('Cada idioma té el seu repte i els seus nivells.','Cada idioma tiene su reto y sus niveles.')}</p><h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null

@@ -65,6 +65,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.countdown')).toHaveCount(0);
   await press(page, 'back');
   await press(page, 'go:settings');
+  await expect(page.locator('.settings a[href*="clasico"]')).toHaveCount(0);
   await press(page, 'go:stats');
   await expect(page.locator('.streakCount')).toHaveText('1');
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
