@@ -10,6 +10,7 @@ import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/sto
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
 import {challengeUrl} from '../../../src/lib/challenge'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,PUBLIC_WEB_URL} from './native'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
 list.forEach((item,i)=>{item.n=i+1})
@@ -362,7 +363,7 @@ function hint(kind,quiet=false){
     s.events.push({kind:'hint',text})
  }
  sheet=''
- if(!quiet){justAdded=true;render(menuActive())}
+ if(!quiet){haptic('hint');justAdded=true;render(menuActive())}
 }
 let party=false
 const colors=['#1f9d55','#f2b632','#e8572a','#2f7de1','#ec4f8a','#7fd1a8']
@@ -382,7 +383,7 @@ function submit(quiet=false){
  const {state:s,p,mode,store}=g
  const guess=combined()
  if(guess.length!==letters(p.answer).length){
-   if(!quiet){notify(t('Encara falten lletres.','Todavía faltan letras.'));const f=$('.composer');f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')}
+   if(!quiet){haptic('error');notify(t('Encara falten lletres.','Todavía faltan letras.'));const f=$('.composer');f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')}
    return
  }
  const prev=journey()
@@ -405,6 +406,7 @@ function submit(quiet=false){
  if(!quiet){
    const editor=$('.answerInput')
    if(editor)editor.value=''
+   haptic(record.isWin?(priorAward?.unlocked?'unlock':'win'):next.status==='lost'?'loss':'attempt')
    party=record.isWin
    justAdded=true
    render(menuActive())
@@ -521,7 +523,7 @@ function resumeDraft(editor){
 function shareText(){
  const p=g.p
  let link=''
- if(location.protocol!=='file:')link=challengeUrl(p,location.href)
+ if(location.protocol!=='file:')link=challengeUrl(p,isNativeApp()?PUBLIC_WEB_URL:location.href)
  const score=g.state.guesses.map(r=>r.evaluation.map(e=>({correct:'🟩',present:'🟧',absent:'⬜'})[e.status]).join('')).join('\n')
  const intro=name(1)+' · '+shortDate()+' · '+(g.state.status==='won'?g.state.guesses.length:'X')+'/6'
  return [intro,p.clue,p.scene.tokens.map(t=>t.content).join(' '),score,link].filter(Boolean).join('\n')
@@ -694,10 +696,12 @@ function help(){
  return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Girs, ratlles i signes','Giros, tachados y signos'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))),big('back',t('Entesos','Entendido'),'',true),'howto')
 }
 function settings(){
- const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio')))
+ const native=isNativeApp()
+ const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
+ const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow)
  const themes=segment('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'A',status:'correct'},{char:'Z',status:'present'},{char:'U',status:'absent'},{char:'L',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
- const alarm=play?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
+ const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
  return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
@@ -967,6 +971,8 @@ function render(chosen='',returnTo){
  document.documentElement.style.colorScheme=dark?'dark':'light'
  document.documentElement.style.setProperty('--surface',surface)
  document.querySelector('meta[name=theme-color]').content=surface
+ syncStatusBar(dark)
+ hideSplash()
  syncViewport()
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
@@ -1019,8 +1025,11 @@ function selectArchive(i){
 }
 async function shareOrCopy(id){
  const text=shareText()
- if(id==='share-device'&&navigator.share){
-   try{await navigator.share({text});return}catch(err){if(err.name==='AbortError')return}
+ if(id==='share-device'){
+   if(await nativeShare({title:name(1),text}))return
+   if(navigator.share){
+     try{await navigator.share({text});return}catch(err){if(err.name==='AbortError')return}
+   }
  }
  if(id==='copy'){
    try{await navigator.clipboard.writeText(text);notify(t('Copiat','Copiado'));return}catch{}
@@ -1083,7 +1092,21 @@ function dispatch(cmd){
     g.info=false;motion='swap';break
   case 'theme':prefs.theme=v;motion='fade';break
   case 'contrast':prefs.contrast=!prefs.contrast;break
-  case 'alarm':prefs.alarm=!prefs.alarm;notify(t('Avís de mostra · no s’enviarà cap notificació','Aviso de muestra · no se enviarán notificaciones'));break
+  case 'alarm':{
+    const want=!prefs.alarm
+    if(isNativeApp()){
+      prefs.alarm=want
+      render()
+      setDailyReminder(want).then(res=>{
+        prefs.alarm=res.enabled
+        if(res.denied)notify(t('Activa les notificacions als Ajustos del telèfon.','Activa las notificaciones en Ajustes del iPhone.'))
+        else notify(res.enabled?t('Avís activat per a les 8:34.','Aviso activado para las 8:34.'):t('Avís desactivat.','Aviso desactivado.'))
+        render()
+      })
+      return
+    }
+    prefs.alarm=want;notify(t('Avís de mostra · no s’enviarà cap notificació','Aviso de muestra · no se enviarán notificaciones'));break
+  }
   default:return showPanel(id)
  }
  render()
@@ -1219,6 +1242,7 @@ function startPlayer(received,linked){
    if(view==='daily')game('daily')
  }else if(first==='install'){view='settings';sheet='install'}
  render()
+ if(play)syncDailyReminder(prefs.alarm)
 }
 function watchEdition(){
  window.addEventListener('pagehide',()=>persist())
@@ -1246,6 +1270,6 @@ if(play){
  fresh();picked=filtered().findIndex(p=>p.number===Number(linked[2]));archivePage=Math.floor(picked/8);game('backissue');render()
 }else sample(hash()||'inbox')
 document.fonts?.ready.then(fit)
-if(location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){
+if(!isNativeApp()&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
 }

@@ -15,4 +15,5 @@ for(const dir of ['design/sms','dist-pages/propuesta','dist-pages/clasico']){
     : ['index.html','sw.js','sms.webmanifest','p-180.png','p-192.png','p-512.png']
   for(const file of files) copyFileSync('dist-pages/'+file,dir+'/'+file)
 }
+copyFileSync('public/privacidad.html','dist-pages/privacidad.html')
 writeFileSync('dist-pages/.nojekyll','')

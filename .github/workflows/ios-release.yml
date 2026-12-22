@@ -1,0 +1,62 @@
+name: Publicar iOS en TestFlight / App Store
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'CFBundleVersion (opcional; por defecto usa github.run_number)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  ios-release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.24.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: |
+          brew install webp
+          pnpm install --frozen-lockfile
+
+      - name: Ejecutar pruebas y sincronizar iOS
+        run: |
+          pnpm test
+          pnpm ios:sync
+
+      - name: Actualizar número de build
+        run: |
+          BUILD_NUM="${{ github.event.inputs.build_number || github.run_number }}"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${BUILD_NUM};/g" ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Preparar clave API de App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
+
+      - name: Archivar y subir a App Store Connect
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: pnpm ios:upload
+
+      - name: Limpiar clave temporal
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

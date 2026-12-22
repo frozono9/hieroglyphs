@@ -12,12 +12,15 @@ const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
 const historical=process.argv.includes('--historical')
-const pages=fileURLToPath(new URL('../../../dist-pages/',import.meta.url))
-const output=pages+(historical?'historicos/':'')
+const ios=process.argv.includes('--ios')
+const pages=fileURLToPath(new URL(ios?'../../../dist-ios/':'../../../dist-pages/',import.meta.url))
+const output=pages+(historical&&!ios?'historicos/':'')
 mkdirSync(output,{recursive:true})
 const write=(name,body)=>writeFileSync(output+name,body)
-for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
-  copyFileSync(base+name,output+name)
+if(!ios){
+  for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
+    copyFileSync(base+name,output+name)
+  }
 }
 const names=new Set(readdirSync(base+'src').filter(f=>f.endsWith('.js')).flatMap(f=>
   Array.from(read('src/'+f).matchAll(/'([A-Z][a-zA-Z0-9]+)'/g),m=>m[1])))
@@ -109,7 +112,7 @@ write('index.html',html)
 const version=createHash('sha256').update(html+read('sms.webmanifest')+read('src/worker.txt'))
 for(const name of ['p-180.png','p-192.png','p-512.png'])version.update(readFileSync(base+name))
 const hash=version.digest('hex').slice(0,12)
-write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
+if(!ios)write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
 const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n])
 if(missing.length)console.warn('Missing icons: '+[...new Set(missing)].join(', '))
 console.log('SMS '+hash+' · '+Object.keys(paths).length+' icons · '+(Buffer.byteLength(html)/1e6).toFixed(2)+' MB')
