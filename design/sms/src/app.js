@@ -317,7 +317,6 @@ function result(){
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
- if(p.generated)more+=paragraph('Jeroglífico creado con IA','center')
  if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
  if(mode==='mission'){
    const l=chapter()

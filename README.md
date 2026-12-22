@@ -4,7 +4,7 @@
 
 [**Edición histórica de 279 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La web y la edición histórica comparten **279 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**, que se identifican como tales al resolverlos. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
+La web y la edición histórica comparten **279 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera, y el juego no dice qué letras van bien. Lo que ya has probado queda anotado debajo del dibujo.
 

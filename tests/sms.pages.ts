@@ -132,7 +132,7 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.locator('.inbox')).toContainText('8 de 329');
 });
 
-test('Los cinco primeros niveles se juegan seguidos, caben en 320 píxeles y dicen que son de IA', async ({ page }) => {
+test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', async ({ page }) => {
   test.setTimeout(180000);
   await page.setViewportSize({ width: 320, height: 640 });
   const levels = numberedJourney({}).levels.slice(0, 5);
@@ -147,7 +147,8 @@ test('Los cinco primeros niveles se juegan seguidos, caben en 320 píxeles y dic
       const given = givenLetters(puzzle);
       await page.keyboard.type(Array.from(normalizeToInputLetters(puzzle.answer)).filter((_, n) => !given.includes(n)).join(''));
       await page.keyboard.press('Enter');
-      await expect(page.locator('.result.won')).toContainText('Jeroglífico creado con IA');
+      await expect(page.locator('.result.won')).toContainText(puzzle.answer);
+      await expect(page.locator('.result')).not.toContainText('creado con');
       await expect(page.locator('.result [data-do="go:source"]')).toHaveCount(0);
       if (i < level.puzzles.length - 1) await press(page, 'nextSlot');
     }
