@@ -10,7 +10,11 @@ export function journeyFor(lang: Language, progress: ProgressMap, bookmark?: str
   return journeyFromCatalogue(storyPuzzles(lang), definitions, progress, bookmark);
 }
 
-type LevelDefinition = Pick<StoryLevel, 'title' | 'intro' | 'threshold'>;
+type LevelDefinition = Pick<StoryLevel, 'title' | 'intro' | 'threshold'> & {
+  /** Challenges in the level, and wins needed to complete it. The campaign uses six and four. */
+  size?: number;
+  goal?: number;
+};
 
 export function journeyFromCatalogue(
   catalogue: Puzzle[],
@@ -20,12 +24,14 @@ export function journeyFromCatalogue(
 ) {
   let totalSolved = 0;
   let pagesFound = 0;
-  const levels: StoryLevel[] = definitions.map((definition, i) => {
+  let first = 0;
+  const levels: StoryLevel[] = definitions.map(({ size = LEVEL_SIZE, goal = SOLVES_PER_PAGE, ...definition }, i) => {
     const available = totalSolved >= definition.threshold;
-    const puzzles = catalogue.slice(i * LEVEL_SIZE, (i + 1) * LEVEL_SIZE);
+    const puzzles = catalogue.slice(first, first + size);
+    first += size;
     // Only earlier, playable chapters can open a chapter. Never trust a saved count or a link.
     const solved = available ? puzzles.filter(p => progress[p.id]?.status === 'won').length : 0;
-    const complete = solved >= Math.min(SOLVES_PER_PAGE, puzzles.length);
+    const complete = solved >= Math.min(goal, puzzles.length);
     if (complete) pagesFound++;
     totalSolved += solved;
     return { number: i + 1, ...definition, available, complete, solved, puzzles };

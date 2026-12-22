@@ -70,6 +70,8 @@ function notify(text){
 }
 const allStory=()=>storyPuzzles(prefs.lang)
 const journey=()=>play?numberedJourney(prefs.lang,progress):journeyFor(prefs.lang,progress)
+// Saved notices about a new level only make sense with the levels they were won in.
+const awardOf=state=>state?.award&&(!play||state.award.of===journey().levels.length)?state.award:null
 const chapter=(i=level)=>journey().levels[i]
 const solved=(p)=>progress[p.id]?.status==='won'
 const empty=p=>({puzzleId:p.id,guesses:[],status:'playing',revealedIndices:[],extraHintUsed:false,events:[],draft:''})
@@ -118,7 +120,7 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   if(play)playing.playedOn=getLocalDateKey(edition)
   const started=playing.status==='playing'&&(playing.events.length||playing.draft)
   g={mode,p,state:playing,store,info:mode==='replay'&&!started}
-  store[p.id]=playing;priorAward=playing.award||null;view=mode;sheet='';currentHint=''
+  store[p.id]=playing;priorAward=awardOf(playing);view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push',dir='push'){
   const from=view
@@ -155,7 +157,7 @@ function back(){
  if(sheet)return clearSheet()
  const prev=historyPath.pop()
  if(!prev)return navigate(defaults[view]||'inbox','replace')
- view=prev.view;g=prev.g;level=prev.level;articleNo=prev.articleNo;priorAward=g?.state.award||null
+ view=prev.view;g=prev.g;level=prev.level;articleNo=prev.articleNo;priorAward=awardOf(g?.state)
  motion='pop'
  render('',prev.scroll)
 }
@@ -255,7 +257,7 @@ function inbox(){
    :tries?t('Intent ','Intento ')+(tries+1)+t(' de 6',' de 6')
    :day?.draft?t('Tens un esborrany','Tienes un borrador'):''
  const action=done?t('Mira el resultat','Ver el resultado'):tries||day?.draft||day?.events?.length?t('Continua','Continuar'):t('Juga','Jugar')
- const card=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}${day?'':`<span class="badge">${t('Nou','Nuevo')}</span>`}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread')+(done?' done':''))
+ const card=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread')+(done?' done':''))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
@@ -422,7 +424,7 @@ function submit(quiet=false){
  priorAward=null
  if(record.isWin&&mode==='mission'){
     priorAward=next.award=storyAward(prev,journey(),level+1)
-    if(priorAward?.unlocked)locked=priorAward.unlocked.number-1
+    if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
  }
  if(play){
     if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)

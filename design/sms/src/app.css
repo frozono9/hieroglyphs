@@ -172,7 +172,6 @@ b,strong{font-weight:600}
 .today{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px auto 0;width:calc(100% - 2*var(--pad));max-width:480px;padding:22px 18px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);text-align:center}
 .today:active{background:color-mix(in srgb,var(--card) 92%,var(--ink))}
 .today .kicker{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
-.badge{font-size:11.5px;letter-spacing:.04em;padding:3px 8px;border-radius:9px;background:var(--tint);color:var(--tintInk)}
 .today .clue{font-size:clamp(22px,6.6cqw,29px);line-height:1.18;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .today .state{font-size:15px;font-weight:600;color:var(--sub)}
 .today.done .state{color:var(--ok)}
@@ -624,7 +623,6 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
  border:0;border-radius:20px;background:var(--soft)
 }
 .today .kicker{justify-content:flex-start}
-.today .badge{display:none}
 .today .clue{max-width:24ch}
 .today .cta{width:auto;padding-inline:16px;min-height:44px;border-radius:10px}
 .today .rebus{margin-block:2px}
@@ -667,14 +665,14 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .levelsHead p{font-size:15.5px;color:var(--ink2)}
 .levelsHead .big{flex:none;margin:0;min-height:44px;border-radius:12px;padding:0 14px}
 .levelGrid{
- display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;
  margin-top:12px;padding:0 var(--pad)
 }
 .levelTile{
  aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
  background:var(--soft);color:var(--tint);transition:transform .12s
 }
-.levelTile b{font-size:18px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.levelTile b{font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .levelMark{height:12px;display:grid;place-items:center}
 .levelMark .meter{width:24px;height:4px}
 .levelMark .meter i{background:currentColor}

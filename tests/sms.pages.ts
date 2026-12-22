@@ -85,32 +85,34 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(70);
-  await expect(page.locator('.levelTile.locked')).toHaveCount(69);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(34);
+  await expect(page.locator('.levelTile.locked')).toHaveCount(33);
   const columns = await page.locator('.levelTile').evaluateAll(nodes =>
     nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
   expect(columns).toBeGreaterThanOrEqual(5);
   expect((await action(page, 'level:0').boundingBox())!.width).toBeGreaterThanOrEqual(44);
-  await expect(page.getByRole('button', { name: 'Nivel 1 · 0 de 6 resueltos', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nivel 1 · 0 de 12 resueltos', exact: true })).toBeVisible();
   await expect(page.locator('.story')).not.toContainText('Barcelona');
   await press(page, 'level:1');
-  await expect(page.locator('.sheet')).toContainText('4 aciertos');
+  await expect(page.locator('.sheet')).toContainText('8 aciertos');
   await press(page, 'close');
   await press(page, 'level:0');
   await expect(page.getByRole('heading', { name: 'Nivel 1', exact: true })).toBeVisible();
-  await expect(page.locator('.levelPage .challenge')).toHaveCount(6);
-  await expect(page.locator('.levelPage .challenge .storyIcon')).toHaveCount(6);
+  await expect(page.locator('.levelPage .challenge')).toHaveCount(12);
+  await expect(page.locator('.levelPage .challenge .storyIcon')).toHaveCount(12);
   await expect(page.getByRole('button', { name: 'Reto 1', exact: true })).toBeVisible();
-  for (const puzzle of storyPuzzles('es').slice(0, 6)) {
+  for (const puzzle of storyPuzzles('es').slice(0, 12)) {
     await expect(page.locator('.levelPage')).not.toContainText(puzzle.clue);
   }
-  await expect(page.locator('.levelPage')).toContainText('0 de 6 resueltos');
+  await expect(page.locator('.levelPage')).toContainText('0 de 12 resueltos');
+  // A playing card is part of the drawing, without a label's background.
+  await expect(action(page, 'slot:8').locator('.tok.badge')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await press(page, 'slot:0');
   const puzzles = storyPuzzles('es');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     await expect(page.locator('.puzzle')).toContainText(puzzles[i].clue);
     await answer(page, puzzles[i].answer);
-    if (i !== 3) await press(page, 'nextSlot');
+    if (i !== 7) await press(page, 'nextSlot');
   }
   await press(page, 'go:unlocked');
   await expect(page.getByRole('dialog')).toContainText('Nivel 2');
@@ -120,18 +122,18 @@ test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({
   await expect(page.locator('.levelPage h1')).toContainText('Nivel 2');
   await press(page, 'back');
   await press(page, 'level:0');
-  await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(4);
+  await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(8);
   await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('4 de 416');
+  await expect(page.locator('.inbox')).toContainText('8 de 416');
   await press(page, 'switchLang');
   await expect(page.locator('.inbox')).toContainText('0 de 410');
   await page.reload();
   await expect(page.locator('.inbox')).toContainText('Jeroglífics');
   await expect(page.locator('.today .kicker')).toContainText('Avui');
   await press(page, 'switchLang');
-  await expect(page.locator('.inbox')).toContainText('4 de 416');
+  await expect(page.locator('.inbox')).toContainText('8 de 416');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
@@ -186,13 +188,13 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
 });
 
 test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', async ({ page }) => {
-  const won = await winLevels(page, 'es', 7);
+  const won = await winLevels(page, 'es', 4);
   const last = won[41];
   await page.goto('./');
   await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
-  await expect(action(page, 'go:archive')).toContainText('42 retos desbloqueados');
+  await expect(action(page, 'go:archive')).toContainText('48 retos desbloqueados');
   await press(page, 'go:archive');
-  await expect(page.locator('.count')).toContainText('42 de 416');
+  await expect(page.locator('.count')).toContainText('48 de 416');
   const search = page.getByRole('searchbox');
   await search.tap();
   await search.pressSequentially('42');
@@ -560,24 +562,24 @@ test('La partida y su resultado se desplazan como una sola página', async ({ pa
   await expect(scroll.locator('.foot [data-do="go:share"]')).toBeInViewport();
 });
 
-test('El nivel 7 abre con las partidas antiguas y su progreso es independiente del diario', async ({ page }) => {
+test('El nivel 4 abre con las partidas antiguas y su progreso es independiente del diario', async ({ page }) => {
   const legacyWins = storyPuzzles('es').filter(p => p.story.slot <= 4);
   const oldProgress = Object.fromEntries(legacyWins.map(p => [p.id, {
     puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)], status: 'won' as const,
     revealedIndices: [], extraHintUsed: false, draft: '', events: [],
   }]));
-  const extra = numberedJourney('es', oldProgress).levels[6].puzzles[0];
+  const extra = numberedJourney('es', oldProgress).levels[3].puzzles[0];
   await page.addInitScript(saved => {
     localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify(saved));
   }, oldProgress);
-  await page.goto('./?modo=historia&l=es&nivel=7&j=1');
-  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 7');
+  await page.goto('./?modo=historia&l=es&nivel=4&j=1');
+  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 4');
   await expect(page.locator('.puzzle')).toContainText(extra.clue);
   await answer(page, extra.answer);
   await expect(page.locator('.result')).toContainText(extra.answer);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('jeroglifics-sms-v1:games:es')!));
   expect(saved[extra.id].status).toBe('won');
   expect(saved[getPuzzlesByLang('es')[0].id]).toBeUndefined();
-  await page.goto('./?modo=historia&l=es&nivel=70');
-  await expect(page.getByRole('dialog')).toContainText('Nivel 70');
+  await page.goto('./?modo=historia&l=es&nivel=34');
+  await expect(page.getByRole('dialog')).toContainText('Nivel 34');
 });

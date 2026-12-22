@@ -15,7 +15,7 @@ Hay reto nuevo cada día a las **8:34**, hora local. Elige **ES** o **CA** en la
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos por idioma. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Resolver los dos idiomas en la misma fecha cuenta un día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 70 niveles en castellano y 69 en catalán. Cada nivel tiene hasta seis retos y cada cuatro aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 34 niveles en cada idioma, con 12 o 13 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta, dificultad y prensa. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 - **[Clásicos](https://frozono9.github.io/hieroglyphs/#classics)**. Elige entre nueve colecciones. Escribe la respuesta en el idioma de la ficha y vuelve a intentarlo cuantas veces quieras. El lector conserva por separado los aciertos y la última ficha de cada colección. Practicar aquí deja intactas la racha y el progreso de Niveles.
 
@@ -23,12 +23,12 @@ El juego incluye **826 jeroglíficos distintos con lámina, pista y explicación
 
 | Edición | Retos diarios | Retos en Niveles | Niveles |
 | --- | ---: | ---: | ---: |
-| Castellano | 366 | 416 | 70 |
-| Català | 366 | 410 | 69 |
+| Castellano | 366 | 416 | 34 |
+| Català | 366 | 410 | 34 |
 
 ## Cómo avanzar en Niveles
 
-Cada idioma tiene su propio progreso. Empieza por el nivel 1 en [castellano](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1) o [catalán](https://frozono9.github.io/hieroglyphs/?modo=historia&l=ca&nivel=1). Los seis primeros conservan sus retos, enlaces y partidas guardadas. Los nuevos niveles reúnen los retos del diario y las fichas exclusivas de Clásicos. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
+Cada idioma tiene su propio progreso. Empieza por el nivel 1 en [castellano](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1) o [catalán](https://frozono9.github.io/hieroglyphs/?modo=historia&l=ca&nivel=1). Los tres primeros reúnen los retos de la historia original y conservan las partidas guardadas. Los demás reúnen los retos del diario y las fichas exclusivas de Clásicos. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
 
 ## Jugar con el cuaderno de Ángel Montesdeoca
 
