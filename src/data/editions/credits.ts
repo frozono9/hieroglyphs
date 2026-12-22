@@ -38,12 +38,13 @@ export const tocat = (issue: number) => {
   };
 };
 
-const volumes: Record<string, string> = { '95': '1922', '96': '2442', '98': '3483', '99': '4004', '05': '7147', '07': '8188', '08': '8709', '09': '9229' };
+const volumes: Record<string, string> = { '94': '1401', '00': '4525', '02': '5576', '95': '1922', '96': '2442', '98': '3483', '99': '4004', '05': '7147', '07': '8188', '08': '8709', '09': '9229' };
 // Solutions appeared in later issues, sometimes after the monthly contest closed.
-export const blancoYNegro = (year: string, leaf: number, signed: boolean) => {
+export const blancoYNegro = (year: string, leaf: number, credit: 'n' | 'j' | 'g' | 'h') => {
+  const signature = { n: '', j: ' · A. Novejarque', g: ' · T. Gascón', h: ' · Doctor Thebussem' };
   if (!volumes[year] || !leaf) throw new Error(`Unknown Blanco y Negro page: ${year} ${leaf}`);
   return {
-    title: `Blanco y Negro · ${year < '90' ? '19' : '18'}${year}${signed ? ' · A. Novejarque' : ''}`,
+    title: `Blanco y Negro · ${year < '90' ? '19' : '18'}${year}${signature[credit]}`,
     url: `https://archive.org/details/blancoynegro${volumes[year]}unse/page/n${leaf}`,
   };
 };

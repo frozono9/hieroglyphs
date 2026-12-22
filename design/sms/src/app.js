@@ -712,7 +712,7 @@ function classics(){
     const first=b.native.get(b.numbers[0])
     return row('volume:'+i,'',esc(b.title),sizeOf(b.size)+t(' fitxes',' fichas')+(first?`<span class="peek">${esc(first.clue)}</span>`:''),'book')
  }).join('')
- return page(bar(name(5)),intro(__HISTORICAL__?'Jeroglíficos de prensa de 1895 a 1909. Práctica libre sin límite de intentos.':t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
+ return page(bar(name(5)),intro(__HISTORICAL__?'Jeroglíficos de prensa de 1894 a 1909. Práctica libre sin límite de intentos.':t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
 }
 function volumePage(){
  const [,b]=books[volume]

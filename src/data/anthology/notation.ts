@@ -79,9 +79,9 @@ function credit(code: string): Puzzle['source'] {
     case 'x': return xerrem(n);
     case 'r': return cinema(n);
     case 't': return tocat(n);
-    // Two digits for the year, then the page of the scan. J marks a signed Novejarque.
-    case 'n': case 'j':
-      return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0] === 'j');
+    // Two digits for the year, then the page of the scan. The prefix identifies the signature.
+    case 'n': case 'j': case 'g': case 'h':
+      return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0]);
     default: throw new Error('Unknown reference ' + code);
   }
 }
