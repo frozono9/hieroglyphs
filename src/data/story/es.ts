@@ -1,36 +1,15 @@
-import { element, emoji as pic, row, sign, stack, type as text } from '../editions/edition';
+import { emoji as pic, row, sign, stack, type as text } from '../editions/edition';
 import { montesdeoca, ocon } from '../editions/credits';
-import { ace, campaign, cross, hot, inside, note, small } from './collection';
+import { ace, campaign, hot, inside, note, small, replacements } from './collection';
+import { opening } from '../anthology/blanco-y-negro';
+
+const fresh = replacements('es', opening);
 
 export const STORY_ES = campaign('es', [
   // El puerto · sumar imágenes, quitar letras y cambiar de significado.
-  {
-    category: 'word', difficulty: 1,
-    clue: '¿Qué planeta se ve esta madrugada desde el faro?',
-    scene: row(pic('🌊'), pic('🍵')),
-    sceneDescription: 'Una ola y una taza de té verde.',
-    answer: 'Marte', reading: 'MAR TÉ',
-    extraHint: 'Piensa dónde está la ola. Después, nombra la bebida.',
-    explanation: 'La ola viene del MAR. En la taza hay TÉ. Al juntarlos, MAR y TÉ nos llevan hasta el planeta rojo.',
-  },
-  {
-    category: 'word', difficulty: 1,
-    clue: '¿Qué polizón ha dejado un hilo de plata en cubierta?',
-    scene: row(pic('🙂'), pic('🥬')),
-    sceneDescription: 'Una cara sonriente junto a una hortaliza de hojas verdes.',
-    answer: 'Caracol', reading: 'CARA COL',
-    extraHint: 'La sonrisa está en la primera mitad de la palabra. La verdura tiene tres letras.',
-    explanation: 'Una CARA y una COL. Juntas forman el CARACOL que se ha colado en la cubierta.',
-  },
-  {
-    category: 'word', difficulty: 1,
-    clue: '¿Qué amarraron anoche en el muelle?',
-    scene: row(text('B'), pic('🌈'), sign('−'), small('IRIS')),
-    sceneDescription: 'Una B seguida de un arcoíris al que se le resta IRIS.',
-    answer: 'Barco', reading: 'B ARCO',
-    extraHint: 'Haz la resta con el nombre completo del dibujo y conserva la primera letra de la fila.',
-    explanation: 'Si de ARCOÍRIS quitas IRIS, queda ARCO. La B de proa convierte el arco en un BARCO.',
-  },
+  fresh[0],
+  fresh[1],
+  fresh[2],
   {
     category: 'phrase', difficulty: 1,
     clue: 'Ya nos ha contado la misma historia cinco veces. ¡Es…!',
@@ -83,15 +62,7 @@ export const STORY_ES = campaign('es', [
     explanation: 'El anillo es un ARO. Ponle una C delante. Si el menú te ha parecido CARO, hoy comemos en casa.',
     source: montesdeoca(4),
   },
-  {
-    category: 'word', difficulty: 2,
-    clue: '¿Qué compramos para el potaje de mañana?',
-    scene: row(pic('🔍'), text('J'), ace),
-    sceneDescription: 'Una lupa, una J y el as de picas.',
-    answer: 'Lentejas', reading: 'LENTE J AS',
-    extraHint: 'Del primer objeto necesitas el cristal que aumenta la imagen. De la carta, su valor.',
-    explanation: 'Una LENTE, la J escrita y un AS de picas dan LENTEJAS. Mejor dejarlas en remojo esta noche.',
-  },
+  fresh[3],
   {
     category: 'word', difficulty: 2,
     clue: 'El cocinero prueba el caldo y añade agua. ¿Cómo le había quedado?',
@@ -124,15 +95,7 @@ export const STORY_ES = campaign('es', [
   },
 
   // El Gótico · posición, sonido y una primera cifra romana.
-  {
-    category: 'word', difficulty: 2,
-    clue: '¿Qué ha despertado a media plaza a las ocho?',
-    scene: row(small('CAMP'), cross('ING'), small('ANA')),
-    sceneDescription: 'La palabra CAMPING con ING tachado y el nombre ANA detrás.',
-    answer: 'Campana', reading: 'CAMP ANA',
-    extraHint: 'Al alojamiento de vacaciones le faltan las tres últimas letras. La chica conserva su nombre entero.',
-    explanation: 'CAMPING pierde ING. Al unir CAMP y ANA suena la CAMPANA de la iglesia.',
-  },
+  fresh[4],
   {
     category: 'word', difficulty: 2,
     clue: '¿A quién esperamos para firmar la escritura?',
@@ -153,15 +116,7 @@ export const STORY_ES = campaign('es', [
     explanation: 'La nota MI está metida EN la palabra TE. Sin espacios, MI EN TE se convierte en MIENTE.',
     source: montesdeoca(891),
   },
-  {
-    category: 'person', difficulty: 2,
-    clue: '¿De quién es el plano que busca el archivero?',
-    scene: row(text('G'), element('Au', 79), text('501')),
-    sceneDescription: 'Una G, una casilla de la tabla periódica con Au y el número 501.',
-    answer: 'Gaudí', reading: 'G AU DI',
-    extraHint: 'Conserva el símbolo del oro. En la última pieza usa la numeración de la antigua Roma.',
-    explanation: 'G y Au dan GAU. En números romanos, D vale 500 e I vale uno. Los dos últimos trazos, DI, completan GAUDÍ.',
-  },
+  fresh[5],
   {
     category: 'word', difficulty: 2,
     clue: '¿Cómo pasaba el rato el librero en el claustro?',
@@ -184,15 +139,7 @@ export const STORY_ES = campaign('es', [
   },
 
   // El teatro · dobles lecturas, nombres de notas e idiomas.
-  {
-    category: 'word', difficulty: 2,
-    clue: '¿A quién oyes ensayar en el camerino?',
-    scene: row(pic('🍵'), small('NOR'), cross('TE')),
-    sceneDescription: 'Una taza de té y la palabra NORTE con las dos últimas letras tachadas.',
-    answer: 'Tenor', reading: 'TÉ NOR',
-    extraHint: 'Quita al punto cardinal la misma bebida que hay en la taza. Luego ponla al principio.',
-    explanation: 'NORTE sin TE se queda en NOR. Pasa el TÉ de la taza al principio y oirás al TENOR.',
-  },
+  fresh[6],
   {
     category: 'phrase', difficulty: 2,
     clue: '¿Quiénes se han quedado encerrados en el camerino?',
@@ -203,16 +150,7 @@ export const STORY_ES = campaign('es', [
     explanation: 'La T se junta con una RES para dar TRES. Quienes se ponen las máscaras son ACTORES. Falta que alguien les abra la puerta.',
     source: montesdeoca(1116),
   },
-  {
-    category: 'movie', difficulty: 2,
-    clue: '¿Qué musical proyectan después del último pase?',
-    scene: stack([note('FA'), note('SOL'), { ...note('?'), accent: true }, sign('×'), text('2')],
-      [pic('🏞️', { sub: 'tierra · EN' })]),
-    sceneDescription: 'La serie de notas fa, sol e interrogación roja. La incógnita se multiplica por dos. Debajo, un paisaje con el rótulo «tierra · EN».',
-    answer: 'La La Land', reading: 'LA LA LAND',
-    extraHint: 'Repite dos veces la nota que sigue a SOL. Para el final, piensa en «tierra firme» en inglés.',
-    explanation: 'La nota que sigue a FA y SOL es LA. El ×2 la hace sonar dos veces. Con LAND, tierra en inglés, ya tenemos LA LA LAND.',
-  },
+  fresh[7],
   {
     category: 'word', difficulty: 3,
     clue: '¿Qué le ha pedido al público la actriz antes de empezar?',
@@ -245,15 +183,7 @@ export const STORY_ES = campaign('es', [
   },
 
   // El parque · una pieza puede esconder una categoría entera.
-  {
-    category: 'word', difficulty: 2,
-    clue: '¿Qué insecto se ha posado en el mosaico?',
-    scene: row(pic('🌊'), text('1', { sub: 'Roma' }), text('P'), pic('🐻', { sub: '♀' })),
-    sceneDescription: 'El mar, un uno con el rótulo Roma, una P y un oso con símbolo femenino.',
-    answer: 'Mariposa', reading: 'MAR I P OSA',
-    extraHint: 'El número se convierte en una letra al escribirlo en números romanos. Del animal necesitas el femenino.',
-    explanation: 'La ola representa el MAR. Uno en Roma es I. Añade la P y la OSA y verás volar una MARIPOSA.',
-  },
+  fresh[8],
   {
     category: 'word', difficulty: 3,
     clue: '¿Qué felino aparece en la fuente?',
@@ -319,15 +249,7 @@ export const STORY_ES = campaign('es', [
     explanation: 'CASINO pierde NO y deja CASI. Con O, PE y A aparece CASIOPEA, la constelación de cinco estrellas que dibujan una W.',
     source: montesdeoca(278),
   },
-  {
-    category: 'phrase', difficulty: 3,
-    clue: '¿Qué nos ha dejado tanta luz en plena noche?',
-    scene: inside(text('A'), { ...hot('LL'), size: 'sm' }, text('50'), text('1', { sub: '♀' })),
-    sceneDescription: 'El número 50, un uno con símbolo femenino y dos eles rojas en el interior de una A.',
-    answer: 'Luna llena', reading: 'L UNA LL EN A',
-    extraHint: 'Convierte solo el primer número a cifras romanas. Lee el segundo en femenino y ubica la doble letra.',
-    explanation: 'Cincuenta se escribe L. Con UNA tenemos LUNA. Las dos eles están dentro de la A, así que LL EN A da LLENA.',
-  },
+  fresh[9],
   {
     category: 'word', difficulty: 3,
     clue: 'Pese a comprar un telescopio carísimo, el club sigue siendo…',
@@ -338,24 +260,8 @@ export const STORY_ES = campaign('es', [
     explanation: 'Escribe VEINTE y retira la I. Queda VENTE. SOL y VENTE forman SOLVENTE, alguien que puede pagar sus deudas.',
     source: montesdeoca(702),
   },
-  {
-    category: 'person', difficulty: 3,
-    clue: '¿Qué profesión tiene la invitada de esta noche?',
-    scene: stack([ace, text('TRON', { size: 'md' }), cross('O')], [element('Au', 79), element('Ta', 73)]),
-    sceneDescription: 'Un as y la palabra TRONO sin la O final. Debajo, los elementos Au y Ta.',
-    answer: 'Astronauta', reading: 'AS TRON AU TA',
-    extraHint: 'Arriba hay una carta y un asiento real mutilado. Abajo solo importan los símbolos de los elementos.',
-    explanation: 'AS y TRON, lo que queda de TRONO sin la última O, forman ASTRON. Los símbolos del oro y el tantalio, Au y Ta, completan ASTRONAUTA.',
-  },
-  {
-    category: 'word', difficulty: 3,
-    clue: '¿Qué han subido a contar los vecinos en la azotea?',
-    scene: stack([text('ES'), text('3'), sign('−'), text('S')], [text('50'), text('50'), ace]),
-    sceneDescription: 'ES y un tres menos una S. En la otra fila hay dos cincuentas y el as de picas.',
-    answer: 'Estrellas', reading: 'ES TRE L L AS',
-    extraHint: 'Usa dos alfabetos para las cifras. Arriba, escribe el número en castellano. Abajo, piensa en Roma.',
-    explanation: 'De TRES quita la S. Arriba sale ES TRE. Cada 50 romano aporta una L. La carta cierra la palabra con AS. Ya puedes pedir un deseo.',
-  },
+  fresh[10],
+  fresh[11],
   {
     category: 'phrase', difficulty: 3,
     clue: 'El palomo aterriza en mi balcón. ¿Qué me dice al soltar el paquete?',

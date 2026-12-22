@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -79,13 +79,20 @@ function credit(code: string): Puzzle['source'] {
     case 'x': return xerrem(n);
     case 'r': return cinema(n);
     case 't': return tocat(n);
+    // Two digits for the year, then the page of the scan. J marks a signed Novejarque.
+    case 'n': case 'j':
+      return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0] === 'j');
     default: throw new Error('Unknown reference ' + code);
   }
 }
 
 export type Issue = Puzzle & { reading: string; sceneDescription: string };
 export function compile(lang: Language, lines: string, offset: number): Issue[] {
-  return lines.trim().split('\n').filter(Boolean).map((line, i) => {
+  let number = offset;
+  return lines.trim().split('\n').filter(Boolean).flatMap(line => {
+    // «-12» leaves out twelve withdrawn issues, so later ones keep their number and saved games.
+    if (/^-\d+$/.test(line)) { number += Number(line.slice(1)); return []; }
+    number += 1;
     const fields = line.trim().split('|');
     const [key, answer, reading, composition, clue, extraHint, explanation] = fields;
     const category = categories[key[0]];
@@ -96,8 +103,7 @@ export function compile(lang: Language, lines: string, offset: number): Issue[] 
     const scene = artwork(composition);
     const description = describeScene(scene, I18N[lang], false);
     const sceneDescription = (lang === 'ca' ? 'A la làmina, ' : 'En la lámina, ') + description + '.';
-    const number = offset + i + 1;
-    return { id: lang + '-v2-' + number, lang, number, answer, reading, category,
-      difficulty, scene, sceneDescription, clue, extraHint, explanation, source: credit(key.slice(2)) };
+    return [{ id: lang + '-v2-' + number, lang, number, answer, reading, category,
+      difficulty, scene, sceneDescription, clue, extraHint, explanation, source: credit(key.slice(2)) }];
   });
 }

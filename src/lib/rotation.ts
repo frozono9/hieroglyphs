@@ -17,10 +17,10 @@ export function inCollection(puzzle: Puzzle, { category, difficulty }: ArchiveFi
 }
 
 // Start with an editorial mix of word breaks, spatial tricks, sounds and titles.
-// Issue numbers are permanent, including when a new set of puzzles is appended.
+// Issue numbers are permanent, also when puzzles are added or withdrawn.
 const sampler: Record<Language, number[]> = {
-  es: [14, 131, 25, 11, 3, 5, 64, 106, 20, 71, 9, 238, 155, 221, 12, 191, 149, 29],
-  ca: [3, 31, 11, 102, 43, 180, 24, 2, 5, 229, 103, 73, 12, 123, 45, 15, 224, 55],
+  es: [14, 25, 11, 3, 5, 376, 20, 367, 9, 12, 384, 149, 370, 103, 374, 29],
+  ca: [3, 31, 11, 43, 24, 2, 5, 130, 8, 12, 50, 15, 224, 287, 69, 84],
 };
 
 /** Leave tomorrow's puzzle for tomorrow whenever there's something else to play. */

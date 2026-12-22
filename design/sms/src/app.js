@@ -3,7 +3,7 @@ import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
 import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
 import {icon,dayMark,status,esc,btn,ib,big,sub,row,photo,art,tiles} from './graphics'
-import {getPuzzlesByLang} from '../../../src/data/puzzles'
+import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
@@ -261,7 +261,7 @@ function inbox(){
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
-   row(go('archive'),'CalendarDays',name(4),play?archiveNote():t('366 reptes','366 retos'))+
+   row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos'))+
    row(go('classics'),'BookOpen',name(5),t('9 col·leccions','9 colecciones')),'modes')
  const language=play?btn('switchLang',prefs.lang==='ca'?'ES':'CA','langBtn',t('Canvia al castellà','Cambiar a catalán')):''
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
@@ -678,7 +678,7 @@ function archiveResults(){
     return btn('archive:'+(i+start),`<span class="num">${p.number}</span><span class="rowText"><small>${play?t('Nivell ','Nivel ')+p.story.level+' · ':''}${t(...categories[p.category])}</small><b>${esc(p.clue)}</b></span><span class="mark">${done&&!play?`<span class="okMark" role="img" aria-label="${t('Resolt','Resuelto')}">${icon('Check',13,3)}</span>`:dots(p.difficulty)}</span>`,'row issue')
  }).join('')
  const chips=`<div class="chips">${btn('go:filters',icon('SlidersHorizontal',15,2.2)+t('Filtres','Filtros'),'chip'+(tags.length?' on':''))}${tags.map(([,label])=>btn('go:filters',label,'chip on')).join('')}${tags.length||filter.query?btn('all',icon('X',15,2.6),'chip icon',t('Treu els filtres','Quitar los filtros')):play?'':btn('jump',icon('Hash',15,2.2)+t('Número','Número'),'chip')}</div>`
- const count=`<p class="count">${tags.length||filter.query?items.length+(items.length===1?t(' repte',' reto'):t(' reptes',' retos')):play?t(`${items.length} de ${journey().totalPuzzles} desbloquejats`,`${items.length} de ${journey().totalPuzzles} desbloqueados`):t('366 reptes · el mateix catàleg que el diari','366 retos · el mismo catálogo que el diario')}</p>`
+ const count=`<p class="count">${tags.length||filter.query?items.length+(items.length===1?t(' repte',' reto'):t(' reptes',' retos')):play?t(`${items.length} de ${journey().totalPuzzles} desbloquejats`,`${items.length} de ${journey().totalPuzzles} desbloqueados`):items.length+t(' reptes · el mateix catàleg que el diari',' retos · el mismo catálogo que el diario')}</p>`
  const none=paragraph(t('No hi ha cap repte que coincideixi amb la cerca.','No hay retos que coincidan con la búsqueda.'),'center')+big('all',t('Mostra tots els reptes','Ver todos los retos'),'',true,'inline')
  const range=`${start+1}–${Math.min(start+8,items.length)} <span>${t('de','de')} ${items.length}</span>`
  const pager=items.length>8?`<div class="pager">${ib('prevArchive','ChevronLeft',t('Anterior','Anterior'),22,'pagerBtn')}${play?`<span class="pagerLabel">${range}</span>`:btn('jump',range,'pagerLabel')}${ib('nextPage','ChevronRight',t('Següent','Siguiente'),22,'pagerBtn')}</div>`:''
@@ -834,7 +834,7 @@ function overlays(id){
    content=group([[t('ROC ←','SOL ←'),t('Del revés: COR','Al revés: LOS')],['<s>☕</s>',t('Treu aquesta peça','Quita esa pieza')],['A / B',t('A sobre de B','A sobre B')],['²He',t('Pot ser heli o He','Puede ser helio o He')],['🫙 🐟',t('Mira què hi ha a dins','Fíjate en lo que hay dentro')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
  }else if(id==='jump'||id==='jumpBook'){
    title=t('Ves al número','Ir al número')
-   const max=id==='jump'?filtered().length:books[volume][1].size
+   const max=id==='jump'?filtered().at(-1).number:books[volume][1].size
    content=`<form id="jumpForm"><input name="number" inputmode="numeric" type="number" min="1" max="${max}" placeholder="1 – ${max}" aria-label="Número" required><button class="big solid" type="submit"><span>${t('Ves-hi','Ir')}</span></button></form>`
  }else if(id==='copyText'){
    title=t('Copia el text','Copia el texto');content=`<textarea class="manual" readonly aria-label="${t('Text per copiar','Texto para copiar')}">${esc(currentHint)}</textarea>`
@@ -1208,7 +1208,7 @@ document.addEventListener('submit',e=>{
  if(e.target.matches('.searchBox'))return e.target.querySelector('input').blur()
  const input=new FormData(e.target)
  const i=Number(input.get('number'))
- if(sheet==='jump'){archivePage=Math.floor((i-1)/8)}
+ if(sheet==='jump'){archivePage=Math.floor(Math.max(0,filtered().findIndex(p=>p.number>=i))/8)}
  else {
    const b=books[volume][1]
    if(tab==='emoji'&&!b.native.has(i))return notify(t('Aquesta fitxa no té emojis.','Esta ficha no tiene emojis.'))
@@ -1300,9 +1300,9 @@ function startPlayer(received,linked){
  const first=hash()==='info'?'help':hash()==='album'?'story':hash()
  if(received){
    custom=received;game('received')
- }else if(linked&&Number(linked[2])>0&&Number(linked[2])<=366){
+ }else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
    // A shared link always opens, whether or not the puzzle is in the archive yet.
-   game('backissue',getPuzzlesByLang(prefs.lang)[Number(linked[2])-1])
+   game('backissue',puzzleByNumber(linked[1],Number(linked[2])))
  }else if(params.get('modo')==='historia'){
    const n=Number(params.get('nivel'))-1,k=Number(params.get('j'))-1
    view='story'
@@ -1352,8 +1352,8 @@ if(play){
  watchEdition()
 }else if(received){
  prefs.lang=received.lang;fresh();custom=received;game('received');render()
-}else if(linked&&Number(linked[2])>0&&Number(linked[2])<=366){
- prefs.lang=linked[1];fresh();picked=Number(linked[2])-1;archivePage=Math.floor(picked/8);game('backissue');render()
+}else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
+ prefs.lang=linked[1];fresh();picked=filtered().findIndex(p=>p.number===Number(linked[2]));archivePage=Math.floor(picked/8);game('backissue');render()
 }else sample(hash()||'inbox')
 document.fonts?.ready.then(fit)
 if(location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){

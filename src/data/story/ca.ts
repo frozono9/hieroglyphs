@@ -1,6 +1,9 @@
-import { element, emoji as pic, newspaper, row, sign, stack, type as text } from '../editions/edition';
+import { emoji as pic, newspaper, row, sign, stack, type as text } from '../editions/edition';
 import { esteban, xerrem } from '../editions/credits';
-import { campaign, hot, note, small } from './collection';
+import { campaign, hot, note, small, replacements } from './collection';
+import { opening } from '../anthology/bonus-ca';
+
+const fresh = replacements('ca', opening);
 
 export const STORY_CA = campaign('ca', [
   // El port · ajuntar imatges i buscar nous espais.
@@ -232,24 +235,8 @@ export const STORY_CA = campaign('ca', [
     explanation: 'El contrari de fosc és CLAR i el de brut, NET. Si ho dius CLAR I NET, sentiràs el CLARINET.',
     source: esteban(3, 3),
   },
-  {
-    category: 'culture', difficulty: 3,
-    clue: 'Qui acaba de pujar a l’escenari?',
-    scene: row(text('EL'), element('C', 6), element('Au', 79)),
-    sceneDescription: 'EL, una casella amb el símbol C i una altra amb el símbol Au.',
-    answer: 'El cor', reading: 'EL C OR',
-    extraHint: 'Del primer element agafa el símbol. Del segon, el nom del metall.',
-    explanation: 'Conserva EL i la C del carboni. El metall de símbol Au és l’OR. Qui omple l’escenari és EL COR.',
-  },
-  {
-    category: 'movie', difficulty: 3,
-    clue: 'Quina pel·lícula tanca el cicle de cinema del teatre?',
-    scene: row(text('EL'), pic('🌲'), text('SINA', { size: 'md', flipX: true }), element('Ta', 73)),
-    sceneDescription: 'L’article EL, un pi, les lletres SINA en mirall i la casella de símbol Ta.',
-    answer: 'El pianista', reading: 'EL PI ANIS TA',
-    extraHint: 'L’arbre fa pinyes. Inverteix les quatre lletres del mig i llegeix només el símbol de l’última peça.',
-    explanation: 'Després d’EL ve el PI. SINA al revés és ANIS. El símbol Ta ens dona el títol EL PIANISTA.',
-  },
+  fresh[0],
+  fresh[1],
 
   // El parc · la mida, el color i la quantitat també parlen.
   {
@@ -364,13 +351,5 @@ export const STORY_CA = campaign('ca', [
     explanation: 'A l’alfabet NO HI HA A NI S. Quan ajuntes A, NI i S, el que falta al cafè és ANÍS.',
     source: esteban(4, 1),
   },
-  {
-    category: 'phrase', difficulty: 3,
-    clue: 'Després de tota la nit treballant, què surt de la impremta?',
-    scene: stack([text('1'), text('501', { sub: 'Roma' })], [element('Ar', 18), text('1', { sub: 'Roma' })]),
-    sceneDescription: 'Un u, un 501 que remet a Roma, el símbol Ar i un altre u que també remet a Roma.',
-    answer: 'Un diari', reading: 'UN DI AR I',
-    extraHint: 'Tracta la primera xifra com un article. Converteix a nombres romans només les que duen el rètol. Del gas aprofita’n el símbol.',
-    explanation: 'El primer u fa d’article, UN. El 501 romà és DI. Hi afegim Ar, el símbol de l’argó, i la I romana. Ja tenim UN DIARI!',
-  },
+  fresh[2],
 ]);

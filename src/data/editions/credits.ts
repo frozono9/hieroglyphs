@@ -37,3 +37,13 @@ export const tocat = (issue: number) => {
     url: `https://tocatdelbolet.cat/endevina-la-paraula-amagada-a-la-imatge-${article}/`,
   };
 };
+
+const volumes: Record<string, string> = { '95': '1922', '96': '2442', '08': '8709' };
+// Public domain. The solutions were printed in the following issue.
+export const blancoYNegro = (year: string, leaf: number, signed: boolean) => {
+  if (!volumes[year] || !leaf) throw new Error(`Unknown Blanco y Negro page: ${year} ${leaf}`);
+  return {
+    title: `Blanco y Negro · ${year === '08' ? '19' : '18'}${year}${signed ? ' · A. Novejarque' : ''}`,
+    url: `https://archive.org/details/blancoynegro${volumes[year]}unse/page/n${leaf}`,
+  };
+};

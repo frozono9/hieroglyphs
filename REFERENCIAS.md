@@ -83,10 +83,18 @@ La [guía del Logo Quiz clásico](https://www.supercheats.com/android/logo-quiz/
 
 | Campaña | Procedencia de los 36 retos |
 | --- | --- |
-| [Castellano](src/data/story/es.ts) | 21 adaptaciones de [Ángel Montesdeoca](https://amontes.webs.ull.es/otrashtm/jerosol.htm), 3 de [Pedro Ocón de Oro, recopiladas por Juan Luis Roldán](https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf) y 12 de creación propia. |
-| [Català](src/data/story/ca.ts) | 23 de [Jordi Esteban](https://llengua.gencat.cat/web/.content/documents/aprendre/arxius/solucions.pdf), 9 del [Projecte Xerrem de la CAL](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=26), 1 a partir de [Màrius Serra en La Vanguardia](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html) y 3 de creación propia. |
+| [Castellano](src/data/story/es.ts) | 21 adaptaciones de [Ángel Montesdeoca](https://amontes.webs.ull.es/otrashtm/jerosol.htm), 3 de [Pedro Ocón de Oro, recopiladas por Juan Luis Roldán](https://juanlroldan.net/wp-content/uploads/2022/06/Los-jeroglificos-de-Ocon-de-Oro.pdf) y 12 de [*Blanco y Negro*](src/data/anthology/blanco-y-negro.ts). |
+| [Català](src/data/story/ca.ts) | 24 de [Jordi Esteban](https://llengua.gencat.cat/web/.content/documents/aprendre/arxius/solucions.pdf), 9 del [Projecte Xerrem de la CAL](https://www.cal.cat/wp-content/uploads/2015/02/D.pdf#page=26), 1 a partir de [Màrius Serra en La Vanguardia](https://www.lavanguardia.com/opinion/20200323/4840608425/emojigrames-els-nous-jeroglifics.html) y 2 de [Batut de Coco](https://batutdecoco.blogspot.com/2015/03/jeroglifics-de-municipis-de-catalunya.html). |
 
 El enlace de cada adaptación identifica el número o la página. Las preguntas, las pistas y las explicaciones se han redactado para el contexto de la aventura. Los PDF de Roldán y la CAL indican licencias de atribución y uso no comercial. Queda pendiente revisar las condiciones del material de terceros antes de una explotación comercial.
+
+## Blanco y Negro, 1895-1908
+
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 59 retos en castellano, 47 al archivo y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse) y [1908](https://archive.org/details/blancoynegro8709unse). La solución de cada jeroglífico se imprimía en el número siguiente.
+
+Solo se han usado originales sin firma o firmados por A. Novejarque (Ángel Novejarque Iranzo, 1876-1922). Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
+
+Todos los retos del juego parten de un jeroglífico publicado por una persona o una revista. Las fichas sin fuente se retiraron en diciembre de 2026. Sus números quedan libres.
 
 ## Criterio de selección
 

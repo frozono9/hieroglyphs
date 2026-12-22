@@ -338,7 +338,8 @@ test('a custom answer containing digits can be entered entirely on screen', asyn
 
 test('long questions leave the answer and hint button above the keyboard on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const puzzle of [PUZZLES_ES[57], PUZZLES_ES[168], PUZZLES_ES[338], PUZZLES_CA[55]]) {
+  const longest = (edition: Puzzle[], n: number) => [...edition].sort((a, b) => b.clue.length - a.clue.length).slice(0, n);
+  for (const puzzle of [...longest(PUZZLES_ES, 3), ...longest(PUZZLES_CA, 2)]) {
     await openPuzzle(page, puzzle, true);
     await expect.poll(() => page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();

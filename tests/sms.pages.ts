@@ -45,7 +45,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const puzzle = getPuzzlesByLang('es')[0];
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 416');
+  await expect(page.locator('.inbox')).toContainText('0 de 171');
   await expect(page.locator('.today .kicker')).toContainText('Hoy');
   await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
@@ -85,8 +85,8 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(34);
-  await expect(page.locator('.levelTile.locked')).toHaveCount(33);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(14);
+  await expect(page.locator('.levelTile.locked')).toHaveCount(13);
   const columns = await page.locator('.levelTile').evaluateAll(nodes =>
     nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
   expect(columns).toBeGreaterThanOrEqual(5);
@@ -105,8 +105,6 @@ test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({
     await expect(page.locator('.levelPage')).not.toContainText(puzzle.clue);
   }
   await expect(page.locator('.levelPage')).toContainText('0 de 12 resueltos');
-  // A playing card is part of the drawing, without a label's background.
-  await expect(action(page, 'slot:8').locator('.tok.badge')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await press(page, 'slot:0');
   const puzzles = storyPuzzles('es');
   for (let i = 0; i < 8; i++) {
@@ -126,22 +124,28 @@ test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({
   await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('8 de 416');
+  await expect(page.locator('.inbox')).toContainText('8 de 171');
   await press(page, 'switchLang');
-  await expect(page.locator('.inbox')).toContainText('0 de 410');
+  await expect(page.locator('.inbox')).toContainText('0 de 189');
   await page.reload();
   await expect(page.locator('.inbox')).toContainText('Jeroglífics');
   await expect(page.locator('.today .kicker')).toContainText('Avui');
   await press(page, 'switchLang');
-  await expect(page.locator('.inbox')).toContainText('8 de 416');
+  await expect(page.locator('.inbox')).toContainText('8 de 171');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
   // A shared link opens its puzzle even if the archive has not unlocked it.
-  await page.goto('./?reto=es-366');
-  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await page.goto('./?reto=es-413');
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es').at(-1)!.clue);
   await page.reload();
-  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es').at(-1)!.clue);
+  // A playing card is part of the drawing, without a label's background.
+  await page.goto('./?reto=es-371');
+  await expect(page.locator('.puzzle .tok.badge').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // A withdrawn puzzle leads home instead of opening a different one.
+  await page.goto('./?reto=es-32');
+  await expect(page.locator('.inbox .today')).toBeVisible();
   await page.goto('./propuesta/#win');
   await expect(page.locator('.result')).toContainText('Blaumut');
   await page.goto('./#daily');
@@ -194,7 +198,7 @@ test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', a
   await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
   await expect(action(page, 'go:archive')).toContainText('48 retos desbloqueados');
   await press(page, 'go:archive');
-  await expect(page.locator('.count')).toContainText('48 de 416');
+  await expect(page.locator('.count')).toContainText('48 de 171');
   const search = page.getByRole('searchbox');
   await search.tap();
   await search.pressSequentially('42');
@@ -243,7 +247,7 @@ test('El archivo se llena con los niveles y volver a jugar no borra el acierto',
   await expect(page.locator('.result')).toContainText('¡Acertado!');
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('1 de 416');
+  await expect(page.locator('.inbox')).toContainText('1 de 171');
   await expect(action(page, 'go:archive')).toContainText('1 reto desbloqueado');
 });
 
@@ -580,6 +584,6 @@ test('El nivel 4 abre con las partidas antiguas y su progreso es independiente d
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('jeroglifics-sms-v1:games:es')!));
   expect(saved[extra.id].status).toBe('won');
   expect(saved[getPuzzlesByLang('es')[0].id]).toBeUndefined();
-  await page.goto('./?modo=historia&l=es&nivel=34');
-  await expect(page.getByRole('dialog')).toContainText('Nivel 34');
+  await page.goto('./?modo=historia&l=es&nivel=14');
+  await expect(page.getByRole('dialog')).toContainText('Nivel 14');
 });

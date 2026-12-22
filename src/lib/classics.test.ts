@@ -54,7 +54,7 @@ describe('practice editions', () => {
     for (const lang of ['es', 'ca'] as const) {
       const local = [...getPuzzlesByLang(lang), ...storyPuzzles(lang), ...all.filter(p => p.lang === lang)];
       const distinct = new Map(local.map(p => [p.id, p]));
-      expect(distinct.size).toBe(lang === 'es' ? 416 : 410);
+      expect(distinct.size).toBe(lang === 'es' ? 171 : 189);
       expect(new Set([...distinct.values()].map(p => normalizeToInputLetters(p.answer))).size).toBe(distinct.size);
     }
     expect(library.montesdeoca.native.size).toBe(57);

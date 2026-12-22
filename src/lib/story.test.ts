@@ -38,7 +38,7 @@ for (const language of ['es', 'ca'] as const) {
       expect(p.extraHint.trim().length).toBeGreaterThan(10);
       expect(p.story.level).toBe(Math.ceil(p.number / LEVEL_SIZE));
       expect(p.story.slot).toBe((p.number - 1) % LEVEL_SIZE + 1);
-      if (p.source) expect(new URL(p.source.url).protocol).toBe('https:');
+      expect(new URL(p.source!.url).protocol).toBe('https:');
     });
 
     it('does not allow skipping a whole stop and leaves room to skip individual cards', () => {

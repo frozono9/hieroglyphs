@@ -19,7 +19,7 @@ describe('daily and archive', () => {
   for (const puzzles of [PUZZLES_ES, PUZZLES_CA]) {
     it(`keeps an unfiltered ${puzzles[0].lang} archive run apart from today's game and suggests a mix of categories`, () => {
       const progress: ProgressMap = {};
-      let active: Puzzle = puzzles[300];
+      let active: Puzzle = puzzles[100];
       const categories = new Set<string>();
       for (let i = 0; i < 16; i++) {
         progress[active.id] = solved(active);
