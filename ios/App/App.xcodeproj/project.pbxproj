@@ -24,6 +24,7 @@
 		848EF7C3DBFEEBD3B64118CD /* DailyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AD760906FBCD8F92CF4150 /* DailyState.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		9CDDBE7F56D150F7B841C040 /* DailyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5488FF87A57B1D93FC9F3D50 /* DailyViews.swift */; };
+		A1AC48E3D1C7574DAF864C9E /* AdFreePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF21130C039D1665A6AEF3C /* AdFreePlugin.swift */; };
 		A1B2C3D42FE9940000123456 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42FE9940100123456 /* PrivacyInfo.xcprivacy */; };
 		A693A63F0FADE305647086C5 /* GameStorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685E0E2563E0421D9EA3FDCA /* GameStorePlugin.swift */; };
 		AA2CDFCD29386CF88226D278 /* RebusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5895A9506E9E1300A03718F6 /* RebusView.swift */; };
@@ -56,6 +57,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0CF21130C039D1665A6AEF3C /* AdFreePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AdFreePlugin.swift; sourceTree = "<group>"; };
 		18FA7D04F56B89EFA1E01A8B /* DailyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DailyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		37AD760906FBCD8F92CF4150 /* DailyState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DailyState.swift; sourceTree = "<group>"; };
@@ -165,6 +167,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				685E0E2563E0421D9EA3FDCA /* GameStorePlugin.swift */,
 				EFA1A53C0B28D8F70568AFB4 /* App.entitlements */,
+				0CF21130C039D1665A6AEF3C /* AdFreePlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -315,6 +318,7 @@
 				834A00012FF0000100000001 /* GameViewController.swift in Sources */,
 				A693A63F0FADE305647086C5 /* GameStorePlugin.swift in Sources */,
 				816EBBF5AB79C96D8DAEDD44 /* DailyState.swift in Sources */,
+				A1AC48E3D1C7574DAF864C9E /* AdFreePlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

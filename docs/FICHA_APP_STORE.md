@@ -8,7 +8,7 @@ Textos listos para copiar en App Store Connect. Entre paréntesis, el límite de
 - **Subtítulo (30):** Un reto de emojis cada día
 - **Idioma principal:** Español (España)
 - **Categorías:** Juegos → Palabras y Puzles
-- **Precio:** gratis
+- **Precio:** gratis, con una compra opcional (*Sin anuncios*)
 - **URL de privacidad:** https://frozono9.github.io/hieroglyphs/privacidad.html
 - **URL de asistencia:** https://github.com/frozono9/hieroglyphs/issues
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
@@ -31,16 +31,15 @@ Textos listos para copiar en App Store Connect. Entre paréntesis, el límite de
 > Los cinco primeros son para coger el truco. Después te esperan 279 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1911, cada vez más difíciles. En los niveles puedes probar tantas veces como quieras.
 >
 > CUANDO TE ATASCAS
-> Pide una pista, destapa una letra o pasa al siguiente y vuelve más tarde.
+> Pide una pista, destapa una letra viendo un anuncio corto o pasa al siguiente y vuelve más tarde.
 >
 > EN TU PANTALLA DE INICIO
 > El widget muestra el reto del día y tu racha. También cabe en la pantalla de bloqueo.
 >
 > HECHO PARA JUGAR TRANQUILO
-> • Sin anuncios
 > • Sin cuenta ni registro
-> • Sin conexión
-> • No recopila datos
+> • Puedes quitar los anuncios para siempre con un solo pago
+> • También sin conexión
 > • Aviso diario opcional
 > • Modo de alto contraste
 >
@@ -62,12 +61,14 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 
 > Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus printed in Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There are no ads, in-app purchases, analytics or tracking.
+> No account or login is needed, and every feature is free. There is no analytics or tracking. The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every five puzzles solved from level 6 onwards. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
+>
+> There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
 > HOW TO TEST
 > 1. Tap "Niveles" on the home screen, open level 1 and choose puzzle 1. The answer is BALONCESTO (🏀 "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. Eight correct answers unlock the next level.
-> 3. The three buttons in a level puzzle give a written hint, reveal a letter, or skip.
+> 3. The three buttons in a level puzzle give a written hint, reveal a letter (after an optional video ad, or for free when no ad is available), or skip.
 > 4. The daily puzzle changes at 8:34 a.m. local time and allows six attempts.
 >
 > NATIVE FEATURES
@@ -83,11 +84,12 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 
 ## Cuestionarios
 
-- **Privacidad de la app:** *No, no recopilamos datos de esta app*.
+- **Privacidad de la app:** *Sí, recopilamos datos*, por el SDK de AdMob. Google declara ubicación aproximada, ID del dispositivo, datos de publicidad, interacción con el producto, datos de fallos y datos de rendimiento. Finalidad: publicidad de terceros y análisis. Compruébalo el día que lo rellenes en [la página de Google](https://developers.google.com/admob/ios/privacy/data-disclosure).
+- **Rastreo:** no. La app pide anuncios no personalizados y no solicita el permiso de rastreo (ATT).
 - **Cifrado:** ya está declarado en `Info.plist`, así que no debería preguntar.
 - **Derechos de contenido:** sí, contiene material de terceros y tienes los derechos o permisos necesarios. Es el criterio de dominio público de `REFERENCIAS.md`.
-- **Clasificación por edades:** sin compras, chat, contenido de usuarios ni navegación libre por internet. Hay emojis sueltos de cerveza, vino y una pistola de agua como piezas del juego: responde con eso en mente.
-- **Comerciante (DSA, Unión Europea):** depende de tu actividad, y es una declaración legal tuya. Si declaras que lo eres, Apple publica tus datos de contacto.
+- **Clasificación por edades:** hay una compra dentro de la app. No hay chat, contenido de usuarios ni navegación libre por internet. Responde que sí contiene publicidad; los anuncios se piden con clasificación «General». Hay emojis sueltos de cerveza, vino y una pistola de agua como piezas del juego: responde con eso en mente.
+- **Comerciante (DSA, Unión Europea):** es una declaración legal tuya. Apple menciona los anuncios como un factor para considerarte comerciante. Si declaras que lo eres, publica tu dirección (o apartado de correos), teléfono y correo.
 
 ## Capturas
 

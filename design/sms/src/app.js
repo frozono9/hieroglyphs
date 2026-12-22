@@ -10,8 +10,11 @@ import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/sto
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
 import {givenLetters} from '../../../src/lib/givenWords'
+import {creditOf} from '../../../src/lib/credit'
 import {challengeUrl} from '../../../src/lib/challenge'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,restoreSaves,updateWidget,onWidgetTap,PUBLIC_WEB_URL} from './native'
+import {startAds,offersVideo,watchForLetter,countWin,pauseDue,takePause,hasAdChoices,openAdChoices} from './ads'
+import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
 list.forEach((item,i)=>{item.n=i+1})
@@ -55,7 +58,7 @@ const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,que
 const example=()=>puzzleByNumber('es',357)
 const examplePuzzle=example
 let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
-const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt'].includes(id)
+const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt','video','noAds'].includes(id)
 const games=['daily','mission','backissue','replay','received']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -133,6 +136,7 @@ function showPanel(kind){
   if(!sheet)savedScroll=$('.scroll')?.scrollTop||0
   if(kind==='filters')filterDraft={...filter}
   sheet=kind;render(kind)
+  if(kind==='noAds')askPrice()
 }
 function navigate(id,how='push',dir=how==='push'?'push':'pop'){
  // Older links and the walkthrough opened a contact card. The rules replace it.
@@ -317,7 +321,9 @@ function result(){
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
- if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
+ const from=creditOf(p.source)
+ if(from)more+=reward(go('source'),'Newspaper',t('Publicat el ','Publicado en ')+from.year,`${esc(from.name)}, ${from.what}`)
+ else if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
  if(mode==='mission'){
    const l=chapter()
    const size=l.puzzles.length
@@ -405,11 +411,53 @@ function hint(kind,quiet=false){
  if(!quiet){
    haptic('hint');justAdded=true
    // Revealing a letter can take it out of the draft. The field stays mounted.
+   // After a video the panel is gone too, and the field is a new one.
    const field=$('.answerInput')
    if(field)field.value=s.draft
    render(menuActive())
-   if(field)resumeDraft(field)
+   if(field)resumeDraft($('.answerInput'))
  }
+}
+const lettersLeft=()=>Math.min(3,letters(g.p.answer).length)-g.state.revealedIndices.length
+// The panel says what the video is for, and stays until it can be shown.
+let videoWait=false
+async function letterForVideo(){
+ if(videoWait)return
+ const asked=g
+ const wanted=()=>g===asked&&sheet==='video'
+ videoWait=true;render(sheet)
+ const outcome=await watchForLetter(wanted)
+ videoWait=false
+ if(!wanted())return
+ if(outcome==='letter')return hint('letter')
+ clearSheet()
+ resumeDraft($('.answerInput'))
+}
+// What the App Store is doing: '', 'price', 'buy' or 'restore'.
+let shopping=''
+const repaintShop=()=>{if(sheet==='noAds')render(sheet)}
+async function askPrice(){
+ if(shopping||adFreePrice())return
+ shopping='price';repaintShop()
+ await loadAdFreePrice()
+ shopping='';repaintShop()
+}
+async function shop(kind){
+ if(shopping)return
+ shopping=kind;repaintShop()
+ const outcome=await(kind==='buy'?buyAdFree():restoreAdFree())
+ shopping=''
+ if(outcome==='owned')return adsGone()
+ repaintShop()
+ if(outcome==='pending')notify(t('Quan aprovin la compra, els anuncis desapareixeran sols.','Cuando aprueben la compra, los anuncios desaparecerán solos.'))
+ else if(outcome==='none')notify(t('No hi ha cap compra en aquest compte d’Apple.','No hay ninguna compra en esta cuenta de Apple.'))
+ else if(outcome==='failed')notify(t('No s’ha pogut completar. Torna-ho a provar.','No se ha podido completar. Prueba otra vez.'))
+}
+function adsGone(){
+ haptic('win')
+ if(sheet==='noAds'||sheet==='video')clearSheet()
+ else render(menuActive())
+ notify(t('Fet. No veuràs més anuncis.','Listo. No verás más anuncios.'))
 }
 let party=false
 const colors=['#1f9d55','#f2b632','#e8572a','#2f7de1','#ec4f8a','#7fd1a8']
@@ -450,6 +498,8 @@ function submit(quiet=false){
     priorAward=next.award=storyAward(prev,journey(),level+1)
     if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
  }
+ // The first levels and the daily puzzle never lead to a full-screen ad.
+ if(record.isWin&&mode==='mission'&&!p.generated)countWin()
  if(play){
     if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)
  }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
@@ -514,10 +564,10 @@ const tool=(code,ico,text,label,off=false,count=0)=>btn(code,`<span class="toolI
 function composer(){
  const {p,mode,state}=g
  const used=known().length+letters(state.draft).length, len=letters(p.answer).length
- const left=Math.min(3,len)-state.revealedIndices.length
+ const left=lettersLeft(),video=left>0&&offersVideo()
  // One tap each, with no panel in between.
  const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
-   +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`),!left,left)
+   +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left)
  const right=mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
    :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
@@ -744,9 +794,13 @@ function filters(){
  return `<div class="filters"><h3>${t('Tema','Tema')}</h3><div class="chips wrap">${cats}</div><h3>${t('Dificultat','Dificultad')}</h3>${segment('difficulty',difficulty.map((d,i)=>[t(...d),i]),f.difficulty)}${__HISTORICAL__?'':group(check('press',t('Només La Vanguardia','Solo La Vanguardia'),f.press,'Newspaper')+(play?'':check('pending',t('Només pendents','Solo pendientes'),f.pending,'CircleDashed')))}</div>${btn('apply',t('Mostra ','Ver ')+total+(total===1?t(' repte',' reto'):t(' reptes',' retos')),'big solid','',!total?'disabled':'')}`
 }
 function source(){
- const {p}=g,ref=p.source
- const card=ref?`<a class="row richLink" href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('Newspaper',20,2)}</span><span class="rowText"><b>${esc(ref.title)}</b><small>${esc(new URL(ref.url).hostname.replace(/^www\./,''))}</small></span>${icon('ArrowUpRight',18,2.2)}</a>`:''
- return page(bar(t('La lectura','La lectura')),`<div class="source">${art(p,'read')}<p class="kicker">N.º ${p.number} · ${t(...categories[p.category])}</p><h2>${esc(p.answer)}</h2>${p.reading&&p.reading!==p.answer.toUpperCase()?`<div class="decode">${esc(p.reading)}</div>`:''}<p>${esc(p.explanation)}</p></div>`+(ref?sub(t('Adaptació de','Adaptación de'))+group(card):''),big('back',t('Torna al repte','Volver al reto'),'ArrowLeft'),'sourcePage')
+ const {p}=g,ref=p.source,from=creditOf(ref)
+ const site=ref&&new URL(ref.url).hostname.replace(/^www\./,'')
+ const story=from?paragraph(t(`Aquest jeroglífic va sortir el ${from.year} a`,`Este jeroglífico salió en ${from.year} en`)+` <b>${esc(from.name)}</b>, ${from.what}. `
+   +(from.author?t(`El signava ${esc(from.author)}. `,`Lo firmaba ${esc(from.author)}. `):'')
+   +t('Aquí l’hem adaptat i redibuixat amb emojis.','Aquí lo hemos adaptado y redibujado con emojis.'),'origin'):''
+ const card=ref?`<a class="row richLink" href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('Newspaper',20,2)}</span><span class="rowText"><b>${from?t('Veure la pàgina original','Ver la página original'):esc(ref.title)}</b><small>${esc(site)}</small></span>${icon('ArrowUpRight',18,2.2)}</a>`:''
+ return page(bar(t('La lectura','La lectura')),`<div class="source">${art(p,'read')}<p class="kicker">N.º ${p.number} · ${t(...categories[p.category])}</p><h2>${esc(p.answer)}</h2>${p.reading&&p.reading!==p.answer.toUpperCase()?`<div class="decode">${esc(p.reading)}</div>`:''}<p>${esc(p.explanation)}</p></div>`+(ref?sub(from?t('D’on ve','De dónde viene'):t('Adaptació de','Adaptación de'))+story+group(card):''),big('back',t('Torna al repte','Volver al reto'),'ArrowLeft'),'sourcePage')
 }
 
 /* ---------- Rules, records and preferences ---------- */
@@ -766,9 +820,13 @@ function settings(){
  // Apple asks for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
  const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
+   ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
+   :row(go('noAds'),'Sparkles',t('Treu els anuncis','Quitar los anuncios'),t('Un sol pagament, per sempre','Un solo pago, para siempre')))
+   +(hasAdChoices()?row('adChoices','SlidersHorizontal',t('Privadesa dels anuncis','Privacidad de los anuncios')):''))
  const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__SEPARATE_ARCHIVE__?'<span>Edición histórica</span>':__HISTORICAL__?'':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
- return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
+ return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}${ads}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -821,6 +879,23 @@ function overlays(id){
    title=t('Com es llegeix?','¿Cómo se lee?')
    // The same signs mean the same in every puzzle.
    content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['DO',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
+ }else if(id==='video'){
+   const left=lettersLeft()
+   title=t('Descobreix una lletra','Descubre una letra')
+   content=paragraph(t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.')+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`)))
+     +btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
+     +btn('close',t('Ara no','Ahora no'),'big soft')
+     +btn(go('noAds'),t('Treu els anuncis per sempre','Quitar los anuncios para siempre'),'textLink adFreeLink')
+ }else if(id==='noAds'){
+   title=t('Treu els anuncis','Quitar los anuncios')
+   const price=adFreePrice()
+   const label=shopping==='price'?t('Consultant el preu…','Consultando el precio…')
+     :shopping?t('Un moment…','Un momento…')
+     :price?t(`Compra per ${esc(price)}`,`Comprar por ${esc(price)}`):t('Torna-ho a provar','Volver a intentarlo')
+   content=paragraph(t('Un sol pagament i no en veuràs cap més. Les lletres es descobreixen sense vídeo i no hi ha pauses entre reptes.','Un solo pago y no verás ninguno más. Las letras se descubren sin vídeo y no hay pausas entre retos.'))
+     +(price||shopping?'':paragraph(t('Ara no es pot connectar amb l’App Store.','Ahora no se puede conectar con la App Store.')))
+     +btn(price?'buyAdFree':'noAdsPrice',`<span>${label}</span>`,'big solid','',shopping?'disabled':'')
+     +btn('restoreAdFree',t('Ja l’havia comprat: restaura-la','Ya lo compré: restaurar'),'big soft','',shopping?'disabled':'')
  }else if(id==='jump'){
    title=t('Ves al número','Ir al número')
    const max=filtered().at(-1).number
@@ -1114,7 +1189,12 @@ function dispatch(cmd){
   case 'go':return navigate(v)
   case 'close':return clearSheet()
   case 'back':return back()
-  case 'hint':return hint(v)
+  case 'hint':return v==='letter'&&offersVideo()?showPanel('video'):hint(v)
+  case 'video':return letterForVideo()
+  case 'noAdsPrice':return askPrice()
+  case 'buyAdFree':return shop('buy')
+  case 'restoreAdFree':return shop('restore')
+  case 'adChoices':return openAdChoices().catch(()=>notify(t('Ara no es pot obrir. Torna-ho a provar amb connexió.','Ahora no se puede abrir. Prueba otra vez con conexión.')))
   case 'copy':case 'share-device':return shareOrCopy(id)
   case 'level':{const target=chapter(num);if(!target)return;if(!target.available){locked=num;return showPanel('locked')}level=num;return navigate('level')}
   case 'suggest':{
@@ -1172,13 +1252,24 @@ function dispatch(cmd){
  }
  render()
 }
+let pausing=false
 document.addEventListener('click',e=>{
  if(e.target.matches('.answerInput')&&e.detail===1)positionAnswerCursor(e.target,e.clientX,e.clientY)
  const hit=e.target.closest('[data-do]')
  if(!hit||hit.disabled)return
  const before=$('.answerInput')
- dispatch(hit.dataset.do)
- typeIn(before)
+ const go=()=>{dispatch(hit.dataset.do);typeIn(before)}
+ // A full-screen ad only fits between two puzzles, on the way to the next one.
+ if(/^(nextSlot|level:)/.test(hit.dataset.do)&&view==='mission'&&!sheet&&g.state.status==='won'&&!g.p.generated&&pauseDue()){
+   if(pausing)return
+   pausing=true
+   // The very first time, Google's form takes a few seconds to arrive.
+   hit.disabled=true
+   if(hit.lastElementChild)hit.lastElementChild.textContent=t('Un moment…','Un momento…')
+   takePause().finally(()=>{pausing=false;go()})
+   return
+ }
+ go()
 })
 // The controls beside the answer never take the focus, so the keyboard stays up.
 for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>{
@@ -1489,6 +1580,15 @@ if(play&&isNativeApp()){
    startPlayer(received,linked)
    watchEdition()
    onWidgetTap(openToday)
+   // The letter button shows whether it leads to a video.
+   let launching=true
+   onAdFreeChange(()=>{
+     if(!isAdFree())return void startAds()
+     // At launch this is an old purchase, not news.
+     if(launching)return ['daily','settings'].includes(view)&&!sheet?render(menuActive()):undefined
+     adsGone()
+   })
+   checkAdFree().then(()=>{launching=false;return startAds()}).then(()=>{if(games.includes(view)&&!sheet&&g.state.status==='playing')render(menuActive())})
  })
 }else if(play){
  startPlayer(received,linked)

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const upload = process.argv.includes('--upload')
@@ -26,6 +26,16 @@ if (keyPath && !existsSync(resolve(keyPath))) {
   console.error(`ASC_KEY_PATH not found: ${resolve(keyPath)}`)
   process.exit(1)
 }
+
+// Test ads are right for TestFlight, but they never pay. Half-changed IDs show nothing.
+const demo = 'ca-app-pub-3940256099942544'
+const unitsAreDemo = readFileSync(resolve(root, 'design/sms/src/ads.js'), 'utf8').includes(demo)
+const appIsDemo = readFileSync(resolve(root, 'ios/App/App/Info.plist'), 'utf8').includes(demo)
+if (unitsAreDemo !== appIsDemo) {
+  console.error('AdMob: ads.js and Info.plist must both use test IDs or both use real ones. See docs/ANUNCIOS.md.')
+  process.exit(1)
+}
+if (unitsAreDemo) console.warn('\n⚠️  This build shows Google TEST ads. Fine for TestFlight, not for the App Store. See docs/ANUNCIOS.md.\n')
 
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit' })
 

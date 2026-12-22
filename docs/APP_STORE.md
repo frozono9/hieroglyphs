@@ -2,18 +2,18 @@
 
 Este proyecto utiliza **Capacitor** para empaquetar el juego web (`dist-ios/`) como aplicación nativa de iOS en `ios/App/`.
 
-Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_APP_STORE.md](FICHA_APP_STORE.md).
+Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_APP_STORE.md](FICHA_APP_STORE.md). Los anuncios, en [ANUNCIOS.md](ANUNCIOS.md).
 
 ## Qué incluye la versión iOS
 
-- **100 % offline:** los 279 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
+- **Se juega sin conexión:** los 279 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
 - **Respuesta háptica** (`@capacitor/haptics`) al enviar intentos, pedir pistas, cometer errores, acertar o desbloquear niveles.
 - **Aviso diario a las 8:34** (`@capacitor/local-notifications`) configurable en *Ajustes → Avísame a las 8:34*.
 - **Hoja de compartir nativa de iOS** (`@capacitor/share`) con enlaces públicos a `https://frozono9.github.io/hieroglyphs/`.
 - **Widget del reto diario** (`ios/App/DailyWidget`) para la pantalla de inicio (pequeño y mediano) y la de bloqueo. Cambia solo a las 8:34, muestra el resultado y la racha, y abre el reto con `jeroglificos://hoy`. Dibuja los emojis como texto del sistema: no los incluyas como imágenes (Guideline 4.5.6).
 - **Partidas en archivos de la app** (`GameStorePlugin.swift`, en `Application Support/Partidas`), que iOS no borra y que entran en la copia de seguridad del iPhone.
 - **Solo iPhone, iOS 16 o posterior**, y solo en modo claro.
-- **Privacy Manifest** (`ios/App/App/PrivacyInfo.xcprivacy`) declarado con `NSPrivacyTracking = false` y cero recopilación de datos.
+- **Privacy Manifest** (`ios/App/App/PrivacyInfo.xcprivacy`) declarado con `NSPrivacyTracking = false`. El SDK de Google trae el suyo.
 - **Sin avisos de instalación PWA** dentro de la app nativa (para cumplir la Guideline 4.2 de Apple).
 
 ## Flujo de desarrollo
@@ -65,7 +65,7 @@ pnpm ios:upload
    - **Categoría:** Juegos → Palabras (secundaria: Puzles)
    - **Idioma principal:** Español (España)
    - **URL de política de privacidad:** `https://frozono9.github.io/hieroglyphs/privacidad.html`
-   - **Privacidad de la app:** selecciona *No, no recopilamos datos de esta app* (*Data Not Collected*).
+   - **Privacidad de la app:** sigue el apartado *Cuestionarios* de [FICHA_APP_STORE.md](FICHA_APP_STORE.md): el SDK de anuncios recopila datos.
    - **Clasificación por edades:** 4+
    - **Derechos de contenido:** los 279 retos proceden de publicaciones históricas de 1845–1911 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
 5. **Archivar y subir:**

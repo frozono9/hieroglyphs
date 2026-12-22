@@ -1,0 +1,142 @@
+import { registerPlugin } from '@capacitor/core'
+import { isNativeApp, keepSave } from './native'
+import { isAdFree } from './adfree'
+
+// Production AdMob units for iOS. The matching app ID lives in Info.plist
+// (GADApplicationIdentifier). See docs/ANUNCIOS.md.
+const FORMATS = {
+  reward: { adId: 'ca-app-pub-5200883175618387/2162360257', prepare: 'prepareRewardVideoAd', show: 'showRewardVideoAd', closed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' },
+  pause: { adId: 'ca-app-pub-5200883175618387/4332218863', prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
+}
+
+const WINS_PER_PAUSE = 5
+const WINS_KEY = 'jeroglifics-ads-v1:wins'
+// Google discards a loaded ad after an hour.
+const SHELF_LIFE = 55 * 60e3
+const PATIENCE = 8000
+
+const AdMob = registerPlugin('AdMob')
+
+// off: no ads for now · ask: the consent form comes first · ready: ads can be requested
+let state = 'off', choices = false, checking = null, checkedAt = 0
+const shelf = {}
+
+/* ---------- Consent ---------- */
+async function settle(info) {
+  choices = info.privacyOptionsRequirementStatus === 'REQUIRED'
+  if (info.canRequestAds) return open()
+  state = info.isConsentFormAvailable && info.status === 'REQUIRED' ? 'ask' : 'off'
+}
+async function open() {
+  if (state !== 'ready') await AdMob.initialize({ maxAdContentRating: 'General' })
+  state = 'ready'
+  load('reward')
+  if (wins() >= WINS_PER_PAUSE - 1) load('pause')
+}
+// Google wants this question on every launch. Nothing appears on screen here:
+// the form waits until the first ad is about to be shown.
+export function startAds() {
+  // Whoever paid to remove the ads never even contacts Google.
+  if (!isNativeApp() || isAdFree()) return Promise.resolve()
+  checkedAt = Date.now()
+  return checking ??= AdMob.requestConsentInfo()
+    .then(settle)
+    .catch(() => {})
+    .finally(() => { checking = null })
+}
+async function askConsent() {
+  try { await settle(await AdMob.showConsentForm()) } catch { state = 'off' }
+}
+export const hasAdChoices = () => choices && !isAdFree()
+export const openAdChoices = () => AdMob.showPrivacyOptionsForm()
+
+/* ---------- Loading and showing ---------- */
+const online = () => navigator.onLine !== false
+function load(kind) {
+  const old = shelf[kind]
+  if (old && old.ready !== false && Date.now() - old.at < SHELF_LIFE) return old.wait
+  const { adId, prepare } = FORMATS[kind]
+  // npa: ads are never personalised, so the app does not track anyone.
+  const slot = shelf[kind] = { at: Date.now(), ready: null }
+  slot.wait = AdMob[prepare]({ adId, npa: true }).then(() => slot.ready = true, () => slot.ready = false)
+  return slot.wait
+}
+const within = (promise, ms) => Promise.race([promise, new Promise(done => setTimeout(done, ms, false))])
+
+// Settles once the ad has left the screen: 'seen', 'left' (closed too early) or 'failed'.
+async function present(kind) {
+  const { adId, show, closed, failed } = FORMATS[kind]
+  delete shelf[kind]
+  let end
+  const over = new Promise(done => { end = done })
+  const listeners = []
+  try {
+    listeners.push(await AdMob.addListener(closed, () => end('seen')))
+    listeners.push(await AdMob.addListener(failed, () => end('failed')))
+    // A rewarded ad answers when the reward is earned, before the player closes it.
+    await AdMob[show]({ adId })
+    return await over
+  } catch (err) {
+    return err?.code === 'REWARDED_AD_CANCELLED' ? 'left' : 'failed'
+  } finally {
+    for (const listener of listeners) listener?.remove?.()
+  }
+}
+
+/* ---------- A letter for a video ---------- */
+// Without a connection or without ads to show, the letter is simply free.
+export function offersVideo() {
+  if (!isNativeApp() || isAdFree() || !online()) return false
+  if (state === 'off') {
+    // The first check is made at launch, once the App Store has answered.
+    if (checkedAt && Date.now() - checkedAt > 60e3) startAds()
+    return false
+  }
+  if (state === 'ready' && shelf.reward?.ready === false) {
+    // This runs on every redraw. Ask Google again only now and then.
+    if (Date.now() - shelf.reward.at > 30e3) load('reward')
+    return false
+  }
+  return true
+}
+// 'letter' when the player gets the letter, 'left' when the video was not finished.
+export async function watchForLetter(stillWanted) {
+  if (state === 'ask') await askConsent()
+  // The purchase can be approved while the panel is open.
+  const ready = !isAdFree() && state === 'ready' && await within(load('reward'), PATIENCE)
+  if (!stillWanted()) return 'left'
+  if (!ready) return 'letter'
+  const end = await present('reward')
+  load('reward')
+  if (end === 'left') return 'left'
+  if (end === 'seen') setWins(0)
+  return 'letter'
+}
+
+/* ---------- A pause between two puzzles ---------- */
+function wins() {
+  return Number(localStorage.getItem(WINS_KEY)) || 0
+}
+function setWins(count) {
+  keepSave(WINS_KEY, String(count))
+  try { localStorage.setItem(WINS_KEY, count) } catch {}
+}
+export function countWin() {
+  if (!isNativeApp() || isAdFree()) return
+  setWins(wins() + 1)
+  if (state === 'ready' && wins() >= WINS_PER_PAUSE - 1) load('pause')
+}
+// Only when the ad is already there. The player never waits for one.
+export function pauseDue() {
+  if (!isNativeApp() || isAdFree() || !online() || wins() < WINS_PER_PAUSE) return false
+  if (state === 'ask') return true
+  if (state !== 'ready') return false
+  const slot = shelf.pause
+  if (slot?.ready && Date.now() - slot.at < SHELF_LIFE) return true
+  load('pause')
+  return false
+}
+export async function takePause() {
+  if (state === 'ask') return askConsent()
+  if (await present('pause') === 'seen') setWins(0)
+}

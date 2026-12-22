@@ -6,6 +6,7 @@ import { getPuzzlesByLang } from '../src/data/historical';
 import { numberedJourney } from '../src/data/historicalEdition';
 import { buildGuessRecord, encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
 import { givenLetters } from '../src/lib/givenWords';
+import { creditOf } from '../src/lib/credit';
 
 const root = resolve('dist-pages');
 const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
@@ -844,4 +845,18 @@ test('En la app, la partida vuelve de los archivos del iPhone y el widget recibe
   await press(page, 'back');
   await press(page, 'go:stats');
   await expect(page.locator('.streakCount')).toHaveText('1');
+});
+
+test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) => {
+  const puzzle = getPuzzlesByLang('es')[0];
+  const credit = creditOf(puzzle.source)!;
+  await page.goto('./#daily');
+  await answer(page, puzzle.answer);
+  const row = action(page, 'go:source');
+  await expect(row).toContainText('Publicado en ' + credit.year);
+  await expect(row).toContainText(credit.name + ', ' + credit.what);
+  await row.click();
+  await expect(page.locator('.origin')).toContainText(`salió en ${credit.year} en ${credit.name}, ${credit.what}.`);
+  await expect(page.locator('.sourcePage .richLink')).toContainText('Ver la página original');
+  await expect(page.locator('.sourcePage .richLink')).toHaveAttribute('href', puzzle.source!.url);
 });

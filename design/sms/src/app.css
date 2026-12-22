@@ -229,6 +229,8 @@ b,strong{font-weight:600}
 .tool small{font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0}
 .toolIcon{position:relative}
 .toolIcon i{position:absolute;top:-5px;left:calc(100% - 5px);min-width:16px;height:16px;border-radius:8px;background:var(--tint);color:var(--tintInk);box-shadow:0 0 0 2px var(--bg);font:700 11px/16px var(--ui);text-align:center}
+.adFreeLink{align-self:center}
+.toolIcon i .icon{width:9px;height:16px;margin:auto;fill:currentColor}
 .attempts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:48px;color:var(--sub);font-variant-numeric:tabular-nums}
 .attempts b{font-size:17px;line-height:22px}
 .attempts small{font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0}
@@ -434,6 +436,7 @@ b,strong{font-weight:600}
 .archiveLevel{padding-bottom:10px}
 /* Three figures in the walkthrough's catalogue. */
 .archiveResults .num{width:auto;min-width:30px;padding:0 6px;border-radius:15px}
+.origin{padding:0 var(--pad) 14px}
 .source{padding:6px var(--pad) 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .source h2{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
 .decode{display:inline-block;font-weight:700;letter-spacing:.14em;font-size:14px;padding:7px 14px;border-radius:12px;background:var(--fill);color:var(--ink2)}
