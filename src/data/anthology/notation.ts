@@ -24,7 +24,7 @@ const pictogram = /[\u2600-\u27bf\ufe0f\u{1f000}-\u{1faff}]/u;
 
 function piece(spelling: string): RebusToken {
   // Unlike the scene-wide braces, AB[QUI] can occur several times in a stacked drawing.
-  const nested = /^([A-ZÑ]{1,4})\[([A-ZÑ]{1,3})\]$/.exec(spelling);
+  const nested = /^([A-ZÑ]{1,4})\[([A-ZÑ]{1,4})\]$/.exec(spelling);
   if (nested) return { ...type(nested[1]), inset: nested[2] };
   const [base, sub, extra] = spelling.split(':');
   const content = base.replace(/^[<~!^&%]+/, '').replaceAll('_', ' ');

@@ -5,8 +5,8 @@ import { library, numberedJourney } from './historicalEdition';
 
 describe('edición histórica', () => {
   it('solo incluye jeroglíficos de prensa y no repite soluciones', () => {
-    expect(historical).toHaveLength(311);
-    expect(library.revista.size).toBe(200);
+    expect(historical).toHaveLength(323);
+    expect(library.revista.size).toBe(212);
     expect(library.diluvio.size).toBe(26);
     expect(library.cuba.size).toBe(1);
     expect(library.gato.size).toBe(2);
@@ -15,8 +15,8 @@ describe('edición histórica', () => {
     expect(library.garbanzo.size).toBe(12);
     expect(library.siglo.size).toBe(5);
     expect(Object.values(library).flatMap(book => [...book.native.values()]).sort((a, b) => a.number - b.number)).toEqual(historical);
-    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(311);
-    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(311);
+    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(323);
+    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(323);
     for (let n = 498; n <= 854; n++) expect(puzzleByNumber('es', n)).toBeUndefined();
     for (const p of historical) {
       if (p.source?.title.startsWith('El Garbanzo')) {
@@ -44,14 +44,14 @@ describe('edición histórica', () => {
     );
   });
 
-  it('distribuye los 311 retos entre 28 niveles, sin mezclar partidas diarias', () => {
+  it('distribuye los 323 retos entre 29 niveles, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
-    expect(levels).toHaveLength(28);
+    expect(levels).toHaveLength(29);
     expect(levels.every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
     expect(levels[16].puzzles.at(-1)?.id).toBe('level-v1-es-v2-890');
-    expect(levels.slice(17).map(l => l.puzzles.length)).toEqual(Array(11).fill(12));
+    expect(levels.slice(17).map(l => l.puzzles.length)).toEqual(Array(12).fill(12));
     const daily = getPuzzlesByLang('es');
-    expect(new Set(daily.map(p => p.id)).size).toBe(311);
+    expect(new Set(daily.map(p => p.id)).size).toBe(323);
     expect(levels.flatMap(l => l.puzzles.map(p => p.id))).toEqual(daily.map(p => 'level-v1-' + p.id));
   });
 });

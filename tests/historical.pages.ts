@@ -25,9 +25,9 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 311');
+  await expect(page.locator('.inbox')).toContainText('0 de 323');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(28);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(29);
   await page.goto('./historicos/#classics');
   await expect(page.locator('.books')).not.toContainText('Demófilo');
   await expect(page.locator('.books')).toContainText('Blanco y Negro');
@@ -48,9 +48,9 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await answer(page, getPuzzlesByLang('es')[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 311');
+  await expect(page.locator('.inbox')).toContainText('1 de 323');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 423');
+  await expect(page.locator('.inbox')).toContainText('0 de 435');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {
@@ -64,6 +64,10 @@ test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => 
     await expect(page.locator('.clue').first()).toHaveText(p.clue);
     if (p.number === 941) {
       await expect(page.locator('.puzzle .rebusInset')).toHaveText(['QUI', 'NO', 'SI']);
+    }
+    if ([1025, 1033, 1034].includes(p.number)) {
+      const expected = p.number === 1025 ? 'BUEN' : p.number === 1033 ? 'VALI' : 'QUI';
+      await expect(page.locator('.puzzle .rebusInset')).toHaveText(expected);
     }
     const overflow = await page.locator('.puzzle .tok').evaluateAll(nodes => nodes.filter(n =>
       n.getBoundingClientRect().left < 0 || n.getBoundingClientRect().right > 321
