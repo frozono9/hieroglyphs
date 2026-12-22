@@ -25,13 +25,16 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 215');
+  await expect(page.locator('.inbox')).toContainText('0 de 227');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(20);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(21);
   await page.goto('./historicos/#classics');
   await expect(page.locator('.books')).not.toContainText('Demófilo');
   await expect(page.locator('.books')).toContainText('Blanco y Negro');
-  await expect(page.locator('.books .book')).toHaveCount(2);
+  await expect(page.locator('.books .book')).toHaveCount(3);
+  await page.locator('.books .book').filter({ hasText: 'Cuba y América' }).click();
+  await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === 927)!.clue);
+  await page.goto('./historicos/#classics');
   await page.locator('.books .book').filter({ hasText: 'El Diluvio' }).click();
   await expect(page.locator('.previewCard .clue')).toHaveText(getPuzzlesByLang('es').find(p => p.number === 895)!.clue);
   await page.goto('./historicos/?reto=es-14');
@@ -40,9 +43,9 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await answer(page, getPuzzlesByLang('es')[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 215');
+  await expect(page.locator('.inbox')).toContainText('1 de 227');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 327');
+  await expect(page.locator('.inbox')).toContainText('0 de 339');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {

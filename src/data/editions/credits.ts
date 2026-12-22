@@ -51,11 +51,21 @@ export const blancoYNegro = (year: string, leaf: number, credit: 'n' | 'j' | 'g'
 
 // YY MM NNN PP, where PP is the PDF page including the cover.
 export function elDiluvio(code: string) {
-  const match = /^(05|06|07)(0[1-9]|1[0-2])(\d{3})(\d{2})$/.exec(code);
+  const match = /^(05|06|07|11)(0[1-9]|1[0-2])(\d{3})(\d{2})$/.exec(code);
   if (!match || !Number(match[3]) || !Number(match[4])) throw new Error('Invalid El Diluvio reference: ' + code);
   const [, year, month, issue, page] = match;
   return {
-    title: `El Diluvio · 19${year} · n.º ${Number(issue)}`,
+    title: `El Diluvio · 19${year} · n.º ${Number(issue)}${code === '050302714' ? ' · El Mero' : ''}`,
     url: `https://ddd.uab.cat/pub/dilsupilu/dilsupilu_a19${year}m${Number(month)}n${Number(issue)}.pdf#page=${Number(page)}`,
+  };
+}
+
+export function cubaAmerica(code: string) {
+  const match = /^(07|08)(\d{2})(\d{2})(\d{2})$/.exec(code);
+  if (!match) throw new Error('Invalid Cuba y América reference: ' + code);
+  const [, year, month, day, page] = match;
+  return {
+    title: `Cuba y América · ${day}/${month}/19${year} · Sección amena (Udelcé)`,
+    url: `https://sos-de-fra-1.exo.io/patria-libros/books/Periodico-Cuba-y-America-488-tomos/bncjm_Cuba-y-America_19${year}-${month}-${day}.pdf#page=${Number(page)}`,
   };
 }

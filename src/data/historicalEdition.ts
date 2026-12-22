@@ -1,4 +1,4 @@
-import { historical, suplemento, getPuzzlesByLang } from './historical';
+import { historical, getPuzzlesByLang } from './historical';
 import { journeyFromCatalogue } from '../lib/story';
 import type { ProgressMap } from '../lib/storage';
 
@@ -26,7 +26,8 @@ function volume(title: string, shelf: number, entries: typeof historical) {
 }
 
 export const library = {
-  revista: volume('Blanco y Negro', 1, historical.filter(p => !suplemento.includes(p))),
+  revista: volume('Blanco y Negro', 1, historical.filter(p => p.source?.title.startsWith('Blanco y Negro'))),
   // Shelf 2 belonged to a withdrawn collection.
-  diluvio: volume('El Diluvio', 3, suplemento),
+  diluvio: volume('El Diluvio', 3, historical.filter(p => p.source?.title.startsWith('El Diluvio'))),
+  cuba: volume('Cuba y América', 4, historical.filter(p => p.source?.title.startsWith('Cuba y América'))),
 };

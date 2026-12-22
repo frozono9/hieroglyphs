@@ -92,13 +92,15 @@ El enlace de cada adaptación identifica el número o la página. Las preguntas,
 
 ## Blanco y Negro, 1894-1909
 
-La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 195 retos en castellano, 183 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 200 retos en castellano, 188 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
 
 Se han usado originales sin firma visible y otros con firma de A. Novejarque (Ángel Novejarque Iranzo, 1876-1922), Teodoro Gascón y el Doctor Thebussem. Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 
 La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 jeroglíficos. La [tercera selección](investigacion/jeroglificos-867-890.md) añade 24 más de 1894 a 1905. Los números 498 a 854 quedan retirados. La edición general conserva 112 fichas de otras colecciones.
 
-## El Diluvio, 1905–1907
+## Prensa de Madrid, Barcelona y La Habana, 1894–1911
+
+La [selección de Madrid, Barcelona y La Habana](investigacion/jeroglificos-927-938.md) suma cinco piezas de *Blanco y Negro*, seis de *El Diluvio* y una de *Cuba y América*.
 
 La [serie de 1896](investigacion/jeroglificos-915-926.md) suma doce jeroglíficos de *Blanco y Negro*.
 
