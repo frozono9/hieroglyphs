@@ -100,6 +100,8 @@ La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 
 
 ## Prensa de Madrid, Barcelona y La Habana, 1845–1911
 
+La [segunda selección de El Museo Universal](investigacion/jeroglificos-963-998.md) incorpora 36 láminas de ocho tomos y sus respectivos solucionarios. La variante de 1864 del refrán de la reja queda documentada junto a la de 1860.
+
 La [selección de El Museo Universal](investigacion/jeroglificos-951-962.md) reúne doce jeroglíficos de 1857, 1859 y 1869. Cada ficha documental enlaza el dibujo y la solución impresa.
 
 La [selección de 1845 a 1898](investigacion/jeroglificos-939-950.md) incluye cinco jeroglíficos de *El Siglo Pintoresco*, cinco de *La Ilustración Barcelonesa* y dos de *El Gato Negro*.

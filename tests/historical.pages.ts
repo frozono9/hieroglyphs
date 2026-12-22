@@ -25,9 +25,9 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 251');
+  await expect(page.locator('.inbox')).toContainText('0 de 287');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(23);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(26);
   await page.goto('./historicos/#classics');
   await expect(page.locator('.books')).not.toContainText('Demófilo');
   await expect(page.locator('.books')).toContainText('Blanco y Negro');
@@ -48,9 +48,9 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await answer(page, getPuzzlesByLang('es')[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 251');
+  await expect(page.locator('.inbox')).toContainText('1 de 287');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 363');
+  await expect(page.locator('.inbox')).toContainText('0 de 399');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {

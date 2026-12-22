@@ -97,6 +97,12 @@ const museoScans: Record<string, string> = {
   '57': 'ElMuseoUniversal1857',
   // The archive uses a later magazine title for this scan. The masthead reads El Museo Universal.
   '59': 'LaIlustracinEspaolaYAmericana1859',
+  '60': 'ElMuseoUniversal1860',
+  '63': 'elmuseouniversal1863w',
+  '64': 'elmuseouniversal1864w',
+  '65': 'ElMuseoUniversal1865',
+  '66': 'elmuseouniversal1866w',
+  '67': 'elmuseouniversal1867',
   '69': 'ElMuseoUniversal1869',
 };
 
