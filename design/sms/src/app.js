@@ -263,7 +263,7 @@ function inbox(){
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
    row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos'))+
-   row(go('classics'),'BookOpen',name(5),Object.keys(library).length+t(' col·leccions',' colecciones')),'modes')
+   row(go('classics'),'BookOpen',name(5),__HISTORICAL__?'1 colección':Object.keys(library).length+t(' col·leccions',' colecciones')),'modes')
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
  return page(bar(name(1),ib(go('settings'),'Settings',name(7),22),'','brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
 }
@@ -712,7 +712,7 @@ function classics(){
     const first=b.native.get(b.numbers[0])
     return row('volume:'+i,'',esc(b.title),sizeOf(b.size)+t(' fitxes',' fichas')+(first?`<span class="peek">${esc(first.clue)}</span>`:''),'book')
  }).join('')
- return page(bar(name(5)),intro(__HISTORICAL__?'Jeroglíficos de prensa de 1895 a 1909 y adivinanzas de 1880. Práctica libre sin límite de intentos.':t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
+ return page(bar(name(5)),intro(__HISTORICAL__?'Jeroglíficos de prensa de 1895 a 1909. Práctica libre sin límite de intentos.':t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
 }
 function volumePage(){
  const [,b]=books[volume]
@@ -763,7 +763,7 @@ function settings(){
  const themes=segment('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'A',status:'correct'},{char:'Z',status:'present'},{char:'U',status:'absent'},{char:'L',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
  const alarm=play?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
- const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica · 500 retos</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
+ const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
  return page(bar(name(7)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){

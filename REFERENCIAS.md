@@ -92,13 +92,11 @@ El enlace de cada adaptación identifica el número o la página. Las preguntas,
 
 ## Blanco y Negro, 1895-1909
 
-La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 143 retos en castellano, 131 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 155 retos en castellano, 143 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
 
 Solo se han usado originales sin firma o firmados por A. Novejarque (Ángel Novejarque Iranzo, 1876-1922). Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 
-## Demófilo, 1880
-
-Las [357 adivinanzas ilustradas con emojis](investigacion/demofilo-1880.md) del volumen sevillano completan la selección de 500 retos históricos. La edición general incluye además 112 fichas de otras colecciones. Las fichas sin fuente se retiraron en diciembre de 2026. Sus números quedan libres.
+La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 jeroglíficos. Los números 498 a 854 quedan retirados. La edición general conserva 112 fichas de otras colecciones.
 
 ## Criterio de selección
 
