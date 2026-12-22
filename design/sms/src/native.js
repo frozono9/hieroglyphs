@@ -9,7 +9,7 @@ const DAILY_NOTIFICATION_ID = 834
 export const PUBLIC_WEB_URL = 'https://frozono9.github.io/hieroglyphs/'
 
 export function isNativeApp() {
-  return Capacitor.isNativePlatform()
+  return Boolean(Capacitor.isNativePlatform() || window.Capacitor?.isNativePlatform?.())
 }
 
 let splashHidden = false
@@ -19,14 +19,15 @@ export function hideSplash() {
   SplashScreen.hide({ fadeOutDuration: 220 }).catch(() => {})
 }
 
-let lastStatusDark = null
-export function syncStatusBar(dark) {
-  if (!isNativeApp() || lastStatusDark === dark) return
-  lastStatusDark = dark
-  StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {})
+let statusBarSet = false
+export function syncStatusBar() {
+  if (!isNativeApp() || statusBarSet) return
+  statusBarSet = true
+  // Style.Light = dark text/icons for a light background.
+  StatusBar.setStyle({ style: Style.Light }).catch(() => {})
 }
 
-export function haptic(kind) {
+export function haptic(kind = 'tap') {
   if (!isNativeApp()) return
   if (kind === 'win') {
     Haptics.notification({ type: NotificationType.Success }).catch(() => {})
@@ -34,8 +35,12 @@ export function haptic(kind) {
     Haptics.notification({ type: NotificationType.Error }).catch(() => {})
   } else if (kind === 'error') {
     Haptics.notification({ type: NotificationType.Warning }).catch(() => {})
-  } else if (kind === 'hint' || kind === 'unlock') {
+  } else if (kind === 'unlock') {
+    Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {})
+  } else if (kind === 'hint' || kind === 'attempt') {
     Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {})
+  } else if (kind === 'key' || kind === 'select') {
+    Haptics.selectionChanged().catch(() => {})
   } else {
     Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
   }
@@ -47,7 +52,6 @@ export async function nativeShare({ title, text }) {
     await Share.share({ title, text })
     return true
   } catch (err) {
-    // User dismissed the iOS share sheet — treat as handled, do not open fallback modal.
     const msg = String(err?.message || '').toLowerCase()
     if (err?.name === 'AbortError' || msg.includes('cancel')) return true
     return false

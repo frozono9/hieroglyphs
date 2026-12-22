@@ -23,6 +23,7 @@ let edition=play?editionDate():new Date(2026,11,16,8,34)
 const shot=!play&&params.has('shot')
 const flat=play||params.has('phone')||shot||matchMedia('(pointer:coarse)').matches
 document.body.classList.toggle('playingApp',play)
+document.body.classList.toggle('native',isNativeApp())
 const useDark=matchMedia('(prefers-color-scheme: dark)')
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 document.body.classList.toggle('shot',shot)
@@ -49,7 +50,7 @@ const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,que
 const example=()=>puzzleByNumber('es',357)
 const examplePuzzle=example
 let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, archivePage, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
-const loadSheet=(id)=>['hints','share','locked','filters','skip','unlocked','install','puzzleArt'].includes(id)
+const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt'].includes(id)
 const games=['daily','mission','backissue','replay','received']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -104,6 +105,8 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   if(play)playing.playedOn=getLocalDateKey(edition)
   const started=playing.status==='playing'&&(playing.events.length||playing.draft)
   g={mode,p,state:playing,store,info:mode==='replay'&&!started}
+  // The level and its position travel with the puzzle, so going back finds them.
+  if(mode==='mission')Object.assign(g,{level,slot})
   store[p.id]=playing;priorAward=awardOf(playing);view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push',dir='push'){
@@ -129,19 +132,30 @@ function navigate(id,how='push',dir=how==='push'?'push':'pop'){
  if(id==='unlocked'&&priorAward?.unlocked)locked=priorAward.unlocked.number-1
  if(loadSheet(id))return showPanel(id)
  if(id==='inbox'){historyPath=[];how='replace'}
+ // A list that is already behind this screen is a step back, never a second copy.
+ const behind=how==='push'&&['story','level','archive'].includes(id)?historyPath.findLastIndex(e=>e.view===id):-1
+ if(behind>=0){
+   if(id!=='level'||historyPath[behind].level===level){historyPath.length=behind+1;return back()}
+   historyPath.length=behind;how='replace'
+ }
  sync(id,()=>{
    view=id
    if(games.includes(id))game(id)
  },how,dir)
 }
 const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:play?'inbox':'archive',replay:'archive',source:'backissue',received:'inbox',settings:'inbox',stats:'inbox',guide:'help',help:'inbox'}
-function back(){
+function show(entry){
+ view=entry.view;g=entry.g;level=entry.level;articleNo=entry.articleNo
+ if(view==='mission')({level,slot}=g)
+ priorAward=awardOf(g?.state)
+}
+function back(dir='pop'){
  if(indexOpen){indexOpen=false;return render('')}
  if(sheet)return clearSheet()
  const prev=historyPath.pop()
- if(!prev)return navigate(defaults[view]||'inbox','replace')
- view=prev.view;g=prev.g;level=prev.level;articleNo=prev.articleNo;priorAward=awardOf(g?.state)
- motion='pop'
+ if(!prev)return navigate(defaults[view]||'inbox','replace',dir)
+ show(prev)
+ motion=dir
  render('',prev.scroll)
 }
 // The walkthrough names each state of the game. The published game never uses these names.
@@ -169,11 +183,10 @@ function sample(id){
   Object.assign(prefs,{lang:'es',contrast:id==='contrast',theme:id==='dark'?'dark':'light'})
   fresh();view=id
   const guess=value=>{g.state.draft=value;submit(true)}
-  if(['daily','typing','wrong','hints','clue','letter','win','share','loss','dark','contrast','next'].includes(id)){
+  if(['daily','typing','wrong','clue','letter','win','share','loss','dark','contrast','next'].includes(id)){
     game('daily')
     if(id==='typing')g.state.draft='Magda'
     if(['wrong','clue','letter','win','share','contrast','dark','next'].includes(id))guess('Magdalena')
-    if(id==='hints')sheet='hints'
     if(id==='clue')hint('author',true)
     if(id==='letter'){hint('letter',true);g.state.draft='ho'}
     if(['win','share','next'].includes(id))guess('Chocolate')
@@ -181,11 +194,10 @@ function sample(id){
     if(id==='share')sheet='share'
     if(id==='loss') ['Magdalena','Caramelos','Croquetas','Mermelada','Berenjena','Galletita'].forEach(guess)
     if(id==='next'){view='inbox';g=null}
-  }else if(['mission','skip','solved','page','unlocked'].includes(id)){
+  }else if(['mission','solved','page','unlocked'].includes(id)){
     if(id==='page'){fillStory(12);slot=3}
     if(id==='unlocked'){fillStory(13);slot=4}
     game('mission')
-    if(id==='skip')sheet='skip'
     if(['page','unlocked','solved'].includes(id))guess(g.p.answer)
     if(id==='page')view='page'
     if(id==='unlocked'){sheet='unlocked';locked=3}
@@ -363,7 +375,14 @@ function hint(kind,quiet=false){
     s.events.push({kind:'hint',text})
  }
  sheet=''
- if(!quiet){haptic('hint');justAdded=true;render(menuActive())}
+ if(!quiet){
+   haptic('hint');justAdded=true
+   // Revealing a letter can take it out of the draft. The field stays mounted.
+   const field=$('.answerInput')
+   if(field)field.value=s.draft
+   render(menuActive())
+   if(field)resumeDraft(field)
+ }
 }
 let party=false
 const colors=['#1f9d55','#f2b632','#e8572a','#2f7de1','#ec4f8a','#7fd1a8']
@@ -442,7 +461,7 @@ function paintSlots(){
    const state=known.includes(i)?'known':c?'got':'blank'
    if(cell.textContent!==c){
      cell.textContent=c
-     if(c&&!calm.matches)cell.animate([{transform:'scale(.72)'},{transform:'scale(1.08)',offset:.6},{transform:'none'}],{duration:150})
+     if(c&&!calm.matches)cell.animate([{transform:'none'},{transform:'scale(1.09)',offset:.4},{transform:'none'}],{duration:120})
    }
    if(!cell.classList.contains(state)){cell.classList.remove('known','got','blank');cell.classList.add(state)}
  })
@@ -451,18 +470,22 @@ function words(p){
  const arr=p.answer.trim().split(/\s+/).map(letters).filter(Boolean)
  return arr.length>1?arr.map(w=>w.length).join(' + ')+t(' lletres',' letras'):arr[0].length+' '+(arr[0].length===1?t('lletra','letra'):t('lletres','letras'))
 }
+const tool=(code,ico,text,label,off=false,count=0)=>btn(code,`<span class="toolIcon">${icon(ico,22,2)}${count?`<i>${count}</i>`:''}</span><small>${text}</small>`,'tool',label,off?'disabled':'')
 function composer(){
  const {p,mode,state}=g
  const used=state.revealedIndices.length+letters(state.draft).length, len=letters(p.answer).length
- const hintLink=free()?btn('hint:author','Pista','link'):btn(go('hints'),'Pista','link')
- const right=mode==='mission'?btn(go('skip'),t('Passa','Pasar'),'link quiet'):free()?btn('reveal',t('Solució','Solución'),'link quiet'):`<span class="attempts">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span>`
- const reopen=!state.events.length?'':ib(go('puzzleArt'),'Image',t('Veure el jeroglífic','Ver el jeroglífico'),20,'rebusShortcut')
- const lower=`<div class="shortcuts">${hintLink}${reopen}${right}</div>`
+ const left=Math.min(3,len)-state.revealedIndices.length
+ // One tap each, with no panel in between.
+ const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
+   +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`),!left,left)
+ const right=mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
+   :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
+   :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
  const label=t('Resposta','Respuesta')+' · '+words(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
- const send=`<button type="submit" class="send${used===len?' ready':''}" aria-label="${t('Comprova','Comprobar')}">${icon('ArrowRight',22,2.2)}</button>`
- return `<form class="composer"><div class="field">${slots}${input}</div>${send}</form>`+lower
+ const send=`<button type="submit" class="send${used===len?' ready':''}">${t('Comprova','Comprobar')}</button>`
+ return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
 }
 function editMessage(input){
  const {p,state:s}=g
@@ -471,8 +494,10 @@ function editMessage(input){
  const count=known+letters(text).length
  if(count>len||text.length>len*3){
    input.value=s.draft
+   haptic('error')
    return
  }
+ if(text!==s.draft)haptic('key')
  s.draft=text
  paintSlots()
  paintAnswerSelection(input)
@@ -492,8 +517,7 @@ function paintAnswerSelection(input){
  for(const [i,cell] of cells.entries()){
    if(!cell.dataset.painted)cell.dataset.painted='1'
    set(cell,'selectedCell',start<=i&&i<end)
-   set(cell,'activeCell',start===end&&i===Math.min(start,cells.length-1))
-   set(cell,'endCell',start===end&&start===cells.length&&i===start-1)
+   set(cell,'activeCell',start===end&&i===start)
  }
 }
 function positionAnswerCursor(input,x,y){
@@ -699,11 +723,10 @@ function settings(){
  const native=isNativeApp()
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow)
- const themes=segment('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'A',status:'correct'},{char:'Z',status:'present'},{char:'U',status:'absent'},{char:'L',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
  const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
- return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
+ return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -732,17 +755,9 @@ function guide(){
 }
 
 /* ---------- Sheets ---------- */
-function option(code,ico,text,muted,disabled){
- return btn(code,`<span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText"><b>${text}</b><small>${muted}</small></span>`,'row option','',disabled?'disabled':'')
-}
 function overlays(id){
  let title='',content='',action=ib('close','X',t('Tanca','Cerrar'),18,'close')
- if(id==='hints'){
-   const s=g.state,limit=Math.min(3,letters(g.p.answer).length)
-   title=t('Una pista?','¿Una pista?')
-   content=group(option('hint:author','Lightbulb',t('Una pista escrita','Una pista escrita'),s.extraHintUsed?t('Ja la tens a la llista','Ya la tienes en la lista'):t('Una altra manera de mirar-ho','Otra manera de verlo'),s.extraHintUsed)
-     +option('hint:letter','Type',t('Descobreix una lletra','Descubre una letra'),s.revealedIndices.length+' de '+limit+t(' utilitzades',' usadas'),s.revealedIndices.length>=limit))
- }else if(id==='unlocked'){
+ if(id==='unlocked'){
    const j=journey(),l=j.levels[locked]
    title=play?t('Nivell desbloquejat','Nivel desbloqueado'):t('Barri nou','Barrio nuevo')
    const summary=play?'':`${photo(locked,'unlockPhoto',l.title)}${paragraph(esc(l.intro))}`
@@ -754,10 +769,6 @@ function overlays(id){
    title=t('Comparteix','Compartir');content=sharing()
  }else if(id==='locked'){
    title=esc(journey().levels[locked].title);content=lockedMessage()
- }else if(id==='skip'){
-   title=t('El deixem per després?','¿Lo dejamos para después?')
-   const other=nextInLevel(chapter(),g.p,progress)
-   content=paragraph(t('Es guarden els intents i les pistes. Pots tornar-hi quan vulguis.','Se guardan los intentos y las pistas. Puedes volver cuando quieras.'))+big(other?'nextSlot':go('level'),other?t('Passa al següent','Pasar al siguiente'):chapter().title,'ArrowRight',true)+btn('close',t('M’ho torno a mirar','Voy a pensarlo'),'big soft')
  }else if(id==='install'){
    title=t('A la pantalla d’inici','En la pantalla de inicio')
    content=`<div class="installIcon"><span class="appIcon">${dayMark}</span><small>${name(1)}</small></div>${paragraph(t('Obre el joc des de la seva icona i jugaràs a pantalla completa, també sense connexió.','Abre el juego desde su icono y jugarás a pantalla completa, también sin conexión.'),'center')}<ol class="installSteps"><li>${icon('Share',18,2.1)}<span>${t('Toca <b>Comparteix</b> al navegador','Toca <b>Compartir</b> en el navegador')}</span></li><li>${icon('SquarePlus',18,2.1)}<span>${t('Tria <b>Afegeix a la pantalla d’inici</b>','Elige <b>Añadir a pantalla de inicio</b>')}</span></li></ol>${big('close',t('Entesos','Entendido'),'',true)}`
@@ -799,6 +810,7 @@ function picker(){
  const contents=spreads.map(([title,items],j)=>`<h2><span>${pad(j+1)}</span>${title}</h2>${items.map(([id,n])=>btn('sample:'+id,'<small>'+pad(list.find(x=>x.id===id).n)+'</small><span>'+n+'</span>'+icon('ChevronRight',15,2.4),id===menuActive()?'active':'')).join('')}`).join('')
  return `<aside class="pickerIndex" lang="es"><header><b>Todas las pantallas</b>${ib('index','X','Cerrar',18,'close')}</header><div>${contents}</div></aside>`
 }
+const screen=()=>games.includes(view)?gamePage():(views[view]||inbox)()
 function fit(){
  for (const el of phone.querySelectorAll('.rebus')){
    const child=el.firstElementChild
@@ -813,67 +825,66 @@ function fit(){
      child.style.fontSize=Math.max(min,Math.floor(ref*scale*10)/10)+'px'
    }
  }
- for(const el of phone.querySelectorAll('.slots'))fitSlots(el)
+ for(const el of phone.querySelectorAll('.slots,.attempt .tiles'))fitSlots(el)
  for(const el of phone.querySelectorAll('.tiles:not(.mini)')){
+   if(el.closest('.attempt'))continue
    const n=el.querySelectorAll('.t').length,gaps=el.querySelectorAll('.gap').length
-   const groups=Array.from(el.querySelectorAll('.feedbackWord'),w=>w.childElementCount)
-   if(groups.length){
-     // Measure the row after clearing the previous fit. The available
-     // width changes between portrait and landscape.
-     el.style.removeProperty('--tile')
-     const room=el.clientWidth-1
-     const single=(room-10*(groups.length-1)-3*(n-groups.length))/n
-     const longest=Math.max(...groups)
-     const size=single>=18?single:(room-3*(longest-1))/longest
-     el.style.setProperty('--tile',Math.max(15,Math.min(34,Math.floor(size)))+'px')
-   }else{
-     const room=(el.closest('.grid')||el.parentNode).clientWidth||300
-     const size=Math.min(el.closest('.grid')?24:34,(room-gaps*8-3*(n-1))/n)
-     el.style.setProperty('--tile',Math.max(8,size)+'px')
-   }
+   const room=(el.closest('.grid')||el.parentNode).clientWidth||300
+   const size=Math.min(el.closest('.grid')?24:34,(room-gaps*8-3*(n-1))/n)
+   el.style.setProperty('--tile',Math.max(8,size)+'px')
  }
 }
-// The largest boxes that keep the answer on one or two lines, each word whole.
+// Attempts and the row being typed are one board: same boxes, same line breaks.
+// Boxes grow until the answer would take too much height. Words never split.
 function fitSlots(el){
  const room=el.clientWidth
  if(!room)return
  const lengths=Array.from(el.children,w=>w.childElementCount)
+ const spaces=c=>c>=30?[5,16]:[3,11]
  const lines=c=>{
+   const [gap,space]=spaces(c)
    let count=1,used=0
    for(const n of lengths){
-     const w=n*c+(n-1)*4
+     const w=n*c+(n-1)*gap
      if(w>room)return Infinity
-     if(used&&used+14+w>room){count++;used=w}else used+=(used?14:0)+w
+     if(used&&used+space+w>room){count++;used=w}else used+=(used?space:0)+w
    }
    return count
  }
- // Prefer a single row when the boxes can stay legible. On a short
- // screen, trade a little box size for room above the keyboard.
- const minimum=phone.clientHeight<460?20:25
+ // Measure against the whole screen, so opening the keyboard changes nothing.
+ const screen=Math.max(restHeight,phone.clientHeight)
+ const budget=phone.clientHeight<300?30:screen<460?40:Math.max(84,Math.min(100,screen*.108))
  let size=0
- for(let c=34;c>=minimum&&!size;c--)if(lines(c)===1)size=c
- for(let c=34;c>=20&&!size;c--)if(lines(c)<=2)size=c
- if(!size){
-   const longest=Math.max(...lengths)
-   size=Math.max(14,Math.floor((room-(longest-1)*4)/longest))
+ for(let c=46;c>=22&&!size;c--){
+   const n=lines(c)
+   if(n*c*1.15+(n-1)*7<=budget)size=c
  }
+ // A long saying takes as few lines as it can while the letters stay legible.
+ if(!size)for(let c=22;c>=20;c--)if(lines(c)<(size?lines(size):Infinity))size=c
+ for(let c=19;c>=14&&!size;c--)if(lines(c)<Infinity)size=c
+ const [gap,space]=spaces(size||=14)
  el.style.setProperty('--cell',size+'px')
+ el.style.setProperty('--gap',gap+'px')
+ el.style.setProperty('--space',space+'px')
 }
 // In an installed iOS app the visual viewport can be shorter than the
 // screen even at rest. Keep the canvas full size. Move the controls into
 // the visible area only when a text editor has a software keyboard.
 let restHeight=0,restWidth=0,resizeFrame=0
+// The iOS app announces how much the keyboard will cover before it moves.
+let keyboardInset=null
 function syncViewport(){
  if(!flat||shot)return
  const root=document.documentElement,vv=window.visualViewport
  const editing=phone.querySelector('input:focus,textarea:focus,[contenteditable="true"]:focus')
  const layout=Math.max(root.clientHeight||0,window.innerHeight)
- const height=Math.round(vv?.height||window.innerHeight)
  if(!editing||restWidth!==window.innerWidth){
    restWidth=window.innerWidth
    restHeight=layout
  }
- const open=!!editing&&(vv?.scale??1)<1.02&&Math.max(restHeight,layout)-height>90
+ const full=Math.max(restHeight,layout)
+ const height=keyboardInset===null?Math.round(vv?.height||window.innerHeight):full-keyboardInset
+ const open=!!editing&&(vv?.scale??1)<1.02&&full-height>90
  document.body.classList.toggle('withKeyboard',open)
  if(open){
    root.style.setProperty('--view-height',height+'px')
@@ -898,6 +909,15 @@ function resize(){
  if(size!==lastFit){lastFit=size;fit()}
  if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
+// The boxes ride up and down with the keyboard, on the curve iOS uses for it.
+window.addEventListener('nativeKeyboard',e=>{
+ const foot=phone.querySelector('.page:not(.ghost) .composer')?.closest('.foot')
+ const before=foot?.getBoundingClientRect().top
+ keyboardInset=e.height
+ resize()
+ const shift=foot?before-foot.getBoundingClientRect().top:0
+ if(shift&&e.duration&&!calm.matches)foot.animate([{transform:`translateY(${shift}px)`},{transform:'none'}],{duration:e.duration,easing:'cubic-bezier(.38,.7,.125,1)'})
+})
 function scheduleResize(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)
 }
@@ -934,13 +954,13 @@ function render(chosen='',returnTo){
  shownSheet=sheet
  const active=menuActive()
  const previousScroll=phone.dataset.view===view?$('.scroll')?.scrollTop:0
- const dark=prefs.theme==='dark'||prefs.theme==='system'&&useDark.matches
- phone.classList.toggle('dark',dark);phone.classList.toggle('hc',prefs.contrast)
- document.body.classList.toggle('darkStage',dark)
+ const dark=false
+ phone.classList.toggle('dark',false);phone.classList.toggle('hc',prefs.contrast)
+ document.body.classList.toggle('darkStage',false)
  phone.dataset.view=view
  document.documentElement.lang=prefs.lang
  document.title=name(1)+' · '+(play?'8:34':list.find(x=>x.id===active)?.title||'8:34')
- const content=games.includes(view)?gamePage():(views[view]||inbox)()
+ const content=screen()
  const focusNewResult=justAdded
  justAdded=false
  const field=$('.answerInput')
@@ -952,7 +972,7 @@ function render(chosen='',returnTo){
    template.innerHTML=content
    const next=template.content
    $('.page').className=next.querySelector('.page').className
-   for(const selector of ['.board','.shortcuts','.draftPreview','.send']){
+   for(const selector of ['.board','.shortcuts','.draftPreview']){
      phone.querySelector(selector).replaceWith(next.querySelector(selector))
    }
    lastSelection=''
@@ -968,10 +988,10 @@ function render(chosen='',returnTo){
  }
  const background=getComputedStyle(phone.querySelector('.page')).backgroundColor
  const surface=background==='rgba(0, 0, 0, 0)'?getComputedStyle(phone).backgroundColor:background
- document.documentElement.style.colorScheme=dark?'dark':'light'
+ document.documentElement.style.colorScheme='light'
  document.documentElement.style.setProperty('--surface',surface)
  document.querySelector('meta[name=theme-color]').content=surface
- syncStatusBar(dark)
+ syncStatusBar()
  hideSplash()
  syncViewport()
  phone.classList.toggle('sheetOpen',!!sheet)
@@ -1036,9 +1056,17 @@ async function shareOrCopy(id){
  }
  currentHint=text;showPanel('copyText')
 }
+// iOS accepts focus during the original touch. Open the keyboard as soon as the
+// player enters a puzzle, never from a timer or background refresh.
+function typeIn(before){
+ const after=$('.answerInput')
+ if(after&&after!==before&&!sheet&&!indexOpen)resumeDraft(after)
+}
 function dispatch(cmd){
  const [id,v]=cmd.split(':')
  const num=Number(v)
+ if(id==='contrast'||id==='alarm'||id==='filter'||id==='difficulty'||id==='press'||id==='pending')haptic('select')
+ else if(id!=='hint')haptic('tap')
  switch(id){
   case 'sample':return sample(v)
   case 'index':indexOpen=!indexOpen;return render()
@@ -1117,13 +1145,11 @@ document.addEventListener('click',e=>{
  if(!hit||hit.disabled)return
  const before=$('.answerInput')
  dispatch(hit.dataset.do)
- // iOS accepts focus during the original tap. Never open the keyboard from
- // a timer, a refresh or an incoming response.
- const after=$('.answerInput')
- if(after&&after!==before&&!sheet&&!indexOpen&&!(hit.dataset.do===go('daily')||hit.dataset.do==='suggest'||hit.dataset.do.startsWith('slot:')))resumeDraft(after)
+ typeIn(before)
 })
-document.addEventListener('pointerdown',e=>{
- if(e.target.closest('.composer .send')&&$('.answerInput:focus'))e.preventDefault()
+// The controls beside the answer never take the focus, so the keyboard stays up.
+for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>{
+ if(e.target.closest('.composer .send,.shortcuts .tool')&&$('.answerInput:focus'))e.preventDefault()
 })
 document.addEventListener('input',e=>{
  if(e.target.matches('.answerInput'))return !e.isComposing&&editMessage(e.target)
@@ -1166,6 +1192,159 @@ phone.addEventListener('touchend',e=>{
  const dx=e.changedTouches[0].clientX-startX
  if(Math.abs(dx)>72&&view==='article'&&!sheet&&!indexOpen)swipeArticle(dx)
 },{passive:true})
+
+/* ---------- Swiping ---------- */
+// Drag a screen to the right to go back, or a sheet down to close it. Both follow
+// the finger, can be cancelled halfway and settle at the speed of the gesture.
+const PARALLAX=.26, SETTLE='cubic-bezier(.22,.8,.3,1)'
+const installed=isNativeApp()||matchMedia('(display-mode:standalone)').matches
+let drag=null
+function peek(){
+ const id=defaults[view]
+ if(historyPath.length)return historyPath.at(-1)
+ if(!id)return null
+ if(!games.includes(id))return {view:id,g:null,scroll:0,level,articleNo}
+ return g?{view:g.mode,g,scroll:0,level,articleNo}:null
+}
+// The screen underneath is a lifeless copy. The real one is drawn on release.
+function placeUnder(entry){
+ const now=[view,g,level,slot,articleNo,priorAward]
+ show(entry)
+ const template=document.createElement('template')
+ template.innerHTML=screen()
+ ;[view,g,level,slot,articleNo,priorAward]=now
+ const under=template.content.querySelector('.page')
+ under.querySelectorAll('.answerInput').forEach(n=>n.remove())
+ under.inert=true;under.setAttribute('aria-hidden','true')
+ under.classList.add('ghost','under')
+ phone.append(under)
+ fit()
+ const scroll=under.querySelector('.scroll')
+ scroll.scrollTop=entry.scroll||0
+ edge(scroll)
+ return under
+}
+const scrollsSideways=target=>{
+ for(let el=target;el&&el!==phone;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true
+ }
+ return false
+}
+function grab(e){
+ if(drag?.on)release(true)
+ drag=null
+ if(e.touches.length!==1||indexOpen)return
+ const {clientX:x,clientY:y}=e.touches[0]
+ const start={x,y,on:false,trail:[],t:e.timeStamp}
+ if(sheet){
+   const panel=phone.querySelector('.veil:not(.ghost) .sheet')
+   if(!panel?.contains(e.target)||e.target.closest('textarea'))return
+   for(let el=e.target;el!==phone;el=el.parentElement)if(el.scrollTop>0)return
+   drag={...start,kind:'sheet',node:panel}
+ }else{
+   if(view==='article'||!peek())return
+   // In a browser tab the screen edge belongs to the browser's own gesture.
+   if(!installed&&x<24)return
+   if(x>28&&scrollsSideways(e.target))return
+   drag={...start,kind:'page',node:phone.querySelector('.page:not(.ghost)')}
+ }
+}
+function follow(e){
+ if(!drag)return
+ if(!drag.node.isConnected||e.touches.length!==1)return release(true)
+ const {clientX,clientY}=e.touches[0],sideways=drag.kind==='page'
+ const along=sideways?clientX-drag.x:clientY-drag.y,across=Math.abs(sideways?clientY-drag.y:clientX-drag.x)
+ if(!drag.on){
+   if(across>8&&across>=along||along<-8){drag=null;return}
+   if(along<=(sideways?8:5)||along<across*1.2)return
+   if(!e.cancelable){drag=null;return}
+   lift(along)
+ }
+ e.preventDefault()
+ drag.at=Math.max(0,Math.min(drag.size,along-drag.offset))
+ drag.trail.push([e.timeStamp,drag.at])
+ while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>90)drag.trail.shift()
+ const p=drag.at/drag.size
+ if(sideways){
+   drag.node.style.transform=`translateX(${drag.at}px)`
+   Object.assign(drag.under.style,underAt(p))
+ }else{
+   drag.node.style.transform=`translateY(${drag.at}px)`
+   drag.veil.style.opacity=1-p
+ }
+}
+const underAt=p=>({transform:`translateX(${-PARALLAX*100*(1-p)}%)`,opacity:.5+p/2})
+function lift(along){
+ const {node,kind}=drag
+ Object.assign(drag,{on:true,offset:along,at:0})
+ if(kind==='page'){
+   // A new gesture completes whatever was still moving.
+   phone.querySelectorAll('.ghost').forEach(n=>n.remove())
+   node.classList.remove('in-push','in-pop','in-swap','in-fade','stagger')
+   node.getAnimations().forEach(a=>a.cancel())
+   drag.size=phone.clientWidth
+   drag.under=placeUnder(peek())
+ }else{
+   drag.size=node.offsetHeight
+   drag.veil=phone.querySelector('.veil:not(.ghost) .underlay')
+   node.style.animation=drag.veil.style.animation='none'
+ }
+ node.classList.add('dragging')
+}
+function release(cancelled=false,time=0){
+ const d=drag;drag=null
+ if(!d?.on)return
+ const {node,kind,at,size,trail}=d
+ node.classList.remove('dragging')
+ if(!node.isConnected){d.under?.remove();return}
+ const [t0,p0]=trail[0]||[0,0],[t1,p1]=trail.at(-1)||[0,0]
+ // A finger that stops before lifting has no speed left.
+ const speed=t1>t0&&time-t1<80?(p1-p0)/(t1-t0):0
+ const go=!cancelled&&(speed>.35||speed>-.2&&at>size*(kind==='page'?.42:.3))
+ const left=go?size-at:at
+ const duration=calm.matches?0:Math.round(Math.max(140,Math.min(320,left/Math.max(.9,Math.abs(speed))*1.4)))
+ const timing={duration,easing:SETTLE}
+ const before=$('.answerInput')
+ if(kind==='sheet'){
+   if(go){
+     node.style.animation=d.veil.style.animation=''
+     haptic('tap');clearSheet()
+     return typeIn(before)
+   }
+   const veiled=d.veil.style.opacity
+   node.animate([{transform:`translateY(${at}px)`},{transform:'none'}],timing);node.style.transform=''
+   d.veil.animate([{opacity:veiled},{opacity:1}],timing);d.veil.style.opacity=''
+   return
+ }
+ const under=underAt(at/size),from=`translateX(${at}px)`
+ node.style.transform=''
+ if(!go){
+   if(!duration){d.under.remove();return}
+   node.classList.add('dragging')
+   node.animate([{transform:from},{transform:'none'}],timing)
+   d.under.animate([under,underAt(0)],timing)
+   setTimeout(()=>{d.under.remove();node.classList.remove('dragging')},duration-10)
+   return
+ }
+ const top=node.querySelector('.scroll').scrollTop
+ haptic('tap')
+ d.under.remove()
+ back('')
+ if(duration){
+   leave(node,'.scroll',top,'dragging',duration)
+   node.animate([{transform:from},{transform:'translateX(100%)'}],{...timing,fill:'both'})
+   phone.querySelector('.page').animate([under,{transform:'none',opacity:1}],timing)
+ }
+ typeIn(before)
+}
+phone.addEventListener('touchstart',grab,{passive:true})
+phone.addEventListener('touchmove',follow,{passive:false})
+phone.addEventListener('touchend',e=>release(false,e.timeStamp),{passive:true})
+phone.addEventListener('touchcancel',()=>release(true),{passive:true})
+// Tapping the clock scrolls to the top, as in any other iPhone app.
+window.addEventListener('statusTap',()=>{
+ (phone.querySelector('.veil:not(.ghost) .sheet')||phone.querySelector('.page:not(.ghost) .scroll'))?.scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})
+})
 function swipeArticle(dx){const arrows=phone.querySelectorAll('.pager .pagerBtn');arrows[dx<0?1:0]?.click()}
 phone.addEventListener('scroll',e=>{if(e.target.classList?.contains('scroll'))edge(e.target)},{capture:true,passive:true})
 window.addEventListener('resize',scheduleResize)

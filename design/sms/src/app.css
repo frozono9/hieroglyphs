@@ -7,7 +7,6 @@
 :root{--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:'Fraunces',"Iowan Old Style",Georgia,serif;--emoji:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;
  font-family:var(--ui);font-synthesis:none;background:var(--surface,#faf7f1);color:#25231f;--scale:1;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 body,html,#layout{margin:0;width:100%;height:100%;overflow:hidden}
-@media (prefers-color-scheme:dark){:root{--surface:#000}}
 body{font-size:17px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit;min-width:0}
 input,textarea,select{appearance:none;outline-offset:3px}
@@ -198,40 +197,39 @@ b,strong{font-weight:600}
 .game.later .puzzle{padding-bottom:4px}
 .game.later .puzzle .clue{font-size:clamp(20px,6cqw,27px)}
 /* Answer boxes. One native field lies over them and does the editing. */
-.composer{display:flex;align-items:center;gap:4px;width:100%;max-width:480px;margin:0 auto;padding:6px 4px 6px 10px;border:1.5px solid var(--line2);border-radius:18px;background:var(--card)}
-.composer:focus-within{border-color:var(--tint);box-shadow:0 0 0 3px var(--soft)}
-.composer.shake{animation:shake .32s}
+.composer{width:100%;max-width:480px;margin:0 auto}
+.composer.shake .field{animation:shake .32s}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.composer .field{position:relative;flex:1;min-width:0;min-height:40px;display:flex;align-items:center;justify-content:center}
+.composer .field{position:relative}
 .answerInput{position:absolute;inset:0;width:100%;height:100%;font-size:17px;padding:0;border:0;border-radius:0;background:transparent;color:transparent;caret-color:transparent;outline:none}
 .answerInput::selection{background:transparent;color:transparent}
 .draftPreview{width:100%;min-width:0;pointer-events:none}
-.slots{
- --cell:min(32px,calc((min(100cqw,520px) - 2*var(--pad) - 70px) / var(--longest) - 4px));
- width:100%;
- display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px
+/* The attempts and the row being typed share one grid. fitSlots() sets its size. */
+.slots,.attempt .tiles{--cell:32px;--gap:4px;--space:14px;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:7px var(--space)}
+.slotWord,.feedbackWord{display:flex;flex:none;max-width:100%;gap:var(--gap)}
+.slotWord>span,.attempt .tiles .t{
+ width:var(--cell);height:calc(var(--cell)*1.15);display:grid;place-items:center;position:relative;
+ border-radius:max(5px,calc(var(--cell)*.2));font-size:calc(var(--cell)*.58);font-weight:700;line-height:1;letter-spacing:0;text-transform:uppercase
 }
-.slotWord{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:4px}
-.slotWord>span{
- width:var(--cell);height:max(30px,calc(var(--cell)*1.18));display:grid;place-items:center;
- border-radius:6px;background:var(--bg2);box-shadow:inset 0 -2px 0 var(--line2);
- font-size:clamp(13px,calc(var(--cell)*.72),21px);font-weight:700;text-transform:uppercase;color:var(--ink)
-}
-.slotWord .known{background:var(--ok);color:#fff;box-shadow:none}
-.slotWord .got{box-shadow:inset 0 -2px 0 var(--ink)}
-.composer:focus-within :is(.activeCell,.selectedCell){box-shadow:inset 0 0 0 2px var(--tint);background:var(--soft)}
-.composer:focus-within .selectedCell{background:var(--fill2)}
-.composer:focus-within .endCell{background:none;box-shadow:inset -2px 0 var(--tint)}
-.composer:focus-within .activeCell:empty::after{content:'';width:2px;height:55%;background:var(--tint);animation:blink 1s steps(1) infinite}
+.slotWord>span{background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:background .12s,box-shadow .12s}
+.slotWord .got{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.slotWord .known{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok);box-shadow:none}
+.field:focus-within :is(.activeCell,.selectedCell){box-shadow:inset 0 0 0 2px var(--tint);background:var(--card)}
+.field:focus-within .selectedCell{background:var(--soft)}
+.field:focus-within .activeCell:empty::after{content:'';width:2px;height:46%;border-radius:1px;background:var(--tint);animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.send{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mute);flex:none;transition:background .15s,color .15s}
+.send{flex:none;margin-left:auto;min-height:44px;padding:0 16px;border-radius:14px;font-size:16px;font-weight:650;background:var(--bg2);color:var(--sub);transition:transform .14s,background .15s,color .15s}
 .send.ready{background:var(--tint);color:var(--tintInk)}
 .game .foot{padding:6px var(--pad) 0;gap:2px}
-.shortcuts{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:480px;margin:0 auto;padding:0 2px calc(var(--bottom) + 6px);min-height:44px}
-.shortcuts .link{min-height:44px;padding:0 6px;font-size:16px;font-weight:650;color:var(--tint)}
-.shortcuts .link.quiet{color:var(--sub);font-weight:600}
-.shortcuts .rebusShortcut{margin-right:auto}
-.attempts{font-size:14.5px;color:var(--sub);font-variant-numeric:tabular-nums;padding:0 6px}
+.shortcuts{display:flex;align-items:center;min-height:48px;margin-top:12px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:48px;border-radius:12px;color:var(--tint);transition:transform .14s,background .15s}
+.tool:active{background:var(--fill);transform:scale(.94)}
+.tool small{font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0}
+.toolIcon{position:relative}
+.toolIcon i{position:absolute;top:-5px;left:calc(100% - 5px);min-width:16px;height:16px;border-radius:8px;background:var(--tint);color:var(--tintInk);box-shadow:0 0 0 2px var(--bg);font:700 11px/16px var(--ui);text-align:center}
+.attempts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:48px;color:var(--sub);font-variant-numeric:tabular-nums}
+.attempts b{font-size:17px;line-height:22px}
+.attempts small{font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0}
 /* Result */
 .result{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px var(--pad) 6px}
 .verdict{font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ok)}
@@ -288,7 +286,6 @@ b,strong{font-weight:600}
 
 /* ---------- Tiles ---------- */
 .tiles{--tile:34px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.feedbackWord{display:flex;flex:none;gap:3px;max-width:100%}
 .tiles .t{width:var(--tile);height:calc(var(--tile)*1.15);border-radius:max(4px,calc(var(--tile)*.16));display:grid;place-items:center;position:relative;color:#fff;font-weight:700;font-size:calc(var(--tile)*.6);letter-spacing:0;line-height:1;background:var(--no)}
 .tiles .gap{width:calc(var(--tile)*.32);flex:none}
 .tiles:not(:has(.feedbackWord)){flex-wrap:nowrap;gap:3px}
@@ -309,8 +306,6 @@ b,strong{font-weight:600}
 .sheet .list,.sheet .segment{width:100%}
 .sheet .note{padding:2px 0;font-size:15.5px;color:var(--ink2)}
 .sheetLead{font-size:24px;font-weight:750;letter-spacing:-.5px}
-.option .rowIcon{background:var(--soft)}
-.option:disabled .rowText small{color:var(--sub)}
 .unlockPhoto{aspect-ratio:2/1;border-radius:16px}
 @keyframes rise{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
@@ -511,24 +506,28 @@ b,strong{font-weight:600}
  .masthead strong{font-size:46px}
  .row{padding-left:14px;gap:12px}
 }
-@container (max-height:640px){
+@container (max-height:400px){
  .bar{min-height:calc(var(--top) + 48px)}
+}
+@container (max-height:640px){
  .today{gap:10px;padding-block:16px 14px}
  .puzzle .kicker{display:none}
 }
 @container (height < 300px){
+ .withKeyboard .game:not(.done) .foot{padding-block:2px}
  .bar{min-height:calc(var(--top) + 40px)}
  .barTitle,.gameBar .barTitle{font-size:16px}
  .bar .iconButton{min-height:40px}
  .game .foot{padding-top:2px}
- .composer{padding-block:2px}
- .composer .field{min-height:34px}
- .send{width:38px;height:38px}
- .slotWord>span{height:28px}
- .shortcuts{min-height:34px}
- .shortcuts .link,.shortcuts .iconButton{min-height:34px}
+ .send{min-height:34px;border-radius:11px}
+ .shortcuts{min-height:34px;margin-top:6px}
+ .attempts{min-height:34px}
+ .attempts small{display:none}
+ .tool{min-height:34px}
+ .tool small{display:none}
 }
 @container (width > 520px) and (height < 460px){
+ .shortcuts{margin-top:4px}
  .puzzle{flex-direction:row;justify-content:center;text-align:left;gap:24px;padding-block:6px}
  .puzzle .kicker{display:none}
  #phone .puzzle .clue{flex:1;max-width:24ch;font-size:clamp(19px,5cqh,26px)}
@@ -581,11 +580,15 @@ b,strong{font-weight:600}
 .game .scroll:has(>.foot){padding-bottom:0}
 .game .foot{padding:10px var(--pad) calc(var(--bottom) + 14px)}
 .game .shortcuts{padding-bottom:0}
+/* The answer rests on the keyboard, in the same place for every puzzle. */
+.withKeyboard .game:not(.done) .scroll{display:flex;flex-direction:column}
+.withKeyboard .game:not(.done) .scroll>*{flex:none}
+.withKeyboard .game:not(.done) .puzzle{margin-block:auto}
 .withKeyboard .game:not(.done) .foot{
  position:sticky;bottom:0;z-index:3;
- padding-bottom:2px;background:var(--bg)
+ padding-bottom:6px;background:var(--bg)
 }
-.withKeyboard .game:not(.done) .scroll{scroll-padding-bottom:98px}
+.withKeyboard .game:not(.done) .scroll{scroll-padding-bottom:130px}
 
 /* Clean, high-contrast puzzle pages. Colour marks the clue and primary action. */
 :root{background:var(--surface,#fff);color:#182033}
@@ -615,11 +618,6 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .game .puzzle .clue{font-size:clamp(23px,7cqw,34px)}
 .game .rebusButton{margin-top:0;background:var(--soft);border-radius:16px;padding:10px}
 .game .board:empty{display:none}
-.composer{border:0;border-radius:0;padding:2px 0;background:none}
-.composer:focus-within{box-shadow:none}
-.slotWord>span{box-shadow:inset 0 0 0 1px var(--line2);border-radius:7px}
-.slotWord .got{box-shadow:inset 0 0 0 1px var(--tint)}
-.send{background:var(--soft);border-radius:11px;color:var(--tint)}
 @container (height < 300px){
  .game .puzzle{gap:8px;padding-block:4px}
  .game .rebusButton{padding-block:3px}
@@ -709,8 +707,21 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .fresh .result .answer{animation:pop .42s cubic-bezier(.2,1.4,.4,1) .6s backwards}
 .fresh .result .pips i.on:not(:has(+i.on)){animation:pop .4s cubic-bezier(.2,1.8,.4,1) .85s backwards}
 
-.today,.row.challenge,.rebusButton,.iconButton,.send{transition:transform .14s,background .15s,color .15s}
-.levelTile:active,.iconButton:active,.send:active{transform:scale(.9)}
+.today,.row.challenge,.rebusButton,.iconButton{transition:transform .14s,background .15s,color .15s}
+.levelTile:active,.iconButton:active{transform:scale(.9)}
+.send:active{transform:scale(.96)}
 .today:active,.row.challenge:active,.rebusButton:active{transform:scale(.975)}
+
+/* Vertical scrolling stays native. Horizontal drags reach the swipe to go back. */
+.page{touch-action:pan-y pinch-zoom}
+.sheet header{touch-action:none}
+.page.under{z-index:0}
+.page.dragging{z-index:2;box-shadow:0 0 40px #0003}
+.dragging :active{transform:none!important}
+.sheet::before{content:'';position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}
+
+/* In the iPhone app a long press must not select the interface like a web page. */
+.native{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.native :is(input,textarea,.source p,.source h2){user-select:text;-webkit-user-select:text}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

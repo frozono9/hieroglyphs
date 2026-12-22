@@ -50,7 +50,6 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
   await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
-  await press(page, 'go:hints');
   await press(page, 'hint:letter');
   await page.keyboard.type(word.slice(1, 3));
   await page.reload();
@@ -196,7 +195,7 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
   await expect(page.getByRole('heading', { name: getPuzzlesByLang('es')[0].clue })).toBeVisible();
   await expect(page.locator('.rebusButton')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.bubble, .avatar, .typing, .thread')).toHaveCount(0);
-  await expect(action(page, 'go:hints')).toHaveText('Pista');
+  await expect(action(page, 'hint:author')).toHaveText('Pista');
   await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
   await press(page, 'go:help');
   await expect(page.locator('.howto')).toContainText('Mira los colores');
@@ -316,6 +315,131 @@ test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page })
   expect(await moving('go:story', 'out-push')).toBe(false);
 });
 
+test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async ({ page, context, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  const cdp = browserName === 'chromium' ? await context.newCDPSession(page) : null;
+  const touch = async (kind: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) => {
+    if (cdp) {
+      await cdp.send('Input.dispatchTouchEvent', { type: kind, touchPoints: kind === 'touchEnd' ? [] : [{ x, y }] });
+      return;
+    }
+    await page.evaluate(({ kind, x, y }) => {
+      const w = window as unknown as { held?: Element };
+      if (kind === 'touchStart') w.held = document.elementFromPoint(x, y)!;
+      const event = new Event(kind.toLowerCase(), { bubbles: true, cancelable: true });
+      const point = { clientX: x, clientY: y };
+      Object.assign(event, { touches: kind === 'touchEnd' ? [] : [point], changedTouches: [point] });
+      w.held!.dispatchEvent(event);
+    }, { kind, x, y });
+  };
+  const drag = async (from: number[], to: number[], lift = true) => {
+    await touch('touchStart', from[0], from[1]);
+    for (let i = 1; i <= 8; i++) {
+      await touch('touchMove', from[0] + (to[0] - from[0]) * i / 8, from[1] + (to[1] - from[1]) * i / 8);
+      await page.waitForTimeout(16);
+    }
+    if (lift) await touch('touchEnd', to[0], to[1]);
+  };
+  const settled = async (view: string) => {
+    await expect(page.locator('.ghost')).toHaveCount(0);
+    await expect(page.locator('.page')).toHaveCount(1);
+    await expect(page.locator('#phone')).toHaveAttribute('data-view', view);
+  };
+  // Nothing lies behind the home screen.
+  await drag([60, 500], [340, 500]);
+  await settled('inbox');
+  await press(page, 'go:story');
+  await settled('story');
+  await press(page, 'level:0');
+  await settled('level');
+  await press(page, 'slot:2');
+  await settled('mission');
+  await expect(page.locator('.answerInput')).toBeFocused();
+  await page.keyboard.type('a');
+  // The previous screen is visible underneath, and a short drag changes nothing.
+  await drag([60, 300], [150, 304], false);
+  await expect(page.locator('.page.under.levelPage')).toHaveCount(1);
+  await page.waitForTimeout(120);
+  await touch('touchEnd', 150, 304);
+  await settled('mission');
+  await expect(page.locator('.answerInput')).toHaveValue('a');
+  await expect(page.locator('.answerInput')).toBeFocused();
+  // A vertical drag never goes back.
+  await drag([60, 500], [90, 300]);
+  await settled('mission');
+  // In a browser tab the very edge is left to the browser's own gesture.
+  await drag([10, 300], [330, 310]);
+  await settled('mission');
+  await drag([40, 300], [350, 310]);
+  await settled('level');
+  await expect(page.locator('.challenge')).toHaveCount(10);
+  // Opening the list of puzzles from a puzzle returns to it instead of piling up.
+  await press(page, 'slot:3');
+  await settled('mission');
+  await press(page, 'go:level');
+  await settled('level');
+  await press(page, 'slot:3');
+  await settled('mission');
+  await press(page, 'go:puzzleArt');
+  await page.waitForTimeout(400);
+  const sheet = (await page.getByRole('dialog').boundingBox())!;
+  await drag([200, sheet.y + 30], [200, sheet.y + 40]);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await drag([200, sheet.y + 30], [200, sheet.y + 230]);
+  await expect(page.locator('.veil')).toHaveCount(0);
+  await expect(page.locator('.kicker')).toContainText('Reto 4');
+  await expect(page.locator('.answerInput')).toBeFocused();
+  await drag([60, 300], [340, 300]);
+  await settled('level');
+  await drag([60, 300], [340, 300]);
+  await settled('story');
+  await drag([60, 300], [340, 300]);
+  await settled('inbox');
+});
+
+test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado', async ({ page }) => {
+  await page.goto('./?modo=historia&l=es&nivel=1&j=3');
+  const puzzle = numberedJourney({}).levels[0].puzzles[2];
+  const word = normalizeToInputLetters(puzzle.answer);
+  const input = page.locator('.answerInput');
+  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Pista', 'Letra', 'Pasar']);
+  await input.tap();
+  await page.keyboard.type(word.slice(0, 2));
+  await action(page, 'hint:letter').tap();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.draftPreview .known')).toHaveText(word[0]);
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(word.slice(1, 2).toLowerCase());
+  await expect(page.locator('.toolIcon i')).toHaveText('2');
+  await page.keyboard.type(word[2]);
+  await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
+  await action(page, 'hint:author').tap();
+  await expect(page.locator('.board .hintNote')).toHaveCount(2);
+  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Pista', 'Letra', 'Pasar']);
+  await expect(action(page, 'hint:author')).toBeDisabled();
+  await expect(input).toBeFocused();
+  await action(page, 'hint:letter').tap();
+  await action(page, 'hint:letter').tap();
+  await expect(action(page, 'hint:letter')).toBeDisabled();
+  await action(page, 'nextSlot').tap();
+  await expect(page.locator('.game .kicker')).toContainText('Reto 4');
+  await expect(input).toBeFocused();
+});
+
+test('El campo se coloca con el aviso del teclado de iOS', async ({ page }) => {
+  await page.goto('./');
+  await press(page, 'go:daily');
+  const keyboard = (height: number) => page.evaluate(height =>
+    window.dispatchEvent(Object.assign(new Event('nativeKeyboard'), { height, duration: 250 })), height);
+  const bottom = () => page.locator('#phone').evaluate(n => Math.round(n.getBoundingClientRect().bottom));
+  await keyboard(336);
+  expect(await bottom()).toBe(844 - 336);
+  await expect(page.locator('.answerInput')).toBeInViewport();
+  await keyboard(0);
+  expect(await bottom()).toBe(844);
+});
+
 test('Cada intento queda como una fila de fichas de colores por palabra', async ({ page }) => {
   await page.goto('./#daily');
   const input = page.getByRole('textbox', { name: /Respuesta/ });
@@ -349,8 +473,6 @@ test('El reto usa el teclado nativo, conserva el cursor y permite corregir y env
   await action(page, 'go:daily').tap();
   const input = page.getByRole('textbox', { name: /Respuesta/ });
   await expect(page.locator('.keyboard, .keyRow, [data-do^="key:"]')).toHaveCount(0);
-  await expect(input).not.toBeFocused();
-  await input.tap();
   await expect(input).toBeFocused();
   await expect(input).toHaveAttribute('inputmode', 'text');
   await expect(input).toHaveAttribute('enterkeyhint', 'send');
@@ -364,7 +486,7 @@ test('El reto usa el teclado nativo, conserva el cursor y permite corregir y env
   await expect(page.locator('.draftPreview .got')).toHaveCount(4);
   await page.keyboard.insertText('r');
   await expect(input).toHaveValue('Entre');
-  await press(page, 'go:hints');
+  await press(page, 'go:puzzleArt');
   await press(page, 'close');
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('Entre');
@@ -422,11 +544,11 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   expect(await canvas()).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   await action(page, 'go:daily').tap();
-  await expect(input).not.toBeFocused();
+  await expect(input).toBeFocused();
   await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   const checkEditor = async (bottom: number, inset: number) => {
     const field = (await bounds('.answerInput'))[1];
-    const hint = (await bounds('.shortcuts [data-do="go:hints"]'))[1];
+    const hint = (await bounds('.shortcuts [data-do="hint:author"]'))[1];
     expect(field).toBeLessThan(hint);
     expect(hint).toBeLessThanOrEqual(bottom - inset);
     expect((await bounds('.answerInput'))[0]).toBeGreaterThanOrEqual((await bounds('.gameBar'))[1]);
@@ -440,7 +562,6 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
   await checkEditor(480, 0);
   await input.fill('Entre');
-  await action(page, 'go:hints').tap();
   await action(page, 'hint:letter').tap();
   await expect(input).toBeFocused();
   await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
@@ -448,15 +569,15 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   await visual(810, 0);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(0, 0, 0)'));
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', 'rgb(0, 0, 0)');
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', 'rgb(255, 255, 255)');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
   await input.tap();
   await visual(460, 20);
   await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
   await checkEditor(480, 0);
-  await expect(page.locator('.game .foot')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(0, 0, 0)'));
+  await expect(page.locator('.game .foot')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   await input.blur();
   await visual(810, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
@@ -544,7 +665,7 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
   await page.locator('.answerInput').fill('Marina los ojos');
   await page.locator('.answerInput').press('Enter');
   await expect(page.locator('.feedbackWord').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Ver el jeroglífico' }).tap();
+  await attachment.tap();
   await expect(dialog).toContainText('con la mirada');
 });
 

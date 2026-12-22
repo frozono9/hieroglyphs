@@ -28,11 +28,6 @@
         "Cada intento queda como una fila de fichas de colores, palabra a palabra, debajo del dibujo."
       ],
       [
-        "hints",
-        "Pedir una pista",
-        "Una pista escrita o una letra descubierta. Cada reto permite destapar hasta tres letras."
-      ],
-      [
         "clue",
         "Otra manera de verlo",
         "La pista se suma a la lista, entre los intentos, sin tapar la pregunta ni el dibujo."
@@ -106,11 +101,6 @@
         "mission",
         "Un reto del barrio",
         "La misma pantalla que el reto diario. En Historia puedes intentarlo tantas veces como quieras."
-      ],
-      [
-        "skip",
-        "Dejarlo para luego",
-        "Pasar conserva lo escrito, los intentos y las pistas. El siguiente reto se abre al momento."
       ],
       [
         "solved",

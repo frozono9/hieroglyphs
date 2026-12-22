@@ -6,14 +6,14 @@ const config: CapacitorConfig = {
   webDir: 'dist-ios',
   ios: {
     contentInset: 'never',
-    backgroundColor: '#faf7f1',
+    backgroundColor: '#ffffff',
     scrollEnabled: false,
     preferredContentMode: 'mobile',
   },
   plugins: {
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#faf7f1',
+      backgroundColor: '#ffffff',
       showSpinner: false,
     },
     LocalNotifications: {

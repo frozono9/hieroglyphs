@@ -84,15 +84,8 @@ const html=`<!DOCTYPE html>
 <script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
 <script>
-  (() => {
-    let theme = 'system';
-    try { theme = JSON.parse(localStorage.getItem('${historical?'jeroglifics-1880-v1':'jeroglifics-sms-v1'}:prefs'))?.theme || theme; } catch {}
-    const dark = theme === 'dark' || theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches;
-    const surface = dark ? '#000000' : '#ffffff';
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    document.documentElement.style.setProperty('--surface', surface);
-    document.querySelector('meta[name=theme-color]').content = surface;
-  })();
+  document.documentElement.style.colorScheme = 'light';
+  document.documentElement.style.setProperty('--surface', '#ffffff');
 </script>
 </head>
 <body class="flat playingApp">

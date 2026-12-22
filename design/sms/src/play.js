@@ -35,8 +35,7 @@ function read(key){
 }
 export function localPlayer(){
   const saved=read('prefs')
-  const theme=['system','light','dark'].includes(saved.theme)?saved.theme:'system'
-  return {lang:'es',theme,contrast:saved.contrast===true,alarm:saved.alarm===true}
+  return {lang:'es',theme:'light',contrast:saved.contrast===true,alarm:saved.alarm===true}
 }
 export function loadBook(lang){
   const progress=read('games:'+lang),practice=read('books:'+lang)
