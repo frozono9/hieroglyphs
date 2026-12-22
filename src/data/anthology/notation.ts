@@ -9,7 +9,8 @@ import { keys } from './press';
 // artwork, question, optional hint for the player, and the complete explanation.
 // A space separates pieces, / starts a second row, // adds a line, {} encloses
 // another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
-// & is a card, < shrinks, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
+// [0-50] keeps only that part of an emoji, from left to right in percent.
+// & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
 const categories: Record<string, PuzzleCategory> = {
   w: 'word', f: 'phrase', m: 'movie', p: 'person', l: 'place', c: 'culture',
@@ -20,14 +21,21 @@ const symbols = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr 
   'Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
 // Unicode property tables differ between the browser and the build machine
 // (e.g. the chess rook). Keep authored glyphs and their alt text consistent.
-const pictogram = /[\u2600-\u27bf\ufe0f\u{1f000}-\u{1faff}]/u;
+const pictogram = /[\u231a\u231b\u23e9-\u23fa\u2600-\u27bf\u2b00-\u2bff\ufe0f\u{1f000}-\u{1faff}]/u;
 
 function piece(spelling: string): RebusToken {
   // Unlike the scene-wide braces, AB[QUI] can occur several times in a stacked drawing.
   const nested = /^([A-ZÑ]{1,4})\[([A-ZÑ]{1,4})\]$/.exec(spelling);
   if (nested) return { ...type(nested[1]), inset: nested[2] };
+  const cut = /^(.+)\[(\d+)-(\d+)\]$/.exec(spelling);
+  if (cut) {
+    const [from, to] = [Number(cut[2]), Number(cut[3])];
+    const token = piece(cut[1]);
+    if (token.kind !== 'emoji' || from >= to || to > 100 || (from > 0 && to < 100)) throw new Error('Malformed cut: ' + spelling);
+    return { ...token, crop: [from, to] };
+  }
   const [base, sub, extra] = spelling.split(':');
-  const content = base.replace(/^[<~!^&%]+/, '').replaceAll('_', ' ');
+  const content = base.replace(/^[<>~!^&%]+/, '').replaceAll('_', ' ');
   if (!content.trim() || extra !== undefined || sub === '') throw new Error('Malformed piece: ' + spelling);
   if (content.startsWith('@')) {
     if (base !== content || sub) throw new Error('Unsupported element modifier: ' + spelling);
@@ -42,6 +50,7 @@ function piece(spelling: string): RebusToken {
   else if (pictogram.test(content) && content !== '♫') token.kind = 'emoji';
   else if (content.length > 3) token.size = 'md';
   if (base.startsWith('<')) token.size = 'sm';
+  if (base.startsWith('>')) token.size = 'xxl';
   if (base.startsWith('%')) token.rotate = base.startsWith('%%') ? 180 : 90;
   if (base.includes('^')) token.flipX = true;
   if (base.includes('!')) token.accent = true;
@@ -52,6 +61,15 @@ function piece(spelling: string): RebusToken {
 
 const pieces = (s: string) => s.trim().split(/\s+/).map(piece);
 export function artwork(composition: string): RebusScene {
+  const scene = compose(composition);
+  const cuts = [...scene.tokens, ...(scene.bottomTokens ?? [])].filter(token => token.crop);
+  // A lone piece shows what was taken away. Two halves of one drawing explain themselves.
+  for (const token of cuts) {
+    if (cuts.filter(other => other.content === token.content).length === 1) token.ghost = true;
+  }
+  return scene;
+}
+function compose(composition: string): RebusScene {
   const rows = composition.split(/ (\/{1,2}|¦) /);
   if (rows.length > 3 || (/[{}]/.test(composition) &&
       (rows.length !== 1 || !/^[^{}]+\{[^{}]+\}[^{}]*$/.test(composition)))) {

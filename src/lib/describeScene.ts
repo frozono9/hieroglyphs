@@ -44,6 +44,8 @@ export function describeScene(scene: RebusScene, t: Translations, includeLabel =
     if (token.flipX) mods.push(s.reversed);
     if (token.strike) mods.push(s.struck);
     if (token.rotate) mods.push(Math.abs(token.rotate) === 180 ? s.upsideDown : s.rotated(token.rotate));
+    if (token.crop) mods.push(token.crop[0] ? s.onlyEnd : s.onlyStart);
+    if (token.size === 'xxl') mods.push(s.huge);
     if (token.accent) mods.push(s.emphasised);
     if (token.sub && kind !== "element") mods.push(s.caption(token.sub ?? ''));
     return mods.length ? `${base} (${mods.join(', ')})` : base;

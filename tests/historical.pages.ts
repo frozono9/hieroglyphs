@@ -1,12 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
+import { numberedJourney } from '../src/data/historicalEdition';
 import { getPuzzlesByLang } from '../src/data/historical';
+import { givenLetters } from '../src/lib/givenWords';
 import { normalizeToInputLetters } from '../src/lib/gameEngine';
 
 const root = resolve('dist-pages');
+const missing = (value: string) => {
+  const puzzle = getPuzzlesByLang('es').find(p => p.answer === value);
+  const given = puzzle ? givenLetters(puzzle) : [];
+  return Array.from(normalizeToInputLetters(value)).filter((_, i) => !given.includes(i)).join('');
+};
 const answer = async (page: Page, value: string) => {
-  await page.keyboard.type(normalizeToInputLetters(value));
+  await page.keyboard.type(missing(value));
   await page.keyboard.press('Enter');
 };
 
@@ -25,9 +32,9 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 323');
+  await expect(page.locator('.inbox')).toContainText('0 de 279');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(29);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(25);
   for (const link of ['#classics', '?libro=5&ficha=1#volume', '?libro=2&ficha=1#practice', '?libro=1#booklet']) {
     await page.goto('./historicos/' + link);
     await expect(page.locator('.inbox')).toBeVisible();
@@ -37,12 +44,12 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await page.goto('./historicos/?reto=es-14');
   await expect(page.locator('.inbox')).toBeVisible();
   await page.goto('./historicos/?modo=historia&l=es&nivel=1&j=1');
-  await answer(page, getPuzzlesByLang('es')[0].answer);
+  await answer(page, numberedJourney({}).levels[0].puzzles[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 323');
+  await expect(page.locator('.inbox')).toContainText('1 de 279');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 323');
+  await expect(page.locator('.inbox')).toContainText('0 de 279');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {
@@ -54,13 +61,8 @@ test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => 
   for (const p of sample) {
     await page.goto('./?reto=es-' + p.number);
     await expect(page.locator('.clue').first()).toHaveText(p.clue);
-    if (p.number === 941) {
-      await expect(page.locator('.puzzle .rebusInset')).toHaveText(['QUI', 'NO', 'SI']);
-    }
-    if ([1025, 1033, 1034].includes(p.number)) {
-      const expected = p.number === 1025 ? 'BUEN' : p.number === 1033 ? 'VALI' : 'QUI';
-      await expect(page.locator('.puzzle .rebusInset')).toHaveText(expected);
-    }
+    // The drawing speaks for itself: no captions or letters printed over it.
+    await expect(page.locator('.puzzle .cap, .puzzle .rebusInset')).toHaveCount(0);
     const overflow = await page.locator('.puzzle .tok').evaluateAll(nodes => nodes.filter(n =>
       n.getBoundingClientRect().left < 0 || n.getBoundingClientRect().right > 321
     ).map(n => n.textContent));

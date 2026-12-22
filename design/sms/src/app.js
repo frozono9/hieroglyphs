@@ -2,15 +2,16 @@ import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
 import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
-import {icon,dayMark,status,esc,btn,ib,big,sub,row,photo,art,tiles} from './graphics'
+import {icon,dayMark,status,esc,btn,ib,big,sub,row,photo,art} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
+import {givenLetters} from '../../../src/lib/givenWords'
 import {challengeUrl} from '../../../src/lib/challenge'
-import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,PUBLIC_WEB_URL} from './native'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,restoreSaves,updateWidget,onWidgetTap,PUBLIC_WEB_URL} from './native'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
 list.forEach((item,i)=>{item.n=i+1})
@@ -40,7 +41,11 @@ const today=()=>play?getDailyPuzzle(getPuzzlesByLang(prefs.lang),edition):puzzle
 const historyForPlayer=()=>historyStats(edition,prefs.lang)
 const saveError=()=>notify(t('No s’ha pogut desar la partida en aquest dispositiu.','No se ha podido guardar la partida en este dispositivo.'))
 function persist(typing=false){
- if(play&&progress)saveBook(prefs,progress,practiceMap,saveError,typing)
+ if(!play||!progress)return
+ saveBook(prefs,progress,practiceMap,saveError,typing)
+ if(typing||!isNativeApp())return
+ const day=progress[today().id],{streak,lastWin}=historyForPlayer()
+ updateWidget({day:getLocalDateKey(edition),status:day?.status||'playing',tries:day?.guesses?.length||0,streak,...(lastWin?{lastWin}:{})})
 }
 const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('dimecres, 16 de desembre de 2026','miércoles, 16 de diciembre de 2026'):t('dimecres, 16 de desembre','miércoles, 16 de diciembre')
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
@@ -49,7 +54,7 @@ const stats=[3,8,7,5,2,1]
 const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,query:''})
 const example=()=>puzzleByNumber('es',357)
 const examplePuzzle=example
-let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, archivePage, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
+let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
 const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt'].includes(id)
 const games=['daily','mission','backissue','replay','received']
 let savedScroll=0, toastTimer
@@ -75,7 +80,7 @@ function fillStory(count){
 }
 function fresh(){
   level=2;slot=0;locked=3;progress={};statsDemo=stats.slice()
-  filter=baseFilter();filterDraft=baseFilter();archivePage=0
+  filter=baseFilter();filterDraft=baseFilter()
   picked=0;articleNo=2;custom=null;sheet='';g=null;historyPath=[];savedScroll=0
   currentHint='';indexOpen=false;priorAward=null;practiceMap={}
   if(play){
@@ -88,13 +93,15 @@ function fresh(){
   }else fillStory(9)
 }
 // The archive holds what the player has already solved in the levels.
-const unlockedPuzzles=()=>journey().levels.flatMap(l=>l.available?l.puzzles.filter(solved):[])
+const unlockedPuzzles=()=>journey().levels.flatMap(l=>l.puzzles.filter(solved))
 const archivePool=()=>play?unlockedPuzzles():getPuzzlesByLang(prefs.lang)
 // Search the question only, so a word in the answer never spoils a puzzle.
+// A number means a level in the game, and an issue in the design walkthrough.
 const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/['’.,?!·¿¡]/g,' ').replace(/\s+/g,' ').trim()
 function filtered(){
  const query=fold(filter.query||'')
- const matches=p=>!query||(/^\d+$/.test(query)?p.number===Number(query):query.split(' ').every(term=>fold(p.clue).includes(term)))
+ const number=query.match(/^(?:nivell? )?(\d+)$/)?.[1]
+ const matches=p=>!query||(number?(play?p.story.level:p.number)===Number(number):query.split(' ').every(term=>fold(p.clue).includes(term)))
  return archivePool().filter(p=>matches(p)&&(filter.category==='all'||filter.category===p.category)&&(!filter.press||p.source?.publication==='La Vanguardia')&&(!filter.difficulty||filter.difficulty===p.difficulty)&&(!filter.pending||!progress[p.id]?.guesses?.length||progress[p.id].status==='playing'))
 }
 function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'||mode==='replay'?filtered()[picked]:mode==='received'?custom||examplePuzzle():today()){
@@ -107,6 +114,8 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   g={mode,p,state:playing,store,info:mode==='replay'&&!started}
   // The level and its position travel with the puzzle, so going back finds them.
   if(mode==='mission')Object.assign(g,{level,slot})
+  // A draft from before the small words were given no longer fits.
+  if(playing.draft&&known().length+letters(playing.draft).length>letters(p.answer).length)playing.draft=''
   store[p.id]=playing;priorAward=awardOf(playing);view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push',dir='push'){
@@ -228,7 +237,6 @@ const intro=(text,kicker='')=>`<div class="intro">${kicker?`<p class="kicker">${
 const segment=(id,pairs,val)=>`<div class="segment">${pairs.map(([label,code])=>btn(id+':'+code,label,val===code?'chosen':'','','aria-pressed="'+(val===code)+'"')).join('')}</div>`
 const check=(action,text,v,ico='')=>btn(action,`${ico?`<span class="rowIcon">${icon(ico,20,2)}</span>`:''}<span class="rowText"><b>${text}</b></span><b class="switch"></b>`,'row toggle','','role="switch" aria-checked="'+v+'"')
 const group=(html,cls='')=>`<div class="list ${cls}">${html}</div>`
-const breaksOf=p=>{const w=p.answer.trim().split(/\s+/).map(letters).filter(Boolean);let s=0;return w.slice(0,-1).map(x=>s+=x.length)}
 const pips=(n,on,cls='')=>`<span class="pips ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
 const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="width:${Math.round(value*100/total)}%"></i></span>`
 
@@ -257,18 +265,25 @@ function inbox(){
 }
 
 /* ---------- Puzzle ---------- */
-const meaning=key=>({correct:t('Al seu lloc','En su lugar'),present:t('En un altre lloc','En otro lugar'),absent:t('No hi és','No está')})[key]
 const capText=value=>value.charAt(0).toUpperCase()+value.slice(1).toLowerCase()
 const free=()=>g.mode==='replay'
-function attemptRow(record,label,p){
- const description=record.evaluation.map(e=>e.char+' '+meaning(e.status)).join(', ')
- return `<li class="attempt${record.isWin?' win':''}"><span class="sr">${esc(label)}. ${description}</span><div aria-hidden="true">${tiles(record,{breaks:breaksOf(p),symbols:prefs.contrast,wrap:true})}</div></li>`
+// An answer is right or it is not: a miss is listed as it was written, with
+// nothing said about its letters. Written without spaces, it borrows the answer's.
+function written(e,p){
+ const lengths=p.answer.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
+ const own=e.label.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
+ if(own.join()===lengths.join())return e.label
+ const chars=e.record.evaluation.map(x=>x.char)
+ return capText(lengths.map(n=>chars.splice(0,n).join('')).join(' '))
 }
+const miss=text=>`${icon('X',14,2.8)}<span><span class="sr">${t('No és: ','No es: ')}</span>${esc(text)}</span>`
 // Only a row that has just been added slides in. Reopening a puzzle shows the board at rest.
 let justAdded=false
 function board(){
  const {state:s,p}=g
- const items=s.events.map(e=>e.kind==='attempt'?attemptRow(e.record,e.label,p)
+ const items=s.events.map(e=>e.kind==='attempt'
+   // The right answer is shown by the result, not among the misses.
+   ?e.record.isWin?'':`<li class="attempt">${miss(written(e,p))}</li>`
    :`<li class="hintNote">${icon(e.kind==='hint'?'Lightbulb':'Type',18,2)}<span>${esc(e.text)}</span></li>`).join('')
  return `<ol class="board${justAdded?' added':''}" aria-label="${t('Intents i pistes','Intentos y pistas')}">${items}</ol>`
 }
@@ -344,11 +359,24 @@ function resultNav(){
  return `<div class="pair">${second}${big(go('share'),t('Comparteix','Compartir'),'Share',true)}</div>`
 }
 
+// Letters nobody has to type: the small words of a long sentence and the revealed ones.
+let givenFor,given=[]
+function givenIn(p){
+ if(givenFor!==p){givenFor=p;given=givenLetters(p)}
+ return given
+}
+const known=()=>[...new Set([...givenIn(g.p),...g.state.revealedIndices])]
+// A whole sentence can be pasted or dictated. Its small words are already there.
+function onlyMissing(text){
+ const target=letters(g.p.answer),full=letters(text),fixed=known()
+ if(!givenIn(g.p).length||full.length!==target.length||fixed.some(i=>full[i]!==target[i]))return text
+ return Array.from(full).filter((_,i)=>!fixed.includes(i)).join('').toLowerCase()
+}
 function combined(draft=g.state.draft,showAll=false){
- const target=letters(g.p.answer),got=letters(draft),known=g.state.revealedIndices
+ const target=letters(g.p.answer),got=letters(draft),fixed=known()
  let out='',used=0
  for(let i=0;i<target.length;i++){
-    if(known.includes(i))out+=target[i]
+    if(fixed.includes(i))out+=target[i]
     else if(used<got.length)out+=got[used++]
     else if(showAll)out+='_'
     else break
@@ -360,14 +388,14 @@ function hint(kind,quiet=false){
  if(kind==='letter'){
     const target=letters(p.answer),width=target.length
     if(s.revealedIndices.length>=Math.min(3,width))return
-    const skip=s.revealedIndices
-    const i=Array.from(target).findIndex((_,j)=>!skip.includes(j)&&!s.guesses.some(r=>r.evaluation[j]?.status==='correct'))
-    const idx=i>=0?i:Array.from(target).findIndex((_,k)=>!skip.includes(k))
+    const skip=known()
+    const idx=Array.from(target).findIndex((_,j)=>!skip.includes(j))
+    if(idx===-1)return
     const current=combined(s.draft,true)
     s.revealedIndices.push(idx)
-    s.draft=Array.from(current).filter((c,i)=>!s.revealedIndices.includes(i)&&c!=='_').join('').toLowerCase()
+    s.draft=Array.from(current).filter((c,i)=>!known().includes(i)&&c!=='_').join('').toLowerCase()
     const c=target[idx]
-    const which=idx===0?t('Comença per ','Empieza por '):t('La lletra '+(idx+1)+' és la ','La letra '+(idx+1)+' es la ')
+    const which=t('La lletra '+(idx+1)+' és la ','La letra '+(idx+1)+' es la ')
     s.events.push({kind,text:which+c+'.'})
  }else if(!s.extraHintUsed){
     s.extraHintUsed=true
@@ -397,18 +425,22 @@ function confetti(){
  box.innerHTML=Array.from({length:40},(_,i)=>`<i style="--x:${Math.random()*100}%;--r:${Math.random()*720-360}deg;--dx:${Math.random()*80-40}px;--c:${colors[i%colors.length]};--t:${1.4+Math.random()*1.2}s;--w:${6+Math.random()*6}px;--s:${Math.random()*.3}s"></i>`).join('')
  phone.append(box);setTimeout(()=>box.remove(),3000)
 }
+function shake(){
+ const f=$('.composer')
+ f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')
+}
 function submit(quiet=false){
  if(g.info||g.state.status!=='playing')return
  const {state:s,p,mode,store}=g
  const guess=combined()
  if(guess.length!==letters(p.answer).length){
-   if(!quiet){haptic('error');notify(t('Encara falten lletres.','Todavía faltan letras.'));const f=$('.composer');f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')}
+   if(!quiet){haptic('error');notify(t('Encara falten lletres.','Todavía faltan letras.'));shake()}
    return
  }
  const prev=journey()
  const isFree=free()
  const record=buildGuessRecord(guess,p)
- const label=record.isWin?p.answer:s.revealedIndices.length?capText(guess):s.draft.trim()
+ const label=record.isWin?p.answer:known().length?capText(guess):s.draft.trim()
  const ev={kind:'attempt',label,record}
  const next=isFree?{...s,status:record.isWin?'won':'playing',guesses:[...s.guesses,record]}:applyGuess(p,s,guess)
  next.events=[...s.events,ev];next.draft=''
@@ -425,10 +457,11 @@ function submit(quiet=false){
  if(!quiet){
    const editor=$('.answerInput')
    if(editor)editor.value=''
-   haptic(record.isWin?(priorAward?.unlocked?'unlock':'win'):next.status==='lost'?'loss':'attempt')
+   haptic(record.isWin?(priorAward?.unlocked?'unlock':'win'):next.status==='lost'?'loss':'error')
    party=record.isWin
    justAdded=true
    render(menuActive())
+   if(g.state.status==='playing')shake()
    // The field is gone once the puzzle ends. Keep the focus on the outcome.
    if(g.state.status!=='playing')phone.querySelector('.result')?.focus({preventScroll:true})
  }
@@ -437,12 +470,13 @@ function submit(quiet=false){
 function answerSlots(){
  const {p,state:s}=g
  const lengths=p.answer.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
- const raw=combined(s.draft,true)
+ const raw=combined(s.draft,true),fixed=known(),given=givenIn(p)
  let i=0
  const groups=lengths.map(length=>{
    const cells=Array.from({length},()=>{
      const c=raw[i]
-     const state=s.revealedIndices.includes(i++)?'known':c==='_'?'blank':'got'
+     const state=given.includes(i)?'known given':fixed.includes(i)?'known':c==='_'?'blank':'got'
+     i++
      return `<span class="${state}">${c==='_'?'':esc(c)}</span>`
    }).join('')
    return `<span class="slotWord">${cells}</span>`
@@ -453,12 +487,12 @@ function answerSlots(){
 function paintSlots(){
  const box=$('.draftPreview')
  if(!box)return
- const raw=combined(g.state.draft,true),known=g.state.revealedIndices
+ const raw=combined(g.state.draft,true),fixed=known()
  const cells=box.querySelectorAll('.slotWord > span')
  if(cells.length!==raw.length){box.innerHTML=answerSlots();fitSlots(box.firstElementChild);return}
  cells.forEach((cell,i)=>{
    const c=raw[i]==='_'?'':raw[i]
-   const state=known.includes(i)?'known':c?'got':'blank'
+   const state=fixed.includes(i)?'known':c?'got':'blank'
    if(cell.textContent!==c){
      cell.textContent=c
      if(c&&!calm.matches)cell.animate([{transform:'none'},{transform:'scale(1.09)',offset:.4},{transform:'none'}],{duration:120})
@@ -470,10 +504,17 @@ function words(p){
  const arr=p.answer.trim().split(/\s+/).map(letters).filter(Boolean)
  return arr.length>1?arr.map(w=>w.length).join(' + ')+t(' lletres',' letras'):arr[0].length+' '+(arr[0].length===1?t('lletra','letra'):t('lletres','letras'))
 }
+// Screen readers hear which words are already in place.
+function givenLabel(p){
+ const there=givenIn(p)
+ let i=0
+ const list=p.answer.trim().split(/\s+/).filter(letters).filter(w=>{const at=i;i+=letters(w).length;return there.includes(at)})
+ return list.length?t('. Ja hi són: ','. Ya están: ')+esc(list.map(w=>letters(w).toLowerCase()).join(', ')):''
+}
 const tool=(code,ico,text,label,off=false,count=0)=>btn(code,`<span class="toolIcon">${icon(ico,22,2)}${count?`<i>${count}</i>`:''}</span><small>${text}</small>`,'tool',label,off?'disabled':'')
 function composer(){
  const {p,mode,state}=g
- const used=state.revealedIndices.length+letters(state.draft).length, len=letters(p.answer).length
+ const used=known().length+letters(state.draft).length, len=letters(p.answer).length
  const left=Math.min(3,len)-state.revealedIndices.length
  // One tap each, with no panel in between.
  const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
@@ -482,16 +523,17 @@ function composer(){
    :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
- const label=t('Resposta','Respuesta')+' · '+words(p)
+ const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
  const send=`<button type="submit" class="send${used===len?' ready':''}">${t('Comprova','Comprobar')}</button>`
  return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
 }
 function editMessage(input){
  const {p,state:s}=g
- const len=letters(p.answer).length, known=s.revealedIndices.length
- const text=input.value.normalize('NFC')
- const count=known+letters(text).length
+ const len=letters(p.answer).length, fixed=known().length
+ const typed=input.value.normalize('NFC'),text=onlyMissing(typed)
+ if(text!==typed)input.value=text
+ const count=fixed+letters(text).length
  if(count>len||text.length>len*3){
    input.value=s.draft
    haptic('error')
@@ -548,19 +590,19 @@ function shareText(){
  const p=g.p
  let link=''
  if(location.protocol!=='file:')link=challengeUrl(p,isNativeApp()?PUBLIC_WEB_URL:location.href)
- const score=g.state.guesses.map(r=>r.evaluation.map(e=>({correct:'🟩',present:'🟧',absent:'⬜'})[e.status]).join('')).join('\n')
+ const score=g.state.guesses.map(r=>r.isWin?'✅':'❌').join('')
  const intro=name(1)+' · '+shortDate()+' · '+(g.state.status==='won'?g.state.guesses.length:'X')+'/6'
  return [intro,p.clue,p.scene.tokens.map(t=>t.content).join(' '),score,link].filter(Boolean).join('\n')
 }
-// What other people receive: the question, the drawing and the colours. Never the answer.
+// What other people receive: the question, the drawing and how many tries it took. Never the answer.
 function shareCard(){
  const p=g.p
- const score=`<div class="grid">${g.state.guesses.map(r=>tiles(r,{share:true,breaks:breaksOf(p)})).join('')}</div>`
+ const score=`<div class="tries" aria-hidden="true">${g.state.guesses.map(r=>r.isWin?`<i class="hit">${icon('Check',15,3)}</i>`:`<i>${icon('X',15,2.8)}</i>`).join('')}</div>`
  const head=`<b>${name(1)}</b><span>${gameDate()}</span><strong>${g.state.status==='won'?g.state.guesses.length:'X'}/6</strong>`
  return `<div class="shareCard"><header>${head}</header><p>${esc(p.clue)}</p>${art(p,'clip')}${score}<footer>${t('Un repte nou cada dia a les 8:34','Un reto nuevo cada día a las 8:34')}</footer></div>`
 }
 function sharing(){
- const note=t('La solució no hi surt. Només viatgen la pregunta i els colors.','La solución no aparece. Solo viajan la pregunta y los colores.')
+ const note=t('La solució no hi surt. Només viatgen la pregunta, el dibuix i els intents.','La solución no aparece. Solo viajan la pregunta, el dibujo y los intentos.')
  const actions=`<div class="pair">${btn('copy',icon('Copy',19,2.1)+`<span>${t('Copia','Copiar')}</span>`,'big soft')}${btn('share-device',icon('Share',19,2.1)+`<span>${t('Comparteix','Compartir')}</span>`,'big solid')}</div>`
  return shareCard()+paragraph(note,'center')+actions
 }
@@ -590,6 +632,11 @@ function story(){
  const next=j.suggested?big('suggest',t('Continua','Continuar'),'ArrowRight',true):''
  return page(bar(name(3),ib(go('album'),'Newspaper',name(5),22)),head+group(cards,'levels'),next,'story')
 }
+// The card for one puzzle, the same in a level and in the archive.
+function challenge(action,p,number,label,done,i){
+ const mark=done?`<span class="challengeMark" aria-hidden="true">${icon('Check',14,2.5)}</span>`:''
+ return btn(action,`<span class="num" aria-hidden="true">${number}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${mark}`,'row challenge'+(done?' solved':''),label,`style="--i:${Math.min(i,20)}"`)
+}
 function levelView(){
  const l=chapter()
  const left=SOLVES_PER_PAGE-l.solved
@@ -602,10 +649,7 @@ function levelView(){
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
    const state=done?t('Resolt','Resuelto'):started?t('Començat','Empezado'):''
    const label=t('Repte ','Reto ')+(i+1)+(state?' · '+state:'')
-   const number=`<span class="num" aria-hidden="true">${i+1}</span>`
-   const drawing=`<span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>`
-   const mark=done?`<span class="challengeMark" aria-hidden="true">${icon('Check',14,2.5)}</span>`:''
-   return btn('slot:'+i,number+drawing+mark,'row challenge'+(done?' solved':''),label,`style="--i:${i}"`)
+   return challenge('slot:'+i,p,i+1,label,done,i)
  }).join('')
  const size=l.puzzles.length
  const status=t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
@@ -614,7 +658,7 @@ function levelView(){
 }
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
- const gap=l.threshold-j.totalSolved
+ const gap=l.threshold-j.earned
  const prompt=gap===1?t('Et falta un encert per obrir el nivell.','Te falta un acierto para abrir el nivel.')
    :t(`Et falten ${gap} encerts per obrir el nivell.`,`Te faltan ${gap} aciertos para abrir el nivel.`)
  return paragraph(prompt)+big('suggest',t('Ves a un repte pendent','Ir a un reto pendiente'),'ArrowRight',true)
@@ -657,38 +701,39 @@ function printPage(){
 }
 
 /* ---------- Archive ---------- */
-const dots=d=>`<span class="diff" role="img" aria-label="${t(...difficulty[d])}">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`
 function archive(){
  if(play&&!unlockedPuzzles().length){
    const text=t('L’arxiu encara és buit. Cada repte que resolguis als nivells es desbloqueja aquí, per tornar-hi quan vulguis.','El archivo aún está vacío. Cada reto que resuelvas en los niveles se desbloquea aquí, para volver cuando quieras.')
    return page(bar(name(4)),`<div class="emptyArchive"><span>${icon('LockKeyhole',30,1.8)}</span>${paragraph(text,'center')}${big(go('story'),t('Ves als nivells','Ir a los niveles'),'ArrowRight',true,'inline')}</div>`,'','archive')
  }
- const search=`<form class="searchBox" role="search"><label>${icon('Search',18,2.3)}<input type="search" name="query" value="${esc(filter.query||'')}" maxlength="80" placeholder="${t('Número o paraules de la pregunta','Número o palabras de la pregunta')}" aria-label="${t('Cerca a l’arxiu','Buscar en el archivo')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label></form>`
+ const search=`<form class="searchBox" role="search"><label>${icon('Search',18,2.3)}<input type="search" name="query" value="${esc(filter.query||'')}" maxlength="80" placeholder="${play?t('Nivell o paraules de la pregunta','Nivel o palabras de la pregunta'):t('Número o paraules de la pregunta','Número o palabras de la pregunta')}" aria-label="${t('Cerca a l’arxiu','Buscar en el archivo')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label></form>`
  return page(bar(name(4),ib('random','Shuffle',t('A l’atzar','Al azar'),22)),search+`<div class="archiveResults">${archiveResults()}</div>`,'','archive')
 }
 // Typing in the search box only redraws this part. The field keeps its focus.
 function archiveResults(){
  const items=filtered()
  const tags=[filter.press?['press','La Vanguardia']:'',filter.category==='all'?'':['cat',t(...categories[filter.category])],filter.difficulty?['diff',t(...difficulty[filter.difficulty])]:'',filter.pending?['pending',t('Pendents','Pendientes')]:''].filter(Boolean)
- archivePage=Math.max(0,Math.min(archivePage,Math.ceil(items.length/8)-1))
- const start=archivePage*8
- const rows=items.slice(start,start+8).map((p,i)=>{
-    const done=solved(p)
-    return btn('archive:'+(i+start),`<span class="num">${p.number}</span><span class="rowText"><small>${play?t('Nivell ','Nivel ')+p.story.level+' · ':''}${t(...categories[p.category])}</small><b>${esc(p.clue)}</b></span><span class="mark">${done&&!play?`<span class="okMark" role="img" aria-label="${t('Resolt','Resuelto')}">${icon('Check',13,3)}</span>`:dots(p.difficulty)}</span>`,'row issue')
- }).join('')
- const chips=`<div class="chips">${btn('go:filters',icon('SlidersHorizontal',15,2.2)+t('Filtres','Filtros'),'chip'+(tags.length?' on':''))}${tags.map(([,label])=>btn('go:filters',label,'chip on')).join('')}${tags.length||filter.query?btn('all',icon('X',15,2.6),'chip icon',t('Treu els filtres','Quitar los filtros')):play?'':btn('jump',icon('Hash',15,2.2)+t('Número','Número'),'chip')}</div>`
- const count=`<p class="count">${tags.length||filter.query?items.length+(items.length===1?t(' repte',' reto'):t(' reptes',' retos')):play?t(`${items.length} de ${journey().totalPuzzles} desbloquejats`,`${items.length} de ${journey().totalPuzzles} desbloqueados`):items.length+t(' reptes · el mateix catàleg que el diari',' retos · el mismo catálogo que el diario')}</p>`
+ const searching=tags.length||filter.query
+ const card=(p,i)=>play
+   ?challenge('archive:'+i,p,p.story.slot,t('Repte ','Reto ')+p.story.slot+' · '+p.clue,true,i)
+   :challenge('archive:'+i,p,p.number,p.number+' · '+p.clue,solved(p),i)
+ // One long scroll, level by level, with the cards of each level under its name.
+ const cards=play
+   ?journey().levels.map(l=>{
+     const own=items.flatMap((p,i)=>p.story.level===l.number?[card(p,i)]:[])
+     return own.length?`<section class="archiveLevel">${sub(esc(l.title),searching?'':`<span>${own.length} ${t('de','de')} ${l.puzzles.length}</span>`)}${group(own.join(''),'challenges')}</section>`:''
+   }).join('')
+   :items.length?group(items.map(card).join(''),'challenges'):''
+ const chips=`<div class="chips">${btn('go:filters',icon('SlidersHorizontal',15,2.2)+t('Filtres','Filtros'),'chip'+(tags.length?' on':''))}${tags.map(([,label])=>btn('go:filters',label,'chip on')).join('')}${searching?btn('all',icon('X',15,2.6),'chip icon',t('Treu els filtres','Quitar los filtros')):play?'':btn('jump',icon('Hash',15,2.2)+t('Número','Número'),'chip')}</div>`
+ const count=`<p class="count">${searching?items.length+(items.length===1?t(' repte',' reto'):t(' reptes',' retos')):play?t(`${items.length} de ${journey().totalPuzzles} desbloquejats`,`${items.length} de ${journey().totalPuzzles} desbloqueados`):items.length+t(' reptes · el mateix catàleg que el diari',' retos · el mismo catálogo que el diario')}</p>`
  const none=paragraph(t('No hi ha cap repte que coincideixi amb la cerca.','No hay retos que coincidan con la búsqueda.'),'center')+big('all',t('Mostra tots els reptes','Ver todos los retos'),'',true,'inline')
- const range=`${start+1}–${Math.min(start+8,items.length)} <span>${t('de','de')} ${items.length}</span>`
- const pager=items.length>8?`<div class="pager">${ib('prevArchive','ChevronLeft',t('Anterior','Anterior'),22,'pagerBtn')}${play?`<span class="pagerLabel">${range}</span>`:btn('jump',range,'pagerLabel')}${ib('nextPage','ChevronRight',t('Següent','Siguiente'),22,'pagerBtn')}</div>`:''
- return chips+count+(rows?group(rows,'issues')+pager:none)
+ return chips+count+(cards||none)
 }
-function refreshArchive(slide=0){
+function refreshArchive(){
  const box=$('.archiveResults')
  if(!box)return
  box.innerHTML=archiveResults()
  fit()
- if(slide&&!calm.matches)box.querySelector('.issues')?.animate([{opacity:0,transform:`translateX(${slide*24}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})
 }
 function filters(){
  const before=filter
@@ -708,25 +753,21 @@ function source(){
 /* ---------- Rules, records and preferences ---------- */
 function help(){
  const eg=example()
- const guess='Piedra'
- const rec=buildGuessRecord(guess,{...eg,id:'x'})
- const legend=['correct','present','absent'].map((s,i)=>`<div class="legend"><span class="tiles mini"><span class="t ${s}">${['M','O','R'][i]}${prefs.contrast?`<em>${['✓','↔','·'][i]}</em>`:''}</span></span><span><b>${meaning(s)}</b><small>${[t('La lletra ja és on toca.','La letra ya está en su sitio.'),t('Hi és, però en una altra casella.','Está, pero en otra casilla.'),t('No surt a la resposta.','No sale en la respuesta.')][i]}</small></span></div>`).join('')
  const steps=`<ol class="steps">
   <li><b>1</b><div><h3>${t('Llegeix el dibuix','Lee el dibujo')}</h3><p>${t('Digues en veu alta el que veus, d’esquerra a dreta. La pregunta t’orienta.','Di en voz alta lo que ves, de izquierda a derecha. La pregunta te orienta.')}</p><div class="example"><p>${esc(eg.clue)}</p>${art(eg,'small')}</div></div></li>
-  <li><b>2</b><div><h3>${t('Escriu la resposta','Escribe la respuesta')}</h3><p>${t('Les caselles et diuen quantes lletres té cada paraula. Els accents no compten.','Las casillas te dicen cuántas letras tiene cada palabra. Las tildes no cuentan.')}</p></div></li>
-  <li><b>3</b><div><h3>${t('Mira els colors','Mira los colores')}</h3><div class="example" aria-hidden="true">${tiles(rec,{symbols:prefs.contrast,cls:'mini'})}</div><div class="legends">${legend}</div></div></li>
+  <li><b>2</b><div><h3>${t('Escriu la resposta','Escribe la respuesta')}</h3><p>${t('Les caselles et diuen quantes lletres té cada paraula. A les frases llargues, les paraules petites ja hi són. Els accents no compten.','Las casillas te dicen cuántas letras tiene cada palabra. En las frases largas, las palabras pequeñas ya están puestas. Las tildes no cuentan.')}</p></div></li>
+  <li><b>3</b><div><h3>${t('Tot o res','Todo o nada')}</h3><p>${t('Només val la resposta sencera. Si no ho és, no et direm quines lletres van bé.','Solo vale la respuesta entera. Si no lo es, no te diremos qué letras van bien.')}</p><div class="example"><span class="attempt">${miss('Piedra')}</span></div></div></li>
   <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas, pide una pista.')}</p></div></li>
  </ol>`
- return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Girs, ratlles i signes','Giros, tachados y signos'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))),big('back',t('Entesos','Entendido'),'',true),'howto')
+ return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Què vol dir cada signe','Qué significa cada signo'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))),big('back',t('Entesos','Entendido'),'',true),'howto')
 }
 function settings(){
  const native=isNativeApp()
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow)
- const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'A',status:'correct'},{char:'Z',status:'present'},{char:'U',status:'absent'},{char:'L',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
  const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
- return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
+ return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -777,7 +818,8 @@ function overlays(id){
    content=`<p class="rebusQuestion">${esc(g.p.clue)}</p><div class="rebusCanvas">${art(g.p,'fullRebus')}</div>`
  }else if(id==='signs'){
    title=t('Com es llegeix?','¿Cómo se lee?')
-   content=group([[t('ROC ←','SOL ←'),t('Del revés: COR','Al revés: LOS')],['<s>☕</s>',t('Treu aquesta peça','Quita esa pieza')],['A / B',t('A sobre de B','A sobre B')],['²He',t('Pot ser heli o He','Puede ser helio o He')],['🫙 🐟',t('Mira què hi ha a dins','Fíjate en lo que hay dentro')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
+   // The same signs mean the same in every puzzle.
+   content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['DO',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
  }else if(id==='jump'){
    title=t('Ves al número','Ir al número')
    const max=filtered().at(-1).number
@@ -812,29 +854,26 @@ function picker(){
 }
 const screen=()=>games.includes(view)?gamePage():(views[view]||inbox)()
 function fit(){
- for (const el of phone.querySelectorAll('.rebus')){
-   const child=el.firstElementChild
-   child.style.fontSize=''
-   if(!el.clientWidth)continue
-   const maxH=parseFloat(getComputedStyle(el).maxHeight)||900
-   const min=el.classList.contains('fullRebus')?56:0
-   for(let pass=0;pass<4;pass++){
-     const ref=parseFloat(getComputedStyle(child).fontSize)
-     const scale=Math.min(1,(el.clientWidth-2)/child.scrollWidth,maxH/child.scrollHeight)
-     if(scale>=.995||ref<=min)break
-     child.style.fontSize=Math.max(min,Math.floor(ref*scale*10)/10)+'px'
+ // Measure every drawing before resizing any. The archive can hold hundreds, and
+ // alternating reads and writes would lay out the whole page once per drawing.
+ let drawings=Array.from(phone.querySelectorAll('.rebus'),el=>({el,child:el.firstElementChild}))
+ for(const {child} of drawings)child.style.fontSize=''
+ drawings=drawings.filter(({el})=>el.clientWidth)
+ for(const a of drawings){
+   a.maxH=parseFloat(getComputedStyle(a.el).maxHeight)||900
+   a.min=a.el.classList.contains('fullRebus')?56:0
+ }
+ for(let pass=0;pass<4&&drawings.length;pass++){
+   for(const a of drawings){
+     a.ref=parseFloat(getComputedStyle(a.child).fontSize)
+     a.scale=Math.min(1,(a.el.clientWidth-2)/a.child.scrollWidth,a.maxH/a.child.scrollHeight)
    }
+   drawings=drawings.filter(a=>a.scale<.995&&a.ref>a.min)
+   for(const a of drawings)a.child.style.fontSize=Math.max(a.min,Math.floor(a.ref*a.scale*10)/10)+'px'
  }
- for(const el of phone.querySelectorAll('.slots,.attempt .tiles'))fitSlots(el)
- for(const el of phone.querySelectorAll('.tiles:not(.mini)')){
-   if(el.closest('.attempt'))continue
-   const n=el.querySelectorAll('.t').length,gaps=el.querySelectorAll('.gap').length
-   const room=(el.closest('.grid')||el.parentNode).clientWidth||300
-   const size=Math.min(el.closest('.grid')?24:34,(room-gaps*8-3*(n-1))/n)
-   el.style.setProperty('--tile',Math.max(8,size)+'px')
- }
+ for(const el of phone.querySelectorAll('.slots'))fitSlots(el)
+
 }
-// Attempts and the row being typed are one board: same boxes, same line breaks.
 // Boxes grow until the answer would take too much height. Words never split.
 function fitSlots(el){
  const room=el.clientWidth
@@ -984,7 +1023,6 @@ function render(chosen='',returnTo){
  mountedGame=thread
  if(focusNewResult){
    phone.querySelector('.page').classList.add('fresh')
-   phone.querySelectorAll('.board>li:last-child .t').forEach((el,i,all)=>el.style.setProperty('--d',Math.round(i*Math.min(55,500/all.length))+'ms'))
  }
  const background=getComputedStyle(phone.querySelector('.page')).backgroundColor
  const surface=background==='rgba(0, 0, 0, 0)'?getComputedStyle(phone).backgroundColor:background
@@ -1039,7 +1077,7 @@ function changeSlot(l,k){
  else navigate('mission')
 }
 function selectArchive(i){
- picked=i;archivePage=Math.floor(i/8)
+ picked=i
  const mode=play?'replay':'backissue'
  navigate(mode,view===mode?'replace':'push','push')
 }
@@ -1096,14 +1134,8 @@ function dispatch(cmd){
   case 'difficulty':filterDraft.difficulty=num;break
   case 'press':case 'pending':filterDraft[id]=!filterDraft[id];break
   case 'reset':filterDraft=baseFilter();break
-  case 'all':filter=baseFilter();archivePage=0;break
-  case 'apply':filter={...filterDraft,query:filter.query};archivePage=0;return clearSheet()
-  case 'prevArchive':case 'nextPage':{
-    const count=Math.ceil(filtered().length/8)
-    if(!count)return
-    archivePage=(archivePage+count+(id==='prevArchive'?-1:1))%count
-    return refreshArchive(id==='prevArchive'?-1:1)
-  }
+  case 'all':filter=baseFilter();$('.scroll').scrollTop=0;break
+  case 'apply':filter={...filterDraft,query:filter.query};savedScroll=0;return clearSheet()
   case 'archive':return selectArchive(num)
   case 'random':{
     const n=filtered().length
@@ -1153,7 +1185,7 @@ for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>
 })
 document.addEventListener('input',e=>{
  if(e.target.matches('.answerInput'))return !e.isComposing&&editMessage(e.target)
- if(e.target.closest('.searchBox')){filter.query=e.target.value;archivePage=0;return refreshArchive()}
+ if(e.target.closest('.searchBox')){filter.query=e.target.value;return refreshArchive()}
 })
 // The caret moves without an input event when the player taps or uses the arrows.
 document.addEventListener('selectionchange',()=>{
@@ -1169,8 +1201,9 @@ document.addEventListener('submit',e=>{
  if(e.target.matches('.searchBox'))return e.target.querySelector('input').blur()
  const input=new FormData(e.target)
  const i=Number(input.get('number'))
- if(sheet==='jump'){archivePage=Math.floor(Math.max(0,filtered().findIndex(p=>p.number>=i))/8)}
+ const target=sheet==='jump'?Math.max(0,filtered().findIndex(p=>p.number>=i)):-1
  clearSheet()
+ if(target>=0)phone.querySelector(`[data-do="archive:${target}"]`)?.scrollIntoView({block:'center'})
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&e.target.closest('.searchBox')&&e.target.value){e.preventDefault();e.target.value='';filter.query='';return refreshArchive()}
@@ -1423,6 +1456,15 @@ function startPlayer(received,linked){
  render()
  if(play)syncDailyReminder(prefs.alarm)
 }
+// The widget opens today's puzzle over the home screen, wherever the player was.
+function openToday(){
+ refreshDay()
+ if(view==='daily'&&!sheet)return
+ historyPath=[{view:'inbox',g:null,scroll:0,level,articleNo}]
+ game('daily')
+ render()
+ typeIn(null)
+}
 function watchEdition(){
  window.addEventListener('pagehide',()=>persist())
  window.addEventListener('pageshow',refreshDay)
@@ -1440,13 +1482,20 @@ window.addEventListener('hashchange',()=>{
 resize()
 const received=null
 const linked=/^(ca|es)-(\d+)$/.exec(params.get('reto')||'')
-if(play){
+if(play&&isNativeApp()){
+ restoreSaves().catch(()=>{}).then(()=>{
+   Object.assign(prefs,localPlayer())
+   startPlayer(received,linked)
+   watchEdition()
+   onWidgetTap(openToday)
+ })
+}else if(play){
  startPlayer(received,linked)
  watchEdition()
 }else if(received){
  fresh();custom=received;game('received');render()
 }else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
- fresh();picked=filtered().findIndex(p=>p.number===Number(linked[2]));archivePage=Math.floor(picked/8);game('backissue');render()
+ fresh();picked=filtered().findIndex(p=>p.number===Number(linked[2]));game('backissue');render()
 }else sample(hash()||'inbox')
 document.fonts?.ready.then(fit)
 if(!isNativeApp()&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){

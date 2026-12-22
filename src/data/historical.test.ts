@@ -2,21 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { normalizeToInputLetters } from '../lib/gameEngine';
 import { getPuzzlesByLang, historical, puzzleByNumber } from './historical';
 import { library, numberedJourney } from './historicalEdition';
+import { retired } from './retired';
+import { givenLetters } from '../lib/givenWords';
 
 describe('edición histórica', () => {
   it('solo incluye jeroglíficos de prensa y no repite soluciones', () => {
-    expect(historical).toHaveLength(323);
-    expect(library.revista.size).toBe(212);
-    expect(library.diluvio.size).toBe(26);
+    expect(historical).toHaveLength(279);
+    expect(library.revista.size).toBe(193);
+    expect(library.diluvio.size).toBe(25);
     expect(library.cuba.size).toBe(1);
     expect(library.gato.size).toBe(2);
     expect(library.barcelonesa.size).toBe(5);
-    expect(library.museo.size).toBe(60);
-    expect(library.garbanzo.size).toBe(12);
-    expect(library.siglo.size).toBe(5);
+    expect(library.museo.size).toBe(43);
+    expect(library.garbanzo.size).toBe(8);
+    expect(library.siglo.size).toBe(2);
     expect(Object.values(library).flatMap(book => [...book.native.values()]).sort((a, b) => a.number - b.number)).toEqual(historical);
-    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(323);
-    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(323);
+    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(279);
+    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(279);
     for (let n = 498; n <= 854; n++) expect(puzzleByNumber('es', n)).toBeUndefined();
     for (const p of historical) {
       if (p.source?.title.startsWith('El Garbanzo')) {
@@ -36,22 +38,92 @@ describe('edición histórica', () => {
       } else expect(p.source?.url).toMatch(/^https:\/\/archive\.org\/details\/blancoynegro\d+unse\/page\/n\d+$/);
     }
   });
-  it('conserva la escala, el giro y las páginas de El Diluvio', () => {
-    expect(puzzleByNumber('es', 900)?.scene.tokens[1]).toMatchObject({ content: 'UN', size: 'sm' });
-    expect(puzzleByNumber('es', 906)?.scene.tokens[0]).toMatchObject({ content: 'RE', rotate: 180 });
+  it('se lee con emojis: sin rótulos y con letras solo cuando no hay otra salida', () => {
+    const pieces = (p: (typeof historical)[number]) => [...p.scene.tokens, ...(p.scene.bottomTokens ?? [])];
+    // What a drawing cannot say goes in the written hint, never under the drawing.
+    expect(historical.filter(p => pieces(p).some(token => token.sub))).toEqual([]);
+    const lettered = historical.filter(p => pieces(p).some(token => token.kind === 'text'));
+    // Roughly one in five: a syllable no emoji can say, never most of the drawing.
+    expect(lettered.length).toBeLessThanOrEqual(75);
+    for (const p of lettered) {
+      const letters = pieces(p).filter(token => token.kind === 'text');
+      expect(letters.length, p.answer).toBeLessThanOrEqual(2);
+      expect(letters.length, p.answer).toBeLessThan(pieces(p).length);
+      for (const { content } of letters) {
+        expect(normalizeToInputLetters(content).length, p.answer).toBeLessThan(normalizeToInputLetters(p.answer).length * 0.67);
+      }
+    }
+    // The question never gives letters away.
+    expect(numberedJourney({}).levels.flatMap(l => l.puzzles).filter(p => /empieza por/i.test(p.clue))).toEqual([]);
     expect(puzzleByNumber('es', 895)?.source?.url).toBe(
       'https://ddd.uab.cat/pub/dilsupilu/dilsupilu_a1905m1n19.pdf#page=14',
     );
   });
 
-  it('distribuye los 323 retos entre 29 niveles, sin mezclar partidas diarias', () => {
+  it('parte el dibujo donde se parte la palabra', () => {
+    const gull = puzzleByNumber('es', 388)!;
+    expect(gull.scene.tokens.map(t => [t.content, t.crop, t.ghost])).toEqual([
+      ['🐈', [0, 50], undefined], ['👀', undefined, undefined], ['🐈', [50, 100], undefined],
+    ]);
+    expect(gull.sceneDescription).toContain('🐈 (solo el principio), 👀, 🐈 (solo el final)');
+    // A lone piece keeps a faint trace of what was taken away.
+    expect(puzzleByNumber('es', 886)!.scene.tokens[0]).toMatchObject({ content: '🏠', crop: [0, 70], ghost: true });
+    expect(puzzleByNumber('es', 927)!.scene.tokens[0]).toMatchObject({ content: 'U', size: 'xxl' });
+  });
+
+  it('distribuye los 279 retos entre 25 niveles, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
-    expect(levels).toHaveLength(29);
+    expect(levels).toHaveLength(25);
     expect(levels.every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
-    expect(levels[16].puzzles.at(-1)?.id).toBe('level-v1-es-v2-890');
-    expect(levels.slice(17).map(l => l.puzzles.length)).toEqual(Array(12).fill(12));
+    expect(levels.slice(13).map(l => l.puzzles.length)).toEqual(Array(12).fill(12));
     const daily = getPuzzlesByLang('es');
-    expect(new Set(daily.map(p => p.id)).size).toBe(323);
-    expect(levels.flatMap(l => l.puzzles.map(p => p.id))).toEqual(daily.map(p => 'level-v1-' + p.id));
+    expect(new Set(daily.map(p => p.id)).size).toBe(279);
+    expect(levels.flatMap(l => l.puzzles.map(p => p.id)).sort()).toEqual(daily.map(p => 'level-v1-' + p.id).sort());
+  });
+
+  it('sube de dificultad: empieza con respuestas cortas y nunca baja de categoría', () => {
+    const levels = numberedJourney({}).levels;
+    const labels = levels.map(l => new Set(l.puzzles.map(p => p.difficulty)));
+    expect(labels.every(set => set.size === 1)).toBe(true);
+    const order = labels.map(set => [...set][0]);
+    expect(order).toEqual([...order].sort());
+    const letters = (from: number, to: number) => {
+      const answers = levels.slice(from, to).flatMap(l => l.puzzles.map(p => normalizeToInputLetters(p.answer).length));
+      return answers.reduce((a, b) => a + b, 0) / answers.length;
+    };
+    expect(letters(0, 8)).toBeLessThan(letters(17, 25));
+  });
+
+  it('conserva los niveles abiertos de quien ya jugaba con el orden anterior', () => {
+    // The old levels followed the calendar: its first 20 puzzles opened level 3.
+    const progress = Object.fromEntries(getPuzzlesByLang('es').slice(0, 20)
+      .map(p => ['level-v1-' + p.id, { status: 'won', guesses: [], revealedIndices: [] }]));
+    const journey = numberedJourney(progress as never);
+    expect(journey.totalSolved).toBe(20);
+    expect(journey.levels.filter(l => l.available)).toHaveLength(3);
+    expect(Object.keys(progress)).not.toContain(journey.suggested?.id);
+  });
+
+  it('retira frases olvidadas sin cerrar niveles a quien ya las había resuelto', () => {
+    expect(retired.size).toBe(44);
+    for (const number of retired) expect(puzzleByNumber('es', number)).toBeUndefined();
+    const progress = Object.fromEntries([...retired].slice(0, 16)
+      .map(n => ['level-v1-es-v2-' + n, { status: 'won', guesses: [], revealedIndices: [] }]));
+    const journey = numberedJourney(progress as never);
+    expect(journey.levels.filter(l => l.available)).toHaveLength(3);
+    expect(journey.totalSolved).toBe(0);
+  });
+
+  it('da escritas las palabras pequeñas de las frases largas, no las que juegan en el dibujo', () => {
+    const shown = (number: number) => {
+      const p = puzzleByNumber('es', number)!, given = givenLetters(p);
+      return Array.from(normalizeToInputLetters(p.answer), (c, i) => given.includes(i) ? c : '·').join('');
+    };
+    expect(shown(980)).toBe('ENLA······YENLA····SE·······LOS······');
+    expect(shown(454)).toBe('·····LA······YLA·····');
+    // ALA UNA, ALAS DOS, ALAS TRES. And short answers are never touched.
+    expect(givenLetters(puzzleByNumber('es', 391)!)).toEqual([]);
+    expect(givenLetters(puzzleByNumber('es', 392)!)).toEqual([]);
+    for (const p of historical) expect(givenLetters(p).length).toBeLessThan(normalizeToInputLetters(p.answer).length / 2);
   });
 });

@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Share } from '@capacitor/share'
@@ -10,6 +10,37 @@ export const PUBLIC_WEB_URL = 'https://frozono9.github.io/hieroglyphs/'
 
 export function isNativeApp() {
   return Boolean(Capacitor.isNativePlatform() || window.Capacitor?.isNativePlatform?.())
+}
+
+const GameStore = registerPlugin('GameStore')
+const SAVES = /^jeroglifics-/
+
+// The game reads and writes localStorage. In the app every save is also kept in a
+// file, because iOS may clear what a web page stores. The file wins on launch.
+export async function restoreSaves() {
+  const { saves } = await GameStore.load()
+  for (const [key, value] of Object.entries(saves)) {
+    try { localStorage.setItem(key, value) } catch {}
+  }
+  for (const key of Object.keys(localStorage)) {
+    if (SAVES.test(key) && !(key in saves)) keepSave(key, localStorage.getItem(key))
+  }
+}
+
+export function keepSave(key, value) {
+  if (isNativeApp()) GameStore.save({ key, value }).catch(() => {})
+}
+
+let lastDaily = ''
+export function updateWidget(daily) {
+  const text = JSON.stringify(daily)
+  if (!isNativeApp() || text === lastDaily) return
+  lastDaily = text
+  GameStore.daily(daily).catch(() => {})
+}
+
+export function onWidgetTap(open) {
+  GameStore.addListener('open', open)
 }
 
 let splashHidden = false
@@ -37,7 +68,7 @@ export function haptic(kind = 'tap') {
     Haptics.notification({ type: NotificationType.Warning }).catch(() => {})
   } else if (kind === 'unlock') {
     Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {})
-  } else if (kind === 'hint' || kind === 'attempt') {
+  } else if (kind === 'hint') {
     Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {})
   } else if (kind === 'key' || kind === 'select') {
     Haptics.selectionChanged().catch(() => {})

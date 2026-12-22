@@ -21,12 +21,18 @@ export function journeyFromCatalogue(
   definitions: LevelDefinition[],
   progress: ProgressMap,
   bookmark?: string | null,
+  /** Every win counts, wherever the puzzle now sits: reordering levels never closes one.
+   *  Lists the wins of withdrawn puzzles too, which still keep their levels open. */
+  withdrawn?: string[],
 ) {
+  const isWon = (id: string) => progress[id]?.status === 'won';
+  const wins = catalogue.filter(p => isWon(p.id)).length;
+  const earned = withdrawn && wins + withdrawn.filter(isWon).length;
   let totalSolved = 0;
   let pagesFound = 0;
   let first = 0;
   const levels: StoryLevel[] = definitions.map(({ size = LEVEL_SIZE, goal = SOLVES_PER_PAGE, ...definition }, i) => {
-    const available = totalSolved >= definition.threshold;
+    const available = (earned ?? totalSolved) >= definition.threshold;
     const puzzles = catalogue.slice(first, first + size);
     first += size;
     // Only earlier, playable chapters can open a chapter. Never trust a saved count or a link.
@@ -37,11 +43,12 @@ export function journeyFromCatalogue(
     return { number: i + 1, ...definition, available, complete, solved, puzzles };
   });
 
+  if (withdrawn) totalSolved = wins;
   const open = levels.filter(l => l.available);
   const entries = open.flatMap(l => l.puzzles);
   const unread = (p: Puzzle) => progress[p.id]?.status !== 'won';
   const recent = entries.find(p => p.id === bookmark && unread(p));
-  const wins = entries.filter(p => !unread(p)).map(p => progress[p.id]);
+  const won = entries.filter(p => !unread(p)).map(p => progress[p.id]);
   const pending = open.slice().reverse().filter(l => l.solved < l.puzzles.length);
   // Start at the latest unlocked stop. When the route ends, collect any missing pages.
   const goal = pending.find(l => !l.complete) ?? pending[0];
@@ -49,9 +56,9 @@ export function journeyFromCatalogue(
   const currentLevel = suggested?.story?.level ?? open.length;
   const nextLevel = levels.find(l => !l.available);
   return {
-    levels, totalSolved, totalPuzzles: catalogue.length, pagesFound, currentLevel, suggested, nextLevel,
-    firstTry: wins.filter(win => attemptCount(win) === 1).length,
-    unassisted: wins.filter(win => !win.extraHintUsed && !win.revealedIndices.length).length,
+    levels, totalSolved, earned: earned ?? totalSolved, totalPuzzles: catalogue.length, pagesFound, currentLevel, suggested, nextLevel,
+    firstTry: won.filter(win => attemptCount(win) === 1).length,
+    unassisted: won.filter(win => !win.extraHintUsed && !win.revealedIndices.length).length,
     nextGoal: nextLevel?.threshold ?? catalogue.length,
     bookComplete: pagesFound === levels.length,
     allSolved: totalSolved === catalogue.length,

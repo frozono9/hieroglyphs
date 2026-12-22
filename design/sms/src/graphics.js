@@ -32,18 +32,6 @@ export const status = (time)=>`<div class="status" aria-hidden="true">
   <rect x="47.5" y="1.2" width="25" height="12" rx="3.9" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.05"/><rect x="49.4" y="3.1" width="19" height="8.2" rx="2.3"/><path opacity=".45" d="M74.1 5.2v4a2.1 2.1 0 0 0 0-4Z"/>
   </svg></div>`
 
-// Each word of a guess stays together, even when a long answer needs two lines.
-export function tiles(record, {breaks=[], share=false, symbols=false, cls='', wrap=false}={}) {
-  const mark={correct:'✓',present:'↔',absent:'·'}
-  const words=['']
-  record.evaluation.forEach((e,i)=>{
-    if(breaks.includes(i))words.push('')
-    words[words.length-1]+=`<span class="t ${e.status}">${share?'':esc(e.char)}${symbols&&!share?`<em>${mark[e.status]}</em>`:''}</span>`
-  })
-  const html=wrap?words.map(w=>`<span class="feedbackWord">${w}</span>`).join(''):words.join('<i class="gap"></i>')
-  return `<div class="tiles ${cls}">${html}</div>`
-}
-
 // Playing cards in the press puzzles (A♦, A♠).
 const card = c=>{
   const suit=c.match(/[♠♣♥♦]/)?.[0]||'', rank=c.replace(suit,'')
@@ -53,10 +41,12 @@ const tok = (o,kid='')=>{
   const kind=o.kind??'emoji', c=esc(o.content)
   if(o.inset)kid=`<span class="rebusInset">${esc(o.inset)}</span>`
   if(c==='□')return '<span aria-hidden="true" style="width:1em"></span>'
+  // Emoji widths differ between systems: a fixed box makes the cut land in the same place.
+  const part=o.crop&&`--from:${o.crop[0]/100};--to:${o.crop[1]/100}`
   const turn=[o.flipX?'scaleX(-1)':'',o.rotate?`rotate(${Number(o.rotate)}deg)`:''].filter(Boolean).join(' ')
-  const cls=['tok',kind,o.size||'',o.accent?'hot':'',o.tint==='violet'?'violet':'',o.strike?'cross':'',o.flipX?'flip':'',o.sub?'captioned':''].filter(Boolean).join(' ')
-  const glyph=kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):c
-  return `<span class="${cls}"><span class="g"${turn?` style="transform:${turn}"`:''}>${glyph}</span>${kid}${o.flipX?'<em class="arrow">←</em>':''}${o.sub?`<small class="cap">${esc(o.sub)}</small>`:''}</span>`
+  const cls=['tok',kind,o.size||'',o.accent?'hot':'',o.tint==='violet'?'violet':'',o.strike?'cross':'',o.flipX?'flip':'',o.sub?'captioned':'',part?(o.ghost?'cut':'half'):''].filter(Boolean).join(' ')
+  const glyph=kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):part?`<i class="part"><i>${c}</i></i>${o.ghost?`<i class="rest">${c}</i>`:''}`:c
+  return `<span class="${cls}"${part?` style="${part}"`:''}><span class="g"${turn?` style="transform:${turn}"`:''}>${glyph}</span>${kid}${o.flipX?'<em class="arrow">←</em>':''}${o.sub?`<small class="cap">${esc(o.sub)}</small>`:''}</span>`
 }
 export function art(p, cls=''){
   const {tokens,layout='row',bottomTokens=[],containerIndex=0,divider}=p.scene

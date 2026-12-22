@@ -1,27 +1,22 @@
-import { historical, getPuzzlesByLang } from './historical';
+import { historical, puzzleByNumber } from './historical';
+import { ladder } from './ladder';
+import { retired } from './retired';
 import { journeyFromCatalogue } from '../lib/story';
 import type { ProgressMap } from '../lib/storage';
 
-const entries = getPuzzlesByLang('es');
-// Keep the first 17 levels intact when appending new issues.
-const added = entries.length - 179;
-const extraLevels = Math.floor(added / 12);
-const count = 17 + extraLevels;
-const levels = Array.from({ length: count }, (_, index) => ({
-  title: 'Nivel ' + (index + 1), intro: '', goal: 8, threshold: index * 8,
-  size: index < 17 ? 10 + Number(index >= 8)
-    : Math.floor(added / extraLevels) + Number(index >= count - added % extraLevels),
+const levels = ladder.map((numbers, index) => ({
+  title: 'Nivel ' + (index + 1), intro: '', goal: 8, threshold: index * 8, size: numbers.length,
 }));
-const places = levels.flatMap(({ size }, i) =>
-  Array.from({ length: size }, (_, j) => ({ level: i + 1, slot: j + 1 })));
-const catalogue = entries.map((p, index) => ({
-  ...p, id: 'level-v1-' + p.id, number: index + 1, story: places[index],
-  // Give beginners a head start without revealing letters in their saved input.
-  clue: places[index].level <= 6 && p.difficulty > 1
-    ? p.clue + ' Empieza por «' + p.answer.match(/\p{L}/u)![0].toUpperCase() + '».'
-    : p.clue,
-}));
-export const numberedJourney = (progress: ProgressMap) => journeyFromCatalogue(catalogue, levels, progress);
+// The label follows the ladder, so it never contradicts the level it is in.
+const difficultyOf = (level: number) => level <= 8 ? 1 : level <= 17 ? 2 : 3;
+const catalogue = ladder.flatMap((numbers, i) => numbers.map((number, j) => {
+  const puzzle = puzzleByNumber('es', number);
+  if (!puzzle) throw new Error('No existe el jeroglífico ' + number);
+  return { ...puzzle, difficulty: difficultyOf(i + 1), story: { level: i + 1, slot: j + 1 } } as const;
+})).map((p, index) => ({ ...p, id: 'level-v1-' + p.id, number: index + 1 }));
+const withdrawn = [...retired].map(number => 'level-v1-es-v2-' + number);
+export const numberedJourney = (progress: ProgressMap) =>
+  journeyFromCatalogue(catalogue, levels, progress, null, withdrawn);
 
 function volume(title: string, shelf: number) {
   const entries = historical.filter(p => p.source?.title.startsWith(title + ' ·'));

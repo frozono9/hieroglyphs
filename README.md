@@ -2,11 +2,11 @@
 
 [**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Niveles](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive)
 
-[**Edición histórica de 323 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
+[**Edición histórica de 279 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La web y la edición histórica comparten **323 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
+La web y la edición histórica comparten **279 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
-El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Cada intento queda como una fila de fichas de colores, palabra a palabra, que indica qué letras están en su sitio.
+El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera, y el juego no dice qué letras van bien. Lo que ya has probado queda anotado debajo del dibujo.
 
 Escribe con el teclado de tu teléfono directamente en las casillas, agrupadas por palabra. Puedes tocar una casilla para corregirla. Pulsa **Enviar** en el teclado o toca la flecha. Si pides una letra, el juego la coloca en su casilla. Cada reto que resuelves en Niveles se desbloquea en el archivo, donde puedes buscarlo por su pregunta o número.
 
@@ -19,10 +19,10 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 29 niveles, con 10 a 12 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 25 niveles, con 10 a 12 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta y dificultad. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 
-Hoy y Niveles utilizan los mismos 323 retos. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
+Hoy y Niveles utilizan los mismos 279 retos. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## La versión en catalán
 

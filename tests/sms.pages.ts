@@ -5,6 +5,7 @@ import { storyPuzzles } from '../src/data/story';
 import { getPuzzlesByLang } from '../src/data/historical';
 import { numberedJourney } from '../src/data/historicalEdition';
 import { buildGuessRecord, encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
+import { givenLetters } from '../src/lib/givenWords';
 
 const root = resolve('dist-pages');
 const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
@@ -23,8 +24,13 @@ const winLevels = async (page: Page, count: number) => {
   });
   return won;
 };
+const missing = (value: string) => {
+  const puzzle = getPuzzlesByLang('es').find(p => p.answer === value);
+  const given = puzzle ? givenLetters(puzzle) : [];
+  return Array.from(normalizeToInputLetters(value)).filter((_, i) => !given.includes(i)).join('');
+};
 const answer = async (page: Page, value: string) => {
-  await page.keyboard.type(normalizeToInputLetters(value));
+  await page.keyboard.type(missing(value));
   await page.keyboard.press('Enter');
 };
 
@@ -45,7 +51,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const puzzle = getPuzzlesByLang('es')[0];
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 323');
+  await expect(page.locator('.inbox')).toContainText('0 de 279');
   await expect(page.locator('.today .kicker')).toContainText('Hoy');
   await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
@@ -84,7 +90,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(29);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(25);
   await expect(page.locator('.levelTile.locked')).toHaveCount(numberedJourney({}).levels.length - 1);
   const columns = await page.locator('.levelTile').evaluateAll(nodes =>
     nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
@@ -123,7 +129,7 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('8 de 323');
+  await expect(page.locator('.inbox')).toContainText('8 de 279');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
@@ -133,17 +139,17 @@ test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio',
   await page.reload();
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es').at(-1)!.clue);
   // A playing card is part of the drawing, without a label's background.
-  await page.goto('./?reto=es-371');
+  await page.goto('./?reto=es-378');
   await expect(page.locator('.puzzle .tok.badge').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   // A withdrawn puzzle leads home instead of opening a different one.
   await page.goto('./?reto=es-32');
   await expect(page.locator('.inbox .today')).toBeVisible();
   await page.goto('./propuesta/#win');
-  await expect(page.locator('.inbox')).toContainText('0 de 323');
+  await expect(page.locator('.inbox')).toContainText('0 de 279');
   await page.goto('./#daily');
   await expect(page.locator('.answerInput')).toBeVisible();
   await page.goto('./clasico/');
-  await expect(page.locator('.inbox')).toContainText('0 de 323');
+  await expect(page.locator('.inbox')).toContainText('0 de 279');
 });
 
 test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta la partida guardada', async ({ page }) => {
@@ -198,7 +204,7 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
   await expect(action(page, 'hint:author')).toHaveText('Pista');
   await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
   await press(page, 'go:help');
-  await expect(page.locator('.howto')).toContainText('Mira los colores');
+  await expect(page.locator('.howto')).toContainText('Todo o nada');
   await press(page, 'go:guide');
   await expect(page.locator('.guide')).toBeVisible();
   await press(page, 'back');
@@ -213,25 +219,43 @@ test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', a
   await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
   await expect(action(page, 'go:archive')).toContainText('50 retos desbloqueados');
   await press(page, 'go:archive');
-  await expect(page.locator('.count')).toContainText('50 de 323');
+  await expect(page.locator('.count')).toContainText('50 de 279');
   const search = page.getByRole('searchbox');
   await search.tap();
-  await search.pressSequentially('42');
+  // The archive looks like the levels: every drawing, grouped, in a single scroll.
+  const cards = page.locator('.archive .challenge');
+  await expect(cards).toHaveCount(50);
+  await expect(page.locator('.archive .challenge .storyIcon')).toHaveCount(50);
+  await expect(page.locator('.archiveLevel h2')).toHaveText(['Nivel 1', 'Nivel 2', 'Nivel 3', 'Nivel 4', 'Nivel 5']);
+  await expect(page.locator('.pager')).toHaveCount(0);
+  // Opening a puzzle far down and coming back keeps the place.
+  await action(page, 'archive:45').scrollIntoViewIfNeeded();
+  const scrolled = () => page.locator('.archive:not(.ghost) .scroll').evaluate(n => Math.round(n.scrollTop));
+  const place = await scrolled();
+  expect(place).toBeGreaterThan(300);
+  await press(page, 'archive:45');
+  await expect(page.locator('.puzzle')).toContainText(won[45].clue);
+  await press(page, 'back');
+  await expect.poll(scrolled).toBe(place);
+  // A number finds a level. Words look in the question, never in the answer.
+  await search.tap();
+  await search.pressSequentially('5');
   await expect(search).toBeFocused();
-  await expect(page.locator('.issue')).toHaveCount(1);
-  await expect(page.locator('.issue')).toContainText(last.clue);
+  await expect(page.locator('.archiveLevel h2')).toHaveText(['Nivel 5']);
+  const words = last.clue.slice(0, 60);
+  await search.fill(words);
+  await expect(cards.first()).toBeVisible();
+  await expect(page.getByRole('button', { name: `Reto ${last.story!.slot} · ${last.clue}`, exact: true })).toBeVisible();
   await expect(page.locator('.archiveResults')).not.toContainText(last.answer);
-  await press(page, 'archive:0');
+  await page.getByRole('button', { name: `Reto ${last.story!.slot} · ${last.clue}`, exact: true }).click();
   await expect(page.locator('.puzzle')).toContainText(last.clue);
   await press(page, 'back');
-  await expect(search).toHaveValue('42');
+  await expect(search).toHaveValue(words);
   await search.fill('xxzzxx');
   await expect(page.locator('.archiveResults')).toContainText('No hay retos');
   await press(page, 'all');
   await expect(search).toHaveValue('');
-  await expect(page.locator('.issue')).toHaveCount(8);
-  await press(page, 'nextPage');
-  await expect(page.locator('.pagerLabel')).toContainText('9–16');
+  await expect(cards).toHaveCount(50);
   await press(page, 'back');
   await press(page, 'go:daily');
   await press(page, 'back');
@@ -242,16 +266,16 @@ test('El archivo se llena con los niveles y volver a jugar no borra el acierto',
   const [first, second] = numberedJourney({}).levels[0].puzzles;
   await page.goto('./#archive');
   await expect(page.locator('.emptyArchive')).toBeVisible();
-  await expect(page.locator('.issue')).toHaveCount(0);
+  await expect(page.locator('.challenge')).toHaveCount(0);
   await expect(page.getByRole('searchbox')).toHaveCount(0);
   await press(page, 'go:story');
   await press(page, 'level:0');
   await press(page, 'slot:0');
   await answer(page, first.answer);
   await page.goto('./#archive');
-  await expect(page.locator('.issue')).toHaveCount(1);
-  await expect(page.locator('.issue')).toContainText(first.clue);
-  await expect(page.locator('.archive')).not.toContainText(second.clue);
+  await expect(page.locator('.challenge')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Reto 1 · ' + first.clue, exact: true })).toBeVisible();
+  await expect(page.locator('.archive .challenge[aria-label*="' + second.clue + '"]')).toHaveCount(0);
   await press(page, 'archive:0');
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
   await press(page, 'retry');
@@ -262,7 +286,7 @@ test('El archivo se llena con los niveles y volver a jugar no borra el acierto',
   await expect(page.locator('.result')).toContainText('¡Acertado!');
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('1 de 323');
+  await expect(page.locator('.inbox')).toContainText('1 de 279');
   await expect(action(page, 'go:archive')).toContainText('1 reto desbloqueado');
 });
 
@@ -440,20 +464,16 @@ test('El campo se coloca con el aviso del teclado de iOS', async ({ page }) => {
   expect(await bottom()).toBe(844);
 });
 
-test('Cada intento queda como una fila de fichas de colores por palabra', async ({ page }) => {
+test('Es todo o nada: un fallo queda anotado sin decir qué letras van bien', async ({ page }) => {
   await page.goto('./#daily');
   const input = page.getByRole('textbox', { name: /Respuesta/ });
   await input.fill('Marinos');
   await input.press('Enter');
   await expect(page.locator('.board .attempt')).toHaveCount(1);
-  await expect(page.locator('.attempt .sr')).toContainText('Marinos');
-  await expect(page.locator('.attempt .t')).toHaveCount(7);
-  for (const width of [347, 320, 390]) {
-    await page.setViewportSize({ width, height: 752 });
-    await expect.poll(() => page.locator('.feedbackWord .t').evaluateAll(nodes =>
-      new Set(nodes.map(n => n.getBoundingClientRect().top)).size,
-    )).toBe(1);
-  }
+  await expect(page.locator('.board .attempt')).toHaveText('No es: Marinos');
+  // One plain piece of text: no letter is marked, by colour or by class.
+  await expect(page.locator('.game').locator('.correct, .present, .absent')).toHaveCount(0);
+  await expect(page.locator('.composer')).toHaveClass(/shake/);
   await expect(page.locator('.attempts')).toContainText('Intento 2 de 6');
   await input.fill('Entre');
   await press(page, 'back');
@@ -464,7 +484,11 @@ test('Cada intento queda como una fila de fichas de colores por palabra', async 
   await input.fill(getPuzzlesByLang('es')[0].answer);
   await page.locator('.composer .send').tap();
   await expect(action(page, 'go:share')).toBeVisible();
-  await expect(page.locator('.attempt.win .sr')).toContainText(getPuzzlesByLang('es')[0].answer);
+  await expect(page.locator('.board .attempt')).toHaveText(['No es: Marinos']);
+  await expect(page.locator('.result .answer')).toHaveText(getPuzzlesByLang('es')[0].answer);
+  await press(page, 'go:share');
+  await expect(page.locator('.tries i')).toHaveCount(2);
+  await expect(page.locator('.tries .hit')).toHaveCount(1);
 });
 
 test('El reto usa el teclado nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
@@ -496,11 +520,11 @@ test('El reto usa el teclado nativo, conserva el cursor y permite corregir y env
   await expect(page.locator('.draftPreview .got')).toHaveCount(7);
   const field = await input.elementHandle();
   await page.locator('.composer .send').tap();
-  await expect(page.locator('.attempt .sr')).toContainText('Marinos');
+  await expect(page.locator('.attempt')).toContainText('Marinos');
   await expect(input).toBeFocused();
   await page.keyboard.insertText('Árbol');
   await input.press('ArrowLeft');
-  await expect(page.locator('.feedbackWord')).toBeVisible();
+  await expect(page.locator('.attempt')).toBeVisible();
   await expect(input).toHaveValue('Árbol');
   expect(await field!.evaluate(el => el === document.activeElement && (el as HTMLInputElement).selectionStart)).toBe(4);
   await input.fill(getPuzzlesByLang('es')[0].answer);
@@ -602,26 +626,59 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   const puzzle = getPuzzlesByLang('es').reduce((a, b) => a.answer.length > b.answer.length ? a : b);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./?reto=es-' + puzzle.number);
-  await page.locator('.answerInput').fill('x'.repeat(normalizeToInputLetters(puzzle.answer).length));
+  await page.locator('.answerInput').fill('x'.repeat(missing(puzzle.answer).length));
   await page.locator('.composer .send').tap();
-  const words = page.locator('.feedbackWord');
-  await expect(words).toHaveCount(puzzle.answer.split(/\s+/).map(normalizeToInputLetters).filter(Boolean).length);
+  // Typed without spaces, the miss is listed with the words of the answer.
+  const lengths = puzzle.answer.split(/\s+/).map(w => normalizeToInputLetters(w).length).filter(Boolean);
+  const miss = page.locator('.attempt');
+  await expect(miss).toContainText(new RegExp('^No es: ' + lengths.map(n => `[a-z]{${n}}`).join(' ') + '$', 'i'));
+  expect(await miss.evaluate(n => n.scrollWidth <= n.clientWidth && n.getBoundingClientRect().right <= innerWidth)).toBe(true);
+  const words = page.locator('.draftPreview .slotWord');
+  await expect(words).toHaveCount(lengths.length);
   const layout = await words.evaluateAll(nodes => nodes.map(node => {
     const r = node.getBoundingClientRect();
     const letters = Array.from(node.children, n => n.getBoundingClientRect());
+    // Words already in place are plain text: narrower, but never broken in two.
+    const least = node.querySelector('.given') ? 11 : 15;
     return {
       y: r.top, visible: r.left >= 0 && r.right <= innerWidth,
-      legible: letters.every(l => l.width >= 15 && l.top === letters[0].top),
+      legible: letters.every(l => l.width >= least && l.top === letters[0].top),
     };
   }));
   expect(new Set(layout.map(word => word.y)).size).toBeGreaterThan(1);
   expect(layout.every(word => word.visible && word.legible)).toBe(true);
 });
 
+test('En una frase larga las palabras pequeñas ya están escritas y solo se teclea el resto', async ({ page }) => {
+  // «En la cárcel y en la cama se conocen los amigos»
+  await page.goto('./?reto=es-980');
+  const input = page.getByRole('textbox', { name: /Ya están: en, la, y, en, la, se, los/ });
+  const board = page.locator('.draftPreview');
+  await expect(board).toHaveText('ENLAYENLASELOS');
+  await input.tap();
+  await page.keyboard.type('carcelcama');
+  await expect(board).toHaveText('ENLACARCELYENLACAMASELOS');
+  await expect(page.locator('.composer .send')).not.toHaveClass(/ready/);
+  await action(page, 'hint:letter').tap();
+  await expect(board).toHaveText('ENLACARCELYENLACAMASELOS');
+  await expect(page.locator('.draftPreview .known:not(.given)')).toHaveText('C');
+  await page.keyboard.type('hablanxpiedra');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.attempt')).toHaveText('No es: En la carcel y en la cama se hablanx los piedra');
+  // Pasting the whole sentence works as well.
+  await input.fill('En la cárcel y en la cama se conocen los amigos');
+  await expect(page.locator('.composer .send')).toHaveClass(/ready/);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.result.won')).toBeVisible();
+});
+
 test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('./?modo=historia&l=es&nivel=1');
-  const preview = action(page, 'slot:7');
+  const levels = numberedJourney({}).levels;
+  const hammer = levels.flatMap(l => l.puzzles).find(p => p.answer === 'Clavar los ojos')!;
+  await winLevels(page, hammer.story!.level - 1);
+  await page.goto('./?modo=historia&l=es&nivel=' + hammer.story!.level);
+  const preview = action(page, 'slot:' + (hammer.story!.slot - 1));
   await expect(preview.locator('.storyIcon .emoji .g')).toHaveText(['🔨', '👀']);
   const previewSizes = await preview.locator('.storyIcon .emoji .g').evaluateAll(nodes =>
     nodes.map(n => n.getBoundingClientRect().height),
@@ -658,13 +715,13 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
   expect(await groupSizes()).toEqual([6, 3, 4]);
   await attachment.tap();
   const dialog = page.getByRole('dialog', { name: 'Jeroglífico' });
-  await expect(dialog.getByRole('img', { name: /verbo/i })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: /🔨/ })).toBeVisible();
   expect(await dialog.locator('.emoji .g').last().evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThan(iconSizes[1]);
   await dialog.getByRole('button', { name: 'Cerrar' }).tap();
   await expect(page.locator('.answerInput')).toHaveValue('Mari');
   await page.locator('.answerInput').fill('Marina los ojos');
   await page.locator('.answerInput').press('Enter');
-  await expect(page.locator('.feedbackWord').first()).toBeVisible();
+  await expect(page.locator('.attempt')).toContainText('Marina los ojos');
   await attachment.tap();
   await expect(dialog).toContainText('con la mirada');
 });
@@ -720,6 +777,45 @@ test('El nivel 2 abre con las partidas antiguas y su progreso es independiente d
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('jeroglifics-sms-v1:games:es')!));
   expect(saved[extra.id].status).toBe('won');
   expect(saved[getPuzzlesByLang('es')[0].id]).toBeUndefined();
-  await page.goto('./?modo=historia&l=es&nivel=29');
-  await expect(page.getByRole('dialog')).toContainText('Nivel 29');
+  await page.goto('./?modo=historia&l=es&nivel=25');
+  await expect(page.getByRole('dialog')).toContainText('Nivel 25');
+});
+
+test('En la app, la partida vuelve de los archivos del iPhone y el widget recibe el resultado', async ({ page }) => {
+  const puzzle = getPuzzlesByLang('es')[0];
+  // A stand-in for the native side: its files outlive the storage of the page.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const files = () => JSON.parse(sessionStorage.getItem('files') || '{}');
+    const methods = (names: string[]) => names.map(name => ({ name, rtype: 'promise' }));
+    const calls: unknown[] = w.daily = [] as unknown[];
+    Object.defineProperty(window, 'webkit', { configurable: true, value: { messageHandlers: { bridge: { postMessage() {} } } } });
+    w.Capacitor = {
+      PluginHeaders: [{ name: 'GameStore', methods: [...methods(['load', 'save', 'daily']), { name: 'addListener', rtype: 'callback' }] }],
+      nativePromise: async (_: string, method: string, data: { key: string; value: string }) => {
+        if (method === 'save') sessionStorage.setItem('files', JSON.stringify({ ...files(), [data.key]: data.value }));
+        if (method === 'daily') calls.push(data);
+        return method === 'load' ? { saves: files() } : {};
+      },
+      nativeCallback: (_: string, method: string, __: unknown, callback: unknown) => { if (method === 'addListener') w.openWidget = callback; return '1'; },
+    };
+  });
+  const daily = () => page.evaluate(() => (window as unknown as { daily: unknown[] }).daily.at(-1));
+  await page.goto('./');
+  await expect(page.locator('.inbox')).toBeVisible();
+  await expect.poll(daily).toEqual({ day: '2026-12-16', status: 'playing', tries: 0, streak: 0 });
+  await press(page, 'go:daily');
+  await answer(page, puzzle.answer);
+  await expect(page.locator('.result')).toBeVisible();
+  await expect.poll(daily).toEqual({ day: '2026-12-16', status: 'won', tries: 1, streak: 1, lastWin: '2026-12-16' });
+  // iOS clears the page's own storage between two launches.
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto('./#story');
+  await page.reload();
+  await expect(page.locator('.levelGrid')).toBeVisible();
+  await page.evaluate(() => (window as unknown as { openWidget: (e: unknown) => void }).openWidget({ screen: 'hoy' }));
+  await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
+  await press(page, 'back');
+  await press(page, 'go:stats');
+  await expect(page.locator('.streakCount')).toHaveText('1');
 });

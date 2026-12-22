@@ -18,7 +18,11 @@ export interface RebusToken {
   /** Visual kind of token ('element' renders a classic La Vanguardia periodic table box!) */
   kind?: 'emoji' | 'text' | 'operator' | 'badge' | 'element';
   /** Optional size scale */
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+  /** Part of the drawing that is left, from 0 to 100 across: letters are cut like the picture. */
+  crop?: [number, number];
+  /** The missing part still shows faintly. Not when the other half is also in the scene. */
+  ghost?: boolean;
   /** Rotation in degrees (e.g. 180 for upside-down, -90, 90) */
   rotate?: number;
   /** Horizontal flip (classic La Vanguardia reversed clue!) */

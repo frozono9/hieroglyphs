@@ -1,5 +1,6 @@
 import { getLocalDateKey } from '../../../src/lib/gameEngine'
 import { dailyStreak } from '../../../src/lib/storage'
+import { keepSave } from './native'
 
 // Each message belongs to the local calendar day it was sent, beginning at 08:34.
 // Use calendar arithmetic so changes to daylight saving do not move the message.
@@ -57,6 +58,7 @@ function write(name,value){
   // Omit addresses and answer keys from the stored bookmark for the next chapter.
   const text=JSON.stringify(value,(k,v)=>k==='unlocked'&&v?{number:v.number,title:v.title}:v)
   if(previous.get(name)===text)return
+  keepSave(prefix+name,text)
   localStorage.setItem(prefix+name,text)
   previous.set(name,text)
 }
@@ -104,5 +106,5 @@ export function historyStats(date,lang){
     const word=label(day,lang,{weekday:'short'}).replace(/\.$/,'')
     return [word,word,wins.has(getLocalDateKey(day))?1:i===6?2:0]
   })
-  return {distribution,week,streak,best,total:Object.keys(log).length}
+  return {distribution,week,streak,best,total:Object.keys(log).length,lastWin:dailyWins.at(-1)}
 }

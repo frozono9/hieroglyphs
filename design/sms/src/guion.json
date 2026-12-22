@@ -25,7 +25,7 @@
       [
         "wrong",
         "Casi",
-        "Cada intento queda como una fila de fichas de colores, palabra a palabra, debajo del dibujo."
+        "O es la respuesta o no lo es. Lo que ya has probado queda anotado debajo del dibujo, sin decir qué letras van bien."
       ],
       [
         "clue",
@@ -50,7 +50,7 @@
       [
         "share",
         "Sin destriparlo",
-        "Se comparte la pregunta con el resultado en colores. La solución no viaja."
+        "Se comparte la pregunta con los intentos que has usado. La solución no viaja."
       ]
     ]
   ],
@@ -70,7 +70,7 @@
       [
         "help",
         "Cómo se juega",
-        "Cuatro pasos con un ejemplo propio: leer el dibujo, escribir, mirar los colores y los seis intentos."
+        "Cuatro pasos con un ejemplo propio: leer el dibujo, escribir, todo o nada y los seis intentos."
       ]
     ]
   ],
@@ -210,12 +210,12 @@
       [
         "contrast",
         "Alto contraste",
-        "Azul y naranja distinguen las letras. Los símbolos de posición añaden una segunda señal además del color."
+        "Fondo blanco, texto negro y bordes marcados en todas las pantallas."
       ],
       [
         "dark",
         "Por la noche",
-        "En oscuro se mantienen la jerarquía y los colores de las fichas."
+        "En oscuro se mantienen la jerarquía y los colores."
       ]
     ]
   ],

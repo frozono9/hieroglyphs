@@ -6,7 +6,7 @@ import { cx } from './cx';
 type TokenSize = NonNullable<RebusToken['size']>;
 type Variant = 'main' | 'mini' | 'demo';
 
-const SIZE_SCALE: Record<TokenSize, number> = { xl: 1, lg: 0.8, md: 0.62, sm: 0.46 };
+const SIZE_SCALE: Record<TokenSize, number> = { xxl: 1.45, xl: 1, lg: 0.8, md: 0.62, sm: 0.46 };
 
 /** The outer piece of an `inside` scene is drawn this much bigger than a normal piece. */
 const CONTAINER_SCALE = 2.15;

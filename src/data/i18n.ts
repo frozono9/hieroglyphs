@@ -151,6 +151,9 @@ export interface Translations {
     struck: string;
     rotated: (deg: number) => string;
     upsideDown: string;
+    onlyStart: string;
+    onlyEnd: string;
+    huge: string;
     emphasised: string;
     letters: (text: string) => string;
     element: (symbol: string, n?: number) => string;
@@ -344,6 +347,9 @@ export const I18N: Record<Language, Translations> = {
       struck: 'tachado',
       rotated: (deg) => `inclinado ${Math.abs(deg)} grados`,
       upsideDown: 'boca abajo',
+      onlyStart: 'solo el principio',
+      onlyEnd: 'solo el final',
+      huge: 'enorme',
       emphasised: 'destacado',
       letters: (text) => /^\d+$/.test(text) ? `el número ${text}`
         : /^\p{L}$/u.test(text) ? `la letra ${text}` : `el texto «${text}»`,
@@ -536,6 +542,9 @@ export const I18N: Record<Language, Translations> = {
       struck: 'ratllat',
       rotated: (deg) => `inclinat ${Math.abs(deg)} graus`,
       upsideDown: 'cap per avall',
+      onlyStart: 'només el principi',
+      onlyEnd: 'només el final',
+      huge: 'enorme',
       emphasised: 'destacat',
       letters: (text) => /^\d+$/.test(text) ? `el número ${text}`
         : /^\p{L}$/u.test(text) ? `la lletra ${text}` : `el text «${text}»`,

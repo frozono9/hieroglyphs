@@ -37,15 +37,15 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 ## Procedencia de los retos de Hoy y Niveles
 
-[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 323 jeroglíficos. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA.
+[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA.
 
 | Publicación | Retos |
 |---|---:|
-| Blanco y Negro | 212 |
-| El Museo Universal | 60 |
-| El Diluvio | 26 |
-| El Garbanzo | 12 |
-| El Siglo Pintoresco | 5 |
+| Blanco y Negro | 193 |
+| El Museo Universal | 43 |
+| El Diluvio | 25 |
+| El Garbanzo | 8 |
+| El Siglo Pintoresco | 2 |
 | La Ilustración Barcelonesa | 5 |
 | El Gato Negro | 2 |
 | Cuba y América | 1 |
@@ -98,7 +98,7 @@ El enlace de cada adaptación identifica el número o la página. Las preguntas,
 
 ## Blanco y Negro, 1893-1909
 
-La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 212 retos en castellano, todos disponibles en Hoy y Niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 212 retos en castellano, 193 de ellos disponibles en Hoy y Niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1898](https://archive.org/details/blancoynegro3483unse), [1907](https://archive.org/details/blancoynegro8188unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La [segunda selección de 48 retos](investigacion/jeroglificos-450-497.md) enlaza cada original con su solución en un número posterior.
 
 Se han usado originales sin firma visible y otros con firma de A. Novejarque (Ángel Novejarque Iranzo, 1876-1922), Teodoro Gascón y el Doctor Thebussem. Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 
