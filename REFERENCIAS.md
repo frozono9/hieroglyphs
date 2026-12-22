@@ -90,9 +90,9 @@ La [guía del Logo Quiz clásico](https://www.supercheats.com/android/logo-quiz/
 
 El enlace de cada adaptación identifica el número o la página. Las preguntas, las pistas y las explicaciones se han redactado para el contexto de la aventura. Los PDF de Roldán y la CAL indican licencias de atribución y uso no comercial. Queda pendiente revisar las condiciones del material de terceros antes de una explotación comercial.
 
-## Blanco y Negro, 1895-1908
+## Blanco y Negro, 1895-1909
 
-La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 59 retos en castellano, 47 al archivo y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse) y [1908](https://archive.org/details/blancoynegro8709unse). La solución de cada jeroglífico se imprimía en el número siguiente.
+La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 95 retos en castellano, 83 al catálogo diario y 12 a los primeros niveles. Los tomos se consultan en Internet Archive: [1895](https://archive.org/details/blancoynegro1922unse), [1896](https://archive.org/details/blancoynegro2442unse), [1908](https://archive.org/details/blancoynegro8709unse) y [1909](https://archive.org/details/blancoynegro9229unse). Véase la [comprobación de los 36 retos añadidos](investigacion/jeroglificos-1909.md). La solución de cada jeroglífico se imprimía en el número siguiente.
 
 Solo se han usado originales sin firma o firmados por A. Novejarque (Ángel Novejarque Iranzo, 1876-1922). Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 

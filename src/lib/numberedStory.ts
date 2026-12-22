@@ -10,16 +10,21 @@ export const NUMBERED_GOAL = 8;
 
 function makeLevels(lang: Language) {
   const legacy = storyPuzzles(lang);
+  // The original 14 levels end with the 14 reader exclusives, after issue 413.
+  // Keep their slots and shared links stable as new daily issues are appended.
+  const extra = playableClassics(lang).filter(puzzle => !puzzle.story);
+  const ordered = [...extra.filter(p => p.number <= 413), ...extra.filter(p => p.number > 413)];
   const puzzles = [
     ...legacy,
     // A win in the levels does not resolve the daily edition or archive.
-    ...playableClassics(lang).filter(puzzle => !puzzle.story)
-      .map(puzzle => ({ ...puzzle, id: 'level-v1-' + puzzle.id })),
+    ...ordered.map(puzzle => ({ ...puzzle, id: 'level-v1-' + puzzle.id })),
   ];
-  // The last levels take one more challenge each instead of leaving a short one at the end.
-  const count = Math.floor(puzzles.length / NUMBERED_LEVEL_SIZE);
-  const longer = puzzles.length % NUMBERED_LEVEL_SIZE;
-  const sizes = Array.from({ length: count }, (_, i) => NUMBERED_LEVEL_SIZE + (i >= count - longer ? 1 : 0));
+  const sizes = [...Array<number>(11).fill(NUMBERED_LEVEL_SIZE), 13, 13, 13];
+  const added = puzzles.length - sizes.reduce((sum, size) => sum + size, 0);
+  const count = Math.max(1, Math.floor(added / NUMBERED_LEVEL_SIZE));
+  const perLevel = Math.floor(added / count);
+  const longer = added % count;
+  for (let i = 0; i < count; i++) sizes.push(perLevel + (i >= count - longer ? 1 : 0));
   const places = sizes.flatMap((size, i) => Array.from({ length: size }, (_, k) => ({ level: i + 1, slot: k + 1 })));
   return {
     catalogue: puzzles.map((puzzle, i) => ({ ...puzzle, number: i + 1, story: places[i] })),

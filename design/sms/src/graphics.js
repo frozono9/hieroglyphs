@@ -51,6 +51,7 @@ const card = c=>{
 }
 const tok = (o,kid='')=>{
   const kind=o.kind??'emoji', c=esc(o.content)
+  if(c==='□')return '<span aria-hidden="true" style="width:1em"></span>'
   const turn=[o.flipX?'scaleX(-1)':'',o.rotate?`rotate(${Number(o.rotate)}deg)`:''].filter(Boolean).join(' ')
   const cls=['tok',kind,o.size||'',o.accent?'hot':'',o.tint==='violet'?'violet':'',o.strike?'cross':'',o.flipX?'flip':'',o.sub?'captioned':''].filter(Boolean).join(' ')
   const glyph=kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):c
