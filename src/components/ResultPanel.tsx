@@ -152,13 +152,12 @@ interface ResultActionsProps {
   nextIsDaily: boolean;
   t: Translations;
   onNext: () => void;
-  onArchive?: () => void;
-  onCreate: () => void;
+  onArchive: () => void;
   onCopied: () => void;
 }
 
 export function ResultActions({
-  shareText, next, nextIsDaily, t, onNext, onArchive, onCreate, onCopied, specialAction,
+  shareText, next, nextIsDaily, t, onNext, onArchive, onCopied, specialAction,
 }: ResultActionsProps) {
   const [copied, setCopied] = useState(false);
 
@@ -195,15 +194,10 @@ export function ResultActions({
           <span>{specialAction?.label ?? (nextIsDaily ? t.playToday : t.nextPuzzleNumber(next!.number))}</span>
           <ArrowRight aria-hidden="true" />
         </button>
-      ) : onArchive ? (
+      ) : (
         <button type="button" className="btn btn--primary btn--next" onClick={onArchive}>
           <span>{t.archiveTitle}</span>
           <ArrowRight aria-hidden="true" />
-        </button>
-      ) : (
-        <button type="button" className="btn btn--primary btn--next" onClick={onCreate}>
-          <PenLine aria-hidden="true" />
-          <span>{t.navCreate}</span>
         </button>
       )}
     </div>

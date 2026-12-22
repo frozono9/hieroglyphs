@@ -1,4 +1,4 @@
-import { ChevronRight, CircleHelp, House, PenLine } from 'lucide-react';
+import { ChevronRight, CircleHelp, House } from 'lucide-react';
 import type { Language } from '../types/game';
 import type { Translations } from '../data/i18n';
 import type { ThemeMode } from '../lib/storage';
@@ -16,7 +16,6 @@ interface MenuModalProps {
   onTheme: (theme: ThemeMode) => void;
   onHighContrast: (on: boolean) => void;
   onHelp: () => void;
-  onCreate: () => void;
   onClose: () => void;
 }
 
@@ -31,7 +30,6 @@ export function MenuModal({
   onTheme,
   onHighContrast,
   onHelp,
-  onCreate,
   onClose,
 }: MenuModalProps) {
   return (
@@ -50,11 +48,6 @@ export function MenuModal({
         <button type="button" className="menu__item" onClick={onHelp}>
           <CircleHelp aria-hidden="true" />
           <span>{t.navHelp}</span>
-          <ChevronRight aria-hidden="true" className="menu__chev" />
-        </button>
-        <button type="button" className="menu__item" onClick={onCreate}>
-          <PenLine aria-hidden="true" />
-          <span>{t.navCreate}</span>
           <ChevronRight aria-hidden="true" className="menu__chev" />
         </button>
       </nav>

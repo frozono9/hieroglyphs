@@ -32,7 +32,6 @@ import { ResultActions, ResultPanel } from './components/ResultPanel';
 import { StatsModal } from './components/StatsModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { ArchiveModal } from './components/ArchiveModal';
-import { CreatorModal } from './components/CreatorModal';
 import { MenuModal } from './components/MenuModal';
 import { HintsModal } from './components/HintsModal';
 import { modeShortcut, TopBar, type NavSheet } from './components/TopBar';
@@ -547,7 +546,7 @@ export function App() {
           archiveSize={puzzles.length} onClassics={() => goClassics()}
           dailyProgress={progressMap[dailyPuzzle.id]} onDaily={goDaily} onJourney={goJourney}
           onLanguage={handleLanguage} onMenu={() => setSheet('menu')} onStats={() => setSheet('stats')}
-          onHelp={() => setSheet('help')} onCreate={() => setSheet('creator')} onArchive={() => setSheet('archive')} />
+          onHelp={() => setSheet('help')} onArchive={() => setSheet('archive')} />
       )}
       {route.screen === 'journey' && (
         <Journey key={lang} {...overview} initialLocked={route.locked} onHome={goHome} />
@@ -701,8 +700,7 @@ export function App() {
                 t={t}
                 onNext={advance}
                 specialAction={storyAction}
-                onArchive={inSeries ? () => setSheet('archive') : undefined}
-                onCreate={() => setSheet('creator')}
+                onArchive={() => setSheet('archive')}
                 onCopied={() => showToast(t.copied)}
               />
             ) : (
@@ -753,9 +751,6 @@ export function App() {
           onClose={closeSheet}
         />
       )}
-      {sheet === 'creator' && (
-        <CreatorModal lang={lang} t={t} onPlayCustom={handleSelectPuzzle} onClose={closeSheet} />
-      )}
       {sheet === 'hints' && (
         <HintsModal
           t={t}
@@ -781,7 +776,6 @@ export function App() {
           onTheme={setTheme}
           onHighContrast={setHighContrast}
           onHelp={() => setSheet('help')}
-          onCreate={() => setSheet('creator')}
           onClose={closeSheet}
         />
       )}

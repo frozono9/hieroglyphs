@@ -220,7 +220,7 @@
     ]
   ],
   [
-    "Dibujos y retos",
+    "El dibujo original",
     [
       [
         "booklet",
@@ -231,42 +231,12 @@
         "crop",
         "La viñeta",
         "Una viñeta en tinta ocupa el lugar del dibujo. Para enseñar el formato usamos un dibujo propio."
-      ],
-      [
-        "create",
-        "Crear un reto",
-        "Escribe la pregunta y coloca las piezas tal como las verá la otra persona."
       ]
     ]
   ],
   [
-    "Crear un jeroglífico",
+    "Retos y resultados",
     [
-      [
-        "pieces",
-        "Editar las piezas",
-        "Toca una pieza para invertirla, tacharla o quitarla. El dibujo se actualiza al instante."
-      ],
-      [
-        "details",
-        "Guardar la respuesta",
-        "La respuesta, la explicación y la firma se escriben aparte. Quedan ocultas mientras el otro juega."
-      ],
-      [
-        "preview",
-        "Antes de enviarlo",
-        "El reto se ve tal como lo recibirá la otra persona. Todavía puedes corregirlo."
-      ]
-    ]
-  ],
-  [
-    "Compartir con alguien",
-    [
-      [
-        "invite",
-        "Preparar el enlace",
-        "La invitación enseña la pregunta y los emojis. El enlace lleva la respuesta codificada."
-      ],
       [
         "received",
         "Un reto de un amigo",

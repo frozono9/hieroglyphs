@@ -458,38 +458,6 @@ b,strong{font-weight:600}
 .pdfGrid button{aspect-ratio:1;border-radius:4px;font-size:10px;font-weight:600;color:color-mix(in srgb,var(--paperInk) 68%,transparent);box-shadow:inset 0 0 0 .5px var(--paperLine);display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .pdfGrid button.on{background:var(--ok);color:#fff}
 
-/* ---------- Creator ---------- */
-.form{display:flex;flex-direction:column;gap:14px;padding:4px var(--pad) 0}
-.formField{display:flex;flex-direction:column;gap:6px}
-.formField>b{font-size:14px;font-weight:700;color:var(--sub)}
-.formField input,.formField textarea,.formField select{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;line-height:1.35;padding:11px 14px;outline:none;resize:none;color:var(--ink);field-sizing:content}
-.formField input:focus,.formField textarea:focus,.formField select:focus{border-color:var(--tint)}
-.buildArt{display:block;width:100%;padding:16px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.buildArt.empty{padding:0;border:0;background:none}
-.emptyArt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:130px;border-radius:18px;border:1.5px dashed var(--line2);color:var(--tint)}
-.emptyArt b{font-size:15px;font-weight:600}
-.toolStrip{display:flex;gap:8px}
-.tool{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--fill);font-size:15px;font-weight:600;color:var(--ink2);position:relative}
-.tool .icon{color:var(--tint)}
-.tool b{min-width:20px;height:20px;border-radius:10px;background:var(--tint);color:var(--tintInk);font-size:12px;display:grid;place-items:center;padding:0 5px}
-.answerPreview{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 12px;width:calc(100% - 2*var(--pad));max-width:480px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.answerPreview .rebus{width:auto;font-size:44px;max-height:60px}
-.answerPreview>span{font-size:24px;color:var(--mute)}
-.answerPreview>b{font-size:26px;font-weight:750}
-.picker{display:flex;flex-direction:column;gap:12px}
-.tokens{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tokens button{min-width:44px;height:44px;padding:0 10px;border-radius:12px;background:var(--fill);font-size:22px;font-family:var(--emoji),var(--ui);font-weight:650}
-.tokens button.on{box-shadow:inset 0 0 0 2px var(--tint);background:var(--soft)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-#tokenForm{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 4px 0 14px}
-#tokenForm:focus-within{border-color:var(--tint)}
-#tokenForm input{flex:1;border:0;background:none;font-size:17px;height:44px;outline:none}
-#tokenForm .send{width:40px;height:40px}
-.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;border-radius:18px;background:var(--fill)}
-.palette button{height:44px;font-size:27px;font-family:var(--emoji),var(--ui);border-radius:10px;display:grid;place-items:center}
-.palette button:active{background:var(--fill2)}
-.preview .puzzle{margin-block:auto}
-
 /* ---------- Rules, records and preferences ---------- */
 .steps{list-style:none;padding:4px var(--pad) 8px;display:flex;flex-direction:column;gap:12px}
 .steps>li{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
@@ -553,7 +521,6 @@ b,strong{font-weight:600}
 .confetti{position:absolute;inset:0;z-index:25;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;left:var(--x);width:var(--w);height:calc(var(--w)*.45);background:var(--c);border-radius:1px;animation:fall var(--t) cubic-bezier(.3,.5,.5,1) var(--s) forwards}
 @keyframes fall{to{transform:translate3d(var(--dx),105cqh,0) rotate(var(--r));opacity:.9}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Narrow, short and landscape screens ---------- */
 @container (max-width:360px){
@@ -695,6 +662,75 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .storyIcon .tok .cap{display:none}
 .challengeMark{position:absolute;top:3px;right:4px;color:var(--ok)}
 
-.numberedLevels{margin-top:12px}
-.numberedLevels .row{min-height:64px}
-.numberedLevels .locked .num{color:var(--mute)}
+/* Every level at a glance: the number and one mark for its state. */
+.levelsHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px var(--pad) 0}
+.levelsHead p{font-size:15.5px;color:var(--ink2)}
+.levelsHead .big{flex:none;margin:0;min-height:44px;border-radius:12px;padding:0 14px}
+.levelGrid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;
+ margin-top:12px;padding:0 var(--pad)
+}
+.levelTile{
+ aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ background:var(--soft);color:var(--tint);transition:transform .12s
+}
+.levelTile b{font-size:18px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.levelMark{height:12px;display:grid;place-items:center}
+.levelMark .meter{width:24px;height:4px}
+.levelMark .meter i{background:currentColor}
+.levelTile.current{background:var(--tint);color:var(--tintInk)}
+.levelTile.current .meter{background:color-mix(in srgb,currentColor 35%,transparent)}
+.levelTile.done{background:var(--ok);color:#fff}
+.levelTile.locked{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.levelTile.locked b{font-weight:600}
+.emptyArchive{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12cqh var(--pad) 0}
+.emptyArchive>span{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:var(--soft);color:var(--tint)}
+.emptyArchive .note{font-size:16px;max-width:32ch}
+
+/* ---------- Moving between screens ---------- */
+.ghost{pointer-events:none}
+.page.ghost{position:absolute;inset:0;z-index:1}
+.in-push{z-index:2;animation:pushIn .34s cubic-bezier(.32,.72,0,1) backwards}
+.out-push{animation:pushOut .34s cubic-bezier(.32,.72,0,1) both}
+.in-pop{animation:popIn .32s cubic-bezier(.32,.72,0,1) backwards}
+.page.out-pop{z-index:2;animation:popOut .32s cubic-bezier(.32,.72,0,1) both}
+.in-swap{z-index:2;animation:swapIn .26s ease-out backwards}
+.page.out-swap{animation:fadeOut .16s ease-out both}
+.page.out-fade{z-index:2;animation:fadeOut .22s ease-out both}
+@keyframes pushIn{from{transform:translateX(100%);box-shadow:0 0 40px #0004}}
+@keyframes pushOut{to{transform:translateX(-26%);opacity:.5}}
+@keyframes popIn{from{transform:translateX(-26%);opacity:.5}}
+@keyframes popOut{from{box-shadow:0 0 40px #0004}to{transform:translateX(100%)}}
+@keyframes swapIn{from{transform:translateX(36px);opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+.veil.still *{animation:none}
+.leaving .underlay{animation:fadeOut .2s ease-in both}
+.leaving .sheet{animation:sink .22s cubic-bezier(.4,0,1,1) both}
+@keyframes sink{to{transform:translateY(100%)}}
+
+/* Content arrives in a quick wave, once per visit. */
+.stagger .levelTile{animation:pop .3s cubic-bezier(.2,1.3,.4,1) calc(60ms + var(--i)*9ms) backwards}
+.stagger .challenge{animation:pop .32s cubic-bezier(.2,1.3,.4,1) calc(90ms + var(--i)*35ms) backwards}
+.stagger .puzzle .tok{animation:pop .36s cubic-bezier(.2,1.4,.4,1) 140ms backwards}
+.stagger .puzzle .tok:nth-child(2){animation-delay:200ms}
+.stagger .puzzle .tok:nth-child(3){animation-delay:260ms}
+.stagger .puzzle .tok:nth-child(n+4){animation-delay:320ms}
+.stagger :is(.today,.modes .row,.books .row,.issues .row){animation:land .34s ease-out backwards}
+.stagger .row:nth-child(2){animation-delay:50ms}
+.stagger .row:nth-child(3){animation-delay:100ms}
+.stagger .row:nth-child(n+4){animation-delay:150ms}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+
+/* An attempt turns over tile by tile. The outcome follows it. */
+.fresh .board>.attempt:last-child{animation:none}
+.fresh .board>li:last-child .t{animation:turn .34s ease-out var(--d,0ms) backwards}
+@keyframes turn{from{transform:rotateX(90deg);background:var(--fill2)}}
+.fresh .result{animation:land .4s ease-out .55s backwards}
+.fresh .result .answer{animation:pop .42s cubic-bezier(.2,1.4,.4,1) .6s backwards}
+.fresh .result .pips i.on:not(:has(+i.on)){animation:pop .4s cubic-bezier(.2,1.8,.4,1) .85s backwards}
+
+.today,.row.challenge,.rebusButton,.iconButton,.send{transition:transform .14s,background .15s,color .15s}
+.levelTile:active,.iconButton:active,.send:active{transform:scale(.9)}
+.today:active,.row.challenge:active,.rebusButton:active{transform:scale(.975)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -307,34 +307,18 @@ test('high contrast remains available across desktop, compact navigation and lan
   await expect(page.locator('html')).not.toHaveAttribute('data-contrast', 'high');
 });
 
-test('a player can author a challenge and play the generated link from a fresh page', async ({ page, context }) => {
-  const t = I18N.es;
-  await page.goto('/');
-  await expect(page.locator('main')).toBeVisible();
-  if (await button(page, t.navMenu).isVisible()) await button(page, t.navMenu).click();
-  await button(page, t.navCreate).last().click();
-  const creator = page.getByRole('dialog');
-  await button(page, t.creatorGenerateLink).click();
-  await expect(creator.getByText(t.creatorFillRequired)).toBeVisible();
-  await creator.getByRole('button', { name: '👁️', exact: true }).click();
+test('a challenge received by link opens on a fresh page and credits its author', async ({ page }) => {
   const clue = '¿Con qué miro por el catalejo?';
-  await creator.getByPlaceholder(t.creatorCluePlaceholder).fill(clue);
-  await creator.getByPlaceholder(t.creatorAnswerPlaceholder).fill('Ojo');
-  await creator.getByPlaceholder(t.creatorAuthorPlaceholder).fill('Paco');
-  await creator.getByPlaceholder(t.creatorExplanationPlaceholder).fill('Para mirar solo necesito un ojo.');
-  await button(page, t.creatorGenerateLink).click();
-  const url = await creator.getByRole('textbox', { name: t.creatorCopyLink }).inputValue();
-  expect(new URL(url).searchParams.has('custom')).toBe(true);
-  await button(page, t.creatorPlayPreview).click();
-  await expect(page).toHaveURL(url);
-  const other = await context.newPage();
-  await other.goto(url);
-  await expect(other.getByText(clue, { exact: true })).toBeVisible();
-  await typeAnswer(other, 'OJO');
-  await expect(other.locator('.result__answer strong')).toHaveText('Ojo');
-  await expect(other.locator('.result__credit')).toContainText('Paco');
-  await expect(other.locator('.result__credit a')).toHaveCount(0);
-  await other.close();
+  await page.goto('/?custom=' + encodeCustomPuzzle({
+    l: 'es', c: 'word', q: clue, a: 'Ojo', e: 'Para mirar solo necesito un ojo.', au: 'Paco',
+    s: { layout: 'row', tokens: [{ kind: 'emoji', content: '👁️' }] },
+  }));
+  await expect(page.getByText(clue, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Crear un jeroglífico' })).toHaveCount(0);
+  await typeAnswer(page, 'OJO');
+  await expect(page.locator('.result__answer strong')).toHaveText('Ojo');
+  await expect(page.locator('.result__credit')).toContainText('Paco');
+  await expect(page.locator('.result__credit a')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.result__answer strong')).toHaveText('Ojo');
 });

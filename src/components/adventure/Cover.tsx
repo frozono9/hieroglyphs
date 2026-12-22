@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChartColumn, Check, CircleHelp, Flame, Library, LockKeyhole, Map, Menu, PenLine } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartColumn, Check, CircleHelp, Flame, Library, LockKeyhole, Map, Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatCountdown, getMillisecondsUntilMidnight } from '../../lib/gameEngine';
 import type { CoverProps } from '../../types/storyUI';
@@ -22,7 +22,7 @@ function Countdown() {
 
 export function Cover({
   lang, dateKey, daily, dailyProgress, streak, totalSolved, pagesFound, currentLevel, storyStarted, levels,
-  onDaily, onJourney, onMenu, onLanguage, onStats, onHelp, onCreate, onArchive, onClassics, archiveSize,
+  onDaily, onJourney, onMenu, onLanguage, onStats, onHelp, onArchive, onClassics, archiveSize,
 }: CoverProps) {
   const t = I18N[lang];
   const ca = lang === 'ca';
@@ -152,9 +152,6 @@ export function Cover({
         <button type="button" onClick={onHelp}>
           <CircleHelp aria-hidden="true" /><span className="cover-links__text"><span className="cover-links__full">{ca ? 'Com s’hi juga?' : 'Cómo se juega'}</span>
           <span className="cover-links__short">{ca ? 'Ajuda' : 'Ayuda'}</span></span>
-        </button>
-        <button type="button" onClick={onCreate} aria-label={t.navCreate}><PenLine aria-hidden="true" />
-          <span className="cover-links__text"><span className="cover-links__full">{t.navCreate}</span><span className="cover-links__short">Crear</span></span>
         </button>
       </nav>
     </main>

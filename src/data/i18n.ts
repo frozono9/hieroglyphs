@@ -35,7 +35,6 @@ export interface Translations {
   navStats: string;
   navMenu: string;
   navHelp: string;
-  navCreate: string;
   language: string;
   languageNames: Record<Language, string>;
   theme: string;
@@ -129,36 +128,6 @@ export interface Translations {
   howToNotes: string[];
   howToStart: string;
 
-  creatorTitle: string;
-  creatorSubtitle: string;
-  creatorClueLabel: string;
-  creatorCluePlaceholder: string;
-  creatorAnswerLabel: string;
-  creatorAnswerPlaceholder: string;
-  creatorCategoryLabel: string;
-  creatorExplanationLabel: string;
-  creatorExplanationPlaceholder: string;
-  creatorAuthorLabel: string;
-  creatorAuthorPlaceholder: string;
-  creatorEmojisLabel: string;
-  creatorEmojisHint: string;
-  creatorAddTextPlaceholder: string;
-  creatorAddButton: string;
-  creatorPreview: string;
-  creatorGenerateLink: string;
-  creatorSendWhatsApp: string;
-  creatorCopyLink: string;
-  creatorPlayPreview: string;
-  creatorClear: string;
-  creatorFillRequired: string;
-  creatorLinkReady: string;
-  creatorFlip: string;
-  creatorStrike: string;
-  creatorRemove: string;
-  creatorQuickPick: string;
-  creatorShareMessage: (clue: string, url: string) => string;
-  creatorDefaultExplanation: string;
-  creatorDefaultHint: string;
 
   archiveTitle: string;
   archiveProgress: (solved: number, total: number) => string;
@@ -228,7 +197,6 @@ export const I18N: Record<Language, Translations> = {
     navStats: 'Estadísticas',
     navMenu: 'Más opciones',
     navHelp: 'Cómo se juega',
-    navCreate: 'Crear un jeroglífico',
     language: 'Idioma',
     languageNames: { es: 'Castellano', ca: 'Català' },
     theme: 'Tema',
@@ -353,37 +321,6 @@ export const I18N: Record<Language, Translations> = {
     ],
     howToStart: '¡A jugar!',
 
-    creatorTitle: 'Crea tu jeroglífico',
-    creatorSubtitle: 'Compón un acertijo con emojis y mándaselo a quien quieras por WhatsApp.',
-    creatorClueLabel: 'La pregunta',
-    creatorCluePlaceholder: 'Ej.: ¿Qué animal cambia de color?',
-    creatorAnswerLabel: 'Solución',
-    creatorAnswerPlaceholder: 'Ej.: Camaleón',
-    creatorCategoryLabel: 'Categoría',
-    creatorExplanationLabel: 'Cómo se lee (opcional)',
-    creatorExplanationPlaceholder: 'Ej.: Una CAMA (🛏️) y un LEÓN (🦁) → CAMALEÓN',
-    creatorAuthorLabel: 'Tu nombre (opcional)',
-    creatorAuthorPlaceholder: 'Ej.: Dani',
-    creatorEmojisLabel: 'El dibujo',
-    creatorEmojisHint: 'Toca una pieza para darle la vuelta, tacharla o quitarla.',
-    creatorAddTextPlaceholder: 'Emoji, letras o + − =',
-    creatorAddButton: 'Añadir',
-    creatorPreview: 'Así se verá',
-    creatorGenerateLink: 'Crear enlace',
-    creatorSendWhatsApp: 'Enviar por WhatsApp',
-    creatorCopyLink: 'Copiar enlace',
-    creatorPlayPreview: 'Probarlo',
-    creatorClear: 'Vaciar',
-    creatorFillRequired: 'Añade la pregunta, la solución y al menos una pieza.',
-    creatorLinkReady: 'Enlace listo. Quien lo abra jugará tu jeroglífico.',
-    creatorFlip: 'Al revés',
-    creatorStrike: 'Tachar',
-    creatorRemove: 'Quitar',
-    creatorQuickPick: 'Emojis a mano',
-    creatorShareMessage: (clue, url) =>
-      `🗞️ ¡Te reto a descifrar mi jeroglífico!\n\n«${clue}»\n\nJuégalo aquí: ${url}`,
-    creatorDefaultExplanation: 'Jeroglífico creado por un jugador.',
-    creatorDefaultHint: 'Fíjate en cada emoji y dilo en voz alta.',
 
     archiveTitle: 'Hemeroteca',
     archiveProgress: (s, total) => `Has resuelto ${s} de ${total}.`,
@@ -452,7 +389,6 @@ export const I18N: Record<Language, Translations> = {
     navStats: 'Estadístiques',
     navMenu: 'Més opcions',
     navHelp: 'Com s’hi juga',
-    navCreate: 'Crear un jeroglífic',
     language: 'Idioma',
     languageNames: { es: 'Castellano', ca: 'Català' },
     theme: 'Tema',
@@ -577,37 +513,6 @@ export const I18N: Record<Language, Translations> = {
     ],
     howToStart: 'Som-hi!',
 
-    creatorTitle: 'Crea el teu jeroglífic',
-    creatorSubtitle: 'Compon una endevinalla amb emojis i envia-la a qui vulguis per WhatsApp.',
-    creatorClueLabel: 'La pregunta',
-    creatorCluePlaceholder: 'Ex.: Quina fruita refresca l’estiu?',
-    creatorAnswerLabel: 'Solució',
-    creatorAnswerPlaceholder: 'Ex.: Meló',
-    creatorCategoryLabel: 'Categoria',
-    creatorExplanationLabel: 'Com es llegeix (opcional)',
-    creatorExplanationPlaceholder: 'Ex.: MEL (🍯) + Ó → MELÓ',
-    creatorAuthorLabel: 'El teu nom (opcional)',
-    creatorAuthorPlaceholder: 'Ex.: Dani',
-    creatorEmojisLabel: 'El dibuix',
-    creatorEmojisHint: 'Toca una peça per girar-la, ratllar-la o treure-la.',
-    creatorAddTextPlaceholder: 'Emoji, lletres o + − =',
-    creatorAddButton: 'Afegir',
-    creatorPreview: 'Així es veurà',
-    creatorGenerateLink: 'Crear enllaç',
-    creatorSendWhatsApp: 'Enviar per WhatsApp',
-    creatorCopyLink: 'Copiar enllaç',
-    creatorPlayPreview: 'Provar-lo',
-    creatorClear: 'Buidar',
-    creatorFillRequired: 'Afegeix la pregunta, la solució i com a mínim una peça.',
-    creatorLinkReady: 'Enllaç llest. Qui l’obri jugarà el teu jeroglífic.',
-    creatorFlip: 'Al revés',
-    creatorStrike: 'Ratllar',
-    creatorRemove: 'Treure',
-    creatorQuickPick: 'Emojis a mà',
-    creatorShareMessage: (clue, url) =>
-      `🗞️ Et repto a desxifrar el meu jeroglífic!\n\n«${clue}»\n\nJuga-hi aquí: ${url}`,
-    creatorDefaultExplanation: 'Jeroglífic creat per un jugador.',
-    creatorDefaultHint: 'Mira bé cada emoji i prova de dir-lo en veu alta.',
 
     archiveTitle: 'Hemeroteca',
     archiveProgress: (s, total) => `Has resolt ${s} de ${total}.`,

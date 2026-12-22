@@ -1,4 +1,4 @@
-import { CalendarDays, ChartColumn, CircleHelp, Contrast, Library, Map, Menu, Moon, PenLine, Sun } from 'lucide-react';
+import { CalendarDays, ChartColumn, CircleHelp, Contrast, Library, Map, Menu, Moon, Sun } from 'lucide-react';
 import type { Language } from '../types/game';
 import type { ThemeMode } from '../lib/storage';
 import { I18N } from '../data/i18n';
@@ -37,7 +37,7 @@ export function modeShortcut(lang: Language, toStory: boolean, run: () => void) 
 }
 
 export type ModeShortcut = ReturnType<typeof modeShortcut>;
-export type NavSheet = 'stats' | 'archive' | 'menu' | 'creator' | 'help';
+export type NavSheet = 'stats' | 'archive' | 'menu' | 'help';
 
 interface TopBarProps extends LanguageProps {
   theme: ThemeMode;
@@ -85,10 +85,6 @@ export function TopBar({
         <button type="button" className="nav__btn nav__btn--wide" onClick={() => setSheet('help')} aria-label={t.navHelp}>
           <CircleHelp aria-hidden="true" />
           <span className="nav__label">{t.navHelp}</span>
-        </button>
-        <button type="button" className="nav__btn nav__btn--wide" onClick={() => setSheet('creator')} aria-label={t.navCreate}>
-          <PenLine aria-hidden="true" />
-          <span className="nav__label">{t.navCreate}</span>
         </button>
         <button
           type="button"

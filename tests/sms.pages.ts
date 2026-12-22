@@ -4,11 +4,25 @@ import { resolve, sep } from 'node:path';
 import { storyPuzzles } from '../src/data/story';
 import { getPuzzlesByLang } from '../src/data/puzzles';
 import { numberedJourney } from '../src/lib/numberedStory';
-import { buildGuessRecord, normalizeToInputLetters } from '../src/lib/gameEngine';
+import { buildGuessRecord, encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
 
 const root = resolve('dist-pages');
 const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
 const press = (page: Page, name: string) => action(page, name).click();
+// The archive only holds puzzles solved in the levels. Start with whole levels won.
+const winLevels = async (page: Page, lang: 'es' | 'ca', count: number) => {
+  const won = numberedJourney(lang, {}).levels.slice(0, count).flatMap(l => l.puzzles);
+  await page.addInitScript(({ key, saved }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(saved));
+  }, {
+    key: 'jeroglifics-sms-v1:games:' + lang,
+    saved: Object.fromEntries(won.map(p => [p.id, {
+      puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)], status: 'won',
+      revealedIndices: [], extraHintUsed: false, draft: '', events: [],
+    }])),
+  });
+  return won;
+};
 const answer = async (page: Page, value: string) => {
   await page.keyboard.type(normalizeToInputLetters(value));
   await page.keyboard.press('Enter');
@@ -70,7 +84,13 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.numberedLevels .level')).toHaveCount(70);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(70);
+  await expect(page.locator('.levelTile.locked')).toHaveCount(69);
+  const columns = await page.locator('.levelTile').evaluateAll(nodes =>
+    nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
+  expect(columns).toBeGreaterThanOrEqual(5);
+  expect((await action(page, 'level:0').boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  await expect(page.getByRole('button', { name: 'Nivel 1 · 0 de 6 resueltos', exact: true })).toBeVisible();
   await expect(page.locator('.story')).not.toContainText('Barcelona');
   await press(page, 'level:1');
   await expect(page.locator('.sheet')).toContainText('4 aciertos');
@@ -114,10 +134,8 @@ test('Los niveles se desbloquean y el progreso se conserva por idioma', async ({
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
-  await page.goto('./#archive');
-  await page.getByRole('searchbox').fill('366');
-  await expect(page.locator('.issue')).toHaveCount(1);
-  await press(page, 'archive:0');
+  // A shared link opens its puzzle even if the archive has not unlocked it.
+  await page.goto('./?reto=es-366');
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
   await page.reload();
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
@@ -167,31 +185,113 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
 });
 
 test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', async ({ page }) => {
-  const puzzle = getPuzzlesByLang('es')[0];
+  const won = await winLevels(page, 'es', 7);
+  const last = won[41];
   await page.goto('./');
-  await expect(page.locator('.today.unread')).toContainText(puzzle.clue);
+  await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
+  await expect(action(page, 'go:archive')).toContainText('42 retos desbloqueados');
   await press(page, 'go:archive');
+  await expect(page.locator('.count')).toContainText('42 de 416');
   const search = page.getByRole('searchbox');
   await search.tap();
-  await search.pressSequentially('monologo');
+  await search.pressSequentially('42');
   await expect(search).toBeFocused();
-  await expect(search).toHaveValue('monologo');
-  await expect(page.locator('.issue')).toContainText([puzzle.clue]);
-  await expect(page.locator('.archiveResults')).not.toContainText(puzzle.answer);
-  await search.fill('366');
+  await expect(page.locator('.issue')).toHaveCount(1);
+  await expect(page.locator('.issue')).toContainText(last.clue);
+  await expect(page.locator('.archiveResults')).not.toContainText(last.answer);
   await press(page, 'archive:0');
-  await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[365].clue);
+  await expect(page.locator('.puzzle')).toContainText(last.clue);
   await press(page, 'back');
-  await expect(search).toHaveValue('366');
+  await expect(search).toHaveValue('42');
   await search.fill('xxzzxx');
   await expect(page.locator('.archiveResults')).toContainText('No hay retos');
   await press(page, 'all');
   await expect(search).toHaveValue('');
   await expect(page.locator('.issue')).toHaveCount(8);
+  await press(page, 'nextPage');
+  await expect(page.locator('.pagerLabel')).toContainText('9–16');
   await press(page, 'back');
   await press(page, 'go:daily');
   await press(page, 'back');
   await expect(page.locator('.today.unread')).toHaveCount(0);
+});
+
+test('El archivo se llena con los niveles y volver a jugar no borra el acierto', async ({ page }) => {
+  const [first, second] = storyPuzzles('es');
+  await page.goto('./#archive');
+  await expect(page.locator('.emptyArchive')).toBeVisible();
+  await expect(page.locator('.issue')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await press(page, 'go:story');
+  await press(page, 'level:0');
+  await press(page, 'slot:0');
+  await answer(page, first.answer);
+  await page.goto('./#archive');
+  await expect(page.locator('.issue')).toHaveCount(1);
+  await expect(page.locator('.issue')).toContainText(first.clue);
+  await expect(page.locator('.archive')).not.toContainText(second.clue);
+  await press(page, 'archive:0');
+  await expect(page.locator('.result .answer')).toHaveText(first.answer);
+  await press(page, 'retry');
+  await expect(page.locator('.result')).toHaveCount(0);
+  await answer(page, 'x'.repeat(normalizeToInputLetters(first.answer).length));
+  await expect(page.locator('.board .attempt')).toHaveCount(1);
+  await answer(page, first.answer);
+  await expect(page.locator('.result')).toContainText('¡Acertado!');
+  await press(page, 'back');
+  await press(page, 'back');
+  await expect(page.locator('.inbox')).toContainText('1 de 416');
+  await expect(action(page, 'go:archive')).toContainText('1 reto desbloqueado');
+});
+
+test('Ya no se pueden crear retos, pero los enlaces recibidos se abren', async ({ page }) => {
+  await page.goto('./#create');
+  await expect(page.locator('.inbox')).toBeVisible();
+  await expect(page.locator('[data-do="go:create"]')).toHaveCount(0);
+  await page.goto('./?custom=' + encodeCustomPuzzle({
+    l: 'es', c: 'word', q: '¿Con qué miro?', a: 'Ojo', e: 'Un ojo.', au: 'Paco',
+    s: { layout: 'row', tokens: [{ kind: 'emoji', content: '👁️' }] },
+  }));
+  await expect(page.locator('.puzzle')).toContainText('¿Con qué miro?');
+  await answer(page, 'Ojo');
+  await expect(page.locator('.result')).toContainText('Ojo');
+  await expect(page.locator('[data-do="go:create"]')).toHaveCount(0);
+});
+
+test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  const moving = (name: string, cls: string) => page.evaluate(({ name, cls }) => {
+    const buttons = document.querySelectorAll<HTMLElement>('#phone [data-do="' + name + '"]');
+    buttons[buttons.length - 1].click();
+    return !!document.querySelector('.ghost.' + cls);
+  }, { name, cls });
+  expect(await moving('go:story', 'out-push')).toBe(true);
+  await expect(page.locator('.ghost')).toHaveCount(0);
+  await expect(page.locator('.page')).toHaveCount(1);
+  expect(await moving('level:1', 'leaving')).toBe(false);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await moving('close', 'leaving')).toBe(true);
+  await expect(page.locator('.veil')).toHaveCount(0);
+  await press(page, 'level:0');
+  await press(page, 'slot:0');
+  await answer(page, storyPuzzles('es')[0].answer);
+  await expect(page.locator('.page.fresh .result')).toBeVisible();
+  expect(await moving('nextSlot', 'out-swap')).toBe(true);
+  await expect(page.locator('.answerInput')).toHaveCount(1);
+  await expect(page.locator('.answerInput')).toBeFocused();
+  expect(await moving('back', 'out-pop')).toBe(true);
+  // Two quick taps during a transition leave one clean page.
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) document.querySelector<HTMLElement>('#phone .page:not(.ghost) [data-do="back"]')!.click();
+  });
+  await expect(page.locator('.page')).toHaveCount(1);
+  await expect(page.locator('.inbox')).toBeVisible();
+  await expect(page.locator('.page')).not.toHaveClass(/in-/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // WebKit refreshes existing media queries on the next frame.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect(await moving('go:story', 'out-push')).toBe(false);
 });
 
 test('Cada intento queda como una fila de fichas de colores por palabra', async ({ page }) => {
