@@ -3,6 +3,7 @@ import { normalizeToInputLetters } from '../lib/gameEngine';
 import { getPuzzlesByLang, historical, puzzleByNumber } from './historical';
 import { library, numberedJourney } from './historicalEdition';
 import { retired } from './retired';
+import { widgetData } from './widget';
 import { givenLetters } from '../lib/givenWords';
 
 describe('edición histórica', () => {
@@ -71,14 +72,38 @@ describe('edición histórica', () => {
     expect(puzzleByNumber('es', 927)!.scene.tokens[0]).toMatchObject({ content: 'U', size: 'xxl' });
   });
 
-  it('distribuye los 279 retos entre 25 niveles, sin mezclar partidas diarias', () => {
+  it('abre con cinco niveles fáciles de IA y sigue con los 279 históricos, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
-    expect(levels).toHaveLength(25);
-    expect(levels.every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
-    expect(levels.slice(13).map(l => l.puzzles.length)).toEqual(Array(12).fill(12));
+    expect(levels).toHaveLength(30);
+    expect(numberedJourney({}).totalPuzzles).toBe(329);
+    expect(levels.map(l => l.threshold)).toEqual(levels.map((_, i) => i * 8));
+    const old = levels.slice(5);
+    expect(old.every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
     const daily = getPuzzlesByLang('es');
     expect(new Set(daily.map(p => p.id)).size).toBe(279);
-    expect(levels.flatMap(l => l.puzzles.map(p => p.id)).sort()).toEqual(daily.map(p => 'level-v1-' + p.id).sort());
+    expect(old.flatMap(l => l.puzzles.map(p => p.id)).sort()).toEqual(daily.map(p => 'level-v1-' + p.id).sort());
+    expect(widgetData()).toHaveLength(279);
+  });
+
+  it('los cinco primeros niveles se leen tal cual, sin repetir nada de los históricos', () => {
+    const levels = numberedJourney({}).levels;
+    const starters = levels.slice(0, 5).flatMap(l => l.puzzles), old = levels.slice(5).flatMap(l => l.puzzles);
+    const key = (s: string) => normalizeToInputLetters(s);
+    expect(starters).toHaveLength(50);
+    expect(starters.every(p => p.generated && !p.source && p.difficulty === 1)).toBe(true);
+    expect(old.some(p => p.generated)).toBe(false);
+    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(329);
+    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(329);
+    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(329);
+    for (const p of starters) {
+      expect(key((p as unknown as { reading: string }).reading), p.answer).toBe(key(p.answer));
+      expect([...p.scene.tokens, ...(p.scene.bottomTokens ?? [])].length, p.answer).toBeLessThanOrEqual(3);
+      // The solution must not slip out in the question or in the hint.
+      for (const word of p.answer.split(' ').filter(w => key(w).length > 3)) {
+        expect(key(p.clue), p.answer).not.toContain(key(word));
+        expect(key(p.extraHint), p.answer).not.toContain(key(word));
+      }
+    }
   });
 
   it('sube de dificultad: empieza con respuestas cortas y nunca baja de categoría', () => {
@@ -91,17 +116,25 @@ describe('edición histórica', () => {
       const answers = levels.slice(from, to).flatMap(l => l.puzzles.map(p => normalizeToInputLetters(p.answer).length));
       return answers.reduce((a, b) => a + b, 0) / answers.length;
     };
-    expect(letters(0, 8)).toBeLessThan(letters(17, 25));
+    expect(letters(0, 5)).toBeLessThan(letters(5, 13));
+    expect(letters(5, 13)).toBeLessThan(letters(22, 30));
   });
 
-  it('conserva los niveles abiertos de quien ya jugaba con el orden anterior', () => {
-    // The old levels followed the calendar: its first 20 puzzles opened level 3.
-    const progress = Object.fromEntries(getPuzzlesByLang('es').slice(0, 20)
-      .map(p => ['level-v1-' + p.id, { status: 'won', guesses: [], revealedIndices: [] }]));
-    const journey = numberedJourney(progress as never);
+  it('conserva los niveles abiertos de quien ya jugaba antes de añadir los cinco primeros', () => {
+    const win = (ids: string[]) => Object.fromEntries(ids.map(id => [id, { status: 'won', guesses: [], revealedIndices: [] }])) as never;
+    const open = (journey: ReturnType<typeof numberedJourney>) => journey.levels.filter(l => l.available).length;
+    // Twenty wins used to open three levels. Now they are the levels 6, 7 and 8.
+    const old = getPuzzlesByLang('es').slice(0, 20).map(p => 'level-v1-' + p.id);
+    const journey = numberedJourney(win(old));
     expect(journey.totalSolved).toBe(20);
-    expect(journey.levels.filter(l => l.available)).toHaveLength(3);
-    expect(Object.keys(progress)).not.toContain(journey.suggested?.id);
+    expect(open(journey)).toBe(8);
+    expect(old).not.toContain(journey.suggested?.id);
+    // A new player climbs one level every eight wins, with no jump at the seam.
+    const ids = numberedJourney({}).levels.flatMap(l => l.puzzles.slice(0, 8).map(p => p.id));
+    expect(open(numberedJourney({}))).toBe(1);
+    for (const n of [7, 8, 39, 40, 41, 47, 48, 239]) {
+      expect(open(numberedJourney(win(ids.slice(0, n)))), String(n)).toBe(Math.floor(n / 8) + 1);
+    }
   });
 
   it('retira frases olvidadas sin cerrar niveles a quien ya las había resuelto', () => {
@@ -110,7 +143,7 @@ describe('edición histórica', () => {
     const progress = Object.fromEntries([...retired].slice(0, 16)
       .map(n => ['level-v1-es-v2-' + n, { status: 'won', guesses: [], revealedIndices: [] }]));
     const journey = numberedJourney(progress as never);
-    expect(journey.levels.filter(l => l.available)).toHaveLength(3);
+    expect(journey.levels.filter(l => l.available)).toHaveLength(8);
     expect(journey.totalSolved).toBe(0);
   });
 

@@ -4,7 +4,7 @@
 
 [**Edición histórica de 279 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La web y la edición histórica comparten **279 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
+La web y la edición histórica comparten **279 jeroglíficos** de ocho publicaciones de 1845 a 1911. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**, que se identifican como tales al resolverlos. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera, y el juego no dice qué letras van bien. Lo que ya has probado queda anotado debajo del dibujo.
 
@@ -19,10 +19,10 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 25 niveles, con 10 a 12 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 30 niveles, con 10 a 12 retos cada uno. Los cinco primeros son modernos y muy sencillos, y los otros 25 son históricos y van de fácil a difícil. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta y dificultad. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 
-Hoy y Niveles utilizan los mismos 279 retos. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
+Hoy utiliza los 279 retos históricos. Niveles tiene esos mismos retos y los 50 iniciales. Quien ya jugaba conserva abiertos sus niveles, que ahora empiezan en el 6. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## La versión en catalán
 
@@ -30,7 +30,7 @@ La aplicación es solo en castellano. La edición catalana se guarda completa en
 
 ## Cómo avanzar en Niveles
 
-Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los seis primeros niveles indican la inicial de la respuesta en los retos de dificultad media y alta.
+Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los cinco primeros enseñan los signos que después usan los retos históricos: dibujos que se leen tal cual, acciones, palabras partidas, signos y frases hechas.
 
 En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección, ejemplos de prensa y el criterio de selección.
 
@@ -69,7 +69,7 @@ pnpm exec playwright install chromium webkit
 ALL_HISTORICAL=1 pnpm test:e2e
 ```
 
-El servidor local muestra la compilación móvil. Reinícialo para incorporar cambios. La orden `pnpm build` genera también una copia de producción en `dist/`. Las pruebas con `ALL_HISTORICAL=1` comprueban los 323 enlaces en Chromium y WebKit.
+El servidor local muestra la compilación móvil. Reinícialo para incorporar cambios. La orden `pnpm build` genera también una copia de producción en `dist/`. Las pruebas con `ALL_HISTORICAL=1` comprueban los 279 enlaces históricos en Chromium y WebKit.
 
 ## Contenido y partidas
 

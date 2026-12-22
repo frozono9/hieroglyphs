@@ -21,13 +21,10 @@ export function journeyFromCatalogue(
   definitions: LevelDefinition[],
   progress: ProgressMap,
   bookmark?: string | null,
-  /** Every win counts, wherever the puzzle now sits: reordering levels never closes one.
-   *  Lists the wins of withdrawn puzzles too, which still keep their levels open. */
-  withdrawn?: string[],
+  /** Wins that open levels, when the caller counts them. Then every win counts, wherever
+   *  the puzzle now sits, so changing the order of the levels never closes one. */
+  earned?: number,
 ) {
-  const isWon = (id: string) => progress[id]?.status === 'won';
-  const wins = catalogue.filter(p => isWon(p.id)).length;
-  const earned = withdrawn && wins + withdrawn.filter(isWon).length;
   let totalSolved = 0;
   let pagesFound = 0;
   let first = 0;
@@ -43,7 +40,7 @@ export function journeyFromCatalogue(
     return { number: i + 1, ...definition, available, complete, solved, puzzles };
   });
 
-  if (withdrawn) totalSolved = wins;
+  if (earned !== undefined) totalSolved = catalogue.filter(p => progress[p.id]?.status === 'won').length;
   const open = levels.filter(l => l.available);
   const entries = open.flatMap(l => l.puzzles);
   const unread = (p: Puzzle) => progress[p.id]?.status !== 'won';

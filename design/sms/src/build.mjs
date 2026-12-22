@@ -40,6 +40,8 @@ const bundle=await build({
       b.onResolve({filter:/\/data\/puzzles$/},()=>({path:data('historical.ts')}))
       b.onResolve({filter:/\/(lib\/numberedStory|data\/classics\/library)$/},()=>({path:data('historicalEdition.ts')}))
       b.onResolve({filter:/^\.\/es$/},args=>args.importer.endsWith('/data/story/index.ts')?{path:'empty',namespace:'legacy'}:undefined)
+      // The standalone edition is historical through and through: no AI opening levels.
+      if(historical)b.onLoad({filter:/anthology\/primeros\.ts$/},()=>({contents:'export default ""',loader:'js'}))
       b.onResolve({filter:/^\.\/press$/},()=>({path:'empty',namespace:'legacy'}))
       b.onLoad({filter:/.*/,namespace:'legacy'},()=>({contents:'export const STORY_ES=[], keys={}'}))
     }

@@ -44,12 +44,12 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await page.goto('./historicos/?reto=es-14');
   await expect(page.locator('.inbox')).toBeVisible();
   await page.goto('./historicos/?modo=historia&l=es&nivel=1&j=1');
-  await answer(page, numberedJourney({}).levels[0].puzzles[0].answer);
+  await answer(page, numberedJourney({}).levels[5].puzzles[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
   await expect(page.locator('.inbox')).toContainText('1 de 279');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 279');
+  await expect(page.locator('.inbox')).toContainText('0 de 329');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {
