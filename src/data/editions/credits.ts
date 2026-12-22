@@ -38,7 +38,7 @@ export const tocat = (issue: number) => {
   };
 };
 
-const volumes: Record<string, string> = { '95': '1922', '96': '2442', '08': '8709', '09': '9229' };
+const volumes: Record<string, string> = { '95': '1922', '96': '2442', '98': '3483', '07': '8188', '08': '8709', '09': '9229' };
 // Public domain. The solutions were printed in the following issue.
 export const blancoYNegro = (year: string, leaf: number, signed: boolean) => {
   if (!volumes[year] || !leaf) throw new Error(`Unknown Blanco y Negro page: ${year} ${leaf}`);
