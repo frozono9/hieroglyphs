@@ -35,4 +35,5 @@ export const library = {
   barcelonesa: volume('La Ilustración Barcelonesa', 6),
   siglo: volume('El Siglo Pintoresco', 7),
   museo: volume('El Museo Universal', 8),
+  garbanzo: volume('El Garbanzo', 9),
 };

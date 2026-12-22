@@ -98,11 +98,13 @@ const museoScans: Record<string, string> = {
   // The archive uses a later magazine title for this scan. The masthead reads El Museo Universal.
   '59': 'LaIlustracinEspaolaYAmericana1859',
   '60': 'ElMuseoUniversal1860',
+  '62': 'elmuseouniversal1862',
   '63': 'elmuseouniversal1863w',
   '64': 'elmuseouniversal1864w',
   '65': 'ElMuseoUniversal1865',
   '66': 'elmuseouniversal1866w',
   '67': 'elmuseouniversal1867',
+  '68': 'elmuseouniversal1868w',
   '69': 'ElMuseoUniversal1869',
 };
 
@@ -112,5 +114,15 @@ export function museoUniversal(code: string) {
   return {
     title: `El Museo Universal · 18${year}`,
     url: `https://archive.org/details/${museoScans[year]}/page/n${Number(code.slice(2))}`,
+  };
+}
+
+export function elGarbanzo(issue: number) {
+  const year = issue < 25 ? 1872 : 1873;
+  const month = issue < 7 ? 'm8' : '';
+  if (!Number.isInteger(issue) || issue < 4 || issue > 47) throw new Error('Invalid El Garbanzo issue');
+  return {
+    title: `El Garbanzo · ${year} · n.º ${issue}`,
+    url: `https://ddd.uab.cat/pub/garbanzo/garbanzo_a${year}${month}n${issue}.pdf#page=4`,
   };
 }

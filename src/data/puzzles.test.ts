@@ -13,7 +13,7 @@ describe('published puzzles', () => {
   it('keeps archive numbers unique and old saved games out of the new edition', () => {
     expect(new Set(catalogue.map(p => p.id)).size).toBe(catalogue.length);
     for (const edition of [PUZZLES_ES]) {
-      expect(edition).toHaveLength(349);
+      expect(edition).toHaveLength(373);
       expect(new Set(edition.map(p => normalizeToInputLetters(p.answer))).size).toBe(edition.length);
       expect(new Set(edition.map(p => JSON.stringify(p.scene))).size).toBe(edition.length);
       expect(new Set(edition.map(p => p.category)).size).toBe(6);

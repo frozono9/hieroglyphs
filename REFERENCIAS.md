@@ -100,6 +100,8 @@ La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 
 
 ## Prensa de Madrid, Barcelona y La Habana, 1845–1911
 
+La [selección de 1862 a 1873](investigacion/jeroglificos-999-1022.md) incluye doce láminas de *El Garbanzo* y doce de *El Museo Universal*. Se documentan las soluciones y las variantes descartadas.
+
 La [segunda selección de El Museo Universal](investigacion/jeroglificos-963-998.md) incorpora 36 láminas de ocho tomos y sus respectivos solucionarios. La variante de 1864 del refrán de la reja queda documentada junto a la de 1860.
 
 La [selección de El Museo Universal](investigacion/jeroglificos-951-962.md) reúne doce jeroglíficos de 1857, 1859 y 1869. Cada ficha documental enlaza el dibujo y la solución impresa.
