@@ -696,13 +696,13 @@ function filters(){
  const total=filtered().length
  filter=before
  const f=filterDraft
- const cats=Object.entries(categories).map(([k,v])=>btn('filter:'+k,(f.category===k?icon('Check',14,3):'')+t(...v),'chip'+(f.category===k?' on':''),'','aria-pressed="'+(f.category===k)+'"')).join('')
- return `<div class="filters"><h3>${t('Tema','Tema')}</h3><div class="chips wrap">${cats}</div><h3>${t('Dificultat','Dificultad')}</h3>${segment('difficulty',difficulty.map((d,i)=>[t(...d),i]),f.difficulty)}${group(check('press',t('Només La Vanguardia','Solo La Vanguardia'),f.press,'Newspaper')+(play?'':check('pending',t('Només pendents','Solo pendientes'),f.pending,'CircleDashed')))}</div>${btn('apply',t('Mostra ','Ver ')+total+(total===1?t(' repte',' reto'):t(' reptes',' retos')),'big solid','',!total?'disabled':'')}`
+ const cats=Object.entries(categories).filter(([k])=>!__HISTORICAL__||k!=='movie').map(([k,v])=>btn('filter:'+k,(f.category===k?icon('Check',14,3):'')+t(...v),'chip'+(f.category===k?' on':''),'','aria-pressed="'+(f.category===k)+'"')).join('')
+ return `<div class="filters"><h3>${t('Tema','Tema')}</h3><div class="chips wrap">${cats}</div><h3>${t('Dificultat','Dificultad')}</h3>${segment('difficulty',difficulty.map((d,i)=>[t(...d),i]),f.difficulty)}${__HISTORICAL__?'':group(check('press',t('Només La Vanguardia','Solo La Vanguardia'),f.press,'Newspaper')+(play?'':check('pending',t('Només pendents','Solo pendientes'),f.pending,'CircleDashed')))}</div>${btn('apply',t('Mostra ','Ver ')+total+(total===1?t(' repte',' reto'):t(' reptes',' retos')),'big solid','',!total?'disabled':'')}`
 }
 function source(){
  const {p}=g,ref=p.source
  const card=ref?`<a class="row richLink" href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('Newspaper',20,2)}</span><span class="rowText"><b>${esc(ref.title)}</b><small>${esc(new URL(ref.url).hostname.replace(/^www\./,''))}</small></span>${icon('ArrowUpRight',18,2.2)}</a>`:''
- return page(bar(t('La lectura','La lectura')),`<div class="source">${art(p,'read')}<p class="kicker">N.º ${p.number} · ${t(...categories[p.category])}</p><h2>${esc(p.answer)}</h2>${p.reading?`<div class="decode">${esc(p.reading)}</div>`:''}<p>${esc(p.explanation)}</p></div>`+(ref?sub(t('Adaptació de','Adaptación de'))+group(card):''),big('back',t('Torna al repte','Volver al reto'),'ArrowLeft'),'sourcePage')
+ return page(bar(t('La lectura','La lectura')),`<div class="source">${art(p,'read')}<p class="kicker">N.º ${p.number} · ${t(...categories[p.category])}</p><h2>${esc(p.answer)}</h2>${p.reading&&p.reading!==p.answer.toUpperCase()?`<div class="decode">${esc(p.reading)}</div>`:''}<p>${esc(p.explanation)}</p></div>`+(ref?sub(t('Adaptació de','Adaptación de'))+group(card):''),big('back',t('Torna al repte','Volver al reto'),'ArrowLeft'),'sourcePage')
 }
 
 /* ---------- Classics ---------- */
@@ -712,7 +712,7 @@ function classics(){
     const first=b.native.get(b.numbers[0])
     return row('volume:'+i,'',esc(b.title),sizeOf(b.size)+t(' fitxes',' fichas')+(first?`<span class="peek">${esc(first.clue)}</span>`:''),'book')
  }).join('')
- return page(bar(name(5)),intro(t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
+ return page(bar(name(5)),intro(__HISTORICAL__?'Jeroglíficos de prensa de 1895 a 1909 y adivinanzas de 1880. Práctica libre sin límite de intentos.':t('Quatre col·leccions de premsa i d’aficionats. Pràctica lliure: sense límit d’intents i sense comptar per a la ratxa.','Cuatro colecciones de prensa y aficionados. Práctica libre: sin límite de intentos y sin contar para la racha.'))+group(entries,'books'),'','library')
 }
 function volumePage(){
  const [,b]=books[volume]
@@ -726,12 +726,14 @@ function volumePage(){
  return page(bar(esc(b.title),ib('randomIssue','Shuffle',t('A l’atzar','Al azar'),22)),info+mode+content,tab==='all'?big(go('booklet'),t('Obre el quadern','Abrir el cuaderno'),'BookOpen',true):big(go('practice'),t('Juga aquesta fitxa','Jugar esta ficha'),'ArrowRight',true),'volume')
 }
 function bookletInside(){
+ if(__HISTORICAL__)return ''
  const n=Math.ceil(issue/9),first=9*(n-1)+1
  const grid=`<div class="pdfGrid">${Array.from({length:9},(_,i)=>btn('pickIssue:'+(first+i),first+i,issue===first+i?'on':'')).join('')}</div>`
  if(issue>1161)return group(row(go('practice'),'BookOpen',t('Versió amb emojis','Versión con emojis'),t('No hi ha dibuix original.','No hay dibujo original.')))
  return `<div class="pdfLocation"><div class="pdfPage"><span class="pdfHead"></span>${grid}</div><div><small class="kicker">jeropag.pdf</small><b>${t('Pàgina ','Página ')}${n}</b><span>${t('Casella ','Casilla ')}${issue-first+1} de 9</span></div></div>`
 }
 function booklet(){
+ if(__HISTORICAL__)return classics()
  const file=`<div class="docCard"><span class="docIcon">${icon('FileText',30,1.6)}<small>PDF</small></span><span><b>jeropag.pdf</b><small>Ángel Montesdeoca · 129 ${t('pàgines','páginas')} · 1.161 ${t('vinyetes','viñetas')}</small></span></div>`
  const nav=`<div class="pager">${ib('issue:-1','ChevronLeft',t('Anterior','Anterior'),22,'pagerBtn')}${btn('jumpBook',t('Fitxa ','Ficha ')+issue+` <span>${t('de','de')} 1.163</span>`,'pagerLabel')}${ib('issue:1','ChevronRight',t('Següent','Siguiente'),22,'pagerBtn')}</div>`
  if(play){
@@ -761,7 +763,7 @@ function settings(){
  const themes=segment('theme',[[t('Clar','Claro'),'light'],[t('Fosc','Oscuro'),'dark'],[t('Sistema','Sistema'),'system']],prefs.theme)
  const sampleRow=`<div class="hcSample">${tiles({evaluation:[{char:'A',status:'correct'},{char:'Z',status:'present'},{char:'U',status:'absent'},{char:'L',status:'correct'}]},{symbols:prefs.contrast,cls:'mini'})}<span>${prefs.contrast?t('Blau, taronja i símbols','Azul, naranja y símbolos'):t('Verd, ambre i gris','Verde, ámbar y gris')}</span></div>`
  const alarm=play?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
- const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${play?`<a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
+ const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__HISTORICAL__?'<span>Edición histórica · 500 retos</span>':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
  return page(bar(name(7)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${themes}${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast')+sampleRow)}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
 function statistics(){

@@ -25,7 +25,7 @@ export function relativeDay(date,lang){
 }
 
 // Keeps the published game and the artboards independent, including offline.
-const prefix='jeroglifics-sms-v1:'
+const prefix=__HISTORICAL__?'jeroglifics-1880-v1:':'jeroglifics-sms-v1:'
 function read(key){
   try{
     const item=JSON.parse(localStorage.getItem(prefix+key))

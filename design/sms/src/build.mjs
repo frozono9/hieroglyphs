@@ -11,8 +11,10 @@ const require = createRequire(import.meta.url)
 const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
-const play=process.argv.includes('--play')
-const output=play?fileURLToPath(new URL('../../../dist-pages/',import.meta.url)):base
+const historical=process.argv.includes('--historical')
+const play=historical||process.argv.includes('--play')
+const pages=fileURLToPath(new URL('../../../dist-pages/',import.meta.url))
+const output=play?pages+(historical?'historicos/':''):base
 mkdirSync(output,{recursive:true})
 const write=(name,body)=>writeFileSync(output+name,body)
 if(play)for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
@@ -24,14 +26,31 @@ names.add("X"); const paths={}
 for(const name of names) if (lucide[name] && typeof lucide[name]==='object'){
   paths[name]=renderToStaticMarkup(createElement(lucide[name])).replace(/^<svg[^>]*>|<\/svg>$/g,'')
 }
-const code=(await build({
+const bundle=await build({
+  metafile:historical,
   entryPoints:[base+'src/app.js'],target:'es2020',bundle:true,format:'iife',write:false,minify:true,
-  define:{__PLAY__:JSON.stringify(play)},
-  plugins:[{name:'lucide',setup(b){
+  define:{__PLAY__:JSON.stringify(play),__HISTORICAL__:JSON.stringify(historical)},
+  plugins:[{name:'sms-assets',setup(b){
+    if(historical){
+      // Redirect at build time so the distributable contains no modern editions.
+      b.onLoad({filter:/guion\.json$/},()=>({contents:'[]',loader:'json'}))
+      const data=file=>fileURLToPath(new URL('../../../src/data/'+file,import.meta.url))
+      b.onResolve({filter:/\/data\/puzzles$/},()=>({path:data('historical.ts')}))
+      b.onResolve({filter:/\/(lib\/numberedStory|data\/classics\/library)$/},()=>({path:data('historicalEdition.ts')}))
+      b.onResolve({filter:/^\.\/es$/},args=>args.importer.endsWith('/data/story/index.ts')?{path:'empty',namespace:'legacy'}:undefined)
+      b.onResolve({filter:/^\.\/press$/},()=>({path:'empty',namespace:'legacy'}))
+      b.onLoad({filter:/.*/,namespace:'legacy'},()=>({contents:'export const STORY_ES=[], keys={}'}))
+    }
     b.onResolve({filter:/^ui:icons$/},()=>({path:'icons',namespace:'lucide'}))
     b.onLoad({filter:/.*/,namespace:'lucide'},()=>({contents:JSON.stringify(paths),loader:'json'}))
   }}],
-})).outputFiles[0].text
+})
+if(historical){
+  const excluded=Object.keys(bundle.metafile.inputs).filter(path=>
+    /src\/data\/(?:classics\/|(?:story|editions)\/es\.|anthology\/(?:bonus-es|es|press)\.)/.test(path))
+  if(excluded.length)throw new Error('Modern sources in historical edition: '+excluded.join(', '))
+}
+const code=bundle.outputFiles[0].text
 // The contact sheet is a 2 × 3 grid of 627 × 418 photos. Each one is cut out with a
 // small inset so the seams never show, then framed by CSS (avatar, poster, banner, page).
 const sheet=base+'arte/barcelona.png'
@@ -65,7 +84,7 @@ const html=`<!DOCTYPE html>
 <script>
   (() => {
     let theme = 'system';
-    ${play ? "try { theme = JSON.parse(localStorage.getItem('jeroglifics-sms-v1:prefs'))?.theme || theme; } catch {}" : '// The walkthrough uses system colours until its selected screen loads.'}
+    ${play ? `try { theme = JSON.parse(localStorage.getItem('${historical?'jeroglifics-1880-v1':'jeroglifics-sms-v1'}:prefs'))?.theme || theme; } catch {}` : '// The walkthrough uses system colours until its selected screen loads.'}
     const dark = theme === 'dark' || theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches;
     const surface = dark ? '#000000' : '#ffffff';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

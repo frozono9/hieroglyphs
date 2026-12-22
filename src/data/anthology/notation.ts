@@ -66,6 +66,14 @@ export function artwork(composition: string): RebusScene {
 
 function credit(code: string): Puzzle['source'] {
   if (!code) return;
+  const riddle = /^d(\d+)-([A-Z]?)(\d+)$/.exec(code);
+  if (riddle) {
+    const [, leaf, letter, item] = riddle;
+    return {
+      title: `Demófilo · 1880 · ${letter ? 'Apéndice ' + letter + ' · ' : ''}n.º ${item}`,
+      url: `https://archive.org/details/AGuichot04341/page/n${leaf}`,
+    };
+  }
   if (!/^[a-z]\d+$/.test(code)) throw new Error('Invalid reference: ' + code);
   const n = Number(code.slice(1));
   switch (code[0]) {

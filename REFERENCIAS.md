@@ -96,7 +96,9 @@ La sección de pasatiempos de la revista madrileña *Blanco y Negro* aporta 143 
 
 Solo se han usado originales sin firma o firmados por A. Novejarque (Ángel Novejarque Iranzo, 1876-1922). Quedan fuera los de otros colaboradores con nombre mientras no se sepa cuándo murieron. Los dibujos de la revista no se copian. El juego conserva la lectura de las piezas, a veces con otra imagen, y la cuenta con emojis. La revista no traía pregunta: la pregunta, la pista y la explicación se han escrito para esta versión.
 
-Todos los retos del juego parten de un jeroglífico publicado por una persona o una revista. Las fichas sin fuente se retiraron en diciembre de 2026. Sus números quedan libres.
+## Demófilo, 1880
+
+Las [357 adivinanzas ilustradas con emojis](investigacion/demofilo-1880.md) del volumen sevillano completan la selección de 500 retos históricos. La edición general incluye además 112 fichas de otras colecciones. Las fichas sin fuente se retiraron en diciembre de 2026. Sus números quedan libres.
 
 ## Criterio de selección
 

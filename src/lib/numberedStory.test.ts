@@ -7,7 +7,7 @@ import { numberedJourney } from './numberedStory';
 import type { ProgressMap } from './storage';
 
 describe('numbered levels', () => {
-  for (const [lang, count, size] of [['es', 21, 255]] as const) {
+  for (const [lang, count, size] of [['es', 50, 612]] as const) {
     it(`uses the entire ${lang} catalogue once and preserves the original puzzle IDs`, () => {
       const journey = numberedJourney({});
       const puzzles = journey.levels.flatMap(level => level.puzzles);
@@ -20,6 +20,8 @@ describe('numbered levels', () => {
       expect(journey.levels.slice(11, 14).map(level => level.puzzles.length)).toEqual([13, 13, 13]);
       expect(journey.levels[13].puzzles.at(-1)?.id).toBe('level-v1-reader-es-14');
       expect(journey.levels[14].puzzles[0].id).toBe('level-v1-es-v2-414');
+      expect(journey.levels[20].puzzles.at(-1)?.id).toBe('level-v1-es-v2-497');
+      expect(journey.levels[21].puzzles[0].id).toBe('level-v1-es-v2-498');
       expect(journey.levels.filter(level => level.available)).toHaveLength(1);
       for (const level of journey.levels) {
         expect(level.puzzles.length).toBeGreaterThanOrEqual(12);
