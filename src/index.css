@@ -741,6 +741,15 @@ svg {
   justify-content: center;
 }
 
+.tok__inset {
+  position: absolute;
+  font: 700 max(11px, .34em)/1 var(--font-ui);
+  background: var(--plate-ink);
+  color: var(--plate);
+  padding: .05em .12em;
+  border-radius: .15em;
+}
+
 .tok__glyph {
   display: inline-block;
   white-space: pre;

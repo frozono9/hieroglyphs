@@ -98,7 +98,9 @@ Se han usado originales sin firma visible y otros con firma de A. Novejarque (Á
 
 La [selección de 1899 y 1905](investigacion/jeroglificos-855-866.md) añade 12 jeroglíficos. La [tercera selección](investigacion/jeroglificos-867-890.md) añade 24 más de 1894 a 1905. Los números 498 a 854 quedan retirados. La edición general conserva 112 fichas de otras colecciones.
 
-## Prensa de Madrid, Barcelona y La Habana, 1894–1911
+## Prensa de Madrid, Barcelona y La Habana, 1845–1911
+
+La [selección de 1845 a 1898](investigacion/jeroglificos-939-950.md) incluye cinco jeroglíficos de *El Siglo Pintoresco*, cinco de *La Ilustración Barcelonesa* y dos de *El Gato Negro*.
 
 La [selección de Madrid, Barcelona y La Habana](investigacion/jeroglificos-927-938.md) suma cinco piezas de *Blanco y Negro*, seis de *El Diluvio* y una de *Cuba y América*.
 

@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, cubaAmerica, elDiluvio, esteban, montesdeoca, ocon, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, cubaAmerica, elDiluvio, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, ocon, sigloPintoresco, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -23,6 +23,9 @@ const symbols = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr 
 const pictogram = /[\u2600-\u27bf\ufe0f\u{1f000}-\u{1faff}]/u;
 
 function piece(spelling: string): RebusToken {
+  // Unlike the scene-wide braces, AB[QUI] can occur several times in a stacked drawing.
+  const nested = /^([A-ZÑ]{1,4})\[([A-ZÑ]{1,3})\]$/.exec(spelling);
+  if (nested) return { ...type(nested[1]), inset: nested[2] };
   const [base, sub, extra] = spelling.split(':');
   const content = base.replace(/^[<~!^&%]+/, '').replaceAll('_', ' ');
   if (!content.trim() || extra !== undefined || sub === '') throw new Error('Malformed piece: ' + spelling);
@@ -73,6 +76,9 @@ function credit(code: string): Puzzle['source'] {
     case 'v':
       if (!keys[n]) throw new Error('Unknown press reference: ' + code);
       return keys[n];
+    case 'k': return gatoNegro(n);
+    case 'i': return ilustracionBarcelonesa(n);
+    case 's': return sigloPintoresco(code.slice(1));
     case 'c': return cubaAmerica(code.slice(1));
     case 'd': return elDiluvio(code.slice(1));
     case 'b': return batut(n);

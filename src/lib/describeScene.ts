@@ -39,6 +39,7 @@ export function describeScene(scene: RebusScene, t: Translations, includeLabel =
     else if (kind === 'text' || kind === 'badge') base = s.letters(token.content.trim());
     else base = token.content;
 
+    if (token.inset) base = s.inside(base, s.letters(token.inset));
     const mods: string[] = [];
     if (token.flipX) mods.push(s.reversed);
     if (token.strike) mods.push(s.struck);

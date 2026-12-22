@@ -69,3 +69,26 @@ export function cubaAmerica(code: string) {
     url: `https://sos-de-fra-1.exo.io/patria-libros/books/Periodico-Cuba-y-America-488-tomos/bncjm_Cuba-y-America_19${year}-${month}-${day}.pdf#page=${Number(page)}`,
   };
 }
+
+export function gatoNegro(issue: number) {
+  const date = issue === 1 ? 'm1d15' : issue === 5 ? 'm2d12' : undefined;
+  if (!date) throw new Error('Unknown El Gato Negro issue');
+  return {
+    title: `El Gato Negro · 1898 · n.º ${issue}`,
+    url: `https://ddd.uab.cat/pub/gatneg/gatneg_a1898${date}n${issue}.pdf#page=18`,
+  };
+}
+
+export const ilustracionBarcelonesa = (leaf: number) => ({
+  title: 'La Ilustración Barcelonesa · 1858',
+  url: `https://archive.org/details/lailustracionbar00unse/page/n${leaf}`,
+});
+
+export function sigloPintoresco(code: string) {
+  const match = /^([123])(\d{3})$/.exec(code);
+  if (!match) throw new Error('Invalid El Siglo Pintoresco reference');
+  return {
+    title: `El Siglo Pintoresco · ${1844 + Number(match[1])}`,
+    url: `https://archive.org/details/elsiglopintoresc0${match[1]}madr/page/n${Number(match[2])}`,
+  };
+}

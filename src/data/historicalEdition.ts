@@ -19,15 +19,19 @@ const catalogue = entries.map((p, index) => ({
 }));
 export const numberedJourney = (progress: ProgressMap) => journeyFromCatalogue(catalogue, levels, progress);
 
-function volume(title: string, shelf: number, entries: typeof historical) {
+function volume(title: string, shelf: number) {
+  const entries = historical.filter(p => p.source?.title.startsWith(title + ' ·'));
   const native = new Map(entries.map((entry, i) => [i + 1, entry]));
   const numbers = [...native.keys()];
   return { title, shelf, native, numbers, all: numbers, size: entries.length, lang: 'es' };
 }
 
 export const library = {
-  revista: volume('Blanco y Negro', 1, historical.filter(p => p.source?.title.startsWith('Blanco y Negro'))),
+  revista: volume('Blanco y Negro', 1),
   // Shelf 2 belonged to a withdrawn collection.
-  diluvio: volume('El Diluvio', 3, historical.filter(p => p.source?.title.startsWith('El Diluvio'))),
-  cuba: volume('Cuba y América', 4, historical.filter(p => p.source?.title.startsWith('Cuba y América'))),
+  diluvio: volume('El Diluvio', 3),
+  cuba: volume('Cuba y América', 4),
+  gato: volume('El Gato Negro', 5),
+  barcelonesa: volume('La Ilustración Barcelonesa', 6),
+  siglo: volume('El Siglo Pintoresco', 7),
 };

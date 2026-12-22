@@ -269,6 +269,7 @@ b,strong{font-weight:600}
 .card b{font-size:.5em;font-weight:760}
 .card i{font-style:normal;font-size:.42em;font-family:var(--ui)}
 .card.red{color:#c8231b}
+.tok .rebusInset{position:absolute;font-size:max(11px,.37em);line-height:1;background:var(--bg);color:var(--ink);border-radius:.15em;padding:0 .08em}
 .tok .inside{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:.38em;z-index:1}
 .tok .inside .tok{background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:.18em;padding:0 .06em}
 .rebus.hero{font-size:clamp(64px,25cqw,116px);max-height:clamp(96px,27cqh,220px)}

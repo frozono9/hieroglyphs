@@ -13,6 +13,8 @@ export type RebusLayout = 'row' | 'stack' | 'split' | 'over-under' | 'inside';
 export interface RebusToken {
   /** Emoji, letter, number, symbol, or operator (+, -, →, =) */
   content: string;
+  /** Short text printed inside a letter group within a row. */
+  inset?: string;
   /** Visual kind of token ('element' renders a classic La Vanguardia periodic table box!) */
   kind?: 'emoji' | 'text' | 'operator' | 'badge' | 'element';
   /** Optional size scale */

@@ -128,6 +128,7 @@ function Token({ token, lanes, container }: { token: RebusToken; lanes: Lanes; c
         <span className="tok__glyph" style={glyphStyle}>
           {glyph}
         </span>
+        {token.inset && <span className="tok__inset">{token.inset}</span>}
         {token.strike && <StrikeMark />}
       </span>
       {lanes.bottom && (
