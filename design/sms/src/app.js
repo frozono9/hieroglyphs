@@ -763,7 +763,9 @@ function help(){
 function settings(){
  const native=isNativeApp()
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
- const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow)
+ // Apple asks for the policy inside the app, not only in the store listing.
+ const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
+ const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
  const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__SEPARATE_ARCHIVE__?'<span>Edición histórica</span>':__HISTORICAL__?'':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
  return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')

@@ -2,6 +2,8 @@
 
 Este proyecto utiliza **Capacitor** para empaquetar el juego web (`dist-ios/`) como aplicación nativa de iOS en `ios/App/`.
 
+Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_APP_STORE.md](FICHA_APP_STORE.md).
+
 ## Qué incluye la versión iOS
 
 - **100 % offline:** los 279 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
@@ -27,6 +29,7 @@ pnpm ios:open
 - `pnpm build:ios` compila `dist-ios/` (solo la edición histórica jugable, sin Service Worker ni rutas de demostración).
 - `pnpm ios:sync` ejecuta `build:ios` y sincroniza los archivos y plugins nativos con `ios/App/`.
 - `pnpm ios:open` abre el proyecto en Xcode.
+- `node scripts/icon.mjs` redibuja el icono de la app y de la web y la pantalla de arranque.
 
 ## Subir sin abrir Xcode (CLI o GitHub Actions)
 
@@ -71,4 +74,4 @@ pnpm ios:upload
    - En el Organizer, pulsa **Distribute App → App Store Connect → Upload**.
 6. **TestFlight y revisión:**
    - Prueba la build en TestFlight con tu padre y amigos antes de enviarla a revisión.
-   - Añade capturas de pantalla desde el simulador (iPhone 6.9" / 6.5") y envía a revisión.
+   - Añade las capturas de `docs/capturas/` y envía a revisión.
