@@ -1,11 +1,13 @@
 import { playableClassics } from '../data/classics/library';
 import { storyPuzzles } from '../data/story';
-import type { Language } from '../types/game';
+import { levelExtras } from '../data/anthology/level-extras';
+import { guidedClues, openingSlots } from '../data/anthology/intro-clues';
+import type { Language, Puzzle } from '../types/game';
 import { journeyFromCatalogue } from './story';
 import type { ProgressMap } from './storage';
 
 export const NUMBERED_LEVEL_SIZE = 12;
-/** Wins that open the next level. Two thirds, as in the original levels of six, so nobody loses one. */
+/** Keep the original unlock thresholds when adding optional challenges. */
 export const NUMBERED_GOAL = 8;
 
 function makeLevels(lang: Language) {
@@ -25,14 +27,42 @@ function makeLevels(lang: Language) {
   const perLevel = Math.floor(added / count);
   const longer = added % count;
   for (let i = 0; i < count; i++) sizes.push(perLevel + (i >= count - longer ? 1 : 0));
-  const places = sizes.flatMap((size, i) => Array.from({ length: size }, (_, k) => ({ level: i + 1, slot: k + 1 })));
-  return {
-    catalogue: puzzles.map((puzzle, i) => ({ ...puzzle, number: i + 1, story: places[i] })),
-    definitions: sizes.map((size, i) => ({
+  // Keep old wins in their original level. The URL slot stays fixed even when
+  // a puzzle moves on screen, so bookmarks from previous releases still work.
+  let start = 0;
+  let nextExtra = 0;
+  const catalogue: Puzzle[] = [];
+  const definitions = sizes.map((size, i) => {
+    const original = puzzles.slice(start, start + size);
+    start += size;
+    const opening = openingSlots[i];
+    const additions = levelExtras.slice(nextExtra, nextExtra + (opening ? 3 : 1));
+    nextExtra += additions.length;
+    const entries = [...original, ...additions];
+    const rest = original.map((_, index) => index + 1).filter(slot => !opening?.includes(slot));
+    let order: number[];
+    if (opening) {
+      const [a, b, c, d, e] = opening;
+      order = [a, size + 1, b, c, size + 2, d, e, size + 3, ...rest];
+    } else {
+      order = rest;
+      if (additions.length) order.splice(5, 0, size + 1);
+    }
+    order.forEach((linkSlot, index) => {
+      const puzzle = entries[linkSlot - 1];
+      const clue = opening && guidedClues[puzzle.answer];
+      const difficulty = opening && index < NUMBERED_GOAL ? 1 : clue ? 2 : puzzle.difficulty;
+      catalogue.push({
+        ...puzzle, clue: clue || puzzle.clue, difficulty, linkSlot,
+        number: catalogue.length + 1, story: { level: i + 1, slot: index + 1 },
+      });
+    });
+    return {
       title: (lang === 'ca' ? 'Nivell ' : 'Nivel ') + (i + 1),
-      intro: '', size, goal: NUMBERED_GOAL, threshold: i * NUMBERED_GOAL,
-    })),
-  };
+      intro: '', size: order.length, goal: NUMBERED_GOAL, threshold: i * NUMBERED_GOAL,
+    };
+  });
+  return { catalogue, definitions };
 }
 
 const levels = makeLevels('es');

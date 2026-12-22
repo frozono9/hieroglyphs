@@ -42,7 +42,7 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await page.goto('./historicos/');
   await expect(page.locator('.inbox')).toContainText('1 de 323');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 435');
+  await expect(page.locator('.inbox')).toContainText('0 de 483');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {

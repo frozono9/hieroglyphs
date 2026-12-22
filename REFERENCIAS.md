@@ -57,7 +57,10 @@ La retirada de Clásicos mantiene los retos compartidos con otros modos. Esta ta
 | Pedro Ocón de Oro | 15 | 20 |
 | La Vanguardia | 29 | 29 |
 | Retos Matemáticos | 6 | 6 |
-| **Total** | **385** | **435** |
+| [Selección de IA para Niveles](src/data/anthology/level-extras.ts) | 0 | 48 |
+| **Total** | **385** | **483** |
+
+Los 48 jeroglíficos de IA se recuperaron de la primera versión en castellano del catálogo (commit `366c090`) y se revisaron para Niveles. Las [preguntas de iniciación](src/data/anthology/intro-clues.ts) solo se aplican en los seis primeros niveles de la edición general. La dificultad se estima según las operaciones necesarias y las ayudas del enunciado.
 
 La edición histórica solo usa los 323 de prensa histórica en ambos modos. Los recuentos se basan en los créditos de [Hoy](src/data/puzzles.ts), [Niveles](src/lib/numberedStory.ts) y la [edición histórica](src/data/historicalEdition.ts). Citar una fuente no acredita permiso para explotar una adaptación. Véanse los [artículos 21, 27 y 41 de la Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930#a21) y el [criterio de selección histórica](investigacion/jeroglificos-1909.md#criterio-de-derechos).
 

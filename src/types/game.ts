@@ -53,6 +53,9 @@ export interface Puzzle {
   lang: Language;
   /** Campaign puzzles have their own permanent IDs and never join the daily rotation. */
   story?: { level: number; slot: number };
+  /** Permanent slot used in numbered level bookmarks, before display reordering. */
+  linkSlot?: number;
+  generated?: boolean;
   category: PuzzleCategory;
   /** The newspaper-style prompt sentence (La Vanguardia style) */
   clue: string;

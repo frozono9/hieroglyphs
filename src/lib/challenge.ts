@@ -35,7 +35,7 @@ export function challengeUrl(puzzle: Puzzle, base: string): string {
     url.searchParams.set('modo', 'historia');
     url.searchParams.set('l', puzzle.lang);
     url.searchParams.set('nivel', String(puzzle.story.level));
-    url.searchParams.set('j', String(puzzle.story.slot));
+    url.searchParams.set('j', String(puzzle.linkSlot ?? puzzle.story.slot));
   } else if (puzzle.isCustom) {
     // Keep the author's exact payload on a reshare. Adding default hints,
     // for example, would change the URL and fork a player's saved progress.

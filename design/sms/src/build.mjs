@@ -47,7 +47,7 @@ const bundle=await build({
 })
 if(historical){
   const excluded=Object.keys(bundle.metafile.inputs).filter(path=>
-    /src\/data\/(?:classics\/|(?:story|editions)\/es\.|anthology\/(?:bonus-es|es|press)\.)/.test(path))
+    /src\/data\/(?:classics\/|(?:story|editions)\/es\.|anthology\/(?:bonus-es|es|press|intro-clues|level-extras)\.)/.test(path))
   if(excluded.length)throw new Error('Modern sources in historical edition: '+excluded.join(', '))
 }
 const code=bundle.outputFiles[0].text

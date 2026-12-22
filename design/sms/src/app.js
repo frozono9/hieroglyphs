@@ -298,6 +298,7 @@ function result(){
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
+ if(p.generated)more+=paragraph('Jeroglífico creado con IA','center')
  if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
  if(mode==='mission'){
    const l=chapter()
@@ -1183,7 +1184,7 @@ function updateLocation(){
    url.searchParams.set('modo','historia')
    url.searchParams.set('l',prefs.lang)
    url.searchParams.set('nivel',level+1)
-   if(view==='mission')url.searchParams.set('j',slot+1)
+   if(view==='mission')url.searchParams.set('j',g.p.linkSlot??slot+1)
  }else if(view!=='inbox'&&publicScreens.includes(view))url.hash=view
  else if(view==='replay')url.hash='archive'
  else if(view==='article'||view==='newspaper'||view==='page'||view==='print')url.hash='album'
@@ -1222,7 +1223,8 @@ function startPlayer(received,linked){
    if(target){
      if(target.available){
        level=n;view='level'
-       if(Number.isInteger(k)&&k>=0&&k<target.puzzles.length){slot=k;game('mission')}
+       const index=target.puzzles.findIndex((p,i)=>(p.linkSlot??i+1)===k+1)
+       if(index>=0){slot=index;game('mission')}
      }else{locked=n;sheet='locked'}
    }
  }else if(publicScreens.includes(first)){

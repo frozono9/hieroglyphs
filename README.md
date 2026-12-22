@@ -4,7 +4,7 @@
 
 [**Edición histórica de 323 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La edición histórica tiene 29 niveles de 10 a 12 retos y guarda sus partidas por separado. Reúne 323 jeroglíficos de ocho publicaciones de 1845 a 1911 adaptados con emojis. La edición general conserva también las otras 112 adaptaciones. Para distribuir únicamente la histórica usa el contenido de `dist-pages/historicos/` tras ejecutar `pnpm build:pages`.
+La edición histórica tiene 29 niveles de 10 a 12 retos y guarda sus partidas por separado. Reúne 323 jeroglíficos de ocho publicaciones de 1845 a 1911 adaptados con emojis. La edición general añade 112 adaptaciones de otras fuentes y 48 jeroglíficos de IA. Para distribuir únicamente la histórica usa el contenido de `dist-pages/historicos/` tras ejecutar `pnpm build:pages`.
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Cada intento queda como una fila de fichas de colores, palabra a palabra, que indica qué letras están en su sitio.
 
@@ -19,10 +19,10 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 36 niveles, con 12 o 13 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 36 niveles, con 13 a 15 retos cada uno. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta, dificultad y prensa. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 
-La edición general tiene **435 retos en Niveles**, de los cuales 385 entran en Hoy. En Niveles hay 323 históricos y 112 adaptaciones de otras fuentes. En Hoy hay 311 históricos y 74 de otras fuentes. La [edición histórica](https://frozono9.github.io/hieroglyphs/historicos/) usa únicamente los 323 históricos en ambos modos.
+La edición general tiene **483 retos en Niveles**, de los cuales 385 entran en Hoy. En Niveles hay 323 históricos, 112 adaptaciones de otras fuentes y 48 retos de IA. En Hoy hay 311 históricos y 74 de otras fuentes. La [edición histórica](https://frozono9.github.io/hieroglyphs/historicos/) usa únicamente los 323 históricos en ambos modos.
 
 ## La versión en catalán
 
@@ -30,7 +30,7 @@ La aplicación es solo en castellano. La edición catalana se guarda completa en
 
 ## Cómo avanzar en Niveles
 
-Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los tres primeros reúnen los retos de la historia original y conservan las partidas guardadas. Los demás reúnen los retos del diario y 14 fichas adicionales. Resolverlos aquí cuenta para Niveles y lleva un registro separado de la racha diaria.
+Empieza por el [nivel 1](https://frozono9.github.io/hieroglyphs/?modo=historia&l=es&nivel=1). Los seis primeros empiezan con ocho retos fáciles. Incluyen tres retos de IA por nivel, intercalados con los originales. Del 7 al 24 hay uno de IA de dificultad media por nivel y del 25 al 36 uno difícil. Al resolverlos se indica su procedencia. El progreso de Niveles se guarda por separado de la racha diaria.
 
 En [Referencias](REFERENCIAS.md) encontrarás enlaces directos a cada colección, ejemplos de prensa y el criterio de selección.
 
