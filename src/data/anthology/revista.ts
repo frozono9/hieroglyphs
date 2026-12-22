@@ -41,3 +41,19 @@ w2j98477|Condado|CON DADO|🧍 🎲|¿Qué territorio gobernaba un conde?|¿Con 
 w2j98907|Repatriado|RE PATRIA DO|RE:♫ 🇪🇸:país_natal DO:♫|¿Qué condición adquiere quien regresa a su país tras una evacuación?|Entre las dos notas, piensa en el nombre que damos a la tierra donde nacimos.|Entre RE y DO está la PATRIA del viajero. RE PATRIA DO se convierte en REPATRIADO.
 f3n05540|Dos grandes capitales|DOS GRANDES CAPITALES|💰:Vanderbilt 🏛️:Roma|¿Qué tienen en común la fortuna de los Vanderbilt y la ciudad de Roma?|Una palabra sirve tanto para una suma de dinero como para la sede de un gobierno.|La fortuna de los Vanderbilt es un gran capital. Roma es una gran capital. En plural son DOS GRANDES CAPITALES.
 `;
+
+// Blanco y Negro, 1896. See investigacion/jeroglificos-915-926.md.
+export const marzal = `
+f1j96319|Hablar entre dientes|HABLAR ENTRE DIENTES|🦷 HABLAR 🦷|¿Qué haces cuando murmuras sin abrir apenas la boca?|Fíjate en lo que rodea al verbo.|HABLAR está ENTRE dos DIENTES. La revista puso un molar a cada lado.
+w2j96252|Canario|CAN A RÍO|🐕 A 🏞️:corriente|¿Qué pájaro canta en la jaula?|Usa un nombre de tres letras para el perro y otro para el curso de agua.|El perro es un CAN. Añade la A y el RÍO que cruza el paisaje. Así canta el CANARIO.
+w2j96848|Luna|L UNA|L:¿cuántas?|¿Qué cambia de fase a lo largo del mes?|Lee la letra sin pronunciar su nombre y después cuéntala en femenino.|De la letra L hay UNA. La L se pega a UNA para dar LUNA.
+w2j96710|Delineante|DE LÍNEA N TE|D // N T|¿Quién dibuja los planos técnicos del edificio?|Nombra el trazo horizontal. De las letras de abajo, solo la última se lee por su nombre.|Arriba se lee DE. Luego viene una LÍNEA y abajo están la N y la TE. Todo junto da DELINEANTE.
+w3j96506|Teodora y Adela|TE O DO RA Y A DE LA|TODO — D LA|¿Cómo se llaman las dos hermanas?|De la primera palabra, lee la primera letra por su nombre. El trazo largo también cuenta.|Desmonta TODO en TE, O y DO. Sigue con RAYA, DE y LA. Al cambiar los espacios aparecen TEODORA Y ADELA.
+w2j96848|Haya|HAY A|A:¿qué_hay?|¿Qué árbol da los frutos llamados hayucos?|Responde con un verbo impersonal y la letra que ves.|¿Qué hay en el recuadro? HAY A. Juntas forman el nombre del HAYA.
+w3n96315|Carantoñas|CARA N TOÑAS|🙂 N 🥯:toña 🥯:toña|¿Qué le haces al bebé para sacarle una sonrisa?|Empieza por el rostro. Lee la consonante sin añadir vocales.|La CARA, la N y las TOÑAS forman CARANTOÑAS. Las toñas del dibujo se sustituyen por bollos del mismo nombre.
+w2j96319|Síncopas|SIN COPAS|🪙:oros 🪵:bastos ⚔️:espadas|¿Cómo se llaman los desplazamientos del acento en música?|¿Qué palo de la baraja española se ha quedado fuera?|Están los oros, los bastos y las espadas. La baraja se ha quedado SIN COPAS. Cambia el acento y tendrás SÍNCOPAS.
+w3j96848|Consolar|CON SOLA R|R:sin_compañía|¿Qué intentas hacer cuando un amigo llora?|Empieza por «con» y describe la compañía que tiene la letra.|Con una única erre se escribe la respuesta del jeroglífico. CON SOLA R se lee CONSOLAR.
+f3n96351|Viví entre criollas|VI VÍ ENTRE CRI OLLAS|🍲:C VI 🍲:R VI 🍲:I|¿Cómo resumí mi infancia en una casa de mujeres de ascendencia española nacidas en Cuba?|Lee los dos grupos de letras. Luego di dónde están y reúne las iniciales de las vasijas.|VI y VI están ENTRE tres vasijas marcadas C, R e I. Al leer CRI y después OLLAS aparece VIVÍ ENTRE CRIOLLAS.
+w3j96655|Sietemesinos|SIETE MES I NOS|ME_ME_ME_ME_ME_ME_ME / I NO_NO_NO_NO_NO_NO_NO|¿Cómo se llama a los niños que nacen dos meses antes de término?|Cuenta los grupos de arriba. Abajo empieza por la vocal y pon lo que le sigue en plural.|Hay SIETE grupos ME, es decir, siete «mes». Sigue una I y después varios «nos». SIETE MES I NOS forma SIETEMESINOS.
+w3j96848|Solaz|SOLA Z|Z:sin_compañía|¿Qué palabra de cinco letras significa recreo o descanso?|Describe cómo está la letra antes de leerla.|La última letra del abecedario está SOLA. Añade la Z y tendrás SOLAZ.
+`;

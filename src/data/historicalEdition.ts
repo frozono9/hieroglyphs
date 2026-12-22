@@ -26,7 +26,7 @@ function volume(title: string, shelf: number, entries: typeof historical) {
 }
 
 export const library = {
-  revista: volume('Blanco y Negro', 1, historical.slice(0, -suplemento.length)),
+  revista: volume('Blanco y Negro', 1, historical.filter(p => !suplemento.includes(p))),
   // Shelf 2 belonged to a withdrawn collection.
   diluvio: volume('El Diluvio', 3, suplemento),
 };
