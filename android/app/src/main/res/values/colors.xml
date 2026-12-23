@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same colours as the game. -->
+<resources>
+    <color name="ink">#182033</color>
+    <color name="accent">#FF732C</color>
+    <color name="widget_sub">#46546B</color>
+    <color name="widget_tint">#2549CC</color>
+    <color name="widget_soft">#EDF1FF</color>
+    <color name="widget_won">#117941</color>
+</resources>

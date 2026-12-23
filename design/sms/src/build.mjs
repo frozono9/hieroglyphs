@@ -11,13 +11,16 @@ const require = createRequire(import.meta.url)
 const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
+// Empty until the Android app exists in AdMob. scripts/android-release.mjs checks it.
+const androidAds=JSON.parse(readFileSync(new URL('../../../android/admob.json',import.meta.url),'utf8'))
 const historical=process.argv.includes('--historical')
-const ios=process.argv.includes('--ios')
-const pages=fileURLToPath(new URL(ios?'../../../dist-ios/':'../../../dist-pages/',import.meta.url))
-const output=pages+(historical&&!ios?'historicos/':'')
+const android=process.argv.includes('--android')
+const app=android||process.argv.includes('--ios')
+const pages=fileURLToPath(new URL(`../../../dist-${android?'android':app?'ios':'pages'}/`,import.meta.url))
+const output=pages+(historical&&!app?'historicos/':'')
 mkdirSync(output,{recursive:true})
 const write=(name,body)=>writeFileSync(output+name,body)
-if(!ios){
+if(!app){
   for(const name of ['p-180.png','p-192.png','p-512.png','sms.webmanifest']){
     copyFileSync(base+name,output+name)
   }
@@ -31,7 +34,7 @@ for(const name of names) if (lucide[name] && typeof lucide[name]==='object'){
 const bundle=await build({
   metafile:true,
   entryPoints:[base+'src/app.js'],target:'es2020',bundle:true,format:'iife',write:false,minify:true,
-  define:{__PLAY__:'true',__REAL_ADS__:JSON.stringify(process.env.REAL_ADS==='1'),__HISTORICAL__:'true',__SEPARATE_ARCHIVE__:JSON.stringify(historical)},
+  define:{__PLAY__:'true',__REAL_ADS__:JSON.stringify(process.env.REAL_ADS==='1'),__ANDROID_ADS__:JSON.stringify(androidAds),__HISTORICAL__:'true',__SEPARATE_ARCHIVE__:JSON.stringify(historical)},
   plugins:[{name:'sms-assets',setup(b){
     {
       // Redirect at build time so the distributable contains no modern editions.
@@ -68,6 +71,17 @@ const font=file=>readFileSync(fontDir+file).toString('base64')
 let style=read('src/app.css')
   .replace('%%fraunces%%',font('fraunces-latin-full-normal.woff2'))
   .replace('%%frauncesItalic%%',font('fraunces-latin-full-italic.woff2'))
+// Every Android brand draws its own emojis and old phones lack the newest. The app carries
+// Google's, so the puzzles look the same everywhere. The digits stay out of the second
+// face, or the interface would write its numbers with it.
+if(android){
+  copyFileSync(fileURLToPath(new URL('../../../assets/emoji/NotoColorEmoji.ttf',import.meta.url)),output+'emoji.ttf')
+  copyFileSync(fileURLToPath(new URL('../../../assets/emoji/LICENSE',import.meta.url)),output+'emoji-license.txt')
+  const face=(name,range='')=>`@font-face{font-family:"${name}";src:url(emoji.ttf);font-display:block;${range}}`
+  style=style.replace('--emoji:"Apple Color Emoji",','--emoji:"Game Emoji",').replace('--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",','--ui:"Game Emoji UI",')
+  style=face('Game Emoji')+face('Game Emoji UI','unicode-range:U+200D,U+203C,U+2049,U+2139,U+231A-2BFF,U+FE0F,U+1F000-1FAFF')+style
+  if(!style.includes('--emoji:"Game Emoji",')||!style.includes('--ui:"Game Emoji UI",'))throw Error('Emoji font not applied')
+}
 photos.forEach((p,n)=>{style=style.replace('%%foto'+n+'%%',p)})
 const license = readFileSync('node_modules/lucide-react/LICENSE','utf8')
 const ofl = readFileSync(fontDir+'../LICENSE','utf8')
@@ -108,7 +122,7 @@ write('index.html',html)
 const version=createHash('sha256').update(html+read('sms.webmanifest')+read('src/worker.txt'))
 for(const name of ['p-180.png','p-192.png','p-512.png'])version.update(readFileSync(base+name))
 const hash=version.digest('hex').slice(0,12)
-if(!ios)write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
+if(!app)write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
 const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n])
 if(missing.length)console.warn('Missing icons: '+[...new Set(missing)].join(', '))
 console.log('SMS '+hash+' · '+Object.keys(paths).length+' icons · '+(Buffer.byteLength(html)/1e6).toFixed(2)+' MB')

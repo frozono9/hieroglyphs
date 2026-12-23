@@ -2,6 +2,7 @@ node_modules
 dist
 dist-pages/
 dist-ios/
+dist-android/
 build/
 .env
 .env.*

@@ -13,7 +13,7 @@ import {films,rooms,cineDaysLeft,CINE_LAST_DAY} from '../../../src/data/cine'
 import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {challengeUrl} from '../../../src/lib/challenge'
-import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,restoreSaves,updateWidget,onWidgetTap,PUBLIC_WEB_URL} from './native'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
 import {startAds,offersVideo,watchForLetter,countWin,pauseDue,takePause,hasAdChoices,openAdChoices} from './ads'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
@@ -29,6 +29,8 @@ const shot=!play&&params.has('shot')
 const flat=play||params.has('phone')||shot||matchMedia('(pointer:coarse)').matches
 document.body.classList.toggle('playingApp',play)
 document.body.classList.toggle('native',isNativeApp())
+// What the player's store and phone are called in the texts.
+const onPhone=(iphone,android)=>isAndroid()?android:iphone
 const useDark=matchMedia('(prefers-color-scheme: dark)')
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
 document.body.classList.toggle('shot',shot)
@@ -507,7 +509,7 @@ async function letterForVideo(){
  clearSheet()
  resumeDraft($('.answerInput'))
 }
-// What the App Store is doing: '', 'price', 'buy' or 'restore'.
+// What the store is doing: '', 'price', 'buy' or 'restore'.
 let shopping=''
 const repaintShop=()=>{if(sheet==='noAds')render(sheet)}
 async function askPrice(){
@@ -524,7 +526,7 @@ async function shop(kind){
  if(outcome==='owned')return adsGone()
  repaintShop()
  if(outcome==='pending')notify(t('Quan aprovin la compra, els anuncis desapareixeran sols.','Cuando aprueben la compra, los anuncios desaparecerán solos.'))
- else if(outcome==='none')notify(t('No hi ha cap compra en aquest compte d’Apple.','No hay ninguna compra en esta cuenta de Apple.'))
+ else if(outcome==='none')notify(t('No hi ha cap compra en aquest compte ','No hay ninguna compra en esta cuenta ')+onPhone(t('d’Apple.','de Apple.'),'de Google.'))
  else if(outcome==='failed')notify(t('No s’ha pogut completar. Torna-ho a provar.','No se ha podido completar. Prueba otra vez.'))
 }
 function adsGone(){
@@ -563,7 +565,7 @@ function submit(quiet=false){
  const prev=journey()
  const isFree=free()
  const record=buildGuessRecord(guess,p)
- const label=record.isWin?p.answer:known().length?capText(guess):s.draft.trim()
+ const label=record.isWin?p.answer:capText(known().length?guess:s.draft.trim())
  const ev={kind:'attempt',label,record}
  const next=isFree?{...s,status:record.isWin?'won':'playing',guesses:[...s.guesses,record]}:applyGuess(p,s,guess)
  next.events=[...s.events,ev];next.draft=''
@@ -710,6 +712,7 @@ function positionAnswerCursor(input,x,y){
 function resumeDraft(editor){
  editor.focus({preventScroll:true})
  editor.setSelectionRange(editor.value.length,editor.value.length)
+ openKeyboard()
 }
 
 /* ---------- Sharing ---------- */
@@ -895,7 +898,7 @@ function help(){
 function settings(){
  const native=isNativeApp()
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
- // Apple asks for the policy inside the app, not only in the store listing.
+ // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
  const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
@@ -971,7 +974,7 @@ function overlays(id){
      :shopping?t('Un moment…','Un momento…')
      :price?t(`Compra per ${esc(price)}`,`Comprar por ${esc(price)}`):t('Torna-ho a provar','Volver a intentarlo')
    content=paragraph(t('Un sol pagament i no en veuràs cap més. Les lletres es descobreixen sense vídeo i no hi ha pauses entre reptes.','Un solo pago y no verás ninguno más. Las letras se descubren sin vídeo y no hay pausas entre retos.'))
-     +(price||shopping?'':paragraph(t('Ara no es pot connectar amb l’App Store.','Ahora no se puede conectar con la App Store.')))
+     +(price||shopping?'':paragraph(t('Ara no es pot connectar amb ','Ahora no se puede conectar con ')+onPhone(t('l’App Store.','la App Store.'),'Google Play.')))
      +btn(price?'buyAdFree':'noAdsPrice',`<span>${label}</span>`,'big solid','',shopping?'disabled':'')
      +btn('restoreAdFree',t('Ja l’havia comprat: restaura-la','Ya lo compré: restaurar'),'big soft','',shopping?'disabled':'')
  }else if(id==='jump'){
@@ -1064,7 +1067,7 @@ function fitSlots(el){
 // screen even at rest. Keep the canvas full size. Move the controls into
 // the visible area only when a text editor has a software keyboard.
 let restHeight=0,restWidth=0,resizeFrame=0
-// The iOS app announces how much the keyboard will cover before it moves.
+// The app announces how much the keyboard will cover before it moves.
 let keyboardInset=null
 function syncViewport(){
  if(!flat||shot)return
@@ -1103,13 +1106,21 @@ function resize(){
  if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
 // The boxes ride up and down with the keyboard, on the curve iOS uses for it.
+let arrived=0
 window.addEventListener('nativeKeyboard',e=>{
  const foot=phone.querySelector('.page:not(.ghost) .composer')?.closest('.foot')
  const before=foot?.getBoundingClientRect().top
  keyboardInset=e.height
  resize()
  const shift=foot?before-foot.getBoundingClientRect().top:0
- if(shift&&e.duration&&!calm.matches)foot.animate([{transform:`translateY(${shift}px)`},{transform:'none'}],{duration:e.duration,easing:'cubic-bezier(.38,.7,.125,1)'})
+ if(!shift||!e.duration||calm.matches)return
+ // On its way it is outside the page, which would cut it off. A page that scrolls keeps
+ // its edges: without them it would jump back to the top.
+ const board=foot.closest('.scroll')
+ document.body.classList.toggle('keyboardMoving',!board||board.scrollHeight<=board.clientHeight+1)
+ clearTimeout(arrived)
+ arrived=setTimeout(()=>document.body.classList.remove('keyboardMoving'),e.duration)
+ foot.animate([{transform:`translateY(${shift}px)`},{transform:'none'}],{duration:e.duration,easing:'cubic-bezier(.38,.7,.125,1)'})
 })
 function scheduleResize(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)
@@ -1185,6 +1196,7 @@ function render(chosen='',returnTo){
  document.querySelector('meta[name=theme-color]').content=surface
  syncStatusBar()
  hideSplash()
+ keepBack(!!(sheet||historyPath.length||defaults[view]))
  syncViewport()
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
@@ -1326,7 +1338,7 @@ function dispatch(cmd){
       render()
       setDailyReminder(want).then(res=>{
         prefs.alarm=res.enabled
-        if(res.denied)notify(t('Activa les notificacions als Ajustos del telèfon.','Activa las notificaciones en Ajustes del iPhone.'))
+        if(res.denied)notify(t('Activa les notificacions als Ajustos del telèfon.','Activa las notificaciones en Ajustes del '+onPhone('iPhone.','teléfono.')))
         else notify(res.enabled?t('Avís activat per a les 8:34.','Aviso activado para las 8:34.'):t('Avís desactivat.','Aviso desactivado.'))
         render()
       })
@@ -1669,6 +1681,10 @@ if(play&&isNativeApp()){
    startPlayer(received,linked)
    watchEdition()
    onWidgetTap(openToday)
+   onBack(()=>{
+     const before=$('.answerInput')
+     haptic('tap');back();typeIn(before)
+   })
    // The letter button shows whether it leads to a video.
    let launching=true
    onAdFreeChange(()=>{

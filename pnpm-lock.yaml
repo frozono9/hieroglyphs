@@ -11,6 +11,9 @@ importers:
       '@capacitor-community/admob':
         specifier: ~8.5.1
         version: 8.5.1
+      '@capacitor/android':
+        specifier: 8.7.1
+        version: 8.7.1(@capacitor/core@8.7.1)
       '@capacitor/core':
         specifier: ^8.7.1
         version: 8.7.1
@@ -176,6 +179,11 @@ packages:
   '@capacitor-community/admob@8.5.1':
     resolution: {integrity: sha512-6wtL37gqdx1EY2eSawDXGU46eTbymDtS2XXtVbnnPnsO7bxdVhLIKG4aMWrvNSZN1len1kU3nH2JwRWyhxL9Pw==}
     engines: {node: '>=22.0.0'}
+
+  '@capacitor/android@8.7.1':
+    resolution: {integrity: sha512-SAEjhi2IbjTKpGKi/D2NPJViJnqtPsdo23kTotOHH4kLbxlrt5tyDyaItmsvodhLbbWScrx6dvIRHsIl7rpvwA==}
+    peerDependencies:
+      '@capacitor/core': ^8.7.0
 
   '@capacitor/cli@8.7.1':
     resolution: {integrity: sha512-IhwtNxlLSV4b0fvIxjyslDzTBVuhJ6ocZ65x1ROURNW7l7emQeZlEkcrr/6d+xG4iwej4ddget7m9PJOdFIISA==}
@@ -1660,6 +1668,10 @@ snapshots:
       '@webview-native-ui/engine': 1.2.3(@capacitor/core@8.7.1)
     transitivePeerDependencies:
       - '@ionic/core'
+
+  '@capacitor/android@8.7.1(@capacitor/core@8.7.1)':
+    dependencies:
+      '@capacitor/core': 8.7.1
 
   '@capacitor/cli@8.7.1':
     dependencies:

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eye of the app icon, in the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <group
+        android:pivotX="200"
+        android:pivotY="200"
+        android:scaleX="1.12"
+        android:scaleY="1.12">
+        <path
+            android:pathData="M66,116 Q200,24 334,112"
+            android:strokeWidth="32"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M178,262 V340"
+            android:strokeWidth="32"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M226,262 Q240,336 294,338 Q336,336 328,298 Q318,276 298,290"
+            android:strokeWidth="26"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M50,194 Q200,78 350,194 Q200,310 50,194 Z"
+            android:strokeWidth="32"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M200,154 a40,40 0 1,0 0.1,0 Z" />
+    </group>
+</vector>

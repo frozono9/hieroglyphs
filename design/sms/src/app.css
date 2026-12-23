@@ -744,7 +744,9 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .dragging :active{transform:none!important}
 .sheet::before{content:'';position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}
 
-/* In the iPhone app a long press must not select the interface like a web page. */
+.keyboardMoving :is(#phone,.page:not(.ghost) .scroll){overflow:visible}
+
+/* In the app a long press must not select the interface like a web page. */
 .native{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .native :is(input,textarea,.source p,.source h2){user-select:text;-webkit-user-select:text}
 

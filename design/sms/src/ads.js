@@ -1,14 +1,17 @@
 import { registerPlugin } from '@capacitor/core'
-import { isNativeApp, keepSave } from './native'
+import { isAndroid, isNativeApp, keepSave } from './native'
 import { isAdFree } from './adfree'
 
-// AdMob units for iOS. The app ID lives in Info.plist (GADApplicationIdentifier).
-// Every build uses Google's test ads, which are safe to tap, except the one sent to the
-// App Store with «pnpm ios:upload --store». See docs/ANUNCIOS.md.
-const unit = (real, test) => __REAL_ADS__ ? 'ca-app-pub-5200883175618387/' + real : 'ca-app-pub-3940256099942544/' + test
+// AdMob units, one set per store. The app ID lives in Info.plist (iPhone) and in
+// scripts/android-release.mjs (Android). Every build uses Google's test ads, which are
+// safe to tap, except the ones made for a store with «--store». See docs/ANUNCIOS.md.
+const unit = ({ ios, android }) => {
+  const [real, test] = isAndroid() ? android : ios
+  return __REAL_ADS__ ? 'ca-app-pub-5200883175618387/' + real : 'ca-app-pub-3940256099942544/' + test
+}
 const FORMATS = {
-  reward: { adId: unit('2162360257', '1712485313'), prepare: 'prepareRewardVideoAd', show: 'showRewardVideoAd', closed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' },
-  pause: { adId: unit('4332218863', '4411468910'), prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
+  reward: { ids: { ios: ['2162360257', '1712485313'], android: [__ANDROID_ADS__.reward, '5224354917'] }, prepare: 'prepareRewardVideoAd', show: 'showRewardVideoAd', closed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' },
+  pause: { ids: { ios: ['4332218863', '4411468910'], android: [__ANDROID_ADS__.pause, '1033173712'] }, prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
 }
 
 const WINS_PER_PAUSE = 3
@@ -60,7 +63,7 @@ const online = () => navigator.onLine !== false
 function load(kind) {
   const old = shelf[kind]
   if (old && old.ready !== false && Date.now() - old.at < SHELF_LIFE) return old.wait
-  const { adId, prepare } = FORMATS[kind]
+  const { ids, prepare } = FORMATS[kind], adId = unit(ids)
   // npa: ads are never personalised, so the app does not track anyone.
   const slot = shelf[kind] = { at: Date.now(), ready: null }
   slot.wait = AdMob[prepare]({ adId, npa: true }).then(() => slot.ready = true, () => slot.ready = false)
@@ -70,7 +73,7 @@ const within = (promise, ms) => Promise.race([promise, new Promise(done => setTi
 
 // Settles once the ad has left the screen: 'seen', 'left' (closed too early) or 'failed'.
 async function present(kind) {
-  const { adId, show, closed, failed } = FORMATS[kind]
+  const { ids, show, closed, failed } = FORMATS[kind], adId = unit(ids)
   delete shelf[kind]
   let end
   const over = new Promise(done => { end = done })
@@ -97,7 +100,7 @@ async function present(kind) {
 export function offersVideo() {
   if (!isNativeApp() || isAdFree() || !online()) return false
   if (state === 'off') {
-    // The first check is made at launch, once the App Store has answered.
+    // The first check is made at launch, once the store has answered.
     if (checkedAt && Date.now() - checkedAt > 60e3) startAds()
     return false
   }

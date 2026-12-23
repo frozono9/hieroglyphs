@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jeroglíficos</string>
+    <string name="title_activity_main">Jeroglíficos</string>
+    <string name="package_name">com.jeroglificos834.app</string>
+    <string name="custom_url_scheme">com.jeroglificos834.app</string>
+    <string name="widget_name">Jeroglífico de hoy</string>
+    <string name="widget_description">La pregunta y el dibujo del día. Cambia cada mañana a las 8:34.</string>
+    <string name="widget_today">HOY</string>
+    <string name="widget_empty">Abre Jeroglíficos para ver el reto de hoy.</string>
+</resources>

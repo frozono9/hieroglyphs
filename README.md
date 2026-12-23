@@ -12,6 +12,8 @@ Escribe con el teclado de tu teléfono directamente en las casillas, agrupadas p
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
+La app para iPhone está en [APP_STORE.md](docs/APP_STORE.md) y la de Android, en [GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md).
+
 En el iPhone, abre el juego en Safari y toca **Compartir → Añadir a la pantalla de inicio**. En Android, abre el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
 Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que has destapado y los niveles se guardan en ese navegador. Tras la primera carga puedes jugar sin conexión. Los enlaces a fuentes externas requieren internet.

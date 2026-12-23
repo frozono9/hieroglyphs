@@ -1,8 +1,10 @@
 # Anuncios (Google AdMob)
 
-Solo en la app para iPhone. La web no lleva anuncios. El código está en `design/sms/src/ads.js`.
+En las apps para iPhone y Android. La web no lleva anuncios. El código está en `design/sms/src/ads.js`.
 
 **TestFlight lleva anuncios de prueba de Google**, que se pueden tocar sin riesgo. Los reales solo van en la versión de la App Store, que se sube con `pnpm ios:upload --store`. No instales esa versión para probarla ni toques sus anuncios: Google puede cerrar la cuenta.
+
+En Android es igual: `pnpm android:release` lleva anuncios de prueba y `pnpm android:release --store`, reales.
 
 ## Cómo funcionan
 
@@ -11,13 +13,15 @@ Solo en la app para iPhone. La web no lleva anuncios. El código está en `desig
 - **Gratis siempre:** la pista escrita y pasar de reto.
 - **Sin conexión o sin anuncios disponibles,** la letra es gratis y no hay pausa.
 - **Permiso.** En Europa, el formulario de Google sale justo antes del primer anuncio. Después se cambia en *Ajustes → Privacidad de los anuncios*.
-- **No personalizados** (`npa`) y sin permiso de rastreo de Apple (ATT).
+- **No personalizados** (`npa`), sin permiso de rastreo de Apple (ATT) y sin el ID de publicidad de Android.
 
 ## Quitar los anuncios (compra)
 
-Un solo pago, para siempre. Está en *Ajustes → Anuncios* y en el panel del vídeo. Quien paga descubre las letras sin vídeo (siguen siendo tres por reto), no tiene pausas y su app no contacta con Google. Apple guarda la compra: vuelve sola en otro iPhone con la misma cuenta, y hay botón para restaurarla.
+Un solo pago, para siempre. Está en *Ajustes → Anuncios* y en el panel del vídeo. Quien paga descubre las letras sin vídeo (siguen siendo tres por reto), no tiene pausas y su app no contacta con Google. Apple o Google guardan la compra: vuelve sola en otro teléfono con la misma cuenta, y hay botón para restaurarla. No pasa de iPhone a Android ni al revés.
 
-El código está en `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `design/sms/src/adfree.js`. El precio no está en el código: se pone y se cambia en App Store Connect.
+El código está en `design/sms/src/adfree.js`, `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `AdFreePlugin.java` (Google Play Billing). El precio no está en el código: se pone y se cambia en cada tienda.
+
+Para Android, sigue [GOOGLE_PLAY.md](GOOGLE_PLAY.md#4-la-compra-sin-anuncios). Para el iPhone:
 
 1. En App Store Connect → *Negocios*, acepta el **acuerdo de apps de pago** y rellena los datos bancarios y fiscales. Sin él, la compra no aparece, ni siquiera en TestFlight.
 2. Crea una compra **no consumible** con el ID `com.jeroglificos834.app.sinanuncios`, nombre «Sin anuncios», descripción «Un solo pago, para siempre.» y el precio elegido.
@@ -38,3 +42,14 @@ Para probarla sin App Store Connect, abre el proyecto en Xcode y elige `ios/App/
 7. Cuando la app esté publicada, enlázala con su ficha desde AdMob.
 
 `pnpm ios:upload` comprueba que la versión lleve solo los anuncios que tocan: de prueba o, con `--store`, reales.
+
+## Android
+
+Google pide una app y unos bloques distintos para Android, **dentro de la misma cuenta de AdMob**. No crees otra cuenta: Google cierra las duplicadas.
+
+1. En AdMob → *Aplicaciones → Añadir aplicación*, elige Android. Si aún no está publicada, di que no.
+2. Crea un bloque **bonificado** y otro **intersticial**.
+3. Añade la app al mensaje del **RGPD** en *Privacidad y mensajes*.
+4. Copia en `android/admob.json` los diez dígitos finales de cada identificador: `app`, `reward` (bonificado) y `pause` (intersticial).
+
+Hasta entonces, `pnpm android:release --store` se niega a compilar.
