@@ -119,6 +119,11 @@ export interface PuzzleProgress {
   /** Local calendar day of the last guess or clue, including archive visits. */
   playedOn?: string;
   completedAt?: string;
+  /** Solved by spending a wildcard, not by the player. */
+  wildcard?: boolean;
+  /** Wildcards won with this daily puzzle, and the streak that added one, if any. */
+  gained?: number;
+  streakGift?: number;
 }
 
 export interface PlayerStats {

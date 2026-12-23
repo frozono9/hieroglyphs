@@ -1,5 +1,6 @@
 import { getLocalDateKey } from '../../../src/lib/gameEngine'
 import { dailyStreak } from '../../../src/lib/storage'
+import { NOTICE_TIMES } from '../../../src/lib/notices'
 import { keepSave } from './native'
 
 // Each message belongs to the local calendar day it was sent, beginning at 08:34.
@@ -36,7 +37,11 @@ function read(key){
 }
 export function localPlayer(){
   const saved=read('prefs')
-  return {lang:'es',theme:'light',contrast:saved.contrast===true,alarm:saved.alarm===true}
+  return {lang:'es',theme:'light',contrast:saved.contrast===true,alarm:saved.alarm===true,
+    // Whoever had asked for the morning notice also gets the one about the streak.
+    alarmStreak:saved.alarmStreak??saved.alarm===true,
+    alarmTime:NOTICE_TIMES.includes(saved.alarmTime)?saved.alarmTime:NOTICE_TIMES[0],
+    asked:saved.asked===true}
 }
 export function loadBook(lang){
   const progress=read('games:'+lang),practice=read('books:'+lang)
@@ -76,13 +81,15 @@ export function saveBook(prefs,progress,practice,onError,typing=false){
   if(typing)delayed=setTimeout(store,180)
   else store()
 }
+// True only the first time a day is decided, so nothing can be won twice with it.
 export function recordEdition(date,lang,game,failed){
-  if(game.status==='playing')return
+  if(game.status==='playing')return false
   const key=getLocalDateKey(date)+':'+lang
   const log=read('daily')
-  if(Object.hasOwn(log,key))return
+  if(Object.hasOwn(log,key))return false
   log[key]=game.status==='won'?game.guesses.length:0
-  try{write('daily',log)}catch{failed()}
+  try{write('daily',log)}catch{failed();return false}
+  return true
 }
 export function historyStats(date,lang){
   const log=read('daily'),distribution=[0,0,0,0,0,0]
@@ -107,4 +114,28 @@ export function historyStats(date,lang){
     return [word,word,wins.has(getLocalDateKey(day))?1:i===6?2:0]
   })
   return {distribution,week,streak,best,total:Object.keys(log).length,lastWin:dailyWins.at(-1)}
+}
+
+/* ---------- Wildcards ---------- */
+// One solves a whole puzzle. They come from the daily puzzle, pile up and never expire.
+const FIRST_WILDCARDS=10, VIDEOS_A_DAY=3
+function purse(){
+  const saved=read('comodines')
+  return {left:Number.isInteger(saved.left)&&saved.left>=0?saved.left:FIRST_WILDCARDS,day:saved.day||'',videos:saved.videos||0}
+}
+export const wildcards=()=>purse().left
+export function addWildcards(count,failed){
+  const now=purse()
+  if(now.left+count<0)return false
+  try{write('comodines',{...now,left:now.left+count})}catch{failed();return false}
+  return true
+}
+// Without any left, a video solves one puzzle. A few a day, or the levels would be skipped with ads.
+export function videosLeft(date){
+  const now=purse()
+  return VIDEOS_A_DAY-(now.day===getLocalDateKey(date)?now.videos:0)
+}
+export function countVideo(date){
+  const day=getLocalDateKey(date)
+  try{write('comodines',{...purse(),day,videos:VIDEOS_A_DAY-videosLeft(date)+1})}catch{}
 }

@@ -80,7 +80,9 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.streakCount')).toHaveText('1');
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
   await page.goto('./#win');
-  await expect(page.locator('.inbox')).toContainText('Acertado');
+  await expect(page.locator('.today.won')).toContainText(puzzle.answer);
+  await expect(page.locator('.today.won')).toContainText('El siguiente, mañana a las 8:34');
+  await expect(page.locator('.today .rebus')).toHaveCount(0);
   await expect(page.locator('.inbox')).not.toContainText('Próximo reto');
   await expect(page.locator('.countdown')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
@@ -471,8 +473,8 @@ test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado',
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
   await action(page, 'hint:author').tap();
   await expect(page.locator('.board .hintNote')).toHaveCount(2);
-  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Pista', 'Letra', 'Pasar']);
-  await expect(action(page, 'hint:author')).toBeDisabled();
+  // The written hint is spent. The wildcard takes its place.
+  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Comodín', 'Letra', 'Pasar']);
   await expect(input).toBeFocused();
   await action(page, 'hint:letter').tap();
   await action(page, 'hint:letter').tap();

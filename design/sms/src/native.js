@@ -4,8 +4,8 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
+import { NOTICE_IDS } from '../../../src/lib/notices'
 
-const DAILY_NOTIFICATION_ID = 834
 export const PUBLIC_WEB_URL = 'https://frozono9.github.io/hieroglyphs/'
 
 export function isNativeApp() {
@@ -114,51 +114,41 @@ export async function nativeShare({ title, text }) {
   }
 }
 
-export async function setDailyReminder(enabled) {
-  if (!isNativeApp()) return { enabled: false, denied: false }
+/* ---------- Notices ---------- */
+// The phone shows its own question only once. 'granted' or 'denied'.
+export async function allowNotices() {
   try {
-    await LocalNotifications.cancel({ notifications: [{ id: DAILY_NOTIFICATION_ID }] }).catch(() => {})
-    if (!enabled) return { enabled: false, denied: false }
-    let perm = await LocalNotifications.checkPermissions()
-    if (perm.display !== 'granted') {
-      perm = await LocalNotifications.requestPermissions()
-    }
-    if (perm.display !== 'granted') {
-      return { enabled: false, denied: true }
-    }
-    // The name Android shows in its own notification settings.
-    if (isAndroid())
-      await LocalNotifications.createChannel({ id: 'reto', name: 'Reto del día', importance: 3 })
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: DAILY_NOTIFICATION_ID,
-          title: 'Jeroglíficos · 8:34',
-          body: 'Ya tienes el jeroglífico de hoy.',
-          // Android opens its "Alarms & reminders" settings page for exact alarms.
-          // A daily reminder can arrive a few minutes late, so it does not ask.
-          isExactNotification: false,
-          channelId: 'reto',
-          schedule: {
-            on: { hour: 8, minute: 34, second: 0 },
-            repeats: true,
-            allowWhileIdle: true,
-          },
-        },
-      ],
-    })
-    return { enabled: true, denied: false }
-  } catch {
-    return { enabled: false, denied: false }
-  }
+    let answer = await LocalNotifications.checkPermissions()
+    if (answer.display !== 'granted') answer = await LocalNotifications.requestPermissions()
+    return answer.display === 'granted' ? 'granted' : 'denied'
+  } catch { return 'denied' }
 }
-
-export async function syncDailyReminder(enabled) {
-  if (!isNativeApp() || !enabled) return
-  try {
-    const perm = await LocalNotifications.checkPermissions()
-    if (perm.display === 'granted') {
-      await setDailyReminder(true)
+let planned = '', turn = Promise.resolve()
+export function scheduleNotices(list) {
+  const plan = JSON.stringify(list)
+  if (!isNativeApp() || plan === planned) return
+  planned = plan
+  // One after another: a cancellation must never overtake the plan that follows it.
+  turn = turn.then(async () => {
+    await LocalNotifications.cancel({ notifications: NOTICE_IDS.map(id => ({ id })) })
+    if (!list.length) return
+    if ((await LocalNotifications.checkPermissions()).display !== 'granted') { planned = ''; return }
+    // The names Android shows in its own notification settings.
+    if (isAndroid()) {
+      await LocalNotifications.createChannel({ id: 'reto', name: 'Reto del día', importance: 3 })
+      await LocalNotifications.createChannel({ id: 'racha', name: 'Racha en juego', importance: 3 })
     }
-  } catch {}
+    await LocalNotifications.schedule({
+      notifications: list.map(({ at, ...notice }) => ({
+        ...notice,
+        // Android opens its "Alarms & reminders" settings page for exact alarms.
+        // These can arrive a few minutes late, so they do not ask.
+        isExactNotification: false,
+        schedule: { at, allowWhileIdle: true },
+      })),
+    })
+  }).catch(() => { planned = '' })
+}
+export function onNoticeTap(open) {
+  try { Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', open)).catch(() => {}) } catch {}
 }

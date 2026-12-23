@@ -55,7 +55,7 @@ export function journeyFromCatalogue(
   return {
     levels, totalSolved, earned: earned ?? totalSolved, totalPuzzles: catalogue.length, pagesFound, currentLevel, suggested, nextLevel,
     firstTry: won.filter(win => attemptCount(win) === 1).length,
-    unassisted: won.filter(win => !win.extraHintUsed && !win.revealedIndices.length).length,
+    unassisted: won.filter(win => !win.wildcard && !win.extraHintUsed && !win.revealedIndices.length).length,
     nextGoal: nextLevel?.threshold ?? catalogue.length,
     bookComplete: pagesFound === levels.length,
     allSolved: totalSolved === catalogue.length,

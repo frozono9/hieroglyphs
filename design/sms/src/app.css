@@ -173,9 +173,9 @@ b,strong{font-weight:600}
 .today .kicker{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
 .today .clue{font-size:clamp(22px,6.6cqw,29px);line-height:1.18;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .today .state{font-size:15px;font-weight:600;color:var(--sub)}
-.today.done .state{color:var(--ok)}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--tint);color:var(--tintInk);font-weight:650;font-size:17px}
-.today.done .cta{background:var(--soft);color:var(--tint)}
+.prizeLine{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--tint)}
+.prizeLine .icon{flex:none}
 .homeLinks{display:flex;justify-content:center;gap:22px;padding-top:12px}
 .modes .rowIcon{background:var(--fill);color:var(--ink2)}
 
@@ -230,6 +230,11 @@ b,strong{font-weight:600}
 .toolIcon{position:relative}
 .toolIcon i{position:absolute;top:-5px;left:calc(100% - 5px);min-width:16px;height:16px;border-radius:8px;background:var(--tint);color:var(--tintInk);box-shadow:0 0 0 2px var(--bg);font:700 11px/16px var(--ui);text-align:center}
 .adFreeLink{align-self:center}
+.toolIcon i:not(:has(.icon)){padding-inline:3px}
+.result.wild .verdict{color:var(--tint)}
+.purse{text-align:center}
+.purse b{font-size:60px;font-weight:750;line-height:1;letter-spacing:-.04em;color:var(--tint);font-variant-numeric:tabular-nums}
+.choice select{appearance:none;-webkit-appearance:none;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--soft);color:var(--tint);font:600 16px var(--ui);text-align:center}
 .toolIcon i .icon{width:9px;height:16px;margin:auto;fill:currentColor}
 .attempts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:48px;color:var(--sub);font-variant-numeric:tabular-nums}
 .attempts b{font-size:17px;line-height:22px}
@@ -511,6 +516,9 @@ b,strong{font-weight:600}
  .today{padding:18px 14px 14px}
  .masthead strong{font-size:46px}
  .row{padding-left:14px;gap:12px}
+ .shortcuts.four .tool{min-width:0;flex:1 1 auto}
+ .shortcuts.four .tool small{font-size:11px}
+ .shortcuts.four .send{padding-inline:12px}
 }
 @container (max-height:400px){
  .bar{min-height:calc(var(--top) + 48px)}
@@ -617,6 +625,20 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .today .clue{max-width:24ch}
 .today .cta{width:auto;padding-inline:16px;min-height:44px;border-radius:10px}
 .today .rebus{margin-block:2px}
+/* Decided: green like a finished level, or grey. No question and no drawing. */
+.today.done{gap:16px;padding:18px 20px 20px}
+.today.won{background:var(--ok);color:#fff}
+.today.lost{background:var(--bg2)}
+.todayResult{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;text-align:left}
+.outcome{display:flex;align-items:center;gap:14px}
+.outcome>span:last-child{min-width:0;display:flex;flex-direction:column}
+.outcome small{font-size:15px;font-weight:600}
+.outcome b{font-size:clamp(23px,7cqw,31px);font-weight:750;letter-spacing:-.03em;line-height:1.12;text-wrap:balance}
+.tick{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ok)}
+.today.won :is(.kicker,.state,.prizeLine,.next){color:#fff}
+.today.done .next{font-size:15px;color:var(--sub)}
+.today.won .next{color:#fff}
+.today.won .cta{background:#fff;color:var(--ok)}
 .modes.list,.levels.list,.challenges.list{border:0;border-radius:0}
 .modes .row,.levels .row,.challenges .row{padding-inline:0}
 .modes .row+.row::before,.levels .row+.row::before,.challenges .row+.row::before{left:0}

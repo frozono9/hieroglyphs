@@ -111,17 +111,19 @@ export function offersVideo() {
   }
   return true
 }
-// 'letter' when the player gets the letter, 'left' when the video was not finished.
-export async function watchForLetter(stillWanted) {
+// 'seen', 'left' when the video was not finished, or 'none' when there was none to show.
+export async function watchVideo(stillWanted) {
   if (state === 'ask') await askConsent()
   // The purchase can be approved while the panel is open.
   const ready = !isAdFree() && state === 'ready' && await within(load('reward'), PATIENCE)
   if (!stillWanted()) return 'left'
-  if (!ready) return 'letter'
+  if (!ready) return 'none'
   const end = await present('reward')
   load('reward')
-  if (end === 'left') return 'left'
-  return 'letter'
+  return end === 'failed' ? 'none' : end
+}
+export async function watchForLetter(stillWanted) {
+  return await watchVideo(stillWanted) === 'left' ? 'left' : 'letter'
 }
 
 /* ---------- A pause between two puzzles ---------- */

@@ -7,7 +7,7 @@ El mismo juego que en el iPhone, empaquetado con **Capacitor** en `android/`. Lo
 - **Android 8 o posterior**, solo teléfono en vertical y en modo claro.
 - **Emojis de Google dentro de la app** (`assets/emoji`, licencia OFL): todos los móviles ven los mismos dibujos, también los Samsung y los antiguos.
 - **Widget del reto del día** en dos tamaños. Cambia solo a las 8:34 y enseña el resultado y la racha.
-- **Aviso diario a las 8:34**, opcional. Es una alarma normal: puede retrasarse unos minutos y no pide el permiso de alarmas exactas.
+- **Avisos opcionales** del reto del día y de la racha a punto de acabar. Son alarmas normales: pueden retrasarse unos minutos y no piden el permiso de alarmas exactas.
 - **Teclado sin sugerencias** en las casillas, para que no chive la respuesta (`GameWebView.java`).
 - **Botón y gesto de atrás**, vibración, menú de compartir y partidas en la copia de seguridad de Google.
 - **Anuncios y compra «Sin anuncios»**, como en el iPhone.

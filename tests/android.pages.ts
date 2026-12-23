@@ -122,9 +122,11 @@ test('El aviso diario no pide alarmas exactas, que abrirían los ajustes de Andr
   await install(page);
   await page.goto('./#settings');
   await press(page, 'alarm');
-  await expect.poll(() => sent(page, 'LocalNotifications.schedule')).toHaveLength(1);
+  await expect.poll(() => sent(page, 'LocalNotifications.schedule')).not.toHaveLength(0);
   const [{ notifications }] = await sent(page, 'LocalNotifications.schedule');
-  expect(notifications[0]).toMatchObject({ isExactNotification: false, channelId: 'reto', schedule: { on: { hour: 8, minute: 34, second: 0 } } });
+  expect(notifications).toHaveLength(5);
+  expect(notifications[0]).toMatchObject({ isExactNotification: false, channelId: 'reto', schedule: { allowWhileIdle: true } });
+  expect(notifications[0].schedule.at).toEqual(new Date('2026-12-17T07:34:00Z'));
 });
 
 test('Lo ya probado se lee igual aunque el teclado escriba en mayúsculas', async ({ page }) => {

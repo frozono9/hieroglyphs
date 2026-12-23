@@ -1,7 +1,7 @@
 import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
-import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer} from './play'
+import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
 import {icon,dayMark,status,esc,btn,ib,big,sub,row,photo,art} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
@@ -12,9 +12,10 @@ import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src
 import {films,rooms,cineDaysLeft,CINE_LAST_DAY} from '../../../src/data/cine'
 import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
+import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {challengeUrl} from '../../../src/lib/challenge'
-import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,setDailyReminder,syncDailyReminder,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
-import {startAds,offersVideo,watchForLetter,countWin,pauseDue,takePause,hasAdChoices,openAdChoices} from './ads'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
+import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices} from './ads'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
@@ -51,6 +52,9 @@ function persist(typing=false){
  saveBook(prefs,progress,practiceMap,saveError,typing)
  if(typing||!isNativeApp())return
  const day=progress[today().id],{streak,lastWin}=historyForPlayer()
+ scheduleNotices(planNotices({now:new Date(),edition,status:day?.status||'playing',streak,
+   morning:prefs.alarm?prefs.alarmTime:'',evening:prefs.alarmStreak,
+   clueOn:date=>getDailyPuzzle(getPuzzlesByLang(prefs.lang),date).clue}))
  updateWidget({day:getLocalDateKey(edition),status:day?.status||'playing',tries:day?.guesses?.length||0,streak,...(lastWin?{lastWin}:{})})
 }
 const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('dimecres, 16 de desembre de 2026','miércoles, 16 de diciembre de 2026'):t('dimecres, 16 de desembre','miércoles, 16 de diciembre')
@@ -66,7 +70,7 @@ const daysOfCine=()=>play&&!__SEPARATE_ARCHIVE__?cineDaysLeft(edition):0
 const cineOpen=()=>daysOfCine()>0
 const filmsWon=()=>films.filter(solved).length
 const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
-const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt','video','noAds'].includes(id)
+const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind'].includes(id)
 const games=['daily','mission','backissue','replay','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -81,6 +85,7 @@ const journey=()=>play?numberedJourney(progress):journeyFor(prefs.lang,progress)
 const awardOf=state=>state?.award&&(!play||state.award.of===journey().levels.length)?state.award:null
 const chapter=(i=level)=>journey().levels[i]
 const solved=(p)=>progress[p.id]?.status==='won'
+const solvedLabel=saved=>saved.wildcard?t('Resolt amb un comodí','Resuelto con comodín'):t('Resolt','Resuelto')
 const empty=p=>({puzzleId:p.id,guesses:[],status:'playing',revealedIndices:[],extraHintUsed:false,events:[],draft:''})
 function fillStory(count){
   const seq=[0,1,2,3,4,6,7,8,9,12,13,14,15,16,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33,34,35,5,10,11,17,23]
@@ -250,7 +255,7 @@ const page=(header,content,foot='',cls='')=>`<section class="page ${cls}">${head
 const paragraph=(p,cls='')=>`<p class="note ${cls}">${p}</p>`
 const intro=(text,kicker='')=>`<div class="intro">${kicker?`<p class="kicker">${kicker}</p>`:''}<p>${text}</p></div>`
 const segment=(id,pairs,val)=>`<div class="segment">${pairs.map(([label,code])=>btn(id+':'+code,label,val===code?'chosen':'','','aria-pressed="'+(val===code)+'"')).join('')}</div>`
-const check=(action,text,v,ico='')=>btn(action,`${ico?`<span class="rowIcon">${icon(ico,20,2)}</span>`:''}<span class="rowText"><b>${text}</b></span><b class="switch"></b>`,'row toggle','','role="switch" aria-checked="'+v+'"')
+const check=(action,text,v,ico='',detail='')=>btn(action,`${ico?`<span class="rowIcon">${icon(ico,20,2)}</span>`:''}<span class="rowText"><b>${text}</b>${detail?`<small>${detail}</small>`:''}</span><b class="switch"></b>`,'row toggle','','role="switch" aria-checked="'+v+'"')
 const group=(html,cls='')=>`<div class="list ${cls}">${html}</div>`
 const pips=(n,on,cls='')=>`<span class="pips ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
 const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="width:${Math.round(value*100/total)}%"></i></span>`
@@ -261,16 +266,28 @@ const archiveNote=()=>{
 }
 
 /* ---------- Today ---------- */
-// The daily puzzle comes first. One tap opens it, whatever state it is in.
+// The daily puzzle comes first. Once it is decided the card changes: the answer, when
+// the next one arrives and the way to the levels.
+const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
+const prizeLine=text=>`<span class="prizeLine">${icon('WandSparkles',17,2.1)}${text}</span>`
+let cardDay=''
+function decidedCard(p,day){
+ const won=day.status==='won',n=day.guesses.length,{streak}=historyForPlayer(),j=journey()
+ cardDay=getLocalDateKey()
+ const facts=won?[n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`),streak>1?t(`Ratxa de ${streak} dies`,`Racha de ${streak} días`):'']
+   :[t('S’han acabat els intents','Se acabaron los intentos')]
+ const next=nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
+ const answer=`<span class="outcome">${won?`<span class="tick" aria-hidden="true">${icon('Check',26,3.2)}</span>`:''}<span><small>${won?t('Resolt','Resuelto'):t('Era…','Era…')}</small><b>${esc(p.answer)}</b></span></span>`
+ const result=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span>${answer}<span class="state">${facts.filter(Boolean).join(' · ')}</span>${day.gained?prizeLine(t('Has guanyat ','Has ganado ')+countWildcards(day.gained)):''}<span class="next">${next}</span><span class="sr">${t('Mira el resultat','Ver el resultado')}</span>`,'todayResult')
+ return `<div class="today done ${day.status}">${result}${btn('suggest',(j.totalSolved?t('Segueix als nivells','Seguir en Niveles'):t('Juga als nivells','Jugar en Niveles'))+icon('ArrowRight',20,2.2),'cta')}</div>`
+}
 function inbox(){
- const p=today(),day=progress[p.id],won=day?.status==='won',lost=day?.status==='lost',done=won||lost
+ const p=today(),day=progress[p.id],done=day?.status==='won'||day?.status==='lost'
  const tries=day?.guesses?.length||0
- const state=won?t('Encertat · ','Acertado · ')+tries+'/6'
-   :lost?t('Era ','Era ')+esc(p.answer)
-   :tries?t('Intent ','Intento ')+(tries+1)+t(' de 6',' de 6')
-   :day?.draft?t('Tens un esborrany','Tienes un borrador'):''
- const action=done?t('Mira el resultat','Ver el resultado'):tries||day?.draft||day?.events?.length?t('Continua','Continuar'):t('Juga','Jugar')
- const card=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread')+(done?' done':''))
+ const state=tries?t('Intent ','Intento ')+(tries+1)+t(' de 6',' de 6'):day?.draft?t('Tens un esborrany','Tienes un borrador'):''
+ const action=tries||day?.draft||day?.events?.length?t('Continua','Continuar'):t('Juga','Jugar')
+ const card=done?decidedCard(p,day)
+   :btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}${prizeLine(t('Resol-lo i guanya ','Resuélvelo y gana ')+countWildcards(dailyPrize()))}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread'))
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
@@ -299,7 +316,7 @@ function cine(){
    const list=room.films.map((p,i)=>{
      const done=solved(p),saved=progress[p.id]
      const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
-     const state=done?t('Resolt','Resuelto'):started?t('Començat','Empezado'):''
+     const state=done?solvedLabel(saved):started?t('Començat','Empezado'):''
      return challenge('film:'+(p.number-1),p,p.number,t('Pel·lícula ','Película ')+p.number+(state?' · '+state:''),done,i)
    }).join('')
    return `<section class="archiveLevel">${sub(room.title,`<span>${room.films.filter(solved).length} ${t('de','de')} ${room.films.length}</span>`)}${group(list,'challenges')}</section>`
@@ -364,9 +381,11 @@ function result(){
  const won=state.status==='won',n=state.guesses.length
  const verdict=g.info&&!won?t('La solució','La solución')
    :!won?t('S’han acabat els intents','Se acabaron los intentos')
+   :state.wildcard?t('Resolt amb un comodí','Resuelto con comodín')
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
+ if(state.gained)more+=reward(go('wildcards'),'WandSparkles',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
  const from=creditOf(p.source)
  if(from)more+=reward(go('source'),'Newspaper',t('Publicat el ','Publicado en ')+from.year,`${esc(from.name)}, ${from.what}`)
  else if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
@@ -377,7 +396,7 @@ function result(){
    if(!play&&priorAward?.page)more+=reward(go('page'),'Newspaper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')
    if(priorAward?.unlocked)more+=reward('go:unlocked','ArrowRight',play?journey().levels[priorAward.unlocked.number-1].title:priorAward.unlocked.title,play?t('Nivell desbloquejat','Nivel desbloqueado'):t('Barri nou','Barrio nuevo'))
  }
- return `<section class="result ${won?'won':'lost'}" tabindex="-1"><p class="verdict">${verdict}</p><p class="answer">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</section>`
+ return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1"><p class="verdict">${verdict}</p><p class="answer">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</section>`
 }
 function gameHeader(){
  const {p,mode}=g
@@ -509,6 +528,89 @@ async function letterForVideo(){
  clearSheet()
  resumeDraft($('.answerInput'))
 }
+/* ---------- Wildcards ---------- */
+const dailyPrize=()=>isAdFree()?2:1
+// They solve levels and films, never the puzzle everybody shares that day. The button
+// waits until the hint is spent or a couple of answers have failed.
+const takesWildcard=()=>play&&['mission','film'].includes(g.mode)
+const misses=()=>(g.state.previousAttempts||0)+g.state.guesses.length
+const stuck=()=>takesWildcard()&&(g.state.extraHintUsed||misses()>=2)
+const videoSolves=()=>!wildcards()&&videosLeft(edition)>0&&offersVideo()
+function solveIt(){
+ const {p,state:s,store}=g,prev=journey()
+ g.state=store[p.id]={...s,status:'won',wildcard:true,draft:'',completedAt:new Date().toISOString()}
+ settleWin(prev)
+ sheet='';justAdded=true
+ haptic(priorAward?.unlocked?'unlock':'win')
+ render(menuActive())
+ phone.querySelector('.result')?.focus({preventScroll:true})
+}
+const canSolve=()=>takesWildcard()&&g.state.status==='playing'
+function useWildcard(){
+ if(sheet==='wildcard'&&canSolve()&&wildcards()&&addWildcards(-1,saveError))solveIt()
+}
+async function solveForVideo(){
+ if(videoWait||!videoSolves())return
+ const asked=g,wanted=()=>g===asked&&sheet==='wildcard'
+ videoWait=true;render(sheet)
+ const outcome=await watchVideo(wanted)
+ videoWait=false
+ if(outcome==='seen')countVideo(edition)
+ if(!wanted())return
+ if(outcome==='seen'&&canSolve())return solveIt()
+ if(outcome==='none')notify(t('Ara no hi ha cap vídeo. Torna-ho a provar d’aquí a una estona.','Ahora no hay ningún vídeo. Prueba dentro de un rato.'))
+ render(sheet)
+}
+function wildcardPanel(){
+ const n=wildcards()
+ const what=t('Et diem la resposta i per què ho és.','Te decimos la respuesta y por qué lo es.')+(g.mode==='mission'?' '+t('Compta per obrir nivells.','Cuenta para abrir niveles.'):'')
+ const later=btn('close',t('Ara no','Ahora no'),'big soft')
+ if(n)return paragraph(what)+btn('useWildcard',icon('WandSparkles',20,2.1)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
+ const status=progress[today().id]?.status,open=status!=='won'&&status!=='lost'
+ const prize=countWildcards(dailyPrize())
+ const earn=open?t('Resol el repte d’avui i guanya ','Resuelve el reto de Hoy y gana ')+prize+'.'
+   :t('Amb el pròxim repte del dia en pots guanyar més.','Con el próximo reto del día puedes ganar más.')
+ const toDaily=solid=>open?btn(go('daily'),`<span>${t('Ves al repte d’avui','Ir al reto de Hoy')}</span>`,'big '+(solid?'solid':'soft')):''
+ if(!videoWait&&!videoSolves())return paragraph(t('No et queden comodins.','No te quedan comodines.')+' '+earn)+toDaily(true)+later
+ const left=videosLeft(edition)
+ return paragraph(t('No et queden comodins. Mira un anunci en vídeo fins al final i resolem aquest repte.','No te quedan comodines. Mira un anuncio en vídeo hasta el final y resolvemos este reto.')+' '+what)
+   +btn('wildcardVideo',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
+   +toDaily(false)+later
+   +paragraph(left===1?t('És l’últim vídeo d’avui.','Es el último vídeo de hoy.'):t(`En queden ${left} avui.`,`Quedan ${left} vídeos hoy.`),'center')
+}
+function wildcardsPanel(){
+ const item=(ico,text)=>`<div class="row"><span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText">${text}</span></div>`
+ return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(cineOpen()?t('Un comodí resol un repte dels nivells o de Cinema i t’explica la resposta.','Un comodín resuelve un reto de Niveles o de Cine y te explica la respuesta.'):t('Un comodí resol un repte dels nivells i t’explica la resposta.','Un comodín resuelve un reto de Niveles y te explica la respuesta.'),'center')
+   +group(item('CalendarDays',t('Cada repte d’avui que resols: ','Cada reto de Hoy que resuelves: ')+dailyPrize())+item('Flame',t('Cada 7 dies seguits: un més','Cada 7 días seguidos: uno más'))+item('Infinity',t('No caduquen','No caducan')))
+   +big('close',t('Entesos','Entendido'),'',true)
+}
+/* ---------- Notices ---------- */
+// Our question first, once and after a win: the phone only lets its own appear one time.
+function offerNotices(){
+ if(!isNativeApp()||prefs.asked||prefs.alarm||prefs.alarmStreak)return
+ setTimeout(()=>{
+   if(sheet||indexOpen||view!=='daily'||g.state.status!=='won')return
+   prefs.asked=true
+   showPanel('remind')
+ },calm.matches?300:3400)
+}
+async function turnOn(names){
+ const answer=await allowNotices()
+ for(const id of names)prefs[id]=answer==='granted'
+ if(answer==='denied')notify(t('Activa les notificacions als Ajustos del telèfon.','Activa las notificaciones en Ajustes del '+onPhone('iPhone.','teléfono.')))
+ return answer==='granted'
+}
+function switchNotice(id){
+ prefs.asked=true
+ prefs[id]=!prefs[id]
+ render()
+ if(prefs[id])turnOn([id]).then(()=>render(menuActive()))
+}
+async function acceptNotices(){
+ clearSheet()
+ if(await turnOn(['alarm','alarmStreak']))notify(t('Fet. Fins demà a les 8:34.','Hecho. Hasta mañana a las 8:34.'))
+ render(menuActive())
+}
 // What the store is doing: '', 'price', 'buy' or 'restore'.
 let shopping=''
 const repaintShop=()=>{if(sheet==='noAds')render(sheet)}
@@ -554,6 +656,15 @@ function shake(){
 }
 // Level 1 and the daily puzzle never lead to a full-screen ad.
 const pausesHere=()=>g.mode==='film'||g.mode==='mission'&&level>0
+// What a puzzle solved in a level or in Cinema opens, whoever solved it.
+function settleWin(prev){
+ priorAward=null
+ if(g.mode==='mission'){
+    priorAward=g.state.award=storyAward(prev,journey(),level+1)
+    if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
+ }
+ if(pausesHere())countWin()
+}
 function submit(quiet=false){
  if(g.info||g.state.status!=='playing')return
  const {state:s,p,mode,store}=g
@@ -572,13 +683,14 @@ function submit(quiet=false){
  g.state=store[p.id]=next
  currentHint=''
  priorAward=null
- if(record.isWin&&mode==='mission'){
-    priorAward=next.award=storyAward(prev,journey(),level+1)
-    if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
- }
- if(record.isWin&&pausesHere())countWin()
+ if(record.isWin)settleWin(prev)
  if(play){
-    if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)
+    if(!isFree&&p.id===today().id&&recordEdition(edition,prefs.lang,next,saveError)&&record.isWin){
+      const {streak}=historyForPlayer(),gift=streak%7===0
+      const gained=dailyPrize()+Number(gift)
+      if(addWildcards(gained,saveError))Object.assign(next,{gained},gift?{streakGift:streak}:{})
+      if(mode==='daily'&&!quiet)offerNotices()
+    }
  }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
  if(!quiet){
    const editor=$('.answerInput')
@@ -643,7 +755,9 @@ function composer(){
  const used=known().length+letters(state.draft).length, len=letters(p.answer).length
  const left=lettersLeft(),video=left>0&&offersVideo()
  // One tap each, with no panel in between.
- const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
+ // Once the hint is written its button has nothing left to do, and the wildcard takes its place.
+ const cards=stuck()?wildcards():0,wild=stuck()?tool(go('wildcard'),'WandSparkles',t('Comodí','Comodín'),t('Comodí: resol el repte','Comodín: resuelve el reto')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,cards>99?'99+':cards||(videoSolves()?icon('Play',9,3):'0')):''
+ const tools=(wild&&state.extraHintUsed?'':tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed))+wild
    +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left)
  const right=mode==='film'?tool('nextFilm','SkipForward',t('Passa','Pasar'),t('Passa a la pel·lícula següent','Pasar a la siguiente película'))
    :mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
@@ -653,7 +767,7 @@ function composer(){
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
  const send=`<button type="submit" class="send${used===len?' ready':''}">${t('Comprova','Comprobar')}</button>`
- return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
+ return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts${wild&&!state.extraHintUsed?' four':''}">${tools}${right}${send}</div></form>`
 }
 function editMessage(input){
  const {p,state:s}=g
@@ -764,7 +878,7 @@ function story(){
 }
 // The card for one puzzle, the same in a level and in the archive.
 function challenge(action,p,number,label,done,i){
- const mark=done?`<span class="challengeMark" aria-hidden="true">${icon('Check',14,2.5)}</span>`:''
+ const mark=done?`<span class="challengeMark" aria-hidden="true">${icon(progress[p.id]?.wildcard?'WandSparkles':'Check',14,2.5)}</span>`:''
  return btn(action,`<span class="num" aria-hidden="true">${number}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${mark}`,'row challenge'+(done?' solved':''),label,`style="--i:${Math.min(i,20)}"`)
 }
 function levelView(){
@@ -777,7 +891,7 @@ function levelView(){
  const options=l.puzzles.map((p,i)=>{
    const done=solved(p),saved=progress[p.id]
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
-   const state=done?t('Resolt','Resuelto'):started?t('Començat','Empezado'):''
+   const state=done?solvedLabel(saved):started?t('Començat','Empezado'):''
    const label=t('Repte ','Reto ')+(i+1)+(state?' · '+state:'')
    return challenge('slot:'+i,p,i+1,label,done,i)
  }).join('')
@@ -891,7 +1005,7 @@ function help(){
   <li><b>1</b><div><h3>${t('Llegeix el dibuix','Lee el dibujo')}</h3><p>${t('Digues en veu alta el que veus, d’esquerra a dreta. La pregunta t’orienta.','Di en voz alta lo que ves, de izquierda a derecha. La pregunta te orienta.')}</p><div class="example"><p>${esc(eg.clue)}</p>${art(eg,'small')}</div></div></li>
   <li><b>2</b><div><h3>${t('Escriu la resposta','Escribe la respuesta')}</h3><p>${t('Les caselles et diuen quantes lletres té cada paraula. A les frases llargues, les paraules petites ja hi són. Els accents no compten.','Las casillas te dicen cuántas letras tiene cada palabra. En las frases largas, las palabras pequeñas ya están puestas. Las tildes no cuentan.')}</p></div></li>
   <li><b>3</b><div><h3>${t('Tot o res','Todo o nada')}</h3><p>${t('Només val la resposta sencera. Si no ho és, no et direm quines lletres van bé.','Solo vale la respuesta entera. Si no lo es, no te diremos qué letras van bien.')}</p><div class="example"><span class="attempt">${miss('Piedra')}</span></div></div></li>
-  <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas, pide una pista.')}</p></div></li>
+  <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista o fes servir un comodí.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas ahí, pide una pista o usa un comodín.')}</p></div></li>
  </ol>`
  return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Què vol dir cada signe','Qué significa cada signo'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))),big('back',t('Entesos','Entendido'),'',true),'howto')
 }
@@ -900,12 +1014,13 @@ function settings(){
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
- const items=group(row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const items=group(row(go('wildcards'),'WandSparkles',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
    ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
    :row(go('noAds'),'Sparkles',t('Treu els anuncis','Quitar los anuncios'),t('Un sol pagament, per sempre','Un solo pago, para siempre')))
    +(hasAdChoices()?row('adChoices','SlidersHorizontal',t('Privadesa dels anuncis','Privacidad de los anuncios')):''))
- const alarm=play&&!native?'':group(check('alarm',t('Avisa’m a les 8:34','Avísame a las 8:34'),prefs.alarm,'Bell'))
+ const hour=`<label class="row choice"><span class="rowIcon">${icon('Clock',20,2)}</span><span class="rowText"><b>${t('Hora','Hora')}</b></span><select data-set="alarmTime">${NOTICE_TIMES.map(time=>`<option${time===prefs.alarmTime?' selected':''}>${time}</option>`).join('')}</select></label>`
+ const alarm=play&&!native?'':`<h2 class="groupTitle">${t('Avisos','Avisos')}</h2>`+group(check('alarm',t('El repte de cada dia','El reto de cada día'),prefs.alarm,'Bell')+(play&&prefs.alarm?hour:'')+(play?check('alarmStreak',t('Ratxa a punt d’acabar','Racha a punto de acabar'),prefs.alarmStreak,'Flame',t('A les 20:30, si no has jugat','A las 20:30, si no has jugado')):''))
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__SEPARATE_ARCHIVE__?'<span>Edición histórica</span>':__HISTORICAL__?'':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
  return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}${ads}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
 }
@@ -967,6 +1082,14 @@ function overlays(id){
      +btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
      +btn('close',t('Ara no','Ahora no'),'big soft')
      +btn(go('noAds'),t('Treu els anuncis per sempre','Quitar los anuncios para siempre'),'textLink adFreeLink')
+ }else if(id==='wildcard'){
+   title=t('Resol amb un comodí','Resolver con comodín');content=wildcardPanel()
+ }else if(id==='wildcards'){
+   title=t('Els teus comodins','Tus comodines');content=wildcardsPanel()
+ }else if(id==='remind'){
+   title=t('T’aviso demà?','¿Te aviso mañana?')
+   content=paragraph(t('Quan surti el següent, a les 8:34. Si el resols, guanyes ','Cuando salga el siguiente, a las 8:34. Si lo resuelves, ganas ')+(dailyPrize()===1?t('un altre comodí','otro comodín'):countWildcards(dailyPrize()))+'. '+t('També et recordem la ratxa si està a punt d’acabar.','También te recordamos la racha si está a punto de acabar.'))
+     +btn('acceptNotices',icon('Bell',20,2.1)+`<span>${t('Sí, avisa’m','Sí, avísame')}</span>`,'big solid')+btn('close',t('Ara no','Ahora no'),'big soft')
  }else if(id==='noAds'){
    title=t('Treu els anuncis','Quitar los anuncios')
    const price=adFreePrice()
@@ -1269,7 +1392,7 @@ function typeIn(before){
 function dispatch(cmd){
  const [id,v]=cmd.split(':')
  const num=Number(v)
- if(id==='contrast'||id==='alarm'||id==='filter'||id==='difficulty'||id==='press'||id==='pending')haptic('select')
+ if(id==='contrast'||id==='alarm'||id==='alarmStreak'||id==='filter'||id==='difficulty'||id==='press'||id==='pending')haptic('select')
  else if(id!=='hint')haptic('tap')
  switch(id){
   case 'sample':return sample(v)
@@ -1331,21 +1454,12 @@ function dispatch(cmd){
     g.info=false;motion='swap';break
   case 'theme':prefs.theme=v;motion='fade';break
   case 'contrast':prefs.contrast=!prefs.contrast;break
-  case 'alarm':{
-    const want=!prefs.alarm
-    if(isNativeApp()){
-      prefs.alarm=want
-      render()
-      setDailyReminder(want).then(res=>{
-        prefs.alarm=res.enabled
-        if(res.denied)notify(t('Activa les notificacions als Ajustos del telèfon.','Activa las notificaciones en Ajustes del '+onPhone('iPhone.','teléfono.')))
-        else notify(res.enabled?t('Avís activat per a les 8:34.','Aviso activado para las 8:34.'):t('Avís desactivat.','Aviso desactivado.'))
-        render()
-      })
-      return
-    }
-    prefs.alarm=want;notify(t('Avís de mostra · no s’enviarà cap notificació','Aviso de muestra · no se enviarán notificaciones'));break
-  }
+  case 'alarm':case 'alarmStreak':
+    if(isNativeApp())return switchNotice(id)
+    prefs[id]=!prefs[id];notify(t('Avís de mostra · no s’enviarà cap notificació','Aviso de muestra · no se enviarán notificaciones'));break
+  case 'acceptNotices':return acceptNotices()
+  case 'useWildcard':return useWildcard()
+  case 'wildcardVideo':return solveForVideo()
   default:return showPanel(id)
  }
  render()
@@ -1381,6 +1495,11 @@ document.addEventListener('input',e=>{
 document.addEventListener('selectionchange',()=>{
  const input=$('.answerInput:focus')
  if(input)paintAnswerSelection(input)
+})
+document.addEventListener('change',e=>{
+ if(!e.target.matches('select[data-set]'))return
+ prefs[e.target.dataset.set]=e.target.value
+ haptic('select');persist()
 })
 document.addEventListener('compositionend',e=>{
  if(e.target.matches('.answerInput'))editMessage(e.target)
@@ -1607,7 +1726,11 @@ function updateLocation(){
 }
 function refreshDay(){
  const next=editionDate()
- if(getLocalDateKey(next)===getLocalDateKey(edition))return
+ if(getLocalDateKey(next)===getLocalDateKey(edition)){
+   // After midnight «mañana» becomes «hoy» on the card.
+   if(view==='inbox'&&!sheet&&cardDay&&cardDay!==getLocalDateKey()&&$('.today.done'))render()
+   return
+ }
  persist()
  edition=next
  progress=progressForDay(progress,today(),edition)
@@ -1647,7 +1770,6 @@ function startPlayer(received,linked){
    if(view==='daily')game('daily')
  }else if(first==='install'){view='settings';sheet='install'}
  render()
- if(play)syncDailyReminder(prefs.alarm)
 }
 // The widget opens today's puzzle over the home screen, wherever the player was.
 function openToday(){
@@ -1681,6 +1803,7 @@ if(play&&isNativeApp()){
    startPlayer(received,linked)
    watchEdition()
    onWidgetTap(openToday)
+   onNoticeTap(openToday)
    onBack(()=>{
      const before=$('.answerInput')
      haptic('tap');back();typeIn(before)
@@ -1690,7 +1813,7 @@ if(play&&isNativeApp()){
    onAdFreeChange(()=>{
      if(!isAdFree())return void startAds()
      // At launch this is an old purchase, not news.
-     if(launching)return ['daily','settings'].includes(view)&&!sheet?render(menuActive()):undefined
+     if(launching)return ['inbox','daily','settings'].includes(view)&&!sheet?render(menuActive()):undefined
      adsGone()
    })
    checkAdFree().then(()=>{launching=false;return startAds()}).then(()=>{if(games.includes(view)&&!sheet&&g.state.status==='playing')render(menuActive())})
