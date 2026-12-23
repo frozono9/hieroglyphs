@@ -18,6 +18,10 @@ Textos listos para copiar en App Store Connect. Entre paréntesis, el límite de
 
 > Una cama y un león. ¿Qué animal cambia de color? Mira los emojis, dilo en voz alta y escribe la respuesta. Cada mañana, a las 8:34, hay un jeroglífico nuevo.
 
+Mientras dure el pack de Cine (hasta el 28 de febrero de 2027), este otro. El texto promocional se cambia sin enviar una versión nueva, así que no lo menciones en la descripción:
+
+> Por tiempo limitado: 180 películas escondidas en emojis, de los taquillazos a la filmoteca. Hasta el 28 de febrero. Y cada mañana, a las 8:34, un jeroglífico nuevo.
+
 ## Descripción (4000)
 
 > Mira los dibujos. Dilos en voz alta. Ahí está la respuesta.
@@ -69,7 +73,8 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 > 1. Tap "Niveles" on the home screen, open level 1 and choose puzzle 1. The answer is BALONCESTO (🏀 "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. Eight correct answers unlock the next level.
 > 3. The three buttons in a level puzzle give a written hint, reveal a letter (after an optional video ad, or for free when no ad is available), or skip.
-> 4. The daily puzzle changes at 8:34 a.m. local time and allows six attempts.
+> 4. "Cine" (the red card on the home screen) is a film-title pack that is playable until 28 February 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). It is free, all 180 puzzles are open from the start, and the card disappears after that date.
+> 5. The daily puzzle changes at 8:34 a.m. local time and allows six attempts.
 >
 > NATIVE FEATURES
 > - Home Screen (small and medium) and Lock Screen widgets with today's puzzle and the current streak. Tapping one opens that puzzle.
@@ -78,7 +83,7 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 > - Progress is stored in the app's own files and is included in the device backup.
 >
 > CONTENT RIGHTS
-> 279 puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1911, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The 50 puzzles in levels 1 to 5 were made for this app with the help of AI.
+> 279 puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1911, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The 50 puzzles in levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used, and the app is not affiliated with any studio.
 >
 > Emoji are drawn with the system font as text. They are not used in the app icon.
 

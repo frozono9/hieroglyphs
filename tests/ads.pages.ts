@@ -45,8 +45,8 @@ const install = (page: Page, setup: Setup = {}) => page.addInitScript(({ consent
       if (method === 'showConsentForm') return { status: 'OBTAINED', canRequestAds: true, privacyOptionsRequirementStatus: 'REQUIRED' };
       if (method.startsWith('prepare')) {
         const expectedId = method === 'prepareRewardVideoAd'
-          ? 'ca-app-pub-5200883175618387/2162360257'
-          : 'ca-app-pub-5200883175618387/4332218863';
+          ? 'ca-app-pub-3940256099942544/1712485313'
+          : 'ca-app-pub-3940256099942544/4411468910';
         if (!data.npa || data.adId !== expectedId) throw new Error('unexpected ad unit or personalised ad');
         if (!load) throw new Error('no fill');
       }

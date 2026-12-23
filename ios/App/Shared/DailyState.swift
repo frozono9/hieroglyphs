@@ -2,7 +2,7 @@ import Foundation
 
 /// What the widget needs to know about the player. Never includes an answer.
 struct DailyState: Codable, Equatable {
-    static let group = "group.com.hieroglyphs.jeroglificos"
+    static let group = "group.com.jeroglificos834.compartido"
     private static let key = "daily"
 
     /// Edition the result belongs to, as yyyy-MM-dd.

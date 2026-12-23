@@ -2,11 +2,13 @@ import { registerPlugin } from '@capacitor/core'
 import { isNativeApp, keepSave } from './native'
 import { isAdFree } from './adfree'
 
-// Production AdMob units for iOS. The matching app ID lives in Info.plist
-// (GADApplicationIdentifier). See docs/ANUNCIOS.md.
+// AdMob units for iOS. The app ID lives in Info.plist (GADApplicationIdentifier).
+// Every build uses Google's test ads, which are safe to tap, except the one sent to the
+// App Store with «pnpm ios:upload --store». See docs/ANUNCIOS.md.
+const unit = (real, test) => __REAL_ADS__ ? 'ca-app-pub-5200883175618387/' + real : 'ca-app-pub-3940256099942544/' + test
 const FORMATS = {
-  reward: { adId: 'ca-app-pub-5200883175618387/2162360257', prepare: 'prepareRewardVideoAd', show: 'showRewardVideoAd', closed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' },
-  pause: { adId: 'ca-app-pub-5200883175618387/4332218863', prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
+  reward: { adId: unit('2162360257', '1712485313'), prepare: 'prepareRewardVideoAd', show: 'showRewardVideoAd', closed: 'onRewardedVideoAdDismissed', failed: 'onRewardedVideoAdFailedToShow' },
+  pause: { adId: unit('4332218863', '4411468910'), prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
 }
 
 const WINS_PER_PAUSE = 5

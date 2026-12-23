@@ -27,19 +27,23 @@ if (keyPath && !existsSync(resolve(keyPath))) {
   process.exit(1)
 }
 
-// Test ads are right for TestFlight, but they never pay. Half-changed IDs show nothing.
-const demo = 'ca-app-pub-3940256099942544'
-const unitsAreDemo = readFileSync(resolve(root, 'design/sms/src/ads.js'), 'utf8').includes(demo)
-const appIsDemo = readFileSync(resolve(root, 'ios/App/App/Info.plist'), 'utf8').includes(demo)
-if (unitsAreDemo !== appIsDemo) {
-  console.error('AdMob: ads.js and Info.plist must both use test IDs or both use real ones. See docs/ANUNCIOS.md.')
-  process.exit(1)
-}
-if (unitsAreDemo) console.warn('\n⚠️  This build shows Google TEST ads. Fine for TestFlight, not for the App Store. See docs/ANUNCIOS.md.\n')
+// Tapping real ads in your own app can close the AdMob account. Builds carry Google's test
+// ads unless this one goes to the App Store.
+const store = process.argv.includes('--store')
+console.log(store
+  ? '\n⚠️  REAL ads. Only for the App Store: do not install this build or tap its ads.\n'
+  : '\nGoogle TEST ads. Fine for TestFlight. For the App Store use --store. See docs/ANUNCIOS.md.\n')
 
-const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit' })
+const env = { ...process.env, REAL_ADS: store ? '1' : '' }
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit', env })
 
 run('pnpm', ['ios:sync'])
+const units = readFileSync(resolve(root, 'ios/App/App/public/index.html'), 'utf8').match(/ca-app-pub-\d+(?=\/)/g) ?? []
+const wanted = store ? 'ca-app-pub-5200883175618387' : 'ca-app-pub-3940256099942544'
+if (!units.includes(wanted) || (!store && units.some(id => id !== wanted))) {
+  console.error(`AdMob: expected only ${store ? 'real' : 'test'} ad units, found ${[...new Set(units)].join(', ') || 'none'}.`)
+  process.exit(1)
+}
 
 rmSync(archivePath, { recursive: true, force: true })
 mkdirSync(resolve(root, 'build'), { recursive: true })

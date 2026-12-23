@@ -9,6 +9,7 @@ import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
+import {films,rooms,cineDaysLeft,CINE_LAST_DAY} from '../../../src/data/cine'
 import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {challengeUrl} from '../../../src/lib/challenge'
@@ -57,9 +58,14 @@ const stats=[3,8,7,5,2,1]
 const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,query:''})
 const example=()=>puzzleByNumber('es',357)
 const examplePuzzle=example
-let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, picked, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
+let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, picked, film=0, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
+// The film pack is only on offer until its last day, and never in the historical edition.
+const daysOfCine=()=>play&&!__SEPARATE_ARCHIVE__?cineDaysLeft(edition):0
+const cineOpen=()=>daysOfCine()>0
+const filmsWon=()=>films.filter(solved).length
+const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
 const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt','video','noAds'].includes(id)
-const games=['daily','mission','backissue','replay','received']
+const games=['daily','mission','backissue','replay','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
  const note=$('#toast')
@@ -107,7 +113,7 @@ function filtered(){
  const matches=p=>!query||(number?(play?p.story.level:p.number)===Number(number):query.split(' ').every(term=>fold(p.clue).includes(term)))
  return archivePool().filter(p=>matches(p)&&(filter.category==='all'||filter.category===p.category)&&(!filter.press||p.source?.publication==='La Vanguardia')&&(!filter.difficulty||filter.difficulty===p.difficulty)&&(!filter.pending||!progress[p.id]?.guesses?.length||progress[p.id].status==='playing'))
 }
-function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'||mode==='replay'?filtered()[picked]:mode==='received'?custom||examplePuzzle():today()){
+function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'||mode==='replay'?filtered()[picked]:mode==='received'?custom||examplePuzzle():mode==='film'?films[film]:today()){
   if(!p) return
   // Replaying a solved puzzle from the archive never touches its win in the levels.
   const store=mode==='replay'?(practiceMap.archive??={}):progress
@@ -117,6 +123,7 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
   g={mode,p,state:playing,store,info:mode==='replay'&&!started}
   // The level and its position travel with the puzzle, so going back finds them.
   if(mode==='mission')Object.assign(g,{level,slot})
+  if(mode==='film')g.film=film
   // A draft from before the small words were given no longer fits.
   if(playing.draft&&known().length+letters(playing.draft).length>letters(p.answer).length)playing.draft=''
   store[p.id]=playing;priorAward=awardOf(playing);view=mode;sheet='';currentHint=''
@@ -142,11 +149,12 @@ function navigate(id,how='push',dir=how==='push'?'push':'pop'){
  // Older links and the walkthrough opened a contact card. The rules replace it.
  if(id==='info')id='help'
  if(play&&['album','page','newspaper','article','print'].includes(id))id='story'
+ if(id==='cine'&&!cineOpen())id='inbox'
  if(id==='unlocked'&&priorAward?.unlocked)locked=priorAward.unlocked.number-1
  if(loadSheet(id))return showPanel(id)
  if(id==='inbox'){historyPath=[];how='replace'}
  // A list that is already behind this screen is a step back, never a second copy.
- const behind=how==='push'&&['story','level','archive'].includes(id)?historyPath.findLastIndex(e=>e.view===id):-1
+ const behind=how==='push'&&['story','level','archive','cine'].includes(id)?historyPath.findLastIndex(e=>e.view===id):-1
  if(behind>=0){
    if(id!=='level'||historyPath[behind].level===level){historyPath.length=behind+1;return back()}
    historyPath.length=behind;how='replace'
@@ -156,10 +164,11 @@ function navigate(id,how='push',dir=how==='push'?'push':'pop'){
    if(games.includes(id))game(id)
  },how,dir)
 }
-const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:play?'inbox':'archive',replay:'archive',source:'backissue',received:'inbox',settings:'inbox',stats:'inbox',guide:'help',help:'inbox'}
+const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:play?'inbox':'archive',replay:'archive',cine:'inbox',film:'cine',source:'backissue',received:'inbox',settings:'inbox',stats:'inbox',guide:'help',help:'inbox'}
 function show(entry){
  view=entry.view;g=entry.g;level=entry.level;articleNo=entry.articleNo
  if(view==='mission')({level,slot}=g)
+ if(view==='film')film=g.film
  priorAward=awardOf(g?.state)
 }
 function back(dir='pop'){
@@ -263,9 +272,41 @@ function inbox(){
  const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
  const modes=group(
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
-   row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos')),'modes')
+   row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos')),'modes')+cineCard()
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
  return page(bar(name(1),ib(go('settings'),'Settings',name(6),22),'','brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
+}
+
+/* ---------- Cinema, for a limited time ---------- */
+const cineUntil=()=>{
+ const left=daysOfCine()
+ if(left===1)return t('Últim dia','Último día')
+ if(left<=7)return t(`En queden ${left} dies`,`Quedan ${left} días`)
+ return t('Fins al ','Hasta el ')+label(new Date(CINE_LAST_DAY+'T12:00:00'),prefs.lang,{day:'numeric',month:'long'})
+}
+const cineBadge=()=>`<span class="cineBadge">${icon('Clock',12,2.6)}${t('Temps limitat','Tiempo limitado')}</span>`
+function cineCard(){
+ if(!cineOpen())return ''
+ const won=filmsWon()
+ const detail=(won?`${won} ${t('de','de')} ${films.length}`:films.length+t(' pel·lícules',' películas'))+' · '+cineUntil()
+ return btn(go('cine'),`<span class="rowIcon">${icon('Clapperboard',20,2)}</span><span class="rowText">${cineBadge()}<b>${t('Cinema','Cine')}</b><small>${detail}</small></span>${icon('ChevronRight',18,2.2)}`,'row cineCard')
+}
+function cine(){
+ const won=filmsWon()
+ const cards=rooms.map(room=>{
+   const list=room.films.map((p,i)=>{
+     const done=solved(p),saved=progress[p.id]
+     const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
+     const state=done?t('Resolt','Resuelto'):started?t('Començat','Empezado'):''
+     return challenge('film:'+(p.number-1),p,p.number,t('Pel·lícula ','Película ')+p.number+(state?' · '+state:''),done,i)
+   }).join('')
+   return `<section class="archiveLevel">${sub(room.title,`<span>${room.films.filter(solved).length} ${t('de','de')} ${room.films.length}</span>`)}${group(list,'challenges')}</section>`
+ }).join('')
+ const all=won===films.length
+ const lead=all?t('Les tens totes!','¡Las tienes todas!'):t('Endevina la pel·lícula','Adivina la película')
+ const resume=all?'':btn('resumeCine',(won?t('Continua','Continuar'):t('Comença','Empezar'))+icon('ArrowRight',18,2.2),'cineGo')
+ const head=`<div class="cineHead">${cineBadge()}<p>${lead}</p>${meter(won,films.length)}<small>${won} ${t('de','de')} ${films.length} · ${cineUntil()}</small>${resume}</div>`
+ return page(bar(t('Cinema','Cine')),head+cards,'','cine')
 }
 
 /* ---------- Puzzle ---------- */
@@ -295,6 +336,7 @@ function kicker(){
  const {p,mode}=g
  if(mode==='daily')return name(0)+' · '+dailyDate()
  if(mode==='mission')return t('Repte ','Reto ')+(slot+1)+' de '+chapter().puzzles.length+' · '+t(...difficulty[p.difficulty||1])
+ if(mode==='film')return rooms.find(room=>room.films.includes(p)).title+' · '+p.number+' de '+films.length
  if(mode==='replay')return t('Nivell ','Nivel ')+p.story.level+' · '+t('Repte ','Reto ')+p.story.slot
  if(mode==='backissue')return 'N.º '+p.number+' · '+t(...categories[p.category]||categories.all)
  if(mode==='received')return t('Un repte de ','Un reto de ')+(esc(p.author)||t('un amic','un amigo'))
@@ -303,7 +345,9 @@ function kicker(){
 function puzzleBlock(){
  const {p,mode}=g
  const drawing=btn(go('puzzleArt'),art(p,'hero'),'rebusButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
- return `<div class="puzzle"><p class="kicker">${kicker()}</p><h2 class="clue">${esc(p.clue)}</h2>${drawing}</div>`
+ // A film has no question: the emojis say it all.
+ const clue=p.clue?`<h2 class="clue">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula','Adivina la película')}</h2>`
+ return `<div class="puzzle"><p class="kicker">${kicker()}</p>${clue}${drawing}</div>`
 }
 function explanation(p){
  let exp=esc(p.explanation)
@@ -337,6 +381,7 @@ function gameHeader(){
  const {p,mode}=g
  const rules=ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),22)
  if(mode==='mission')return bar(esc(chapter().title),ib(go('level'),'LayoutGrid',t('Tots els reptes','Todos los retos'),22),backBtn(),'gameBar')
+ if(mode==='film')return bar(t('Cinema','Cine'),ib(go('cine'),'LayoutGrid',t('Totes les pel·lícules','Todas las películas'),22),backBtn(),'gameBar')
  if(mode==='replay')return bar(name(4),rules,backBtn(),'gameBar')
  if(mode==='backissue')return bar(play?name(1):name(4),rules,backBtn(),'gameBar')
  if(mode==='received')return bar(t('Repte rebut','Reto recibido'),rules,backBtn(),'gameBar')
@@ -356,6 +401,10 @@ function resultNav(){
    if(next?.available)return big('level:'+(level+1),next.title,'ArrowRight',true)
    return big(play?go('story'):go('level'),play?name(3):current.title,'ArrowRight',true)
  }
+ if(mode==='film'){
+   if(cineOpen()&&nextFilm())return big('nextFilm',t('Següent pel·lícula','Siguiente película'),'ArrowRight',true)
+   return big(cineOpen()?go('cine'):go('inbox'),cineOpen()?t('Totes les pel·lícules','Todas las películas'):name(0),'ArrowRight',true)
+ }
  if(mode==='replay'){
    const more=filtered().length>1
    return `<div class="pair">${btn('retry',t('Torna a jugar','Volver a jugar'),'big '+(more?'soft':'solid'))}${more?big('nextArchive',t('Següent','Siguiente'),'ArrowRight',true):''}</div>`
@@ -371,10 +420,36 @@ function givenIn(p){
  return given
 }
 const known=()=>[...new Set([...givenIn(g.p),...g.state.revealedIndices])]
-// A whole sentence can be pasted or dictated. Its small words are already there.
+// The next box still to fill after box i.
+const nextFree=(i,fixed)=>{while(fixed.includes(i))i++;return i}
+// Any missing letter can come up. The one after it should differ, if possible: then typing
+// the revealed letter again can only mean that box.
+function randomLetter(){
+ const target=letters(g.p.answer),fixed=known()
+ const missing=[...target].map((_,i)=>i).filter(i=>!fixed.includes(i))
+ const clear=missing.filter(i=>[...g.state.revealedIndices,i].every(j=>target[nextFree(j,[...fixed,i])]!==target[j]))
+ const pool=clear.length?clear:missing
+ return pool[Math.floor(Math.random()*pool.length)]
+}
+// People type the whole word, revealed letters included. Those are already in their box.
+let passedAt=null,passed=0
+function typedRevealed(text){
+ const old=g.state.draft,c=letters(text.slice(old.length))
+ if(c.length!==1||!text.startsWith(old))return false
+ const here=g.p.id+' '+old
+ if(passedAt!==here){passedAt=here;passed=0}
+ const small=givenIn(g.p),fixed=known()
+ let at=0
+ for(let n=letters(old).length;n>0;n--)at=nextFree(at,fixed)+1
+ at=nextFree(at,small)+passed
+ if(!g.state.revealedIndices.includes(at)||letters(g.p.answer)[at]!==c)return false
+ passed++
+ return true
+}
+// A whole answer can be pasted or dictated. Some of its letters are already there.
 function onlyMissing(text){
  const target=letters(g.p.answer),full=letters(text),fixed=known()
- if(!givenIn(g.p).length||full.length!==target.length||fixed.some(i=>full[i]!==target[i]))return text
+ if(!fixed.length||full.length!==target.length||fixed.some(i=>full[i]!==target[i]))return text
  return Array.from(full).filter((_,i)=>!fixed.includes(i)).join('').toLowerCase()
 }
 function combined(draft=g.state.draft,showAll=false){
@@ -393,9 +468,8 @@ function hint(kind,quiet=false){
  if(kind==='letter'){
     const target=letters(p.answer),width=target.length
     if(s.revealedIndices.length>=Math.min(3,width))return
-    const skip=known()
-    const idx=Array.from(target).findIndex((_,j)=>!skip.includes(j))
-    if(idx===-1)return
+    const idx=randomLetter()
+    if(idx===undefined)return
     const current=combined(s.draft,true)
     s.revealedIndices.push(idx)
     s.draft=Array.from(current).filter((c,i)=>!known().includes(i)&&c!=='_').join('').toLowerCase()
@@ -568,7 +642,8 @@ function composer(){
  // One tap each, with no panel in between.
  const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
    +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left)
- const right=mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
+ const right=mode==='film'?tool('nextFilm','SkipForward',t('Passa','Pasar'),t('Passa a la pel·lícula següent','Pasar a la siguiente película'))
+   :mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
    :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
@@ -582,6 +657,7 @@ function editMessage(input){
  const len=letters(p.answer).length, fixed=known().length
  const typed=input.value.normalize('NFC'),text=onlyMissing(typed)
  if(text!==typed)input.value=text
+ if(typedRevealed(text)){input.value=s.draft;haptic('key');return}
  const count=fixed+letters(text).length
  if(count>len||text.length>len*3){
    input.value=s.draft
@@ -590,6 +666,7 @@ function editMessage(input){
  }
  if(text!==s.draft)haptic('key')
  s.draft=text
+ passedAt=null
  paintSlots()
  paintAnswerSelection(input)
  $('.composer .send')?.classList.toggle('ready',count===len)
@@ -874,7 +951,7 @@ function overlays(id){
    content=`<div class="installIcon"><span class="appIcon">${dayMark}</span><small>${name(1)}</small></div>${paragraph(t('Obre el joc des de la seva icona i jugaràs a pantalla completa, també sense connexió.','Abre el juego desde su icono y jugarás a pantalla completa, también sin conexión.'),'center')}<ol class="installSteps"><li>${icon('Share',18,2.1)}<span>${t('Toca <b>Comparteix</b> al navegador','Toca <b>Compartir</b> en el navegador')}</span></li><li>${icon('SquarePlus',18,2.1)}<span>${t('Tria <b>Afegeix a la pantalla d’inici</b>','Elige <b>Añadir a pantalla de inicio</b>')}</span></li></ol>${big('close',t('Entesos','Entendido'),'',true)}`
  }else if(id==='puzzleArt'){
    title=t('Jeroglífic','Jeroglífico')
-   content=`<p class="rebusQuestion">${esc(g.p.clue)}</p><div class="rebusCanvas">${art(g.p,'fullRebus')}</div>`
+   content=`${g.p.clue?`<p class="rebusQuestion">${esc(g.p.clue)}</p>`:''}<div class="rebusCanvas">${art(g.p,'fullRebus')}</div>`
  }else if(id==='signs'){
    title=t('Com es llegeix?','¿Cómo se lee?')
    // The same signs mean the same in every puzzle.
@@ -906,7 +983,7 @@ function overlays(id){
  return `<div class="veil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close" tabindex="-1"></button><section class="sheet ${id}" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"><header><h2 id="sheetTitle">${title}</h2>${action}</header>${content}</section></div>`
 }
 
-const views={inbox,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,archive,source,stats:statistics,settings,help,guide}
+const views={inbox,cine,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,archive,source,stats:statistics,settings,help,guide}
 let lastStudio=''
 function paintStudio(){
  if(flat)return
@@ -1208,6 +1285,14 @@ function dispatch(cmd){
     if(!p)return navigate('level')
     return changeSlot(level,p.story.slot-1)
   }
+  case 'film':film=num;return navigate('film',view==='film'?'replace':'push','push')
+  case 'resumeCine':film=Math.max(0,films.findIndex(p=>!solved(p)));return navigate('film')
+  case 'nextFilm':{
+    const p=cineOpen()&&nextFilm()
+    if(!p)return navigate('cine')
+    film=p.number-1
+    return navigate('film','replace','push')
+  }
   case 'news':articleNo=num;return navigate('article')
   case 'read':articleNo=num;return render()
   case 'print':return window.print()
@@ -1487,7 +1572,7 @@ phone.addEventListener('focusout',e=>{
 useDark.addEventListener('change',()=>{if(prefs.theme==='system')render()})
 // Only real game routes can be opened in the published PWA. A link such as
 // #win or #solved must never create a win or unlock a neighbourhood.
-const publicScreens=['inbox','daily','archive','story','stats','settings','guide','help','album']
+const publicScreens=['inbox','daily','archive','cine','story','stats','settings','guide','help','album']
 function updateLocation(){
  const url=new URL(location.href)
  url.search=''
@@ -1501,6 +1586,7 @@ function updateLocation(){
    if(view==='mission')url.searchParams.set('j',g.p.linkSlot??slot+1)
  }else if(view!=='inbox'&&publicScreens.includes(view))url.hash=view
  else if(view==='replay')url.hash='archive'
+ else if(view==='film')url.hash='cine'
  else if(view==='article'||view==='newspaper'||view==='page'||view==='print')url.hash='album'
  if(location.href!==url.href){
    try{window.history.replaceState(null,'',url.href)}catch{}
@@ -1518,7 +1604,9 @@ function refreshDay(){
  for(const entry of historyPath){
    if(entry.view==='daily'){entry.g=null;entry.view='inbox'}
  }
- if(['daily','inbox','stats','archive'].includes(view))render()
+ // A film already on screen can be finished. The list closes with the pack.
+ if(view==='cine'&&!cineOpen())return navigate('inbox','replace','pop')
+ if(['daily','inbox','stats','archive','cine'].includes(view))render()
  notify(t('Ja tens el repte d’avui.','Ya tienes el reto de hoy.'))
 }
 function startPlayer(received,linked){
@@ -1542,7 +1630,7 @@ function startPlayer(received,linked){
      }else{locked=n;sheet='locked'}
    }
  }else if(publicScreens.includes(first)){
-   view=first
+   view=first==='cine'&&!cineOpen()?'inbox':first
    if(view==='daily')game('daily')
  }else if(first==='install'){view='settings';sheet='install'}
  render()

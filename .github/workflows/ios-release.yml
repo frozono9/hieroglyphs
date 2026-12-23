@@ -6,6 +6,10 @@ on:
         description: 'CFBundleVersion (opcional; por defecto usa github.run_number)'
         required: false
         default: ''
+      store:
+        description: 'Versión para la App Store, con anuncios reales (sin marcar: TestFlight, con anuncios de prueba)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,7 +59,7 @@ jobs:
           ASC_KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: pnpm ios:upload
+        run: pnpm ios:upload ${{ inputs.store && '--store' || '' }}
 
       - name: Limpiar clave temporal
         if: always()

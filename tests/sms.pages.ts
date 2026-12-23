@@ -25,6 +25,8 @@ const winLevels = async (page: Page, count: number) => {
   });
   return won;
 };
+// «Letra» picks at random. 0 gives the first missing letter.
+const randomIs = (page: Page, value: number) => page.addInitScript(v => { Math.random = () => v; }, value);
 const missing = (value: string) => {
   const puzzle = getPuzzlesByLang('es').find(p => p.answer === value);
   const given = puzzle ? givenLetters(puzzle) : [];
@@ -49,6 +51,7 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 });
 
 test('El reto del día recuerda letras y victorias, sin datos ficticios', async ({ page }) => {
+  await randomIs(page, 0);
   const puzzle = getPuzzlesByLang('es')[0];
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
@@ -450,6 +453,7 @@ test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async 
 });
 
 test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado', async ({ page }) => {
+  await randomIs(page, 0);
   await page.goto('./?modo=historia&l=es&nivel=1&j=3');
   const puzzle = numberedJourney({}).levels[0].puzzles[2];
   const word = normalizeToInputLetters(puzzle.answer);
@@ -476,6 +480,35 @@ test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado',
   await action(page, 'nextSlot').tap();
   await expect(page.locator('.game .kicker')).toContainText('Reto 4');
   await expect(input).toBeFocused();
+});
+
+test('«Letra» destapa cualquier casilla y se puede escribir la palabra entera', async ({ page }) => {
+  await randomIs(page, 0.45);
+  await page.goto('./?modo=historia&l=es&nivel=1&j=3');
+  const puzzle = numberedJourney({}).levels[0].puzzles[2];
+  const word = normalizeToInputLetters(puzzle.answer);
+  const known = page.locator('.draftPreview .known'), input = page.locator('.answerInput');
+  await input.tap();
+  await action(page, 'hint:letter').tap();
+  await expect(known).toHaveText(word[4]);
+  // The revealed letter is already in its box: typing it again changes nothing.
+  await page.keyboard.type(word);
+  await expect(page.locator('.draftPreview')).toHaveText(word);
+  await expect(input).toHaveValue(new RegExp('^' + word.slice(0, 4) + word.slice(5) + '$', 'i'));
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.result.won')).toBeVisible();
+
+  // Every box can come up.
+  const seen = new Set<number>();
+  for (let i = 0; i < word.length; i++) {
+    const spot = (i + 0.5) / word.length;
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('./?modo=historia&l=es&nivel=1&j=3');
+    await page.evaluate(v => { Math.random = () => v; }, spot);
+    await action(page, 'hint:letter').tap();
+    seen.add(await page.locator('.draftPreview span span').evaluateAll(all => all.findIndex(c => c.classList.contains('known'))));
+  }
+  expect(seen.size).toBe(word.length);
 });
 
 test('El campo se coloca con el aviso del teclado de iOS', async ({ page }) => {
@@ -677,6 +710,7 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
 });
 
 test('En una frase larga las palabras pequeñas ya están escritas y solo se teclea el resto', async ({ page }) => {
+  await randomIs(page, 0);
   // «En la cárcel y en la cama se conocen los amigos»
   await page.goto('./?reto=es-980');
   const input = page.getByRole('textbox', { name: /Ya están: en, la, y, en, la, se, los/ });
@@ -859,4 +893,64 @@ test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) 
   await expect(page.locator('.origin')).toContainText(`salió en ${credit.year} en ${credit.name}, ${credit.what}.`);
   await expect(page.locator('.sourcePage .richLink')).toContainText('Ver la página original');
   await expect(page.locator('.sourcePage .richLink')).toHaveAttribute('href', puzzle.source!.url);
+});
+
+test('Cine está debajo de Archivo, por tiempo limitado, y tiene su propio progreso', async ({ page }) => {
+  await page.goto('./');
+  const card = action(page, 'go:cine');
+  await expect(card).toContainText('Tiempo limitado');
+  await expect(card).toContainText('180 películas · Hasta el 28 de febrero');
+  const [archive, cinema] = [await action(page, 'go:archive').boundingBox(), await card.boundingBox()];
+  expect(cinema!.y).toBeGreaterThanOrEqual(archive!.y + archive!.height);
+  await card.click();
+  await expect(page.locator('.cine .archiveLevel')).toHaveCount(6);
+  await expect(page.locator('.cine .challenge')).toHaveCount(180);
+  await press(page, 'resumeCine');
+  await expect(page.locator('.kicker')).toHaveText('Taquillazos · 1 de 180');
+  // Only the emojis. What the film is about is a hint, for whoever asks.
+  await expect(page.locator('.puzzle .clue')).toHaveCount(0);
+  await expect(page.locator('.game')).not.toContainText('¿');
+  await press(page, 'hint:author');
+  await expect(page.locator('.hintNote')).toHaveText('¿A quiénes llamas si pasa algo raro en tu barrio?');
+  // As many attempts as needed, like in the levels.
+  for (let i = 0; i < 7; i++) {
+    await page.keyboard.type('z'.repeat(13));
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.locator('.game')).not.toHaveClass(/done/);
+  await page.keyboard.type('cazafantasmas');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.result .answer')).toHaveText('Cazafantasmas');
+  await press(page, 'nextFilm');
+  await expect(page.locator('.kicker')).toContainText('2 de 180');
+  await press(page, 'nextFilm');
+  await expect(page.locator('.kicker')).toContainText('3 de 180');
+  // One step back is the list, and one more is the home screen.
+  await press(page, 'back');
+  await expect(page.locator('.cineHead')).toContainText('1 de 180');
+  await page.reload();
+  await expect(page.locator('.cineHead')).toContainText('1 de 180');
+  await press(page, 'back');
+  await expect(page.locator('.inbox')).toContainText('0 de 329');
+  await expect(action(page, 'go:cine')).toContainText('1 de 180');
+});
+
+test('Cine avisa cuando se acaba y desaparece al día siguiente', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-24T12:00:00Z'));
+  await page.goto('./');
+  await expect(action(page, 'go:cine')).toContainText('Quedan 5 días');
+  await page.clock.setFixedTime(new Date('2027-02-28T22:00:00Z'));
+  await page.goto('./#cine');
+  await page.reload();
+  await expect(page.locator('.cineHead')).toContainText('Último día');
+  await page.clock.setFixedTime(new Date('2027-03-01T08:00:00Z'));
+  await page.reload();
+  await expect(page.locator('.inbox')).toBeVisible();
+  await expect(page.locator('.cineCard')).toHaveCount(0);
+});
+
+test('La edición histórica no tiene Cine', async ({ page }) => {
+  await page.goto('./historicos/#cine');
+  await expect(page.locator('.inbox')).toBeVisible();
+  await expect(page.locator('.cineCard')).toHaveCount(0);
 });

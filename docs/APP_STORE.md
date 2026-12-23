@@ -40,7 +40,7 @@ pnpm ios:open
    - `ASC_KEY_ID` (el Key ID)
    - `ASC_ISSUER_ID` (el Issuer ID)
    - `ASC_KEY_P8` (el contenido completo del archivo `.p8`)
-3. Crea la app en App Store Connect con Bundle ID `com.hieroglyphs.jeroglificos`. El widget usa `com.hieroglyphs.jeroglificos.widget`, y los dos comparten el App Group `group.com.hieroglyphs.jeroglificos`. Con la firma automática, Xcode registra los identificadores en la primera subida.
+3. Crea la app en App Store Connect con Bundle ID `com.jeroglificos834.app`. El widget usa `com.jeroglificos834.app.widget`, y los dos comparten el App Group `group.com.jeroglificos834.compartido`. Con la firma automática, Xcode registra los identificadores en la primera subida.
 4. En **GitHub → Actions → Publicar iOS en TestFlight / App Store**, pulsa **Run workflow**.
 
 ### Opción B — Desde tu terminal (sin abrir la interfaz de Xcode)
@@ -58,7 +58,7 @@ pnpm ios:upload
 2. **Bundle Identifier y firma:**
    - Abre `ios/App/App.xcworkspace` (o `App.xcodeproj` si usa SPM) con `pnpm ios:open`.
    - En el target **App → Signing & Capabilities**, elige tu **Team**.
-   - Si `com.hieroglyphs.jeroglificos` ya estuviera ocupado o prefieres tu propio dominio inverso (por ejemplo `com.tudominio.jeroglificos`), cámbialo en `capacitor.config.ts` (`appId`) y en Xcode (*Bundle Identifier*).
+   - El identificador es `com.jeroglificos834.app`. No uses `com.hieroglyphs.jeroglificos`: lo tiene registrado la cuenta gratuita con la que se probó la app en el iPhone.
 3. **Probar en tu iPhone:** conecta el iPhone por cable, selecciónalo en la barra superior de Xcode y pulsa **Run (⌘R)**.
 4. **Crear la ficha en App Store Connect:**
    - **Nombre:** Jeroglíficos · 8:34 (o Jeroglíficos)

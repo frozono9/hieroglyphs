@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.hieroglyphs.jeroglificos</string>
+		<string>group.com.jeroglificos834.compartido</string>
 	</array>
 </dict>
 </plist>

@@ -5,7 +5,7 @@ import StoreKit
 /// receipt, so the purchase survives a new iPhone and works without a connection.
 @objc(AdFreePlugin)
 final class AdFreePlugin: CAPPlugin, CAPBridgedPlugin {
-    static let productID = "com.hieroglyphs.jeroglificos.sinanuncios"
+    static let productID = "com.jeroglificos834.app.sinanuncios"
 
     let identifier = "AdFreePlugin"
     let jsName = "AdFree"

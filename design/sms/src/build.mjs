@@ -31,7 +31,7 @@ for(const name of names) if (lucide[name] && typeof lucide[name]==='object'){
 const bundle=await build({
   metafile:true,
   entryPoints:[base+'src/app.js'],target:'es2020',bundle:true,format:'iife',write:false,minify:true,
-  define:{__PLAY__:'true',__HISTORICAL__:'true',__SEPARATE_ARCHIVE__:JSON.stringify(historical)},
+  define:{__PLAY__:'true',__REAL_ADS__:JSON.stringify(process.env.REAL_ADS==='1'),__HISTORICAL__:'true',__SEPARATE_ARCHIVE__:JSON.stringify(historical)},
   plugins:[{name:'sms-assets',setup(b){
     {
       // Redirect at build time so the distributable contains no modern editions.
@@ -42,6 +42,7 @@ const bundle=await build({
       b.onResolve({filter:/^\.\/es$/},args=>args.importer.endsWith('/data/story/index.ts')?{path:'empty',namespace:'legacy'}:undefined)
       // The standalone edition is historical through and through: no AI opening levels.
       if(historical)b.onLoad({filter:/anthology\/primeros\.ts$/},()=>({contents:'export default ""',loader:'js'}))
+      if(historical)b.onLoad({filter:/anthology\/cine\.ts$/},()=>({contents:'export default ""',loader:'js'}))
       b.onResolve({filter:/^\.\/press$/},()=>({path:'empty',namespace:'legacy'}))
       b.onLoad({filter:/.*/,namespace:'legacy'},()=>({contents:'export const STORY_ES=[], keys={}'}))
     }

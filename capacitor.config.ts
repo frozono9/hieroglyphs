@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.hieroglyphs.jeroglificos',
+  appId: 'com.jeroglificos834.app',
   appName: 'Jeroglíficos',
   webDir: 'dist-ios',
   ios: {

@@ -667,6 +667,31 @@ body.flat,body.flat #layout,body.flat #stage{background:var(--surface,#fff)}
 .emptyArchive>span{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:var(--soft);color:var(--tint)}
 .emptyArchive .note{font-size:16px;max-width:32ch}
 
+/* The film pack wears its own colours: a red curtain and a gold sign. */
+.cineCard{
+ --sub:#ffe1dc;--ink:#fff;width:calc(100% - 2*var(--pad));max-width:480px;margin:12px auto 0;padding:14px 14px 14px 16px;
+ border-radius:18px;background:linear-gradient(115deg,#a3162c,#7a0f2e);color:#fff
+}
+.cineCard:active{background:#7a0f2e}
+.cineCard .rowIcon{background:#ffffff26;color:#fff}
+.cineCard>.icon:last-child{color:#ffe1dc}
+.cineCard .cineBadge{margin-bottom:3px}
+.cineBadge{
+ display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:3px 8px 3px 6px;border-radius:20px;
+ background:#ffd24a;color:#3d1500;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.25
+}
+.cineHead{
+ display:flex;flex-direction:column;gap:8px;margin:4px auto 14px;width:calc(100% - 2*var(--pad));max-width:480px;padding:16px;
+ border-radius:18px;background:linear-gradient(115deg,#a3162c,#7a0f2e);color:#fff
+}
+.cineHead p{font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.cineHead small{font-size:14px;color:#ffe1dc}
+.cineGo{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;min-height:44px;margin-top:4px;padding:0 16px;border-radius:12px;background:#fff;color:#7a0f2e;font-size:16px;font-weight:650}
+.cineHead .meter{background:#ffffff33}
+.cineHead .meter i{background:#ffd24a}
+#phone:not(.dark,.hc) :is(.page.cine,.page.film){--tint:#a3162c;--soft:#fdf0f1}
+.stagger .cineCard{animation:land .34s ease-out .1s backwards}
+
 /* ---------- Moving between screens ---------- */
 .ghost{pointer-events:none}
 .page.ghost{position:absolute;inset:0;z-index:1}
