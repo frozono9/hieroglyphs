@@ -30,7 +30,7 @@ describe('jeroglíficos comprimidos', () => {
 
   it('todos citan la revista y la página de donde salen', () => {
     for (const p of added) {
-      expect(p.source?.url, p.answer).toMatch(/^https:\/\/archive\.org\/details\/(?:Caras_y_Caretas_Buenos_Aires_19(?:0[0-6]|1[4-6])-\d\d-\d\d_N_\d+|MundoUruguayo\d{3}|ElDiaDePalencia_0\d{4}_1899\d{4}|PBT_19\d{6}N\d{3}|ElPorvenirSegoviano_Segovia_(?:I_0|IV_1|V_1|VII_2)\d{3}_(?:1899|190[235])\d{4}|ElAdelantado_Segovia_00\d{3}_190[1-3]\d{4}|Diario_del_Comercio_Tarragona_(?:III_00\d{3}_1897|IV_00\d{3}_1898)\d{4}|LosDebates_Tortosa_1526_18980402|HeraldoDeZamora_18980728_00479|LaOpinion_Tarragona_XXIV_070_18980323|LaUnionRepublicana_Palma_18961010_0059|blancoynegro(?:1922|2442)unse)\/page\/n\d+$/);
+      expect(p.source?.url, p.answer).toMatch(/^https:\/\/archive\.org\/details\/(?:Caras_y_Caretas_Buenos_Aires_19(?:0[0-6]|1[4-6])-\d\d-\d\d_N_\d+|MundoUruguayo\d{3}|ElDiaDePalencia_0\d{4}_1899\d{4}|PBT_19\d{6}N\d{3}|ElPorvenirSegoviano_Segovia_(?:I_0|IV_1|V_1|VII_2)\d{3}_(?:1899|190[235])\d{4}|ElAdelantado_Segovia_00\d{3}_190[1-3]\d{4}|Diario_del_Comercio_Tarragona_(?:III_00\d{3}_1897|IV_00\d{3}_1898)\d{4}|LosDebates_Tortosa_1526_18980402|HeraldoDeZamora_18980728_00479|LaOpinion_Tarragona_XXIV_070_18980323|LaUnionRepublicana_Palma_18961010_0059|Revista_Rojo_y_Blanco_A_I{1,3}_N_[IVXLC]+|RevistaElHogar_\d{4}|RevistaFrayMocho_\d{3}|MundoGrafico_Madrid_\d{8}|blancoynegro(?:1922|2442)unse)\/page\/n\d+$/);
       expect(creditOf(p.source), p.answer).not.toBeNull();
     }
   });

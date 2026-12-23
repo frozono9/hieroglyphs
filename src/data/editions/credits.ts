@@ -203,3 +203,52 @@ export function diario(code: string) {
     url: `https://archive.org/details/${scan(date, issue)}/page/n${match[4]}`,
   };
 }
+
+// Volume (1 is 1900), issue in three digits and page of the scan. The scans are named in Roman
+// numerals, and in the second volume the forties are written XXXX.
+export function rojoYBlanco(code: string) {
+  const match = /^([1-3])(\d{3})(\d{1,2})$/.exec(code);
+  if (!match || !Number(match[2])) throw new Error('Invalid Rojo y Blanco reference: ' + code);
+  const volume = Number(match[1]), issue = Number(match[2]);
+  let rest = issue, roman = '';
+  for (const [value, sign] of [[100, 'C'], [90, 'XC'], [50, 'L'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']] as const) {
+    for (; rest >= value; rest -= value) roman += sign;
+  }
+  return {
+    title: `Rojo y Blanco · ${1899 + volume} · n.º ${issue}`,
+    url: `https://archive.org/details/Revista_Rojo_y_Blanco_A_${'I'.repeat(volume)}_N_${roman}/page/n${match[3]}`,
+  };
+}
+
+// Issue in four digits and page of the scan. Number 1159 came out on 1 January 1932.
+export function elHogar(code: string) {
+  const match = /^(1[12]\d{2})(\d{1,3})$/.exec(code);
+  if (!match) throw new Error('Invalid El Hogar reference: ' + code);
+  return {
+    title: `El Hogar · ${Number(match[1]) < 1159 ? 1931 : 1932} · n.º ${match[1]}`,
+    url: `https://archive.org/details/RevistaElHogar_${match[1]}/page/n${match[2]}`,
+  };
+}
+
+// YYMMDD and page of the scan. These two came out unsigned. Ángel Novejarque signed the rest.
+const unsignedMundoGrafico = ['170829', '180213'];
+export function mundoGrafico(code: string) {
+  const match = /^(1[1-8]\d{4})(\d{1,2})$/.exec(code);
+  if (!match) throw new Error('Invalid Mundo Gráfico reference: ' + code);
+  return {
+    title: `Mundo Gráfico · 19${match[1].slice(0, 2)}${unsignedMundoGrafico.includes(match[1]) ? '' : ' · Ángel Novejarque'}`,
+    url: `https://archive.org/details/MundoGrafico_Madrid_19${match[1]}/page/n${match[2]}`,
+  };
+}
+
+// Issue in three digits and page of the scan. Number 819 came out on 3 January 1928 and number 871
+// on 1 January 1929. The page of puzzles was unsigned, apart from a few this game leaves out.
+export function frayMocho(code: string) {
+  const match = /^([89]\d{2})(\d{2})$/.exec(code);
+  if (!match) throw new Error('Invalid Fray Mocho reference: ' + code);
+  const issue = Number(match[1]);
+  return {
+    title: `Fray Mocho · ${issue < 819 ? 1927 : issue < 871 ? 1928 : 1929} · n.º ${issue}`,
+    url: `https://archive.org/details/RevistaFrayMocho_${issue}/page/n${match[2]}`,
+  };
+}

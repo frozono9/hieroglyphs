@@ -32,9 +32,9 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('0 de 677');
+  await expect(page.locator('.inbox')).toContainText('0 de 845');
   await page.locator('[data-do="go:story"]').first().click();
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(61);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(75);
   for (const link of ['#classics', '?libro=5&ficha=1#volume', '?libro=2&ficha=1#practice', '?libro=1#booklet']) {
     await page.goto('./historicos/' + link);
     await expect(page.locator('.inbox')).toBeVisible();
@@ -47,9 +47,9 @@ test('La edición histórica solo ofrece las fuentes antiguas y usa su propio pr
   await answer(page, numberedJourney({}).levels[5].puzzles[0].answer);
   await expect(page.locator('.result.won')).toBeVisible();
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('1 de 677');
+  await expect(page.locator('.inbox')).toContainText('1 de 845');
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 727');
+  await expect(page.locator('.inbox')).toContainText('0 de 895');
 });
 
 test('Los enlaces históricos se resuelven a 320 píxeles', async ({ page }) => {

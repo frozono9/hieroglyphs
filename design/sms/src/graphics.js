@@ -43,10 +43,12 @@ const tok = (o,kid='')=>{
   if(c==='□')return '<span aria-hidden="true" style="width:1em"></span>'
   // Emoji widths differ between systems: a fixed box makes the cut land in the same place.
   const part=o.crop&&`--from:${o.crop[0]/100};--to:${o.crop[1]/100}`
-  const turn=[o.flipX?'scaleX(-1)':'',o.rotate?`rotate(${Number(o.rotate)}deg)`:''].filter(Boolean).join(' ')
+  // A word on its side is set vertically, so the box grows with it and it never covers the question.
+  const upright=o.rotate===90&&kind==='text'&&c.length>1
+  const turn=[o.flipX?'scaleX(-1)':'',o.rotate&&!upright?`rotate(${Number(o.rotate)}deg)`:''].filter(Boolean).join(' ')
   const cls=['tok',kind,o.size||'',o.accent?'hot':'',o.tint==='violet'?'violet':'',o.strike?'cross':'',o.flipX?'flip':'',o.sub?'captioned':'',part?(o.ghost?'cut':'half'):''].filter(Boolean).join(' ')
   const glyph=kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):part?`<i class="part"><i>${c}</i></i>${o.ghost?`<i class="rest">${c}</i>`:''}`:c
-  return `<span class="${cls}"${part?` style="${part}"`:''}><span class="g"${turn?` style="transform:${turn}"`:''}>${glyph}</span>${kid}${o.flipX?'<em class="arrow">←</em>':''}${o.sub?`<small class="cap">${esc(o.sub)}</small>`:''}</span>`
+  return `<span class="${cls}"${part?` style="${part}"`:''}><span class="g"${turn||upright?` style="${upright?'writing-mode:vertical-rl;':''}${turn?`transform:${turn}`:''}"`:''}>${glyph}</span>${kid}${o.flipX?'<em class="arrow">←</em>':''}${o.sub?`<small class="cap">${esc(o.sub)}</small>`:''}</span>`
 }
 export function art(p, cls=''){
   const {tokens,layout='row',bottomTokens=[],containerIndex=0,divider}=p.scene

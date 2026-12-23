@@ -37,7 +37,7 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 ## Procedencia de los retos de Hoy y Niveles
 
-[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Niveles añade [398 «comprimidos»](src/data/anthology/comprimidos.ts) que no salen en Hoy. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
+[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Niveles añade [566 «comprimidos»](src/data/anthology/comprimidos.ts) que no salen en Hoy. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
 
 Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos con IA](src/data/anthology/primeros.ts) para aprender a jugar. No salen en Hoy, en el widget ni en la edición histórica. La tabla cuenta solo los históricos.
 
@@ -45,8 +45,12 @@ Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos
 |---|---:|---:|
 | Blanco y Negro | 193 | 20 |
 | Caras y Caretas | | 143 |
+| Fray Mocho | | 85 |
 | PBT | | 66 |
 | Mundo Uruguayo | | 43 |
+| Mundo Gráfico | | 31 |
+| Rojo y Blanco | | 26 |
+| El Hogar | | 26 |
 | El Día de Palencia | | 21 |
 | El Porvenir Segoviano | | 73 |
 | Diario del Comercio (Tarragona) | | 18 |
@@ -66,6 +70,13 @@ Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos
 La selección se basa en los plazos españoles para obras anónimas, seudónimas y de autor identificado. Se mantienen los créditos y enlaces disponibles. De [Caras y Caretas](https://archive.org/search?query=identifier%3ACaras_y_Caretas_Buenos_Aires*) (1901–1906 y 1914–1916) y [PBT](https://archive.org/search?query=identifier%3APBT_19*) (1904–1917), dos revistas de Buenos Aires, de [Mundo Uruguayo](https://archive.org/search?query=identifier%3AMundoUruguayo*) (Montevideo, 1921–1930), de [El Día de Palencia](https://archive.org/search?query=identifier%3AElDiaDePalencia_*) (1899) y de Blanco y Negro de 1895 y 1896 solo se han tomado comprimidos sin firma, con iniciales o con seudónimo. Los firmados con nombre y apellidos se han dejado fuera, y también los de lectores cuyo seudónimo descubrió la propia revista al repartir los premios (Rino, Efene, Séneca, Pianero, Célibe, Socorro y otros).
 
 De los diarios locales de 1896 a 1905 se han tomado piezas sin firma, con iniciales o con seudónimo, y dos series de autor conocido. 71 son de [El Porvenir Segoviano](https://archive.org/search?query=identifier%3AElPorvenirSegoviano_*), donde Ubaldo García Garrido, empleado de la Diputación de Segovia, firmaba «Garrido». Su nombre completo aparece en el número del 28 de enero de 1900. Murió el 28 de diciembre de 1925, según la [esquela de El Adelantado](https://archive.org/details/ElAdelantado_Segovia_05104_19251228) de ese día. El de Los Debates es de Ángel Novejarque, que murió en 1922. Se han dejado fuera los de otros colaboradores con nombre y apellido.
+
+De cuatro revistas más se han tomado otros 168:
+
+- [Rojo y Blanco](https://archive.org/search?query=identifier%3ARevista_Rojo_y_Blanco_*) (Montevideo, 1900–1902). Todos llevaban seudónimo. La revista descubrió a dos autores, Turquesa y Pomponio, y los suyos no se usan.
+- [El Hogar](https://archive.org/search?query=identifier%3ARevistaElHogar_*) (Buenos Aires, 1931–1932). La sección «Descifre usted...» la firmaba E. R. A. C., iniciales que la revista no aclaró en los números consultados.
+- [Mundo Gráfico](https://archive.org/search?query=identifier%3AMundoGrafico_Madrid_*) (Madrid, 1911–1918). Son de Ángel Novejarque, que murió en 1922, menos dos sin firma.
+- [Fray Mocho](https://archive.org/search?query=identifier%3ARevistaFrayMocho_*) (Buenos Aires, 1927–1929). La página de Entretenimientos iba casi siempre sin firma. Los de J. Fernández y otros colaboradores con nombre no se usan.
 
 Los originales se adaptan con emojis sin reproducir los facsímiles. Si se identifica la autoría de una pieza sin firma, habrá que comprobar de nuevo el plazo. Véanse los artículos 27, 30 y 41 y la disposición transitoria cuarta de la [Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930).
 

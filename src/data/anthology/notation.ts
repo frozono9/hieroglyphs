@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, carasYCaretas, cubaAmerica, diario, elDiaDePalencia, elDiluvio, elGarbanzo, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, mundoUruguayo, museoUniversal, ocon, pbt, sigloPintoresco, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, carasYCaretas, cubaAmerica, diario, elDiaDePalencia, elDiluvio, elGarbanzo, elHogar, esteban, frayMocho, gatoNegro, ilustracionBarcelonesa, montesdeoca, mundoGrafico, mundoUruguayo, museoUniversal, ocon, pbt, rojoYBlanco, sigloPintoresco, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -88,7 +88,7 @@ function compose(composition: string): RebusScene {
 
 function credit(code: string): Puzzle['source'] {
   if (!code) return;
-  if (!/^[a-z]\d+$/.test(code)) throw new Error('Invalid reference: ' + code);
+  if (!/^[a-zFG]\d+$/.test(code)) throw new Error('Invalid reference: ' + code);
   const n = Number(code.slice(1));
   switch (code[0]) {
     case 'v':
@@ -113,6 +113,10 @@ function credit(code: string): Puzzle['source'] {
     case 'u': return mundoUruguayo(code.slice(1));
     case 'f': return elDiaDePalencia(code.slice(1));
     case 'l': return diario(code.slice(1));
+    case 'F': return frayMocho(code.slice(1));
+    case 'G': return mundoGrafico(code.slice(1));
+    case 'w': return elHogar(code.slice(1));
+    case 'z': return rojoYBlanco(code.slice(1));
     // Two digits for the year, then the page of the scan. The prefix identifies the signature.
     case 'n': case 'j': case 'g': case 'h':
       return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0]);
