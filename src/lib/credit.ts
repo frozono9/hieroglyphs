@@ -7,6 +7,10 @@ const PRESS: Record<string, string> = {
   'El Diluvio': 'el suplemento semanal de un diario de Barcelona',
   'El Gato Negro': 'un semanario ilustrado de Barcelona',
   'La Ilustración Barcelonesa': 'una revista de Barcelona',
+  'Caras y Caretas': 'una revista ilustrada de Buenos Aires',
+  'PBT': 'un semanario ilustrado de Buenos Aires',
+  'Mundo Uruguayo': 'un semanario ilustrado de Montevideo',
+  'El Día de Palencia': 'un diario de Palencia',
   'Cuba y América': 'una revista ilustrada de La Habana',
 };
 

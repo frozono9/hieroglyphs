@@ -277,16 +277,20 @@ b,strong{font-weight:600}
 .tok .arrow{font-style:normal;font-family:var(--ui);color:var(--red);font-size:.3em;line-height:.6;margin-top:.05em;font-weight:700}
 .tok.element .g{border:max(1.5px,.03em) solid currentColor;padding:.2em .14em .06em;font-size:.82em;position:relative;border-radius:.05em}
 .tok.element small{position:absolute;top:.12em;left:.16em;font-size:.26em;font-family:var(--ui);font-weight:600}
-.card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:.84em;height:1.14em;border-radius:.1em;background:#fff;color:#111;box-shadow:inset 0 0 0 max(1px,.02em) rgba(0,0,0,.28),0 .03em .08em rgba(0,0,0,.15);font-family:var(--display);line-height:.9}
+.card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:.84em;padding:0 .06em;box-sizing:border-box;height:1.14em;border-radius:.1em;background:#fff;color:#111;box-shadow:inset 0 0 0 max(1px,.02em) rgba(0,0,0,.28),0 .03em .08em rgba(0,0,0,.15);font-family:var(--display);line-height:.9}
 .card b{font-size:.5em;font-weight:760}
 .card i{font-style:normal;font-size:.42em;font-family:var(--ui)}
 .card.red{color:#c8231b}
-.tok .rebusInset{position:absolute;font-size:max(11px,.37em);line-height:1;background:var(--bg);color:var(--ink);border-radius:.15em;padding:0 .08em}
+.tok .rebusInset{position:absolute;font-size:max(11px,.37em);line-height:1;color:var(--ink)}
 .tok .inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.38em;z-index:1}
 .tok .inside .tok{background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:.18em;padding:0 .06em}
 /* A drawing inside another is cut out like a sticker, so both can be read. */
 .tok:has(>.inside){font-size:1.35em}
-.tok.text:has(>.inside){font-size:1em}
+/* Letters inside a letter: the big one goes pale, so the small ones stay readable on top. */
+.tok.text:has(>.inside),.tok.text:has(>.rebusInset){font-size:1.35em}
+.tok.text:has(>.inside)>.g,.tok.text:has(>.rebusInset)>.g{color:color-mix(in srgb,currentColor 26%,transparent)}
+.tok.text>.inside{font-size:.34em}
+.tok.text>.inside .tok{background:none;padding:0}
 .tok .inside .tok.emoji{background:none;padding:0;filter:drop-shadow(0 .03em 0 #fff) drop-shadow(0 -.03em 0 #fff) drop-shadow(.03em 0 0 #fff) drop-shadow(-.03em 0 0 #fff)}
 .rebus.hero{font-size:clamp(64px,25cqw,116px);max-height:clamp(96px,27cqh,220px)}
 .rebus.cover{font-size:clamp(56px,19cqw,90px);max-height:clamp(80px,17cqh,140px)}

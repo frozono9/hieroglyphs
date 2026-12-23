@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, cubaAmerica, elDiluvio, elGarbanzo, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, museoUniversal, ocon, sigloPintoresco, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, carasYCaretas, cubaAmerica, elDiaDePalencia, elDiluvio, elGarbanzo, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, mundoUruguayo, museoUniversal, ocon, pbt, sigloPintoresco, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -108,6 +108,10 @@ function credit(code: string): Puzzle['source'] {
     case 'x': return xerrem(n);
     case 'r': return cinema(n);
     case 't': return tocat(n);
+    case 'p': return carasYCaretas(code.slice(1));
+    case 'y': return pbt(code.slice(1));
+    case 'u': return mundoUruguayo(code.slice(1));
+    case 'f': return elDiaDePalencia(code.slice(1));
     // Two digits for the year, then the page of the scan. The prefix identifies the signature.
     case 'n': case 'j': case 'g': case 'h':
       return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0]);

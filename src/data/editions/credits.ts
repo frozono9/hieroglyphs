@@ -126,3 +126,50 @@ export function elGarbanzo(issue: number) {
     url: `https://ddd.uab.cat/pub/garbanzo/garbanzo_a${year}${month}n${issue}.pdf#page=4`,
   };
 }
+
+// A weekly that never skipped a Saturday, except for one double issue. The scans are named by date.
+const carasDates: Record<number, string> = { 417: '1906-10-06', 848: '1915-01-01', 875: '1915-07-09' };
+export function carasYCaretas(code: string) {
+  const issue = Number(code.slice(0, 3)), leaf = Number(code.slice(3));
+  if (!/^[1-9]\d{3,5}$/.test(code) || (issue > 421 && issue < 805) || issue > 924 || !leaf) {
+    throw new Error('Invalid Caras y Caretas reference: ' + code);
+  }
+  const date = carasDates[issue] ?? new Date(Date.UTC(1898, 9, 8 + 7 * (issue - 1))).toISOString().slice(0, 10);
+  return {
+    title: `Caras y Caretas · ${date.slice(0, 4)} · n.º ${issue}`,
+    url: `https://archive.org/details/Caras_y_Caretas_Buenos_Aires_${date}_N_${issue}/page/n${leaf}`,
+  };
+}
+
+// YYMMDD, issue in three digits and page of the scan.
+export function pbt(code: string) {
+  const match = /^((?:0[7-9]|1[0-7])\d{4})(\d{3})(\d{1,3})$/.exec(code);
+  if (!match || !Number(match[3])) throw new Error('Invalid PBT reference: ' + code);
+  const [, date, issue, leaf] = match;
+  return {
+    title: `PBT · 19${date.slice(0, 2)} · n.º ${Number(issue)}`,
+    url: `https://archive.org/details/PBT_19${date}N${issue}/page/n${leaf}`,
+  };
+}
+
+// A weekly that came out every Thursday from January 1919: issue in three digits and page of the scan.
+export function mundoUruguayo(code: string) {
+  const issue = Number(code.slice(0, 3)), leaf = Number(code.slice(3));
+  if (!/^[1-5]\d{3,4}$/.test(code) || !leaf) throw new Error('Invalid Mundo Uruguayo reference: ' + code);
+  const year = new Date(Date.UTC(1919, 0, 16 + 7 * (issue - 1))).getUTCFullYear();
+  return {
+    title: `Mundo Uruguayo · ${year} · n.º ${issue}`,
+    url: `https://archive.org/details/MundoUruguayo${issue}/page/n${leaf}`,
+  };
+}
+
+// MMDD of 1899, issue in four digits and page of the scan.
+export function elDiaDePalencia(code: string) {
+  const match = /^((?:0[1-9]|1[0-2])\d{2})(2\d{3})(\d)$/.exec(code);
+  if (!match || !Number(match[3])) throw new Error('Invalid El Día de Palencia reference: ' + code);
+  const [, date, issue, leaf] = match;
+  return {
+    title: `El Día de Palencia · 1899 · n.º ${Number(issue)}`,
+    url: `https://archive.org/details/ElDiaDePalencia_0${issue}_1899${date}/page/n${leaf}`,
+  };
+}

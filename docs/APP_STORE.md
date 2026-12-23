@@ -6,7 +6,7 @@ Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_
 
 ## Qué incluye la versión iOS
 
-- **Se juega sin conexión:** los 279 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
+- **Se juega sin conexión:** los 552 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
 - **Respuesta háptica** (`@capacitor/haptics`) al enviar intentos, pedir pistas, cometer errores, acertar o desbloquear niveles.
 - **Aviso diario a las 8:34** (`@capacitor/local-notifications`) configurable en *Ajustes → Avísame a las 8:34*.
 - **Hoja de compartir nativa de iOS** (`@capacitor/share`) con enlaces públicos a `https://frozono9.github.io/hieroglyphs/`.
@@ -67,7 +67,7 @@ pnpm ios:upload
    - **URL de política de privacidad:** `https://frozono9.github.io/hieroglyphs/privacidad.html`
    - **Privacidad de la app:** sigue el apartado *Cuestionarios* de [FICHA_APP_STORE.md](FICHA_APP_STORE.md): el SDK de anuncios recopila datos.
    - **Clasificación por edades:** 4+
-   - **Derechos de contenido:** los 279 retos proceden de publicaciones históricas de 1845–1911 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
+   - **Derechos de contenido:** los 552 retos históricos (279 en la versión 1.0) proceden de publicaciones de 1845–1930 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
 5. **Archivar y subir:**
    - En Xcode, selecciona **Any iOS Device (arm64)**.
    - Menú **Product → Archive**.
