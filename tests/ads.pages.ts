@@ -178,7 +178,8 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   expect(await calls(page, 'showInterstitial')).toBe(0);
   await solve(page, second);
-  await press(page, 'nextSlot');
+  // The arrow leads to the next puzzle as well as the big button.
+  await press(page, 'turn:1');
   await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   await closeAd(page);

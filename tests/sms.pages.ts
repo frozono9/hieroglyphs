@@ -454,13 +454,13 @@ test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async 
   await settled('inbox');
 });
 
-test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado', async ({ page }) => {
+test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclado', async ({ page }) => {
   await randomIs(page, 0);
   await page.goto('./?modo=historia&l=es&nivel=1&j=3');
   const puzzle = numberedJourney({}).levels[0].puzzles[2];
   const word = normalizeToInputLetters(puzzle.answer);
   const input = page.locator('.answerInput');
-  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Pista', 'Letra', 'Pasar']);
+  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Pista', 'Letra', 'Resolver']);
   await input.tap();
   await page.keyboard.type(word.slice(0, 2));
   await action(page, 'hint:letter').tap();
@@ -473,13 +473,12 @@ test('Pista, letra y pasar están a un toque, sin paneles ni perder el teclado',
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
   await action(page, 'hint:author').tap();
   await expect(page.locator('.board .hintNote')).toHaveCount(2);
-  // The written hint is spent. The wildcard takes its place.
-  await expect(page.locator('.shortcuts .tool small')).toHaveText(['Comodín', 'Letra', 'Pasar']);
+  await expect(action(page, 'hint:author')).toBeDisabled();
   await expect(input).toBeFocused();
   await action(page, 'hint:letter').tap();
   await action(page, 'hint:letter').tap();
   await expect(action(page, 'hint:letter')).toBeDisabled();
-  await action(page, 'nextSlot').tap();
+  await action(page, 'turn:1').tap();
   await expect(page.locator('.game .kicker')).toContainText('Reto 4');
   await expect(input).toBeFocused();
 });
@@ -925,7 +924,7 @@ test('Cine está debajo de Archivo, por tiempo limitado, y tiene su propio progr
   await expect(page.locator('.result .answer')).toHaveText('Cazafantasmas');
   await press(page, 'nextFilm');
   await expect(page.locator('.kicker')).toContainText('2 de 180');
-  await press(page, 'nextFilm');
+  await press(page, 'turn:1');
   await expect(page.locator('.kicker')).toContainText('3 de 180');
   // One step back is the list, and one more is the home screen.
   await press(page, 'back');

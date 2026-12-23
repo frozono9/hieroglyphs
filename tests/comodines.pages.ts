@@ -104,16 +104,16 @@ const streakOf = (page: Page, days: number) => page.addInitScript(log => {
   if (!localStorage.getItem('jeroglifics-sms-v1:daily')) localStorage.setItem('jeroglifics-sms-v1:daily', JSON.stringify(log));
 }, Object.fromEntries(Array.from({ length: days }, (_, i) => [getLocalDateKey(new Date(2026, 11, 15 - i)) + ':es', 1])));
 const daily = getPuzzlesByLang('es')[0];
+const pocket = (page: Page) => page.locator('.page:not(.ghost) .pocket');
 const tools = (page: Page) => page.locator('.shortcuts .tool small');
 const planned = (page: Page) => page.evaluate(() => ((window as any).planned ?? []).map((n: any) => [n.channelId, new Date(n.schedule.at).toISOString(), n.title, n.body]));
 
 test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda marcado', async ({ page }) => {
   const [first, second] = levels[0].puzzles;
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  // Nothing tempts the player before they have tried.
-  await expect(tools(page)).toHaveText(['Pista', 'Letra', 'Pasar']);
-  await press(page, 'hint:author');
-  await expect(tools(page)).toHaveText(['Comodín', 'Letra', 'Pasar']);
+  // At hand from the first moment, with the count in the corner.
+  await expect(tools(page)).toHaveText(['Pista', 'Letra', 'Resolver']);
+  await expect(pocket(page)).toHaveText('10');
   await expect(action(page, 'go:wildcard')).toHaveAccessibleName(/Tienes 10/);
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).toContainText('Cuenta para abrir niveles');
@@ -122,6 +122,7 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await expect(page.locator('.result .verdict')).toHaveText('Resuelto con comodín');
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
   await expect(page.locator('.result .explanation')).not.toBeEmpty();
+  await expect(pocket(page)).toHaveText('9');
   await press(page, 'nextSlot');
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   await press(page, 'back');
@@ -133,25 +134,56 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await expect(action(page, 'go:wildcards')).toContainText('Tienes 9');
 });
 
-test('Dos fallos también lo sacan, y las cuatro ayudas caben en 320 píxeles', async ({ page }) => {
+test('Los comodines se ven arriba a la derecha en cada pantalla, también a 320 píxeles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  const size = normalizeToInputLetters(levels[0].puzzles[0].answer).length;
-  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  for (const letter of ['x', 'y']) {
-    await expect(tools(page)).toHaveText(['Pista', 'Letra', 'Pasar']);
-    await page.locator('.answerInput').fill(letter.repeat(size));
-    await page.locator('.answerInput').press('Enter');
+  await purse(page, { left: 128 });
+  for (const url of ['./', './#story', './?modo=historia&l=es&nivel=1', './?modo=historia&l=es&nivel=1&j=1', './#cine', './#daily']) {
+    await page.goto(url);
+    await expect(pocket(page), url).toHaveText('128');
+    await expect(pocket(page)).toHaveAccessibleName('Comodines: 128');
+    const [box, title] = [(await pocket(page).boundingBox())!, (await page.locator('.barTitle').boundingBox())!];
+    expect(box.x + box.width, url).toBeGreaterThan(300);
+    expect(box.x + box.width, url).toBeLessThanOrEqual(320);
+    expect(title.x + title.width, url).toBeLessThanOrEqual(box.x);
+    expect(await page.locator('.barTitle').evaluate(n => n.scrollWidth <= n.clientWidth + 1), url).toBe(true);
   }
-  await expect(tools(page)).toHaveText(['Pista', 'Comodín', 'Letra', 'Pasar']);
-  // Labels and counters are what the eye reads: none may touch the next tool.
-  const boxes = await page.locator('.shortcuts > *').evaluateAll(nodes => nodes.map(n => {
-    const parts = [...n.querySelectorAll('small, .icon, i')];
-    const rects = (parts.length ? parts : [n]).map(part => part.getBoundingClientRect());
-    return { left: Math.min(...rects.map(r => r.left)), right: Math.max(...rects.map(r => r.right)) };
-  }));
-  expect(boxes).toHaveLength(5);
-  boxes.forEach((box, i) => expect(box.left, String(i)).toBeGreaterThanOrEqual(i ? boxes[i - 1].right : 0));
-  expect(boxes.at(-1)!.right).toBeLessThanOrEqual(320);
+  await page.goto('./');
+  await pocket(page).click();
+  await expect(page.getByRole('dialog')).toContainText('Tus comodines');
+});
+
+test('Las flechas pasan de un reto a otro, resueltos o no, sin perder el teclado', async ({ page }) => {
+  const [first, second, third] = levels[0].puzzles;
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  const previous = page.getByRole('button', { name: 'Reto anterior' }), next = page.getByRole('button', { name: 'Reto siguiente' });
+  await expect(previous).toBeDisabled();
+  await solve(page, first);
+  await next.click();
+  await expect(page.locator('.puzzle')).toContainText(second.clue);
+  await page.locator('.answerInput').tap();
+  await next.tap();
+  await expect(page.locator('.puzzle')).toContainText(third.clue);
+  await expect(page.locator('.answerInput')).toBeFocused();
+  const [left, drawing, right] = [(await previous.boundingBox())!, (await page.locator('.rebusButton').boundingBox())!, (await next.boundingBox())!];
+  expect(left.x).toBeGreaterThanOrEqual(0);
+  expect(left.x + left.width).toBeLessThanOrEqual(drawing.x + 1);
+  expect(drawing.x + drawing.width).toBeLessThanOrEqual(right.x + 1);
+  expect(right.x + right.width).toBeLessThanOrEqual(390);
+  await previous.click();
+  await previous.click();
+  await expect(page.locator('.result .answer')).toHaveText(first.answer);
+  // One step back is the level, however many puzzles have gone by.
+  await press(page, 'back');
+  await expect(page.locator('.levelPage')).toBeVisible();
+  await press(page, 'slot:' + (levels[0].puzzles.length - 1));
+  await expect(next).toBeDisabled();
+  await page.goto('./#cine');
+  await press(page, 'film:0');
+  await expect(page.getByRole('button', { name: 'Película anterior' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Película siguiente' }).click();
+  await expect(page.locator('.kicker')).toContainText('2 de 180');
+  await page.goto('./#daily');
+  await expect(page.locator('.turn')).toHaveCount(0);
 });
 
 test('El reto de Hoy no admite comodines, pero da uno al resolverlo, y solo una vez', async ({ page }) => {
@@ -194,7 +226,8 @@ test('Si se falla el de Hoy, la tarjeta sale en gris con la respuesta y sin como
     await page.locator('.answerInput').press('Enter');
   }
   await expect(page.locator('.result.lost')).toBeVisible();
-  await expect(action(page, 'go:wildcards')).toHaveCount(0);
+  await expect(page.locator('.result')).not.toContainText('comodín');
+  await expect(pocket(page)).toHaveText('10');
   await press(page, 'back');
   await expect(page.locator('.today.lost')).toContainText('Era…');
   await expect(page.locator('.today.lost')).toContainText(daily.answer);
@@ -208,7 +241,6 @@ test('Si se falla el de Hoy, la tarjeta sale en gris con la respuesta y sin como
 test('Sin comodines, en la web se ofrece el reto de Hoy', async ({ page }) => {
   await purse(page, { left: 0 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).toContainText('Resuelve el reto de Hoy y gana un comodín.');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);
@@ -220,7 +252,6 @@ test('Sin comodines, un vídeo resuelve el reto, con tres al día', async ({ pag
   await install(page);
   await purse(page, { left: 0, day: '2026-12-16', videos: 2 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).toContainText('Es el último vídeo de hoy.');
   await press(page, 'wildcardVideo');
@@ -229,7 +260,6 @@ test('Sin comodines, un vídeo resuelve el reto, con tres al día', async ({ pag
   await closeAd(page);
   await expect(page.locator('.result .answer')).toHaveText(levels[0].puzzles[0].answer);
   await press(page, 'nextSlot');
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);
   await expect(page.getByRole('dialog')).toContainText('No te quedan comodines.');
@@ -244,7 +274,6 @@ test('Cerrar el vídeo antes de tiempo no resuelve nada ni gasta uno', async ({ 
   await install(page, { reward: false });
   await purse(page, { left: 0 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await press(page, 'wildcardVideo');
   await expect.poll(() => calls(page, 'showRewardVideoAd')).toBe(1);
@@ -259,7 +288,6 @@ test('Sin vídeos disponibles no se regala la solución', async ({ page }) => {
   await purse(page, { left: 0 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
   await expect.poll(() => calls(page, 'prepareRewardVideoAd')).toBe(1);
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);
   await expect(action(page, 'go:daily')).toBeVisible();
@@ -268,7 +296,6 @@ test('Sin vídeos disponibles no se regala la solución', async ({ page }) => {
 test('En Cine también se puede usar', async ({ page }) => {
   await page.goto('./#cine');
   await press(page, 'film:0');
-  await press(page, 'hint:author');
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).not.toContainText('abrir niveles');
   await press(page, 'useWildcard');

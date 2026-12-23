@@ -123,6 +123,6 @@ const version=createHash('sha256').update(html+read('sms.webmanifest')+read('src
 for(const name of ['p-180.png','p-192.png','p-512.png'])version.update(readFileSync(base+name))
 const hash=version.digest('hex').slice(0,12)
 if(!app)write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
-const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n])
+const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n]&&n!=='JesterHat')
 if(missing.length)console.warn('Missing icons: '+[...new Set(missing)].join(', '))
 console.log('SMS '+hash+' · '+Object.keys(paths).length+' icons · '+(Buffer.byteLength(html)/1e6).toFixed(2)+' MB')

@@ -109,6 +109,9 @@ b,strong{font-weight:600}
 .gameBar .barTitle{font-size:20px}
 .iconButton{min-width:44px;min-height:44px;display:inline-grid;place-items:center;color:var(--tint);border-radius:22px}
 .iconButton:active{background:var(--fill)}
+.pocket{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--tint)}
+.pocket span{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;background:var(--soft);font-size:16px;font-variant-numeric:tabular-nums}
+.pocket:active span{background:var(--fill)}
 .bar .back{color:var(--ink)}
 .barLink{font-size:17px;font-weight:600;color:var(--tint);padding:0 8px;min-height:44px}
 .langBtn{display:grid;place-content:center;min-width:44px;height:44px;font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--tint)}
@@ -176,6 +179,8 @@ b,strong{font-weight:600}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--tint);color:var(--tintInk);font-weight:650;font-size:17px}
 .prizeLine{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--tint)}
 .prizeLine .icon{flex:none}
+/* On a coloured background the hat is drawn in one colour. */
+.today.won,.big.solid{--hat:currentColor}
 .homeLinks{display:flex;justify-content:center;gap:22px;padding-top:12px}
 .modes .rowIcon{background:var(--fill);color:var(--ink2)}
 
@@ -187,6 +192,11 @@ b,strong{font-weight:600}
 .puzzle .clue{font-size:clamp(23px,7.4cqw,34px);line-height:1.16;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .rebusButton{display:block;width:100%;border-radius:18px;padding:4px 0}
 .rebusButton:active{background:var(--fill)}
+.turns{display:flex;align-items:stretch;align-self:stretch;margin-inline:calc(-1*var(--pad))}
+.turns .rebusButton{flex:1;min-width:0;width:auto}
+.turn{flex:none;width:44px;min-height:44px;display:grid;place-items:center;color:var(--tint);border-radius:16px}
+.turn:active{background:var(--fill)}
+.turn:disabled{color:var(--sub);opacity:.35}
 .drawing{width:100%;padding:12px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--paperLine)}
 .board{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px var(--pad) 4px}
 .attempt{display:flex;align-items:baseline;gap:6px;max-width:100%;padding:7px 13px 7px 10px;border-radius:16px;background:var(--bg2);color:var(--sub);font-size:16px;line-height:1.3;text-wrap:pretty}
@@ -516,9 +526,6 @@ b,strong{font-weight:600}
  .today{padding:18px 14px 14px}
  .masthead strong{font-size:46px}
  .row{padding-left:14px;gap:12px}
- .shortcuts.four .tool{min-width:0;flex:1 1 auto}
- .shortcuts.four .tool small{font-size:11px}
- .shortcuts.four .send{padding-inline:12px}
 }
 @container (max-height:400px){
  .bar{min-height:calc(var(--top) + 48px)}
@@ -531,7 +538,7 @@ b,strong{font-weight:600}
  .withKeyboard .game:not(.done) .foot{padding-block:2px}
  .bar{min-height:calc(var(--top) + 40px)}
  .barTitle,.gameBar .barTitle{font-size:16px}
- .bar .iconButton{min-height:40px}
+ .bar :is(.iconButton,.pocket){min-height:40px}
  .game .foot{padding-top:2px}
  .send{min-height:34px;border-radius:11px}
  .shortcuts{min-height:34px;margin-top:6px}
@@ -546,6 +553,7 @@ b,strong{font-weight:600}
  .puzzle .kicker{display:none}
  #phone .puzzle .clue{flex:1;max-width:24ch;font-size:clamp(19px,5cqh,26px)}
  .rebusButton,.puzzle>.rebus{flex:1;min-width:0;max-width:340px}
+ .puzzle .turns{flex:1;min-width:0;max-width:428px;margin-inline:0 calc(-1*var(--pad));align-self:center}
  .rebus.hero{font-size:clamp(40px,22cqh,90px);max-height:min(120px,32cqh)}
  .sheet{max-height:calc(100% - var(--top) - 6px)}
  .albumGrid{grid-template-columns:repeat(3,minmax(0,1fr))}

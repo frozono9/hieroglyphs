@@ -249,8 +249,10 @@ function sample(id){
 
 /* ---------- Shared pieces ---------- */
 const backBtn=()=>ib('back','ChevronLeft',t('Enrere','Volver'),26,'back')
-// One header for every screen: a way back, the title and at most one action.
+// One header for every screen: a way back, the title and its action. Where there are puzzles
+// to solve, the wildcards left are always in the corner.
 const bar=(title='',right='',left=backBtn(),cls='')=>`<header class="bar ${cls}"><div class="side">${left}</div><h1 class="barTitle">${title}</h1><div class="side end">${right}</div></header>`
+const pocket=()=>play?btn(go('wildcards'),`<span>${icon('JesterHat',20)}<b>${wildcards()}</b></span>`,'pocket',t('Comodins: ','Comodines: ')+wildcards()):''
 const page=(header,content,foot='',cls='')=>`<section class="page ${cls}">${header}<div class="scroll">${content}${foot?`<div class="foot">${foot}</div>`:''}</div></section>`
 const paragraph=(p,cls='')=>`<p class="note ${cls}">${p}</p>`
 const intro=(text,kicker='')=>`<div class="intro">${kicker?`<p class="kicker">${kicker}</p>`:''}<p>${text}</p></div>`
@@ -269,7 +271,7 @@ const archiveNote=()=>{
 // The daily puzzle comes first. Once it is decided the card changes: the answer, when
 // the next one arrives and the way to the levels.
 const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
-const prizeLine=text=>`<span class="prizeLine">${icon('WandSparkles',17,2.1)}${text}</span>`
+const prizeLine=text=>`<span class="prizeLine">${icon('JesterHat',20)}${text}</span>`
 let cardDay=''
 function decidedCard(p,day){
  const won=day.status==='won',n=day.guesses.length,{streak}=historyForPlayer(),j=journey()
@@ -293,7 +295,7 @@ function inbox(){
    row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
    row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos')),'modes')+cineCard()
  const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
- return page(bar(name(1),ib(go('settings'),'Settings',name(6),22),'','brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
+ return page(bar(name(1),pocket(),ib(go('settings'),'Settings',name(6),22),'brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -325,7 +327,7 @@ function cine(){
  const lead=all?t('Les tens totes!','¡Las tienes todas!'):t('Endevina la pel·lícula','Adivina la película')
  const resume=all?'':btn('resumeCine',(won?t('Continua','Continuar'):t('Comença','Empezar'))+icon('ArrowRight',18,2.2),'cineGo')
  const head=`<div class="cineHead">${cineBadge()}<p>${lead}</p>${meter(won,films.length)}<small>${won} ${t('de','de')} ${films.length} · ${cineUntil()}</small>${resume}</div>`
- return page(bar(t('Cinema','Cine')),head+cards,'','cine')
+ return page(bar(t('Cinema','Cine'),pocket()),head+cards,'','cine')
 }
 
 /* ---------- Puzzle ---------- */
@@ -361,12 +363,22 @@ function kicker(){
  if(mode==='received')return t('Un repte de ','Un reto de ')+(esc(p.author)||t('un amic','un amigo'))
  return ''
 }
+// Arrows on both sides of the drawing go through the level or the films, solved or not.
+// They stay in sight with the keyboard up, when there is no room for another row.
+const sequence=()=>g.mode==='mission'?[chapter().puzzles,slot]:g.mode==='film'?[films,film]:null
+function withArrows(drawing){
+ const run=sequence()
+ if(!run)return drawing
+ const [list,at]=run,isFilm=g.mode==='film'
+ const arrow=(step,ico,label)=>btn('turn:'+step,icon(ico,26,2.4),'turn',label,list[at+step]?'':'disabled')
+ return `<div class="turns">${arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior','Película anterior'):t('Repte anterior','Reto anterior'))}${drawing}${arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent','Película siguiente'):t('Repte següent','Reto siguiente'))}</div>`
+}
 function puzzleBlock(){
  const {p,mode}=g
  const drawing=btn(go('puzzleArt'),art(p,'hero'),'rebusButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
  // A film has no question: the emojis say it all.
  const clue=p.clue?`<h2 class="clue">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula','Adivina la película')}</h2>`
- return `<div class="puzzle"><p class="kicker">${kicker()}</p>${clue}${drawing}</div>`
+ return `<div class="puzzle"><p class="kicker">${kicker()}</p>${clue}${withArrows(drawing)}</div>`
 }
 function explanation(p){
  let exp=esc(p.explanation)
@@ -385,7 +397,7 @@ function result(){
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
- if(state.gained)more+=reward(go('wildcards'),'WandSparkles',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
+ if(state.gained)more+=reward(go('wildcards'),'JesterHat',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
  const from=creditOf(p.source)
  if(from)more+=reward(go('source'),'Newspaper',t('Publicat el ','Publicado en ')+from.year,`${esc(from.name)}, ${from.what}`)
  else if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
@@ -401,12 +413,12 @@ function result(){
 function gameHeader(){
  const {p,mode}=g
  const rules=ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),22)
- if(mode==='mission')return bar(esc(chapter().title),ib(go('level'),'LayoutGrid',t('Tots els reptes','Todos los retos'),22),backBtn(),'gameBar')
- if(mode==='film')return bar(t('Cinema','Cine'),ib(go('cine'),'LayoutGrid',t('Totes les pel·lícules','Todas las películas'),22),backBtn(),'gameBar')
+ if(mode==='mission')return bar(esc(chapter().title),ib(go('level'),'LayoutGrid',t('Tots els reptes','Todos los retos'),22)+pocket(),backBtn(),'gameBar')
+ if(mode==='film')return bar(t('Cinema','Cine'),ib(go('cine'),'LayoutGrid',t('Totes les pel·lícules','Todas las películas'),22)+pocket(),backBtn(),'gameBar')
  if(mode==='replay')return bar(name(4),rules,backBtn(),'gameBar')
  if(mode==='backissue')return bar(play?name(1):name(4),rules,backBtn(),'gameBar')
  if(mode==='received')return bar(t('Repte rebut','Reto recibido'),rules,backBtn(),'gameBar')
- return bar(name(1),rules,backBtn(),'gameBar')
+ return bar(name(1),rules+pocket(),backBtn(),'gameBar')
 }
 function gamePage(){
  const done=g.state.status!=='playing'||g.info
@@ -530,11 +542,8 @@ async function letterForVideo(){
 }
 /* ---------- Wildcards ---------- */
 const dailyPrize=()=>isAdFree()?2:1
-// They solve levels and films, never the puzzle everybody shares that day. The button
-// waits until the hint is spent or a couple of answers have failed.
+// They solve levels and films at any time, never the puzzle everybody shares that day.
 const takesWildcard=()=>play&&['mission','film'].includes(g.mode)
-const misses=()=>(g.state.previousAttempts||0)+g.state.guesses.length
-const stuck=()=>takesWildcard()&&(g.state.extraHintUsed||misses()>=2)
 const videoSolves=()=>!wildcards()&&videosLeft(edition)>0&&offersVideo()
 function solveIt(){
  const {p,state:s,store}=g,prev=journey()
@@ -565,7 +574,7 @@ function wildcardPanel(){
  const n=wildcards()
  const what=t('Et diem la resposta i per què ho és.','Te decimos la respuesta y por qué lo es.')+(g.mode==='mission'?' '+t('Compta per obrir nivells.','Cuenta para abrir niveles.'):'')
  const later=btn('close',t('Ara no','Ahora no'),'big soft')
- if(n)return paragraph(what)+btn('useWildcard',icon('WandSparkles',20,2.1)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
+ if(n)return paragraph(what)+btn('useWildcard',icon('JesterHat',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
  const status=progress[today().id]?.status,open=status!=='won'&&status!=='lost'
  const prize=countWildcards(dailyPrize())
  const earn=open?t('Resol el repte d’avui i guanya ','Resuelve el reto de Hoy y gana ')+prize+'.'
@@ -755,19 +764,17 @@ function composer(){
  const used=known().length+letters(state.draft).length, len=letters(p.answer).length
  const left=lettersLeft(),video=left>0&&offersVideo()
  // One tap each, with no panel in between.
- // Once the hint is written its button has nothing left to do, and the wildcard takes its place.
- const cards=stuck()?wildcards():0,wild=stuck()?tool(go('wildcard'),'WandSparkles',t('Comodí','Comodín'),t('Comodí: resol el repte','Comodín: resuelve el reto')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,cards>99?'99+':cards||(videoSolves()?icon('Play',9,3):'0')):''
- const tools=(wild&&state.extraHintUsed?'':tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed))+wild
+ const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
    +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left)
- const right=mode==='film'?tool('nextFilm','SkipForward',t('Passa','Pasar'),t('Passa a la pel·lícula següent','Pasar a la siguiente película'))
-   :mode==='mission'?tool('nextSlot','SkipForward',t('Passa','Pasar'),t('Passa al següent repte','Pasar al siguiente reto'))
+ const cards=wildcards()
+ const right=['mission','film'].includes(mode)?tool(go('wildcard'),'JesterHat',t('Resol','Resolver'),t('Resol amb un comodí','Resolver con un comodín')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):0)
    :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
  const send=`<button type="submit" class="send${used===len?' ready':''}">${t('Comprova','Comprobar')}</button>`
- return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts${wild&&!state.extraHintUsed?' four':''}">${tools}${right}${send}</div></form>`
+ return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
 }
 function editMessage(input){
  const {p,state:s}=g
@@ -865,7 +872,7 @@ function story(){
    }).join('')
    const description=t(`${j.totalSolved} de ${j.totalPuzzles} reptes resolts`,`${j.totalSolved} de ${j.totalPuzzles} retos resueltos`)
    const resume=j.suggested?big('suggest',j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'),'ArrowRight',true,'inline'):''
-   return page(bar(name(3)),`<div class="levelsHead"><p>${description}</p>${resume}</div><div class="levelGrid">${cards}</div>`,'','story')
+   return page(bar(name(3),pocket()),`<div class="levelsHead"><p>${description}</p>${resume}</div><div class="levelGrid">${cards}</div>`,'','story')
  }
  const cards=j.levels.map((l,i)=>{
    const label=l.available?(l.complete?t('Pàgina recuperada · ','Página recuperada · '):'')+t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)
@@ -878,7 +885,7 @@ function story(){
 }
 // The card for one puzzle, the same in a level and in the archive.
 function challenge(action,p,number,label,done,i){
- const mark=done?`<span class="challengeMark" aria-hidden="true">${icon(progress[p.id]?.wildcard?'WandSparkles':'Check',14,2.5)}</span>`:''
+ const mark=done?`<span class="challengeMark" aria-hidden="true">${icon(progress[p.id]?.wildcard?'JesterHat':'Check',progress[p.id]?.wildcard?17:14,2.5)}</span>`:''
  return btn(action,`<span class="num" aria-hidden="true">${number}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${mark}`,'row challenge'+(done?' solved':''),label,`style="--i:${Math.min(i,20)}"`)
 }
 function levelView(){
@@ -898,7 +905,7 @@ function levelView(){
  const size=l.puzzles.length
  const status=t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
  const head=play?intro(status):`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(size,l.solved)}<span>${status} · ${goal}</span></div></div>`
- return page(bar(esc(l.title),play?'':ib(go('album'),'Newspaper',name(5),22)),head+pageLink+group(options,'challenges'),'','levelPage')
+ return page(bar(esc(l.title),play?pocket():ib(go('album'),'Newspaper',name(5),22)),head+pageLink+group(options,'challenges'),'','levelPage')
 }
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
@@ -1014,7 +1021,7 @@ function settings(){
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
- const items=group(row(go('wildcards'),'WandSparkles',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const items=group(row(go('wildcards'),'JesterHat',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
    ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
    :row(go('noAds'),'Sparkles',t('Treu els anuncis','Quitar los anuncios'),t('Un sol pagament, per sempre','Un solo pago, para siempre')))
@@ -1416,6 +1423,13 @@ function dispatch(cmd){
     return navigate('story')
   }
   case 'slot':return changeSlot(level,num)
+  case 'turn':{
+    const [list,at]=sequence()||[]
+    if(!list?.[at+num])return
+    if(g.mode==='mission')return changeSlot(level,at+num)
+    film=at+num
+    return navigate('film','replace','push')
+  }
   case 'nextSlot':{
     const p=nextInLevel(chapter(),g.p,progress)
     if(!p)return navigate('level')
@@ -1472,12 +1486,12 @@ document.addEventListener('click',e=>{
  const before=$('.answerInput')
  const go=()=>{dispatch(hit.dataset.do);typeIn(before)}
  // A full-screen ad only fits between two puzzles, on the way to the next one.
- if(/^(nextSlot|nextFilm|level:)/.test(hit.dataset.do)&&view===g?.mode&&pausesHere()&&!sheet&&g.state.status==='won'&&pauseDue()){
+ if(/^(nextSlot|nextFilm|turn:1|level:)/.test(hit.dataset.do)&&view===g?.mode&&pausesHere()&&!sheet&&g.state.status==='won'&&pauseDue()){
    if(pausing)return
    pausing=true
    // The very first time, Google's form takes a few seconds to arrive.
    hit.disabled=true
-   if(hit.lastElementChild)hit.lastElementChild.textContent=t('Un moment…','Un momento…')
+   if(hit.lastElementChild&&!hit.matches('.turn'))hit.lastElementChild.textContent=t('Un moment…','Un momento…')
    takePause().finally(()=>{pausing=false;go()})
    return
  }
@@ -1485,7 +1499,7 @@ document.addEventListener('click',e=>{
 })
 // The controls beside the answer never take the focus, so the keyboard stays up.
 for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>{
- if(e.target.closest('.composer .send,.shortcuts .tool')&&$('.answerInput:focus'))e.preventDefault()
+ if(e.target.closest('.composer .send,.shortcuts .tool,.turn')&&$('.answerInput:focus'))e.preventDefault()
 })
 document.addEventListener('input',e=>{
  if(e.target.matches('.answerInput'))return !e.isComposing&&editMessage(e.target)
