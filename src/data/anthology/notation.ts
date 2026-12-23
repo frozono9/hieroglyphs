@@ -1,7 +1,7 @@
 import type { Language, Puzzle, PuzzleCategory, RebusScene, RebusToken } from '../../types/game';
 import { describeScene } from '../../lib/describeScene';
 import { I18N } from '../i18n';
-import { batut, blancoYNegro, carasYCaretas, cubaAmerica, elDiaDePalencia, elDiluvio, elGarbanzo, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, mundoUruguayo, museoUniversal, ocon, pbt, sigloPintoresco, tocat, xerrem } from '../editions/credits';
+import { batut, blancoYNegro, carasYCaretas, cubaAmerica, diario, elDiaDePalencia, elDiluvio, elGarbanzo, esteban, gatoNegro, ilustracionBarcelonesa, montesdeoca, mundoUruguayo, museoUniversal, ocon, pbt, sigloPintoresco, tocat, xerrem } from '../editions/credits';
 import { cinema, element, row, stack, type } from '../editions/edition';
 import { keys } from './press';
 
@@ -9,7 +9,7 @@ import { keys } from './press';
 // artwork, question, optional hint for the player, and the complete explanation.
 // A space separates pieces, / starts a second row, // adds a line, {} encloses
 // another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
-// [0-50] keeps only that part of an emoji, from left to right in percent.
+// [0-50] keeps only that part of an emoji or a letter, from left to right in percent.
 // & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
 const categories: Record<string, PuzzleCategory> = {
@@ -31,7 +31,7 @@ function piece(spelling: string): RebusToken {
   if (cut) {
     const [from, to] = [Number(cut[2]), Number(cut[3])];
     const token = piece(cut[1]);
-    if (token.kind !== 'emoji' || from >= to || to > 100 || (from > 0 && to < 100)) throw new Error('Malformed cut: ' + spelling);
+    if ((token.kind !== 'emoji' && token.kind !== 'text') || from >= to || to > 100 || (from > 0 && to < 100)) throw new Error('Malformed cut: ' + spelling);
     return { ...token, crop: [from, to] };
   }
   const [base, sub, extra] = spelling.split(':');
@@ -112,6 +112,7 @@ function credit(code: string): Puzzle['source'] {
     case 'y': return pbt(code.slice(1));
     case 'u': return mundoUruguayo(code.slice(1));
     case 'f': return elDiaDePalencia(code.slice(1));
+    case 'l': return diario(code.slice(1));
     // Two digits for the year, then the page of the scan. The prefix identifies the signature.
     case 'n': case 'j': case 'g': case 'h':
       return blancoYNegro(code.slice(1, 3), Number(code.slice(3)), code[0]);

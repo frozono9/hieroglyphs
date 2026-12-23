@@ -11,6 +11,13 @@ const PRESS: Record<string, string> = {
   'PBT': 'un semanario ilustrado de Buenos Aires',
   'Mundo Uruguayo': 'un semanario ilustrado de Montevideo',
   'El Día de Palencia': 'un diario de Palencia',
+  'El Porvenir Segoviano': 'un diario de Segovia',
+  'El Adelantado': 'un diario de Segovia',
+  'Diario del Comercio': 'un diario de Tarragona',
+  'La Opinión': 'un diario de Tarragona',
+  'Los Debates': 'un diario de Tortosa',
+  'Heraldo de Zamora': 'un diario de Zamora',
+  'La Unión Republicana': 'un diario de Palma',
   'Cuba y América': 'una revista ilustrada de La Habana',
 };
 

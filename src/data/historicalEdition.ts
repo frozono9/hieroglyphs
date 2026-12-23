@@ -1,5 +1,5 @@
 import { historical, puzzleByNumber } from './historical';
-import { additions, ladder as historicalLadder, starters as openingLevels } from './ladder';
+import { ladder as historicalLadder, starters as openingLevels, waves } from './ladder';
 import comprimidos from './anthology/comprimidos';
 import primeros from './anthology/primeros';
 import { compile } from './anthology/notation';
@@ -15,16 +15,16 @@ const levelOnly = new Map([
   ...compile('es', primeros, 2000).map(p => ({ ...p, generated: true })),
   ...compile('es', comprimidos, 3000),
 ].map(p => [p.number, p] as const));
-const later = new Map(additions);
-const ladder = [
+// The label follows the ladder, so it never contradicts the level it is in.
+const ladderAfter = (published: number) => [
   ...starters.map(numbers => ({ numbers, difficulty: 1 as const })),
-  ...historicalLadder.flatMap((numbers, i) => {
-    // The label follows the ladder, so it never contradicts the level it is in.
-    const difficulty = i < 8 ? 1 as const : i < 17 ? 2 as const : 3 as const;
-    const added = later.get(i + 1);
-    return [{ numbers, difficulty }, ...(added ? [{ numbers: added, difficulty }] : [])];
+  ...historicalLadder.flatMap((historicalLevel, i) => {
+    const added = waves.slice(0, published).flatMap(wave => wave.filter(([after]) => after === i + 1));
+    return [historicalLevel, ...added.map(([, numbers]) => numbers)]
+      .map(numbers => ({ numbers, difficulty: i < 8 ? 1 as const : i < 17 ? 2 as const : 3 as const }));
   }),
 ];
+const ladder = ladderAfter(waves.length);
 const levels = ladder.map(({ numbers }, index) => ({
   title: 'Nivel ' + (index + 1), intro: '', goal: GOAL, threshold: index * GOAL, size: numbers.length,
 }));
@@ -37,20 +37,29 @@ const idOf = (number: number) => 'level-v1-es-v2-' + number;
 const withdrawn = [...retired].map(idOf);
 const openingIds = starters.flat().map(idOf);
 const historicalIds = historicalLadder.flat().map(idOf).concat(withdrawn);
-const addedIds = additions.flatMap(([, numbers]) => numbers).map(idOf);
-/** Where each level of the first ladder, before the additions, sits now. */
-const positions = [...starters, ...historicalLadder].map(numbers => ladder.findIndex(l => l.numbers === numbers));
+/** For each wave, its puzzles and where it moved every level that was already there. */
+const growth = waves.map((wave, i) => {
+  const next = ladderAfter(i + 1);
+  return {
+    ids: wave.flatMap(([, numbers]) => numbers).map(idOf),
+    positions: ladderAfter(i).map(({ numbers }) => next.findIndex(l => l.numbers === numbers)),
+  };
+});
 
 export function numberedJourney(progress: ProgressMap) {
   const won = (ids: string[]) => ids.filter(id => progress[id]?.status === 'won').length;
   const veteran = won(historicalIds), opening = won(openingIds);
   // Whoever has solved a historical level puzzle was already past the opening levels.
   // Without this, adding five levels in front would close the ones they had open.
-  const before = Math.max(opening + veteran, veteran && starters.length * GOAL + veteran);
+  let earned = Math.max(opening + veteran, veteran && starters.length * GOAL + veteran);
   // The levels added later are open to whoever reaches them, but they are never a toll: the
-  // wins that opened a level of the first ladder still open it, wherever it sits now.
-  const reached = Math.min(Math.floor(before / GOAL), positions.length - 1);
-  const earned = Math.max(opening + veteran + won(addedIds), positions[reached] * GOAL + before % GOAL);
+  // wins that opened a level before a wave still open it, wherever that wave moved it.
+  let wins = opening + veteran;
+  for (const { ids, positions } of growth) {
+    wins += won(ids);
+    const reached = Math.min(Math.floor(earned / GOAL), positions.length - 1);
+    earned = Math.max(wins, positions[reached] * GOAL + earned % GOAL);
+  }
   return journeyFromCatalogue(catalogue, levels, progress, null, earned);
 }
 

@@ -111,8 +111,8 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> 55 NIVELES, DE MENOS A MÁS
-> Los cinco primeros son para coger el truco. Después te esperan 552 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1930, cada vez más difíciles. En los niveles puedes probar tantas veces como quieras.
+> 66 NIVELES, DE MENOS A MÁS
+> Los cinco primeros son para coger el truco. Después te esperan 677 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1930, cada vez más difíciles. En los niveles puedes probar tantas veces como quieras.
 >
 > CUANDO TE ATASCAS
 > Pide una pista, destapa una letra viendo un anuncio corto o pasa al siguiente y vuelve más tarde.

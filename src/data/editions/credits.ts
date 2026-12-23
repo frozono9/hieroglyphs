@@ -143,7 +143,7 @@ export function carasYCaretas(code: string) {
 
 // YYMMDD, issue in three digits and page of the scan.
 export function pbt(code: string) {
-  const match = /^((?:0[7-9]|1[0-7])\d{4})(\d{3})(\d{1,3})$/.exec(code);
+  const match = /^((?:0[4-9]|1[0-7])\d{4})(\d{3})(\d{1,3})$/.exec(code);
   if (!match || !Number(match[3])) throw new Error('Invalid PBT reference: ' + code);
   const [, date, issue, leaf] = match;
   return {
@@ -171,5 +171,35 @@ export function elDiaDePalencia(code: string) {
   return {
     title: `El Día de Palencia · 1899 · n.º ${Number(issue)}`,
     url: `https://archive.org/details/ElDiaDePalencia_0${issue}_1899${date}/page/n${leaf}`,
+  };
+}
+
+// Local dailies: which one, YYMMDD, issue in five digits and page of the scan.
+const dailies: Record<string, [name: string, scan: (date: string, issue: number) => string]> = {
+  1: ['El Porvenir Segoviano', (date, issue) => {
+    const volume: Record<string, string> = { 1899: 'I', 1902: 'IV', 1903: 'V', 1905: 'VII' };
+    return `ElPorvenirSegoviano_Segovia_${volume[date.slice(0, 4)]}_${pad(issue, 4)}_${date}`;
+  }],
+  2: ['El Adelantado', (date, issue) => `ElAdelantado_Segovia_${pad(issue, 5)}_${date}`],
+  3: ['Diario del Comercio', (date, issue) =>
+    `Diario_del_Comercio_Tarragona_${date.startsWith('1897') ? 'III' : 'IV'}_${pad(issue, 5)}_${date}`],
+  4: ['Los Debates', (date, issue) => `LosDebates_Tortosa_${pad(issue, 4)}_${date}`],
+  5: ['Heraldo de Zamora', (date, issue) => `HeraldoDeZamora_${date}_${pad(issue, 5)}`],
+  6: ['La Opinión', (date, issue) => `LaOpinion_Tarragona_XXIV_${pad(issue, 3)}_${date}`],
+  7: ['La Unión Republicana', (date, issue) => `LaUnionRepublicana_Palma_${date}_${pad(issue, 4)}`],
+};
+const pad = (n: number, size: number) => String(n).padStart(size, '0');
+// Garrido signed his column in El Porvenir Segoviano, except on these two days.
+const notGarrido = ['18991208', '19050114'];
+export function diario(code: string) {
+  const match = /^([1-7])((?:9[6-9]|0[1-5])\d{4})(\d{5})(\d)$/.exec(code);
+  if (!match) throw new Error('Invalid daily reference: ' + code);
+  const [name, scan] = dailies[match[1]], issue = Number(match[3]);
+  const date = (match[2].startsWith('9') ? '18' : '19') + match[2];
+  const author = match[1] === '1' && !notGarrido.includes(date) ? ' · Ubaldo García Garrido'
+    : match[1] === '4' ? ' · Ángel Novejarque' : '';
+  return {
+    title: `${name} · ${date.slice(0, 4)} · n.º ${issue}${author}`,
+    url: `https://archive.org/details/${scan(date, issue)}/page/n${match[4]}`,
   };
 }
