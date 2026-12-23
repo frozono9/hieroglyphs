@@ -8,6 +8,7 @@ const PRESS: Record<string, string> = {
   'El Gato Negro': 'un semanario ilustrado de Barcelona',
   'La Ilustración Barcelonesa': 'una revista de Barcelona',
   'Caras y Caretas': 'una revista ilustrada de Buenos Aires',
+  'Pluma y Lápiz': 'un semanario ilustrado de Barcelona',
   'PBT': 'un semanario ilustrado de Buenos Aires',
   'Mundo Uruguayo': 'un semanario ilustrado de Montevideo',
   'Fray Mocho': 'un semanario ilustrado de Buenos Aires',

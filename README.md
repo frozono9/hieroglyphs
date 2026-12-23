@@ -2,9 +2,9 @@
 
 [**Jugar en el teléfono**](https://frozono9.github.io/hieroglyphs/) · [Niveles](https://frozono9.github.io/hieroglyphs/#story) · [Archivo](https://frozono9.github.io/hieroglyphs/#archive)
 
-[**Edición histórica de 845 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
+[**Edición histórica de 887 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La web y la edición histórica comparten **845 jeroglíficos** de 23 publicaciones de 1845 a 1932. De ellos, 279 salen también en Hoy y 566 son «comprimidos» que solo están en Niveles. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
+La web y la edición histórica comparten **887 jeroglíficos** de 24 publicaciones de 1845 a 1932. De ellos, 279 salen también en Hoy y 608 son «comprimidos» que solo están en Niveles. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera, y el juego no dice qué letras van bien. Lo que ya has probado queda anotado debajo del dibujo.
 
@@ -21,10 +21,10 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 ## Qué puedes jugar
 
 - **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 80 niveles, con 10 a 12 retos cada uno. Los cinco primeros son modernos y muy sencillos, y los otros 75 son históricos y van de fácil a difícil. Más de la mitad son de «comprimidos», enigmas cortos que juegan con dónde están las letras. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 84 niveles, con 10 a 12 retos cada uno. Los cinco primeros son modernos y muy sencillos, y los otros 79 son históricos y van de fácil a difícil. Más de la mitad son de «comprimidos», enigmas cortos que juegan con dónde están las letras. Cada ocho aciertos se abre otro. La cuadrícula muestra de un vistazo los completados, los abiertos y los que faltan. Elige un dibujo para ver su pregunta. Los intentos son ilimitados y puedes volver a un reto si pulsas **Pasar**.
 - **[Archivo](https://frozono9.github.io/hieroglyphs/#archive)**. Guarda los retos que ya has resuelto en Niveles. Puedes repasar la lectura o volver a jugarlos sin perder el acierto. Hay filtros por tipo de respuesta y dificultad. Un enlace compartido abre su reto aunque todavía no esté en tu archivo.
 
-Hoy utiliza los 279 retos históricos. Niveles tiene esos mismos retos, los 566 comprimidos y los 50 iniciales. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
+Hoy utiliza los 279 retos históricos. Niveles tiene esos mismos retos, los 608 comprimidos y los 50 iniciales. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## La versión en catalán
 

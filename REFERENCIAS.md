@@ -37,16 +37,16 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 ## Procedencia de los retos de Hoy y Niveles
 
-[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Niveles añade [566 «comprimidos»](src/data/anthology/comprimidos.ts) que no salen en Hoy. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
+[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Niveles añade [608 «comprimidos»](src/data/anthology/comprimidos.ts) que no salen en Hoy. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
 
 Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos con IA](src/data/anthology/primeros.ts) para aprender a jugar. No salen en Hoy, en el widget ni en la edición histórica. La tabla cuenta solo los históricos.
 
 | Publicación | Hoy y Niveles | Solo Niveles |
 |---|---:|---:|
 | Blanco y Negro | 193 | 20 |
-| Caras y Caretas | | 143 |
+| Caras y Caretas | | 140 |
+| PBT | | 103 |
 | Fray Mocho | | 85 |
-| PBT | | 66 |
 | Mundo Uruguayo | | 43 |
 | Mundo Gráfico | | 31 |
 | Rojo y Blanco | | 26 |
@@ -59,6 +59,7 @@ Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos
 | La Opinión (Tarragona) | | 1 |
 | La Unión Republicana (Palma) | | 1 |
 | Los Debates (Tortosa) | | 1 |
+| Pluma y Lápiz | | 8 |
 | El Museo Universal | 43 | |
 | El Diluvio | 25 | |
 | El Garbanzo | 8 | |
@@ -77,6 +78,8 @@ De cuatro revistas más se han tomado otros 168:
 - [El Hogar](https://archive.org/search?query=identifier%3ARevistaElHogar_*) (Buenos Aires, 1931–1932). La sección «Descifre usted...» la firmaba E. R. A. C., iniciales que la revista no aclaró en los números consultados.
 - [Mundo Gráfico](https://archive.org/search?query=identifier%3AMundoGrafico_Madrid_*) (Madrid, 1911–1918). Son de Ángel Novejarque, que murió en 1922, menos dos sin firma.
 - [Fray Mocho](https://archive.org/search?query=identifier%3ARevistaFrayMocho_*) (Buenos Aires, 1927–1929). La página de Entretenimientos iba casi siempre sin firma. Los de J. Fernández y otros colaboradores con nombre no se usan.
+
+De [Pluma y Lápiz](https://archive.org/details/plumaylapiz1901unse) (Barcelona, 1901–1902) hay ocho: seis sin firma o con seudónimo y dos de Teodoro Gascón, que murió en 1926. Al revisarla aparecieron cuatro comprimidos iguales a otros que Niveles había tomado de Caras y Caretas y PBT, firmados allí con nombre y apellidos (E. Pigrau, Pedro F. Guillem y E. Bernabeu Torregrosa). Se retiraron el 23 de diciembre de 2026 y otros ocupan su sitio.
 
 Los originales se adaptan con emojis sin reproducir los facsímiles. Si se identifica la autoría de una pieza sin firma, habrá que comprobar de nuevo el plazo. Véanse los artículos 27, 30 y 41 y la disposición transitoria cuarta de la [Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930).
 

@@ -1,5 +1,5 @@
 import { historical, puzzleByNumber } from './historical';
-import { ladder as historicalLadder, starters as openingLevels, waves } from './ladder';
+import { ladder as historicalLadder, replaced, starters as openingLevels, waves } from './ladder';
 import comprimidos from './anthology/comprimidos';
 import primeros from './anthology/primeros';
 import { compile } from './anthology/notation';
@@ -41,7 +41,7 @@ const historicalIds = historicalLadder.flat().map(idOf).concat(withdrawn);
 const growth = waves.map((wave, i) => {
   const next = ladderAfter(i + 1);
   return {
-    ids: wave.flatMap(([, numbers]) => numbers).map(idOf),
+    ids: wave.flatMap(([, numbers]) => numbers).concat(i === 0 ? replaced : []).map(idOf),
     positions: ladderAfter(i).map(({ numbers }) => next.findIndex(l => l.numbers === numbers)),
   };
 });

@@ -75,17 +75,17 @@ describe('edición histórica', () => {
     expect(puzzleByNumber('es', 927)!.scene.tokens[0]).toMatchObject({ content: 'U', size: 'xxl' });
   });
 
-  it('abre con cinco niveles fáciles de IA y sigue con 279 históricos y 566 comprimidos, sin mezclar partidas diarias', () => {
+  it('abre con cinco niveles fáciles de IA y sigue con 279 históricos y 608 comprimidos, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
-    expect(levels).toHaveLength(80);
-    expect(numberedJourney({}).totalPuzzles).toBe(895);
+    expect(levels).toHaveLength(84);
+    expect(numberedJourney({}).totalPuzzles).toBe(937);
     expect(levels.map(l => l.threshold)).toEqual(levels.map((_, i) => i * 8));
-    // A level is all comprimidos or has none, and there are never three of them in a row.
+    // A level is all comprimidos or has none, and there are never more than three of them in a row.
     const added = levels.filter(l => l.puzzles.some(comprimido));
     expect(added).toHaveLength(waves.flat().length);
-    expect(added.flatMap(l => l.puzzles).filter(comprimido)).toHaveLength(566);
-    expect(new Set(added.flatMap(l => l.puzzles).map(p => p.id)).size).toBe(566);
-    expect(added.every((l, i) => i < 2 || l.number > added[i - 2].number + 2)).toBe(true);
+    expect(added.flatMap(l => l.puzzles).filter(comprimido)).toHaveLength(608);
+    expect(new Set(added.flatMap(l => l.puzzles).map(p => p.id)).size).toBe(608);
+    expect(added.every((l, i) => i < 3 || l.number > added[i - 3].number + 3)).toBe(true);
     const old = levels.slice(5).filter(l => !added.includes(l));
     expect(levels.slice(5).every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
     const daily = getPuzzlesByLang('es');
@@ -101,9 +101,9 @@ describe('edición histórica', () => {
     expect(starters).toHaveLength(50);
     expect(starters.every(p => p.generated && !p.source && p.difficulty === 1)).toBe(true);
     expect(old.some(p => p.generated)).toBe(false);
-    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(895);
-    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(895);
-    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(895);
+    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(937);
+    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(937);
+    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(937);
     for (const p of starters) {
       expect(key((p as unknown as { reading: string }).reading), p.answer).toBe(key(p.answer));
       expect([...p.scene.tokens, ...(p.scene.bottomTokens ?? [])].length, p.answer).toBeLessThanOrEqual(3);
@@ -113,6 +113,13 @@ describe('edición histórica', () => {
         expect(key(p.extraHint), p.answer).not.toContain(key(word));
       }
     }
+  });
+
+  it('cada reto tiene su propia pregunta, corta y abierta: sin el dibujo no se puede acertar', () => {
+    const clues = numberedJourney({}).levels.flatMap(l => l.puzzles).map(p => p.clue);
+    expect(clues.filter((c, i) => clues.indexOf(c) !== i)).toEqual([]);
+    // Long questions, or a sentence before the question, are how the old ones gave the answer away.
+    expect(clues.filter(c => !/^¿[^?]{3,60}\?$/.test(c))).toEqual([]);
   });
 
   it('sube de dificultad: empieza con respuestas cortas y nunca baja de categoría', () => {
@@ -126,7 +133,7 @@ describe('edición histórica', () => {
       return answers.reduce((a, b) => a + b, 0) / answers.length;
     };
     expect(letters(0, 5)).toBeLessThan(letters(5, 15));
-    expect(letters(5, 15)).toBeLessThan(letters(64, 80));
+    expect(letters(5, 15)).toBeLessThan(letters(68, 84));
   });
 
   it('conserva los niveles abiertos de quien ya jugaba antes de añadir niveles', () => {
@@ -148,10 +155,10 @@ describe('edición histórica', () => {
     expect(open(numberedJourney({}))).toBe(1);
     for (let n = 0; n < ids.length; n++) {
       const natural = Math.floor(n / 8) + 1, now = open(numberedJourney(win(ids.slice(0, n))));
-      expect(now >= natural && now <= natural + 2, n + ': ' + now).toBe(true);
+      expect(now >= natural && now <= natural + 3, n + ': ' + now).toBe(true);
       if (n < 48) expect(now, String(n)).toBe(natural);
     }
-    expect(open(numberedJourney(win(ids)))).toBe(80);
+    expect(open(numberedJourney(win(ids)))).toBe(84);
   });
 
   it('una tanda nueva no cierra lo que abrieron las anteriores', () => {
@@ -159,7 +166,7 @@ describe('edición histórica', () => {
     const { levels } = numberedJourney({}), latest = new Set(waves.at(-1)!.flatMap(([, numbers]) => numbers));
     // What a player saw before the last wave, solving eight puzzles in each level.
     const before = levels.filter(l => !l.puzzles.some(p => latest.has(Number(p.id.split('-').at(-1)))));
-    expect(before).toHaveLength(66);
+    expect(before).toHaveLength(80);
     const ids = before.flatMap(l => l.puzzles.slice(0, 8).map(p => p.id));
     for (let n = 0; n < ids.length; n++) {
       const journey = numberedJourney(win(ids.slice(0, n)));

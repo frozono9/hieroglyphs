@@ -252,3 +252,13 @@ export function frayMocho(code: string) {
     url: `https://archive.org/details/RevistaFrayMocho_${issue}/page/n${match[2]}`,
   };
 }
+
+// Volume (1 for 1901, 2 for 1902) and page of the scan. Gascón signed two of the drawings.
+export function plumaYLapiz(code: string) {
+  const match = /^([12])(\d{1,3})$/.exec(code);
+  if (!match) throw new Error('Invalid Pluma y Lápiz reference: ' + code);
+  return {
+    title: `Pluma y Lápiz · 190${match[1]}${['173', '1437'].includes(code) ? ' · T. Gascón' : ''}`,
+    url: `https://archive.org/details/plumaylapiz190${match[1]}unse/page/n${match[2]}`,
+  };
+}

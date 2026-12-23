@@ -55,7 +55,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const puzzle = getPuzzlesByLang('es')[0];
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 895');
+  await expect(page.locator('.inbox')).toContainText('0 de 937');
   await expect(page.locator('.today .kicker')).toContainText('Hoy');
   await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
@@ -95,7 +95,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(80);
+  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(84);
   await expect(page.locator('.levelTile.locked')).toHaveCount(numberedJourney({}).levels.length - 1);
   const columns = await page.locator('.levelTile').evaluateAll(nodes =>
     nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
@@ -134,7 +134,7 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('8 de 895');
+  await expect(page.locator('.inbox')).toContainText('8 de 937');
 });
 
 test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', async ({ page }) => {
@@ -175,11 +175,11 @@ test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio',
   await page.goto('./?reto=es-32');
   await expect(page.locator('.inbox .today')).toBeVisible();
   await page.goto('./propuesta/#win');
-  await expect(page.locator('.inbox')).toContainText('0 de 895');
+  await expect(page.locator('.inbox')).toContainText('0 de 937');
   await page.goto('./#daily');
   await expect(page.locator('.answerInput')).toBeVisible();
   await page.goto('./clasico/');
-  await expect(page.locator('.inbox')).toContainText('0 de 895');
+  await expect(page.locator('.inbox')).toContainText('0 de 937');
 });
 
 test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta la partida guardada', async ({ page }) => {
@@ -249,7 +249,7 @@ test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', a
   await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
   await expect(action(page, 'go:archive')).toContainText('50 retos desbloqueados');
   await press(page, 'go:archive');
-  await expect(page.locator('.count')).toContainText('50 de 895');
+  await expect(page.locator('.count')).toContainText('50 de 937');
   const search = page.getByRole('searchbox');
   await search.tap();
   // The archive looks like the levels: every drawing, grouped, in a single scroll.
@@ -316,7 +316,7 @@ test('El archivo se llena con los niveles y volver a jugar no borra el acierto',
   await expect(page.locator('.result')).toContainText('¡Acertado!');
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('1 de 895');
+  await expect(page.locator('.inbox')).toContainText('1 de 937');
   await expect(action(page, 'go:archive')).toContainText('1 reto desbloqueado');
 });
 
@@ -747,7 +747,7 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
   expect(Math.min(...previewSizes)).toBeGreaterThanOrEqual(24);
   await preview.tap();
   const attachment = page.locator('.rebusButton');
-  await expect(page.locator('.puzzle')).toContainText('¿Qué hice con la mirada?');
+  await expect(page.locator('.puzzle')).toContainText('¿Qué hizo al verla entrar?');
   await expect(attachment).toBeInViewport({ ratio: 1 });
   const groupSizes = () => page.locator('.draftPreview .slotWord').evaluateAll(words =>
     words.map(word => word.children.length),
@@ -784,7 +784,7 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
   await page.locator('.answerInput').press('Enter');
   await expect(page.locator('.attempt')).toContainText('Marina los ojos');
   await attachment.tap();
-  await expect(dialog).toContainText('con la mirada');
+  await expect(dialog).toContainText('al verla entrar');
 });
 
 test('La partida y su resultado se desplazan como una sola página', async ({ page, browserName }) => {
@@ -931,7 +931,7 @@ test('Cine está debajo de Archivo, por tiempo limitado, y tiene su propio progr
   await page.reload();
   await expect(page.locator('.cineHead')).toContainText('1 de 180');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('0 de 895');
+  await expect(page.locator('.inbox')).toContainText('0 de 937');
   await expect(action(page, 'go:cine')).toContainText('1 de 180');
 });
 
