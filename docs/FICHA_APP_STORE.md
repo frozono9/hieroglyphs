@@ -4,7 +4,7 @@ Textos listos para copiar en App Store Connect. Entre paréntesis, el límite de
 
 ## Datos generales
 
-- **Nombre (30):** Jeroglíficos · 8:34
+- **Nombre (30):** Jeroglíficos
 - **Subtítulo (30):** Un reto de emojis cada día
 - **Idioma principal:** Español (España)
 - **Categorías:** Juegos → Palabras y Puzles
@@ -65,7 +65,7 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 
 > Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus printed in Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There is no analytics or tracking. The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every five puzzles solved from level 6 onwards. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
+> No account or login is needed, and every feature is free. There is no analytics or tracking. The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine". In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
 >
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
@@ -93,7 +93,8 @@ acertijo,emoji,pasatiempo,adivinanza,palabras,puzzle,diario,ingenio,lógica,rebu
 - **Rastreo:** no. La app pide anuncios no personalizados y no solicita el permiso de rastreo (ATT).
 - **Cifrado:** ya está declarado en `Info.plist`, así que no debería preguntar.
 - **Derechos de contenido:** sí, contiene material de terceros y tienes los derechos o permisos necesarios. Es el criterio de dominio público de `REFERENCIAS.md`.
-- **Clasificación por edades:** hay una compra dentro de la app. No hay chat, contenido de usuarios ni navegación libre por internet. Responde que sí contiene publicidad; los anuncios se piden con clasificación «General». Hay emojis sueltos de cerveza, vino y una pistola de agua como piezas del juego: responde con eso en mente.
+- **Clasificación por edades:** hay publicidad y referencias leves y poco frecuentes a alcohol, armas (emojis), miedo y temas adultos (títulos de cine). Lo demás, no. Sale 12+/13+. No hay chat, contenido de usuarios ni navegación libre por internet.
+- **Países:** todos menos China continental y Vietnam, que piden una licencia local para juegos.
 - **Comerciante (DSA, Unión Europea):** es una declaración legal tuya. Apple menciona los anuncios como un factor para considerarte comerciante. Si declaras que lo eres, publica tu dirección (o apartado de correos), teléfono y correo.
 
 ## Capturas

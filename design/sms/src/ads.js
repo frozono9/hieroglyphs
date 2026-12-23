@@ -11,7 +11,10 @@ const FORMATS = {
   pause: { adId: unit('4332218863', '4411468910'), prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
 }
 
-const WINS_PER_PAUSE = 5
+const WINS_PER_PAUSE = 3
+// Never two ads almost in a row, whichever kind they are.
+const REST = 60e3
+let lastAd = -Infinity
 const WINS_KEY = 'jeroglifics-ads-v1:wins'
 // Google discards a loaded ad after an hour.
 const SHELF_LIFE = 55 * 60e3
@@ -77,9 +80,13 @@ async function present(kind) {
     listeners.push(await AdMob.addListener(failed, () => end('failed')))
     // A rewarded ad answers when the reward is earned, before the player closes it.
     await AdMob[show]({ adId })
-    return await over
+    const outcome = await over
+    if (outcome === 'seen') lastAd = Date.now()
+    return outcome
   } catch (err) {
-    return err?.code === 'REWARDED_AD_CANCELLED' ? 'left' : 'failed'
+    if (err?.code !== 'REWARDED_AD_CANCELLED') return 'failed'
+    lastAd = Date.now()
+    return 'left'
   } finally {
     for (const listener of listeners) listener?.remove?.()
   }
@@ -111,7 +118,6 @@ export async function watchForLetter(stillWanted) {
   const end = await present('reward')
   load('reward')
   if (end === 'left') return 'left'
-  if (end === 'seen') setWins(0)
   return 'letter'
 }
 
@@ -130,7 +136,7 @@ export function countWin() {
 }
 // Only when the ad is already there. The player never waits for one.
 export function pauseDue() {
-  if (!isNativeApp() || isAdFree() || !online() || wins() < WINS_PER_PAUSE) return false
+  if (!isNativeApp() || isAdFree() || !online() || wins() < WINS_PER_PAUSE || Date.now() - lastAd < REST) return false
   if (state === 'ask') return true
   if (state !== 'ready') return false
   const slot = shelf.pause

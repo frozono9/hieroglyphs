@@ -550,6 +550,8 @@ function shake(){
  const f=$('.composer')
  f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')
 }
+// Level 1 and the daily puzzle never lead to a full-screen ad.
+const pausesHere=()=>g.mode==='film'||g.mode==='mission'&&level>0
 function submit(quiet=false){
  if(g.info||g.state.status!=='playing')return
  const {state:s,p,mode,store}=g
@@ -572,8 +574,7 @@ function submit(quiet=false){
     priorAward=next.award=storyAward(prev,journey(),level+1)
     if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
  }
- // The first levels and the daily puzzle never lead to a full-screen ad.
- if(record.isWin&&mode==='mission'&&!p.generated)countWin()
+ if(record.isWin&&pausesHere())countWin()
  if(play){
     if(!isFree&&p.id===today().id)recordEdition(edition,prefs.lang,next,saveError)
  }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
@@ -1345,7 +1346,7 @@ document.addEventListener('click',e=>{
  const before=$('.answerInput')
  const go=()=>{dispatch(hit.dataset.do);typeIn(before)}
  // A full-screen ad only fits between two puzzles, on the way to the next one.
- if(/^(nextSlot|level:)/.test(hit.dataset.do)&&view==='mission'&&!sheet&&g.state.status==='won'&&!g.p.generated&&pauseDue()){
+ if(/^(nextSlot|nextFilm|level:)/.test(hit.dataset.do)&&view===g?.mode&&pausesHere()&&!sheet&&g.state.status==='won'&&pauseDue()){
    if(pausing)return
    pausing=true
    // The very first time, Google's form takes a few seconds to arrive.

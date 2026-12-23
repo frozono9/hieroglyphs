@@ -7,7 +7,7 @@ Solo en la app para iPhone. La web no lleva anuncios. El código está en `desig
 ## Cómo funcionan
 
 - **Letra a cambio de un vídeo.** Un panel lo explica cada vez, porque Google lo exige. Si se cierra antes de tiempo, no hay letra.
-- **Pausa entre retos.** Un anuncio a pantalla completa cada cinco aciertos, desde el nivel 6 y al pulsar «Siguiente reto». Nunca en los cinco primeros niveles ni en el reto del día ni en Cine. Ver un vídeo pone la cuenta a cero. Se cambia en `WINS_PER_PAUSE`.
+- **Pausa entre retos.** Un anuncio a pantalla completa cada tres aciertos, desde el nivel 2 y en Cine, al pulsar «Siguiente». Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio. Se cambia en `WINS_PER_PAUSE` y `REST`.
 - **Gratis siempre:** la pista escrita y pasar de reto.
 - **Sin conexión o sin anuncios disponibles,** la letra es gratis y no hay pausa.
 - **Permiso.** En Europa, el formulario de Google sale justo antes del primer anuncio. Después se cambia en *Ajustes → Privacidad de los anuncios*.

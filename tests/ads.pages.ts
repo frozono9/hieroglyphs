@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { numberedJourney } from '../src/data/historicalEdition';
+import { films } from '../src/data/cine';
 import { getPuzzlesByLang } from '../src/data/historical';
 import { buildGuessRecord, normalizeToInputLetters } from '../src/lib/gameEngine';
 import { givenLetters } from '../src/lib/givenWords';
@@ -167,11 +168,11 @@ test('Sin conexión la letra es gratis', async ({ page, context }) => {
   expect(await calls(page, 'showRewardVideoAd')).toBe(0);
 });
 
-test('Cada cinco aciertos hay una pausa, entre dos retos y solo desde el nivel 6', async ({ page }) => {
-  await install(page, { wins: 3 });
-  await winLevels(page, 5);
-  const [first, second, third, fourth] = levels[5].puzzles;
-  await page.goto('./?modo=historia&l=es&nivel=6&j=1');
+test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', async ({ page }) => {
+  await install(page, { wins: 1 });
+  await winLevels(page, 1);
+  const [first, second, third, fourth] = levels[1].puzzles;
+  await page.goto('./?modo=historia&l=es&nivel=2&j=1');
   await solve(page, first);
   await press(page, 'nextSlot');
   await expect(page.locator('.puzzle')).toContainText(second.clue);
@@ -189,7 +190,35 @@ test('Cada cinco aciertos hay una pausa, entre dos retos y solo desde el nivel 6
   expect(await calls(page, 'showInterstitial')).toBe(1);
 });
 
-test('Los primeros niveles y el reto del día nunca llevan pausa', async ({ page }) => {
+test('En Cine también hay pausas, pero nunca justo después de un vídeo', async ({ page }) => {
+  await install(page, { wins: 2 });
+  await page.goto('./#cine');
+  await press(page, 'film:0');
+  await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
+  await press(page, 'hint:letter');
+  await press(page, 'video');
+  await expect.poll(() => calls(page, 'showRewardVideoAd')).toBe(1);
+  await closeAd(page);
+  await expect(letters(page)).toHaveCount(1);
+  const type = async (title: string) => {
+    await page.locator('.answerInput').focus();
+    await page.keyboard.type(normalizeToInputLetters(title));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.result.won')).toBeVisible();
+  };
+  await type(films[0].answer);
+  await press(page, 'nextFilm');
+  await expect(page.locator('.result')).toHaveCount(0);
+  expect(await calls(page, 'showInterstitial')).toBe(0);
+  await page.clock.setFixedTime(new Date('2026-12-16T18:37:00Z'));
+  await type(films[1].answer);
+  await press(page, 'nextFilm');
+  await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
+  await closeAd(page);
+  await expect(page.locator('.answerInput')).toBeFocused();
+});
+
+test('El primer nivel y el reto del día nunca llevan pausa', async ({ page }) => {
   await install(page, { wins: 5 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
   await expect.poll(() => calls(page, 'prepareInterstitial')).toBe(1);
