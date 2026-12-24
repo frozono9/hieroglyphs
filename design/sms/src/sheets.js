@@ -97,8 +97,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
     Object.assign(copy.style, { position: 'absolute', margin: 0, visibility: 'visible', translate: 'none' })
     return copy
   }
-  // Under the last one there is nothing: it is longer, or the sheet behind would show.
-  layer.append(...front.map((el, i) => loose(el, spots[i], i === front.length - 1 ? H : 0)))
+  // All of them go on down to the edge and beyond. If one arrives a moment late, no gap shows.
+  layer.append(...front.map((el, i) => loose(el, spots[i], H)))
   phone.append(layer)
   undo.push(() => layer.remove())
   ;[...layer.children].forEach((el, i) => run(el, opening ? [{ transform: 'none' }, { transform: `translateY(${H - spots[i].y}px)` }] : [{ transform: `translateY(${H - spots[i].y}px)` }, { transform: 'none' }]))
@@ -124,10 +124,13 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   // The drawing travels from the sheet to its new place. home: where its host rests, and rise:
   // how far the host itself is from there. It is a copy, because the real one would be cut at
   // the edge of the area that scrolls.
-  const fly = (host, skin, hero, home, rise, rest = 'none') => {
-    const drawing = drawn
+  // What it needs is measured before anything moves: the phone counts a movement from the very
+  // moment it is asked for.
+  const target = hero => hero && { hero, b: inkOf(hero), own: at(hero) }
+  const fly = (host, skin, to, home, rise, rest = 'none') => {
+    const drawing = drawn, { hero, b, own } = to || {}
     if (!hero || !drawing || hero.textContent !== drawing.textContent) return false
-    const a = inkOf(drawing), b = inkOf(hero), own = at(hero)
+    const a = inkOf(drawing)
     const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2 - rise
     skin.querySelector('.rebus').style.visibility = 'hidden'
     const bird = loose(hero, { ...own, x: own.x - home.x, y: own.y - home.y })
@@ -140,15 +143,19 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
 
   if (!pile.length) {
     // A puzzle: its page is the sheet itself.
-    const hero = detail.querySelector('.rebus.hero')
+    const hero = detail.querySelector('.rebus.hero'), aim = target(hero)
+    // The keyboard has just gone and the page is taller: it all starts from where it was seen.
+    const kept = opening ? [] : backTo(detail, was), stays = kept.find(k => k.el === hero)
     style(detail, 'overflow', 'hidden')
     path(detail, wide ? { transform: `translateY(${from.y}px)`, borderRadius: 'var(--round) var(--round) 0 0' }
       : { clipPath: `inset(${from.y}px ${zone.width - from.x - from.w}px ${Math.max(0, H - from.y - from.h)}px ${from.x}px round var(--round))` },
     wide ? { transform: 'none', borderRadius: '0px' } : { clipPath: 'inset(0px 0px 0px 0px round 0px)' })
     const paper = getComputedStyle(detail).backgroundColor
-    if (paper !== tone) path(detail, { backgroundColor: tone }, { backgroundColor: paper }, { easing: 'linear' })
-    // The keyboard has just gone and the page is taller: it all starts from where it was seen.
-    const kept = opening ? [] : backTo(detail, was), stays = kept.find(k => k.el === hero)
+    if (paper !== tone) {
+      path(detail, { backgroundColor: tone }, { backgroundColor: paper }, { easing: 'linear' })
+      // The header has a colour of its own, and it would stand out as a band.
+      for (const el of detail.querySelectorAll('.bar')) style(el, 'background', 'none')
+    }
     const still = kept.filter(k => k !== stays).map(({ el }) => el)
     const hold = ({ el, to, origin }) => {
       style(el, 'transformOrigin', origin)
@@ -157,7 +164,7 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
     kept.filter(k => k !== stays).forEach(hold)
     const skin = words(detail, from.x, wide ? 0 : from.y)
     appear([...detail.querySelectorAll('.bar,.clue,.board,.foot,.result')].filter(el => !still.some(k => k === el || k.contains(el))))
-    if (fly(detail, skin, hero, { x: 0, y: 0 }, wide ? from.y : 0, stays?.to)) style(hero, 'visibility', 'hidden')
+    if (fly(detail, skin, aim, { x: 0, y: 0 }, wide ? from.y : 0, stays?.to)) style(hero, 'visibility', 'hidden')
     else if (stays) hold(stays)
     else if (hero) appear([hero])
   } else {
@@ -165,8 +172,9 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
     // it, and those in front are uncovered by the sheets that fall, or come up from below.
     // Copies move in their place, long enough to leave no gap under any of them.
     const seen = pile.filter(inView), places = seen.map(at)
-    // The one that leads to all the levels is none of them. It rises as it is and they cover it.
-    const under = !plain && sheet.matches('.allSheet'), lead = plain || under ? -1 : 0
+    // A sheet of another colour is none of them. It rises as it is and they cover it: two
+    // colours on their way to each other only make mud.
+    const under = !plain && getComputedStyle(seen[0]).backgroundColor !== tone, lead = plain || under ? -1 : 0
     const edge = plain || !front.length ? H : spots[0].y
     const moving = document.createElement('div')
     moving.className = seen[0].parentNode.className + ' moving'
@@ -184,8 +192,12 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
       if (plain) return slide(el, H - y)
       if (i !== lead) return slide(el, Math.max(0, (i < lead ? from.y : edge) - y))
       path(el, { transform: `translateY(${from.y - y}px)`, backgroundColor: tone }, { transform: 'none', backgroundColor: getComputedStyle(el).backgroundColor })
-      const inside = [...el.children], cover = seen[i].querySelector('.rebus'), skin = words(el, 0, 0)
-      if (fly(el, skin, cover, places[i], from.y - y)) el.querySelector('.rebus').style.visibility = 'hidden'
+      // The words go beside the piece and not inside it, or they would take the size of its own.
+      const inside = [...el.children], cover = seen[i].querySelector('.rebus'), skin = words(moving, from.x, y)
+      skin.style.zIndex = ''
+      el.after(skin)
+      slide(skin, from.y - y)
+      if (fly(el, skin, target(cover), places[i], from.y - y)) el.querySelector('.rebus').style.visibility = 'hidden'
       appear(inside, 0)
     })
     if (under) {
@@ -233,7 +245,7 @@ export function comeUp(phone, page, cover) {
     // The one behind is longer than it looks, so no gap opens under it on the way.
     if (all[i + 1]) {
       const tone = getComputedStyle(el).backgroundColor
-      el.style.boxShadow = [60, 120, 180].map(y => `0 ${y}px ${tone}`).join()
+      el.style.boxShadow = [60, 120, 180, 240, 300, 360, 420, 480].map(y => `0 ${y}px ${tone}`).join()
       undo.push(() => { el.style.boxShadow = '' })
     }
     run(el, [{ transform: `translateY(${phone.clientHeight}px)` }, { transform: 'none' }], { delay: wait + i * 60, duration: 500 })

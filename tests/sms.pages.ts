@@ -537,6 +537,39 @@ test('Las hojas no dejan ver la pantalla anterior cuando terminan de moverse', a
   expect(await page.evaluate(() => (window as unknown as { flashes: number }).flashes)).toBe(0);
 });
 
+test('Las hojas acaban justo donde empieza la pantalla: ni el dibujo ni el título saltan', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: { drawing?: number[]; title?: number[] } };
+    w.seen = {};
+    const middle = (el: Element) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+    const look = () => {
+      const phone = document.querySelector('#phone')!;
+      const [real, copy] = phone.querySelectorAll('.game:not(.ghost) .rebus.hero');
+      if (copy) w.seen.drawing = [middle(copy), middle(real)];
+      const titles = [...phone.querySelectorAll('.cineSheet strong')].map(n => n.getBoundingClientRect().height);
+      if (titles.length > 1) w.seen.title = titles;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: { drawing?: number[]; title?: number[] } }).seen);
+  await page.locator('.front .goOn').click();
+  await page.waitForTimeout(700);
+  const [copy, real] = (await seen()).drawing!;
+  expect(Math.abs(copy - real)).toBeLessThan(12);
+  await press(page, 'back');
+  await page.waitForTimeout(700);
+  await press(page, 'go:cine');
+  await page.waitForTimeout(700);
+  await press(page, 'back');
+  await page.waitForTimeout(700);
+  const sizes = (await seen()).title!;
+  expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(1);
+});
+
 test('La portada se arrastra: encoge el nivel y crecen los niveles, Cine y Hoy', async ({ page }) => {
   await page.goto('./');
   const pull = (by: number) => page.evaluate(by => {
