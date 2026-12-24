@@ -70,6 +70,8 @@ const install = (page: Page, setup: Setup = {}) => page.addInitScript(({ consent
   };
 }, setup);
 test.beforeEach(async ({ baseURL, context, page }) => {
+  // The guide of the first visit has its own tests.
+  await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
       const file = new URL(route.request().url()).pathname.slice(new URL(baseURL!).pathname.length);

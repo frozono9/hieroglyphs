@@ -1,7 +1,7 @@
 import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
-import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
+import {tourKept,keepTour,editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
 import {appIcon,boxes} from './appIcon'
 import {icon,status,esc,btn,ib,big,sub,row,photo,art} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
@@ -21,6 +21,7 @@ import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,sch
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {hintsOf} from '../../../src/data/hints'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
+import {startTour,stopTour,skipTour,touring} from './tour'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
@@ -328,8 +329,8 @@ function roomView(){
 
 /* ---------- Puzzle ---------- */
 const capText=value=>value.charAt(0).toUpperCase()+value.slice(1).toLowerCase()
-// An answer is right or it is not: a miss is listed as it was written, with
-// nothing said about its letters. Written without spaces, it borrows the answer's.
+// An answer is right or it is not. A miss is not shown on screen: the boxes shake and empty.
+// Only a screen reader is told what it was, with nothing said about its letters. Written without spaces, it borrows the answer's.
 function written(e,p){
  const lengths=p.answer.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
  const own=e.label.trim().split(/\s+/).map(w=>letters(w).length).filter(Boolean)
@@ -337,14 +338,13 @@ function written(e,p){
  const chars=e.record.evaluation.map(x=>x.char)
  return capText(lengths.map(n=>chars.splice(0,n).join('')).join(' '))
 }
-const miss=text=>`${icon('X',14,2.8)}<span><span class="sr">${t('No és: ','No es: ')}</span>${esc(text)}</span>`
 // Only a row that has just been added slides in. Reopening a puzzle shows the board at rest.
 let justAdded=false
 function board(){
  const {state:s,p}=g
  const items=s.events.map(e=>e.kind==='attempt'
    // The right answer is shown by the result, not among the misses.
-   ?e.record.isWin?'':`<li class="attempt">${miss(written(e,p))}</li>`
+   ?e.record.isWin?'':`<li class="sr">${t('No és: ','No es: ')+esc(written(e,p))}</li>`
    // A revealed letter is already in its box: only a screen reader needs to be told.
    :e.kind==='letter'?`<li class="sr">${esc(e.text)}</li>`
    :`<li class="hintNote">${icon('Bulb',22)}<span>${esc(e.text)}</span></li>`).join('')
@@ -422,7 +422,7 @@ function gameHeader(){
 function gamePage(){
  const done=g.state.status!=='playing',tone=g.state.status==='lost'?GREY:toneOf(g.p)
  if(done)return page(gameHeader(),result(),resultNav(tone),'game done '+g.mode,tone)
- return page(gameHeader(),puzzleBlock()+board(),composer(),'game '+g.mode+(g.state.events.length?' later':''),tone)
+ return page(gameHeader(),puzzleBlock()+board(),composer(),'game '+g.mode+(g.state.events.some(e=>e.kind==='hint')?' later':''),tone)
 }
 // What comes next is already in sight: the edge of its sheet, with its drawing.
 function nextSheet(action,label,p,tone,under){
@@ -524,7 +524,7 @@ function hint(kind,quiet=false){
    const field=$('.answerInput')
    if(field)field.value=s.draft
    render(menuActive())
-   if(field)resumeDraft($('.answerInput'))
+   if(field&&!quietKeyboard())resumeDraft($('.answerInput'))
  }
 }
 const lettersLeft=()=>Math.min(3,letters(g.p.answer).length)-g.state.revealedIndices.length
@@ -689,6 +689,17 @@ function submit(quiet=false){
  }
  const prev=journey()
  const record=buildGuessRecord(guess,p)
+ // What has been tried is not on screen: trying it again must not cost another go.
+ if(!record.isWin&&s.guesses.some(old=>old.letters===record.letters)){
+   if(!quiet){
+     // The boxes empty as after any other miss, ready for the next idea.
+     const editor=$('.answerInput')
+     if(editor)editor.value=''
+     s.draft=''
+     render(menuActive());haptic('error');notify(t('Això ja ho has provat.','Eso ya lo has probado.'));shake()
+   }
+   return
+ }
  const label=record.isWin?p.answer:capText(known().length?guess:s.draft.trim())
  const ev={kind:'attempt',label,record}
  const next=applyGuess(p,s,guess)
@@ -711,7 +722,12 @@ function submit(quiet=false){
    haptic(record.isWin?(priorAward?.unlocked?'unlock':'win'):next.status==='lost'?'loss':'error')
    justAdded=true
    render(menuActive())
-   if(g.state.status==='playing')shake()
+   if(g.state.status==='playing'){
+     shake()
+     // Without the movement, words have to say it.
+     if(calm.matches)notify(t('No és aquesta.','No es esa.'))
+     setTimeout(explainHelps,700)
+   }
    // The field is gone once the puzzle ends. Keep the focus on the outcome.
    if(g.state.status!=='playing')phone.querySelector('.result')?.focus({preventScroll:true})
  }
@@ -765,7 +781,7 @@ const tool=(code,ico,text,label,off=false,count='')=>btn(code,`<span class="tool
 function composer(){
  const {p,mode,state}=g
  const used=known().length+letters(state.draft).length, len=letters(p.answer).length
- const left=lettersLeft(),video=left>0&&offersVideo()
+ const left=lettersLeft(),video=left>0&&offersVideo()&&!touring()
  const clues=hintsLeft(),clueVideo=hintNeedsVideo()
  // One tap each, with no panel in between.
  const tools=tool('hint:author','Bulb',t('Pista','Pista'),t(`Pista escrita, en queden ${clues}`,`Pista escrita, quedan ${clues}`)+(clueVideo?t('. Amb un anunci','. Con un anuncio'):''),!clues,clueVideo?icon('Play',9,3):clues||'')
@@ -837,6 +853,71 @@ function resumeDraft(editor){
  editor.focus({preventScroll:true})
  editor.setSelectionRange(editor.value.length,editor.value.length)
  openKeyboard()
+}
+
+/* ---------- The guide ---------- */
+// Whoever plays for the first time gets a word only when it is of use: how to open a puzzle and
+// read it, what the helps do if they get stuck, and what is behind once they are back home.
+// The whole tour is in the rules, for anybody who wants it.
+const quietKeyboard=()=>touring()&&!helping
+const tourWords=()=>({skip:t('Salta','Saltar'),next:t('Següent','Siguiente'),done:t('Entesos','Entendido')})
+const everPlayed=()=>Object.values(progress).some(s=>s?.status==='won'||s?.guesses?.length)
+const toursSeen=()=>tourKept().seen??(everPlayed()?2:0)
+let tourWaits=false,helping=false,stuckFor=0
+const startStep=()=>({at:'.front .goOn',tap:true,leaves:true,wait:1300})
+function guideNewcomer(){
+ if(tourWaits||__SEPARATE_ARCHIVE__||view!=='inbox'||sheet||touring())return
+ const seen=toursSeen()
+ if(seen>1)return
+ if(journey().totalSolved||filmsWon()){
+   openSheet(0,{still:true})
+   const behind=[t('tots els nivells','todos los niveles'),...cineOpen()?[t('Cinema','Cine')]:[],...todayDone()?[]:[t('el repte d’avui','el reto de Hoy')]]
+   const drag=dragStep(t('<b>Arrossega cap avall.</b> Al darrere hi ha ','<b>Arrastra hacia abajo.</b> Detrás están ')+behind.join(', ').replace(/, ([^,]*)$/,t(' i $1',' y $1'))+'.')
+   keepTour({seen:2})
+   return startTour(phone,drag.map(step=>({...step,wait:700})),tourWords())
+ }
+ if(seen)return
+ startTour(phone,[
+   {...startStep(),say:t('Toca aquí per obrir el teu <b>primer jeroglífic</b>.','Toca aquí para abrir tu <b>primer jeroglífico</b>.')},
+   {at:'.rebus.hero',wait:500,then:()=>{resumeDraft($('.answerInput'));waitStuck()},say:t('<b>Digues en veu alta el que veus</b>, ajunta-ho i escriu la resposta.','<b>Di en voz alta lo que ves</b>, júntalo y escribe la respuesta.')},
+ ],tourWords(),skipped=>keepTour(skipped?{seen:2}:{seen:1,helps:false}))
+}
+// Twenty seconds with nothing written, or a miss, and the helps introduce themselves. Once.
+function waitStuck(){
+ clearTimeout(stuckFor)
+ stuckFor=setTimeout(()=>{if(g?.state.draft)return waitStuck();explainHelps()},20000)
+}
+function explainHelps(){
+ if(tourKept().helps!==false)return
+ if(view!=='mission'||sheet||touring()||g.state.status!=='playing')return
+ keepTour({helps:true})
+ if(g.state.extraHintUsed||g.state.revealedIndices.length)return
+ helping=true
+ startTour(phone,[{at:'.shortcuts',clear:'.composer',until:()=>!games.includes(view)||g.state.status!=='playing',say:t('T’encalles? <b>Pista</b> t’ajuda, <b>Lletra</b> destapa una casella i <b>Resol</b> et dona la resposta amb un comodí.','¿Te atascas? <b>Pista</b> te ayuda, <b>Letra</b> destapa una casilla y <b>Resolver</b> te da la respuesta con un comodín.')}],tourWords(),()=>{helping=false})
+}
+// With no finger there is nothing to drag, and side by side there is nothing behind.
+const dragStep=say=>isPile()&&(navigator.maxTouchPoints||'ontouchstart' in window)?[{at:'.front',edge:true,drag:true,until:frontIsDown,say}]:[]
+// The whole tour. Nothing is spent.
+function repeatTour(){
+ const n=wildcards(),prize=countWildcards(dailyPrize())
+ resetPile()
+ tourWaits=true
+ navigate('inbox','replace','pop')
+ const puzzle=!journey().suggested?[]:[
+   {...startStep(),say:t('Aquest és <b>el teu nivell</b>. Toca aquí per obrir un repte.','Este es <b>tu nivel</b>. Toca aquí para abrir un reto.')},
+   {at:'.rebus.hero',wait:500,say:t('Això és el jeroglífic. <b>Digues el que veus i ajunta-ho.</b>','Esto es el jeroglífico. <b>Di lo que ves y júntalo.</b>')},
+   {at:'[data-do="hint:author"]',say:t('<b>Pista</b> et dona una ajuda escrita. N’hi ha tres per repte.','<b>Pista</b> te da una ayuda escrita. Hay tres por reto.')},
+   {at:'[data-do="hint:letter"]',say:t('<b>Lletra</b> destapa una casella.','<b>Letra</b> destapa una casilla.')},
+   {at:'[data-do="go:wildcard"]',say:t('<b>Resol</b> gasta un comodí i et dona la resposta.','<b>Resolver</b> gasta un comodín y te da la respuesta.')+(n>1?t(` En tens ${n}.`,` Tienes ${n}.`):'')},
+   {at:'.field',say:t('Escriu aquí la resposta i toca <b>Comprova</b>. Només val sencera.','Escribe aquí la respuesta y toca <b>Comprobar</b>. Solo vale entera.')},
+   {at:'.bar [data-do="back"]',tap:true,leaves:true,say:t('Amb aquesta fletxa <b>tornes a la portada</b>. Toca-la.','Con esta flecha <b>vuelves a la portada</b>. Tócala.')},
+ ]
+ startTour(phone,[...puzzle,
+   {at:'.allSheet',edge:true,wait:700,say:t('<b>Tots els nivells.</b> Cada vuit encerts se n’obre un altre.','<b>Todos los niveles.</b> Cada ocho aciertos se abre otro.')},
+   ...cineOpen()?[{at:'.cineSheet',edge:true,say:t('<b>Cinema.</b> Títols de pel·lícula en emojis, per temps limitat.','<b>Cine.</b> Títulos de película en emojis, por tiempo limitado.')}]:[],
+   ...todayDone()?[]:[{at:'.today',edge:true,say:t('<b>Avui.</b> Un repte nou cada dia a les 8:34. Si el resols, guanyes ','<b>Hoy.</b> Un reto nuevo cada día a las 8:34. Si lo resuelves, ganas ')+prize+'.'}],
+   ...dragStep(t('<b>Arrossega cap avall</b> i veuràs per dins els fulls del darrere.','<b>Arrastra hacia abajo</b> y verás por dentro las hojas de detrás.')),
+ ],tourWords(),()=>{tourWaits=false;keepTour({seen:2})})
 }
 
 /* ---------- Sharing ---------- */
@@ -966,10 +1047,10 @@ function help(){
  const steps=`<ol class="steps">
   <li><b>1</b><div><h3>${t('Llegeix el dibuix','Lee el dibujo')}</h3><p>${t('Digues en veu alta el que veus, d’esquerra a dreta. La pregunta t’orienta.','Di en voz alta lo que ves, de izquierda a derecha. La pregunta te orienta.')}</p><div class="example"><p>${esc(eg.clue)}</p>${art(eg,'small')}</div></div></li>
   <li><b>2</b><div><h3>${t('Escriu la resposta','Escribe la respuesta')}</h3><p>${t('Les caselles et diuen quantes lletres té cada paraula. A les frases llargues, les paraules petites ja hi són. Els accents no compten.','Las casillas te dicen cuántas letras tiene cada palabra. En las frases largas, las palabras pequeñas ya están puestas. Las tildes no cuentan.')}</p></div></li>
-  <li><b>3</b><div><h3>${t('Tot o res','Todo o nada')}</h3><p>${t('Només val la resposta sencera. Si no ho és, no et direm quines lletres van bé.','Solo vale la respuesta entera. Si no lo es, no te diremos qué letras van bien.')}</p><div class="example"><span class="attempt">${miss('Piedra')}</span></div></div></li>
+  <li><b>3</b><div><h3>${t('Tot o res','Todo o nada')}</h3><p>${t('Només val la resposta sencera. Si no ho és, no et direm quines lletres van bé.','Solo vale la respuesta entera. Si no lo es, no te diremos qué letras van bien.')}</p></div></li>
   <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista o fes servir un comodí.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas ahí, pide una pista o usa un comodín.')}</p></div></li>
  </ol>`
- return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Què vol dir cada signe','Qué significa cada signo'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))),big('back',t('Entesos','Entendido'),'',true),'howto')
+ return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Què vol dir cada signe','Qué significa cada signo'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+(play?row('tour','Play',t('La guia del principi','La guía del principio')):'')),big('back',t('Entesos','Entendido'),'',true),'howto')
 }
 function settings(){
  const native=isNativeApp()
@@ -1236,7 +1317,7 @@ function animateScreen(old,oldTop,veil,veilTop,move,was){
  const page=phone.querySelector('.page')
  if(view==='inbox'&&move==='first')comeUp(phone,page,isNativeApp()?`<svg viewBox="0 0 1024 1024" aria-hidden="true">${boxes}</svg>`:'')
  // Until it has been dragged once, the pile moves a little on its own to show that it can.
- if(play&&view==='inbox'&&move==='first'&&!prefs.dragged&&(prefs.shown||0)<3){
+ if(play&&view==='inbox'&&move==='first'&&!prefs.dragged&&(prefs.shown||0)<3&&toursSeen()>1){
    prefs.shown=(prefs.shown||0)+1
    setTimeout(()=>{if(!sheet&&!drag)hintPile()},1900)
  }
@@ -1353,6 +1434,7 @@ function render(chosen='',returnTo){
  if(play){
    persist()
    updateLocation()
+   if(!tourWaits)setTimeout(guideNewcomer)
    return
  }
  const id=list.some(x=>x.id===active)?active:view
@@ -1388,7 +1470,7 @@ async function shareOrCopy(id){
 // Inside the app there is no such limit, so there it waits for the sheet to arrive.
 function typeIn(before,wait=0){
  const after=$('.answerInput')
- if(!after||after===before||sheet||indexOpen)return
+ if(!after||after===before||sheet||indexOpen||quietKeyboard())return
  if(wait&&isNativeApp()&&!calm.matches)setTimeout(()=>{if(after.isConnected&&!sheet)resumeDraft(after)},wait)
  else resumeDraft(after)
 }
@@ -1406,9 +1488,10 @@ function dispatch(cmd){
   case 'close':return clearSheet()
   case 'back':return back()
   case 'hint':
-    if(v==='letter'?!offersVideo():!hintNeedsVideo())return hint(v)
+    if(touring()||(v==='letter'?!offersVideo():!hintNeedsVideo()))return hint(v)
     videoFor=v
     return showPanel('video')
+  case 'tour':return repeatTour()
   case 'video':return helpForVideo()
   case 'noAdsPrice':return askPrice()
   case 'buyAdFree':return shop('buy')
@@ -1512,7 +1595,7 @@ document.addEventListener('submit',e=>{
  if(e.target.matches('.composer'))return submit()
 })
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){e.preventDefault();return back()}
+ if(e.key==='Escape'){e.preventDefault();return touring()?skipTour():back()}
  if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  // With a keyboard, the arrows go through the puzzles while there is nothing written to move in.
  const step={ArrowLeft:'turn:-1',ArrowRight:'turn:1'}[e.key]
@@ -1807,6 +1890,7 @@ function startPlayer(received,linked){
 }
 // The widget opens today's puzzle over the home screen, wherever the player was.
 function openToday(){
+ stopTour();helping=tourWaits=false
  refreshDay()
  if(view==='daily'&&!sheet)return
  historyPath=[{view:'inbox',g:null,scroll:0,level,articleNo}]
@@ -1852,6 +1936,7 @@ if(play&&isNativeApp()){
    onWidgetTap(openToday)
    onNoticeTap(openToday)
    onBack(()=>{
+     if(touring())return skipTour()
      const before=$('.answerInput')
      haptic('tap');back();typeIn(before)
    })

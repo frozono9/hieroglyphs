@@ -176,8 +176,6 @@ b,strong{font-weight:600}
 .rebusButton:active{background:var(--fill)}
 .drawing{width:100%;padding:12px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--paperLine)}
 .board{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px var(--pad) 4px}
-.attempt{display:flex;align-items:baseline;gap:6px;max-width:100%;padding:7px 13px 7px 10px;border-radius:16px;background:var(--bg2);color:var(--sub);font-size:16px;line-height:1.3;text-wrap:pretty}
-.attempt .icon{flex:none;color:var(--red);transform:translateY(2px)}
 .hintNote{display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15.5px;line-height:1.4;text-align:left;text-wrap:pretty}
 .hintNote .icon{color:var(--near);margin-top:1px}
 .game.later .puzzle{padding-bottom:4px}
@@ -703,14 +701,13 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .withKeyboard .game .puzzle .clue.long{font-size:min(6.9cqw,6cqh,36px)}
 .game .rebusButton{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:96px;margin:0;padding:4px 0;background:none;border-radius:24px}
 .rebus.hero{font-size:clamp(56px,30cqw,140px);max-height:clamp(84px,27cqh,230px)}
-.game .board:empty{display:none}
+.game .board:not(:has(.hintNote)){padding:0;height:0}
 .game .board{flex:none;padding:4px 16px}
 .withKeyboard .game.later .rebus.hero{max-height:clamp(60px,20cqh,130px)}
 .withKeyboard .game.later .rebusButton{min-height:70px}
 .withKeyboard .hintNote{padding-block:8px}
 .withKeyboard .board:has(.hintNote ~ .hintNote){gap:5px}
 .withKeyboard .board:has(.hintNote ~ .hintNote) .hintNote{padding-block:6px;font-size:15px;line-height:1.2}
-.attempt{background:#ffffff80;color:var(--ink);font-weight:600}
 .hintNote{align-items:center;border:0;border-radius:18px;background:#ffffffa6;font-size:16px;font-weight:600;line-height:1.25}
 .hintNote .icon{margin:0;color:var(--ink)}
 .slotWord>span{border-radius:calc(var(--cell)*.26);font-weight:800;background:#ffffffa6;box-shadow:none}
@@ -933,7 +930,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .rebus.hero{font-size:clamp(90px,28cqw,260px);max-height:38cqh}
  .withKeyboard .game.later .rebus.hero{max-height:26cqh}
  .game .board{padding-inline:48px;gap:12px}
- .attempt{font-size:20px;padding:10px 18px 10px 14px;border-radius:22px}
  .hintNote{font-size:21px;padding:16px 20px;border-radius:24px}
  .composer{max-width:720px}
  .game .foot>.composer{max-width:720px}
@@ -1022,7 +1018,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .tool .toolIcon>.icon{width:32px;height:32px}
  .tool small,.attempts small{font-size:19px}
  .withKeyboard .game .send.ready{min-height:62px;border-radius:31px;font-size:24px}
- .attempt{font-size:19px}
  .hintNote{font-size:20px;padding:12px 18px}
  .rebus.hero{max-height:70cqh}
 }
@@ -1091,3 +1086,20 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .native :is(input,textarea,.source p,.source h2){user-select:text;-webkit-user-select:text}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- The guide of the first visit ---------- */
+.tour{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden;font-family:'Bricolage',var(--ui);color:#17131f;letter-spacing:-.03em}
+.tourLight{position:absolute;border-radius:26px;box-shadow:0 0 0 3px #fff,0 0 0 3000px #17131fc7;opacity:0;transition:opacity .22s}
+.tour.on .tourLight{opacity:1}
+.tourLight.gliding{transition:opacity .22s,left .28s cubic-bezier(.32,.72,0,1),top .28s cubic-bezier(.32,.72,0,1),width .28s cubic-bezier(.32,.72,0,1),height .28s cubic-bezier(.32,.72,0,1)}
+.tourSay{position:absolute;left:18px;right:18px;margin:auto;width:fit-content;max-width:340px;padding:16px 20px;border-radius:26px;background:#fff;font-size:20px;font-weight:600;line-height:1.2;text-wrap:pretty;opacity:0;visibility:hidden;transform:translateY(8px)}
+.tourSay.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .2s,transform .24s cubic-bezier(.2,.8,.3,1)}
+.tourSay b{font-weight:800}
+.tourNext{display:block;margin:12px 0 0 auto;min-height:44px;padding:0 20px;border-radius:22px;background:#17131f;color:#fff;font-size:18px;font-weight:800}
+.tourSkip{position:absolute;top:calc(var(--safe-top) + 8px);right:12px;min-height:40px;padding:0 16px;border-radius:20px;background:#fff;font-size:15px;font-weight:700;opacity:0;transition:opacity .22s}
+.tour.on .tourSkip{opacity:1;pointer-events:auto}
+.tourSkip[hidden]{display:none}
+.tourHand{position:absolute;margin:-44px 0 0 -36px;font-size:74px;line-height:1;filter:drop-shadow(0 2px 0 #17131f) drop-shadow(0 -2px 0 #17131f) drop-shadow(2px 0 0 #17131f) drop-shadow(-2px 0 0 #17131f);animation:tourDrag 1.6s ease-in-out infinite}
+@keyframes tourDrag{0%{transform:translateY(-30px);opacity:0}20%{transform:translateY(-30px);opacity:1}80%{transform:translateY(100px);opacity:1}to{transform:translateY(100px);opacity:0}}
+@media (min-width:680px){.tourSay{max-width:440px;font-size:24px;padding:22px 26px}.tourNext{font-size:21px;min-height:50px;border-radius:25px}.tourSkip{font-size:18px;right:20px}}
+@media (prefers-reduced-motion:reduce){.tour,.tour *{transition:none!important;animation:none!important}}

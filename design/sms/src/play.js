@@ -46,6 +46,12 @@ export function localPlayer(){
     dragged:saved.dragged===true,shown:Number(saved.shown)||0,
     usage:saved.usage!==false,since:saved.since||getLocalDateKey()}
 }
+// The guide of the first visit. seen: 1 once a puzzle has been opened with it, 2 when it is all
+// over. helps: false while the helps still have to be explained.
+export const tourKept=()=>read('tour')
+export function keepTour(more){
+  try{write('tour',{...read('tour'),...more})}catch{}
+}
 export function loadBook(lang){
   const progress=read('games:'+lang),practice=read('books:'+lang)
   // These twelve puzzles used chapter IDs in the original game.

@@ -39,6 +39,8 @@ const answer = async (page: Page, value: string) => {
 };
 
 test.beforeEach(async ({ baseURL, context, page }) => {
+  // The guide of the first visit has its own tests.
+  await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
   // When no deployment is supplied, use the same subpath against the build on disk.
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
@@ -657,13 +659,16 @@ test('La pregunta y el dibujo acompañan al teclado sin saltos', async ({ page }
   expect(jumps[2]).toBeLessThan(2);
 });
 
-test('Es todo o nada: un fallo queda anotado sin decir qué letras van bien', async ({ page }) => {
+test('Es todo o nada: un fallo vacía las casillas y no se queda escrito en la pantalla', async ({ page }) => {
   await page.goto('./#daily');
   const input = page.getByRole('textbox', { name: /Respuesta/ });
   await input.fill('Marinos');
   await input.press('Enter');
-  await expect(page.locator('.board .attempt')).toHaveCount(1);
-  await expect(page.locator('.board .attempt')).toHaveText('No es: Marinos');
+  await expect(input).toHaveValue('');
+  // Only a screen reader is told what it was.
+  await expect(page.locator('.board > *')).toHaveText(['No es: Marinos']);
+  await expect(page.locator('.board > *')).toHaveClass('sr');
+  expect(await page.locator('.board').evaluate(n => n.getBoundingClientRect().height)).toBe(0);
   // One plain piece of text: no letter is marked, by colour or by class.
   await expect(page.locator('.game').locator('.correct, .present, .absent')).toHaveCount(0);
   await expect(page.locator('.composer')).toHaveClass(/shake/);
@@ -673,7 +678,7 @@ test('Es todo o nada: un fallo queda anotado sin decir qué letras van bien', as
   await expect(page.locator('.today')).toContainText('Hoy, intento 2 de 6');
   await press(page, 'go:daily');
   await expect(input).toHaveValue('Entre');
-  await expect(page.locator('.board .attempt')).toHaveText(['No es: Marinos']);
+  await expect(page.locator('.board .sr')).toHaveText(['No es: Marinos']);
   await expect(page.locator('.composer .send')).toBeHidden();
   await input.fill(getPuzzlesByLang('es')[0].answer);
   // With every box full, checking takes the place of the helps.
@@ -715,11 +720,10 @@ test('El reto usa el teclado nativo, conserva el cursor y permite corregir y env
   await expect(page.locator('.draftPreview .got')).toHaveCount(7);
   const field = await input.elementHandle();
   await page.locator('.composer .send').tap();
-  await expect(page.locator('.attempt')).toContainText('Marinos');
+  await expect(page.locator('.board .sr')).toContainText('Marinos');
   await expect(input).toBeFocused();
   await page.keyboard.insertText('Árbol');
   await input.press('ArrowLeft');
-  await expect(page.locator('.attempt')).toBeVisible();
   await expect(input).toHaveValue('Árbol');
   expect(await field!.evaluate(el => el === document.activeElement && (el as HTMLInputElement).selectionStart)).toBe(4);
   await input.fill(getPuzzlesByLang('es')[0].answer);
@@ -823,11 +827,10 @@ test('Una frase larga conserva palabras enteras y letras legibles en una pantall
   await page.goto('./?reto=es-' + puzzle.number);
   await page.locator('.answerInput').fill('x'.repeat(missing(puzzle.answer).length));
   await page.locator('.composer .send').tap();
-  // Typed without spaces, the miss is listed with the words of the answer.
+  // Typed without spaces, a screen reader hears the miss with the words of the answer.
   const lengths = puzzle.answer.split(/\s+/).map(w => normalizeToInputLetters(w).length).filter(Boolean);
-  const miss = page.locator('.attempt');
+  const miss = page.locator('.board .sr');
   await expect(miss).toContainText(new RegExp('^No es: ' + lengths.map(n => `[a-z]{${n}}`).join(' ') + '$', 'i'));
-  expect(await miss.evaluate(n => n.scrollWidth <= n.clientWidth && n.getBoundingClientRect().right <= innerWidth)).toBe(true);
   const words = page.locator('.draftPreview .slotWord');
   await expect(words).toHaveCount(lengths.length);
   const layout = await words.evaluateAll(nodes => nodes.map(node => {
@@ -860,7 +863,7 @@ test('En una frase larga las palabras pequeñas ya están escritas y solo se tec
   await expect(page.locator('.draftPreview .known:not(.given)')).toHaveText('C');
   await page.keyboard.type('hablanxpiedra');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.attempt')).toHaveText('No es: En la carcel y en la cama se hablanx los piedra');
+  await expect(page.locator('.board .sr').last()).toHaveText('No es: En la carcel y en la cama se hablanx los piedra');
   // Pasting the whole sentence works as well.
   await input.fill('En la cárcel y en la cama se conocen los amigos');
   await expect(page.locator('.composer .send')).toHaveClass(/ready/);
@@ -917,7 +920,7 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
   await expect(page.locator('.answerInput')).toHaveValue('Mari');
   await page.locator('.answerInput').fill('Marina los ojos');
   await page.locator('.answerInput').press('Enter');
-  await expect(page.locator('.attempt')).toContainText('Marina los ojos');
+  await expect(page.locator('.board .sr')).toContainText('Marina los ojos');
   await attachment.tap();
   await expect(dialog).toContainText('al verla entrar');
 });
@@ -932,8 +935,9 @@ test('La partida y su resultado se desplazan como una sola página', async ({ pa
   const scroll = page.locator('.game .scroll');
   const footer = scroll.locator('.foot');
   await expect(footer).toHaveCount(1);
+  for (let i = 0; i < 3; i++) await press(page, 'hint:author');
   await page.locator('.answerInput').blur();
-  await expect(scroll.locator('.board .attempt')).toHaveCount(5);
+  await expect(scroll.locator('.hintNote')).toHaveCount(3);
   await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   if (browserName === 'chromium') {
     const send = await scroll.locator('.shortcuts').boundingBox();

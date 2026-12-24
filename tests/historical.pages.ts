@@ -18,6 +18,8 @@ const answer = async (page: Page, value: string) => {
 };
 
 test.beforeEach(async ({ baseURL, context, page }) => {
+  // The guide of the first visit has its own tests.
+  await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
   // When no deployment is supplied, use the same subpath against the build on disk.
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
