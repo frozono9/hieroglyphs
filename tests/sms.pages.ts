@@ -517,6 +517,44 @@ test('Las hojas no dejan ver la pantalla anterior cuando terminan de moverse', a
   expect(await page.evaluate(() => (window as unknown as { flashes: number }).flashes)).toBe(0);
 });
 
+test('La portada se arrastra: encoge el nivel, crece Cine y luego Hoy', async ({ page }) => {
+  await page.goto('./');
+  const pull = (by: number) => page.evaluate(by => {
+    const target = document.querySelector('.deck')!;
+    const send = (type: string, y: number) => {
+      const touch = { identifier: 1, target, clientX: 190, clientY: y };
+      target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }));
+    };
+    send('touchstart', 400);
+    for (let i = 1; i <= 8; i++) send('touchmove', 400 + by * i / 8);
+    send('touchend', 400 + by);
+  }, by);
+  const top = (name: string) => page.locator('.deck > ' + name).evaluate(n => Math.round(n.getBoundingClientRect().top));
+  const height = page.viewportSize()!.height, start = await top('.front');
+  await expect(page.locator('.cineSheet .goOn')).toBeHidden();
+  await pull(260);
+  await expect(page.locator('.cineSheet .goOn')).toBeVisible();
+  expect(await top('.front')).toBeGreaterThan(height - 120);
+  await pull(260);
+  await expect(page.locator('.today .goOn')).toBeVisible();
+  expect(await top('.cineSheet')).toBeGreaterThan(height - 220);
+  // A small pull is not enough to change, and there is nothing beyond the last one.
+  await pull(40);
+  await expect(page.locator('.today .goOn')).toBeVisible();
+  await pull(-300);
+  await expect(page.locator('.today .goOn')).toBeHidden();
+  // The one that is open is still there on the way back from it.
+  await press(page, 'go:cine');
+  await press(page, 'back');
+  await expect(page.locator('.cineSheet .goOn')).toBeVisible();
+  // Down at the edge, the level only comes back up.
+  await page.locator('.front').click({ position: { x: 60, y: 30 } });
+  await expect(page.locator('.inbox')).toBeVisible();
+  expect(await top('.front')).toBe(start);
+  await page.locator('.front .goOn').click();
+  await expect(page.locator('.game')).toBeVisible();
+});
+
 test('La pregunta y el dibujo acompañan al teclado sin saltos', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
@@ -915,7 +953,8 @@ test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene 
   await page.goto('./');
   const card = action(page, 'go:cine');
   await expect(card).toContainText('Hasta el 28 de febrero');
-  await expect(card.locator('.rebus')).toHaveCount(0);
+  // Its drawing waits out of sight until the sheet is dragged open.
+  await expect(card.locator('.rebus')).toBeHidden();
   await card.click();
   await expect(page.locator('.cine .roomSheet')).toHaveCount(6);
   await press(page, 'room:0');

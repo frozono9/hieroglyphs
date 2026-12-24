@@ -635,6 +635,19 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .rebus:is(.peek,.storyIcon,.cover) .tok .cap{display:none}
 .tok.text,.tok.element{font-family:'Bricolage',var(--ui);font-weight:800;letter-spacing:-.04em}
 
+/* The pile that can be dragged (home.js). Every sheet is as tall as it is when it is open. */
+.deck{position:relative;overflow:hidden}
+/* data-laid is on each sheet, so a copy that travels between screens keeps its looks. */
+.peekSheet{position:relative}
+[data-laid]{position:absolute;top:0;left:0;right:0;width:100%;margin:0}
+.peekSheet[data-laid]{align-items:flex-start;justify-content:flex-start}
+[data-laid] strong{transform-origin:0 0}
+[data-laid] .sheetText{width:100%}
+/* Always there, though unseen: its drawing has to be measured before the pile is laid. */
+.sheetMore{position:absolute;top:0;left:24px;right:24px;display:flex;flex-direction:column;align-items:center;visibility:hidden;opacity:0;pointer-events:none}
+.sheetMore>*{width:100%;max-width:520px}
+.sheetNote{min-height:46px;display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:-.02em}
+
 /* Levels */
 .levelList{max-width:none!important;padding-top:4px}
 .levelTile{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;min-height:104px;margin-bottom:calc(-1*var(--round));padding:16px 24px calc(var(--round) + 14px)}
@@ -935,6 +948,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 
 /* On its side: two sheets, one beside the other. */
 @container (width >= 900px) and (aspect-ratio > 5/4){
+ .inbox .sheetMore{display:none}
  .inbox .pile{display:grid;grid-template-columns:3fr 2fr;grid-auto-rows:1fr}
  .inbox .front{grid-column:1;grid-row:1/span 2;border-radius:0 var(--round) 0 0;padding-top:28px}
  .inbox .peekSheet{grid-column:2;margin:0;border-radius:var(--round) 0 0 0;align-items:flex-end;padding:32px 36px calc(var(--bottom) + 32px)}

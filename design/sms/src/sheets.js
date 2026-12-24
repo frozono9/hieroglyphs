@@ -94,7 +94,7 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   const loose = (el, { x, y, w, h }, longer = 0) => {
     const copy = lifeless(el), px = { left: x, top: y, width: w, height: h + longer, paddingBottom: parseFloat(getComputedStyle(el).paddingBottom) + longer }
     for (const side in px) copy.style[side] = px[side] + 'px'
-    Object.assign(copy.style, { position: 'absolute', margin: 0, visibility: 'visible' })
+    Object.assign(copy.style, { position: 'absolute', margin: 0, visibility: 'visible', translate: 'none' })
     return copy
   }
   // Under the last one there is nothing: it is longer, or the sheet behind would show.
@@ -103,6 +103,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   undo.push(() => layer.remove())
   ;[...layer.children].forEach((el, i) => run(el, opening ? [{ transform: 'none' }, { transform: `translateY(${H - spots[i].y}px)` }] : [{ transform: `translateY(${H - spots[i].y}px)` }, { transform: 'none' }]))
   const wide = from.w >= zone.width - 2
+  // A sheet of the home screen may have its drawing still out of sight.
+  const drawn = [...sheet.querySelectorAll('.rebus')].find(el => getComputedStyle(el).visibility !== 'hidden')
   const pile = [...detail.querySelectorAll(PILE)]
   // Half a screen wide, a sheet cannot turn into a whole list: the list comes up over it.
   // The same when the player has scrolled away from the level that the sheet stands for.
@@ -124,7 +126,7 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   // how far the host itself is from there. It is a copy, because the real one would be cut at
   // the edge of the area that scrolls.
   const fly = (host, skin, hero, home, rise, rest = 'none') => {
-    const drawing = sheet.querySelector('.rebus')
+    const drawing = drawn
     if (!hero || !drawing || hero.textContent !== drawing.textContent) return false
     const a = inkOf(drawing), b = inkOf(hero), own = at(hero)
     const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2 - rise

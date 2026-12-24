@@ -89,6 +89,7 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 > 3. The three buttons in a level puzzle give a written hint ("Pista"), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns one by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day.
 > 4. "Cine" (the lilac sheet on the home screen) is a film-title pack that is playable until 28 February 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). It is free, all 180 puzzles are open from the start, and the card disappears after that date.
 > 5. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one. It can be seen again in Settings > "El reto de hoy".
+> 6. Dragging the home screen down opens the sheets behind the current level: "Cine" and then the daily puzzle. Tapping any of them works too.
 >
 > NATIVE FEATURES
 > - Home Screen (small and medium) and Lock Screen widgets with today's puzzle and the current streak. Tapping one opens that puzzle.

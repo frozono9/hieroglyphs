@@ -15,6 +15,7 @@ import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {challengeUrl} from '../../../src/lib/challenge'
+import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPile} from './home'
 import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
@@ -259,17 +260,24 @@ const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="wid
 const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
 const nextOne=()=>nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
 // The home screen is a pile of sheets. The level in play is in front and fills the screen;
-// the puzzle of the day and the films show their edge behind it. Once the puzzle of the day
+// the puzzle of the day and the films show their edge behind it, and dragging the pile down
+// opens them (home.js): what they have to say then is their sheetMore. Once the puzzle of the day
 // is over its sheet leaves until the next one arrives: Settings still leads to it.
 const todayDone=()=>['won','lost'].includes(progress[today().id]?.status)
+const sheetMore=(drawing,action,note)=>`<span class="sheetMore" aria-hidden="true"><span class="frontArt">${drawing}</span><span class="goOn"><span class="goLabel">${action}</span>${icon('ArrowRight',24,2.8)}</span><span class="sheetNote">${note}</span></span>`
 function todaySheet(){
  const p=today(),day=progress[p.id]
  const tries=day?.guesses?.length||0
  const state=tries?t(', intent ',', intento ')+(tries+1)+' de 6':day?.draft||day?.events?.length?t(', a mitges',', a medias'):''
  const prize=`<span class="bonus"><span class="sr">${t('Resol-lo i guanya ','Resuélvelo y gana ')+countWildcards(dailyPrize())}</span><span aria-hidden="true">+${dailyPrize()} ${icon('Wand',18)}</span></span>`
- return btn(go('daily'),`<span class="sheetText"><small><span class="when">${name(0)}${state}</span>${prize}</small><strong>${esc(p.clue)}</strong></span>`,'peekSheet today'+(day?'':' unread'),'',tint(CORAL))
+ return btn(go('daily'),`<span class="sheetText"><small><span class="when">${name(0)}${state}</span>${prize}</small><strong>${esc(p.clue)}</strong></span>${sheetMore(art(p,'cover'),state?t('Continua','Continuar'):t('Juga','Jugar'),nextOne())}`,'peekSheet today'+(day?'':' unread'),'',tint(CORAL))
 }
-const cineSheet=()=>cineOpen()?btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema','Cine')}</strong></span>`,'peekSheet cineSheet','',tint(LILACS[0])):''
+function cineSheet(){
+ if(!cineOpen())return ''
+ const next=films.find(p=>progress[p.id]?.status!=='won')
+ const more=sheetMore(next?art(next,'cover'):`<b class="allDone">${t('Les tens totes!','¡Las tienes todas!')}</b>`,t('Entra','Entrar'),`${filmsWon()} de ${films.length} ${t('pel·lícules','películas')}`)
+ return btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema','Cine')}</strong></span>${more}`,'peekSheet cineSheet','',tint(LILACS[0]))
+}
 function levelSheet(){
  const j=journey(),p=j.suggested,l=p?chapter(p.story.level-1):j.levels.at(-1)
  const all=btn(go('story'),t(`Mira els ${j.levels.length} nivells`,`Ver los ${j.levels.length} niveles`),'allLevels')
@@ -1160,7 +1168,7 @@ function resize(){
  const keyboardOpened=!keyboardWasOpen&&document.body.classList.contains('withKeyboard')
  // Only a new size can change the fit. Scrolling the visual viewport cannot.
  const size=phone.clientWidth+'x'+phone.clientHeight
- if(size!==lastFit){lastFit=size;fit()}
+ if(size!==lastFit){lastFit=size;fit();if(!drag?.on)layPile(phone.querySelector('.page:not(.ghost)'))}
  if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
 // The question, the drawing and the boxes ride up and down with the keyboard, on the curve
@@ -1206,6 +1214,11 @@ function leave(node,scroller,top,cls,time){
 function animateScreen(old,oldTop,veil,veilTop,move,was){
  const page=phone.querySelector('.page')
  if(view==='inbox'&&move==='first')comeUp(phone,page,isNativeApp()?`<svg viewBox="0 0 1024 1024" aria-hidden="true">${boxes}</svg>`:'')
+ // Until it has been dragged once, the pile moves a little on its own to show that it can.
+ if(play&&view==='inbox'&&move==='first'&&!prefs.dragged&&(prefs.shown||0)<3){
+   prefs.shown=(prefs.shown||0)+1
+   setTimeout(()=>{if(!sheet&&!drag)hintPile()},1900)
+ }
  if(move==='open'||move==='close'){
    const opening=move==='open',target=opening?touched:closing&&page.querySelector(closing)
    if(old&&target){
@@ -1292,6 +1305,7 @@ function render(chosen='',returnTo){
  if(indexOpen&&sheet)phone.querySelector('.veil').inert=true
  const scroll=phone.querySelector('.scroll')
  fit()
+ layPile(phone.querySelector('.page'))
  lastFit=phone.clientWidth+'x'+phone.clientHeight
  if(returnTo!=null)scroll.scrollTop=returnTo
  else if(sheet)scroll.scrollTop=savedScroll
@@ -1424,6 +1438,8 @@ function dispatch(cmd){
 let pausing=false
 document.addEventListener('click',e=>{
  if(e.target.matches('.answerInput')&&e.detail===1)positionAnswerCursor(e.target,e.clientX,e.clientY)
+ // Down at the edge, the sheet of the level only comes back up.
+ if(!sheet&&frontIsDown()&&e.target.closest('.front')){haptic('select');return openSheet(0,{still:calm.matches})}
  const hit=e.target.closest('[data-do]')
  if(!hit||hit.disabled)return
  const before=$('.answerInput')
@@ -1531,6 +1547,7 @@ function placeUnder(entry){
  under.classList.add('ghost','under')
  phone.append(under)
  fit()
+ layPile(under)
  const scroll=under.querySelector('.scroll')
  scroll.scrollTop=entry.scroll||0
  edge(scroll)
@@ -1548,7 +1565,8 @@ function grab(e){
  if(e.touches.length!==1||indexOpen)return
  const {clientX:x,clientY:y}=e.touches[0]
  const start={x,y,on:false,trail:[],t:e.timeStamp}
- if(sheet){
+ if(!sheet&&view==='inbox'&&isPile())drag={...start,kind:'pile',node:phone.querySelector('.page:not(.ghost)')}
+ else if(sheet){
    const panel=phone.querySelector('.veil:not(.ghost) .sheet')
    if(!panel?.contains(e.target)||e.target.closest('textarea'))return
    for(let el=e.target;el!==phone;el=el.parentElement)if(el.scrollTop>0)return
@@ -1566,6 +1584,21 @@ function follow(e){
  if(!drag.node.isConnected||e.touches.length!==1)return release(true)
  const {clientX,clientY}=e.touches[0],sideways=drag.kind==='page'
  const along=sideways?clientX-drag.x:clientY-drag.y,across=Math.abs(sideways?clientY-drag.y:clientX-drag.x)
+ if(drag.kind==='pile'){
+   if(!drag.on){
+     if(across>8&&across>=Math.abs(along)){drag=null;return}
+     if(Math.abs(along)<=6)return
+     if(!e.cancelable){drag=null;return}
+     settle()
+     Object.assign(drag,{on:true,offset:along,hold:holdPile()})
+     prefs.dragged=true
+   }
+   e.preventDefault()
+   drag.trail.push([e.timeStamp,along])
+   while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>90)drag.trail.shift()
+   drag.hold?.move(along-drag.offset)
+   return
+ }
  if(!drag.on){
    if(across>8&&across>=along||along<-8){drag=null;return}
    if(along<=(sideways?8:5)||along<across*1.2)return
@@ -1613,6 +1646,7 @@ function release(cancelled=false,time=0){
  const [t0,p0]=trail[0]||[0,0],[t1,p1]=trail.at(-1)||[0,0]
  // A finger that stops before lifting has no speed left.
  const speed=t1>t0&&time-t1<80?(p1-p0)/(t1-t0):0
+ if(kind==='pile'){if(d.hold?.drop(cancelled?0:speed,calm.matches))haptic('select');return}
  const go=!cancelled&&(speed>.35||speed>-.2&&at>size*(kind==='page'?.42:.3))
  const left=go?size-at:at
  const duration=calm.matches?0:Math.round(Math.max(140,Math.min(320,left/Math.max(.9,Math.abs(speed))*1.4)))
@@ -1660,6 +1694,14 @@ window.addEventListener('statusTap',()=>{
 })
 function swipeArticle(dx){const arrows=phone.querySelectorAll('.pager .pagerBtn');arrows[dx<0?1:0]?.click()}
 phone.addEventListener('scroll',e=>{if(e.target.classList?.contains('scroll'))edge(e.target)},{capture:true,passive:true})
+// The wheel and the trackpad turn one sheet at a time.
+let wheeled=0
+phone.addEventListener('wheel',e=>{
+ if(sheet||view!=='inbox'||!isPile()||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+ e.preventDefault()
+ if(Math.abs(e.deltaY)<8||e.timeStamp-wheeled<520)return
+ if(stepPile(e.deltaY<0?1:-1))wheeled=e.timeStamp
+},{passive:false})
 window.addEventListener('resize',scheduleResize)
 window.addEventListener('pageshow',scheduleResize)
 window.visualViewport?.addEventListener('resize',scheduleResize)
@@ -1758,7 +1800,11 @@ function watchEdition(){
  window.addEventListener('pageshow',refreshDay)
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){leftAt=Date.now();return persist()}
-   if(leftAt&&Date.now()-leftAt>30*60e3)opened()
+   if(leftAt&&Date.now()-leftAt>30*60e3){
+     opened()
+     resetPile()
+     if(view==='inbox'&&!sheet)openSheet(0,{still:true})
+   }
    refreshDay()
  })
  setInterval(refreshDay,30000)

@@ -42,6 +42,8 @@ export function localPlayer(){
     alarmStreak:saved.alarmStreak??saved.alarm===true,
     alarmTime:NOTICE_TIMES.includes(saved.alarmTime)?saved.alarmTime:NOTICE_TIMES[0],
     asked:saved.asked===true,
+    // Whether the pile of the home screen has been dragged, and how often it has been hinted.
+    dragged:saved.dragged===true,shown:Number(saved.shown)||0,
     usage:saved.usage!==false,since:saved.since||getLocalDateKey()}
 }
 export function loadBook(lang){
