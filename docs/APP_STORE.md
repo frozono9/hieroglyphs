@@ -6,7 +6,7 @@ Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_
 
 ## Qué incluye la versión iOS
 
-- **Se juega sin conexión:** los 887 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
+- **Se juega sin conexión:** los 1008 jeroglíficos históricos, los 50 retos iniciales, tipografías, iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
 - **Respuesta háptica** (`@capacitor/haptics`) al enviar intentos, pedir pistas, cometer errores, acertar o desbloquear niveles.
 - **Dos avisos** (`@capacitor/local-notifications`), cada uno con su interruptor en *Ajustes → Avisos*: el reto del día, a las 8:34 o a la hora elegida y con la pregunta, y la racha a punto de acabar, a las 20:30. Se ofrecen al resolver el primer reto de Hoy. El juego los programa para cinco días cada vez que se abre, así que callan solos si se deja de entrar (`src/lib/notices.ts`).
 - **Hoja de compartir nativa de iOS** (`@capacitor/share`) con enlaces públicos a `https://frozono9.github.io/hieroglyphs/`.
@@ -67,7 +67,7 @@ pnpm ios:upload
    - **URL de política de privacidad:** `https://frozono9.github.io/hieroglyphs/privacidad.html`
    - **Privacidad de la app:** sigue el apartado *Cuestionarios* de [FICHA_APP_STORE.md](FICHA_APP_STORE.md): el SDK de anuncios recopila datos.
    - **Clasificación por edades:** 4+
-   - **Derechos de contenido:** los 887 retos históricos (279 en la versión 1.0) proceden de publicaciones de 1845–1932 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
+   - **Derechos de contenido:** los 1008 retos históricos (279 en la versión 1.0) proceden de publicaciones de 1845–1932 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
 5. **Archivar y subir:**
    - En Xcode, selecciona **Any iOS Device (arm64)**.
    - Menú **Product → Archive**.

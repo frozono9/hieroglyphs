@@ -39,7 +39,6 @@ document.body.classList.toggle('flat',flat)
 const pad=n=>String(n).padStart(2,'0')
 const names={ca:['Avui','Jeroglífics','Avui','Història','Arxiu','Les meves pàgines','Ajustos'],es:['Hoy','Jeroglíficos','Hoy','Historia','Archivo','Mis páginas','Ajustes']}
 const categories={all:['Tots els temes','Todos los temas'],phrase:['Frases','Frases'],word:['Paraules','Palabras'],movie:['Cinema','Cine'],person:['Persones','Personas'],place:['Llocs','Lugares'],culture:['Cultura','Cultura']}
-const difficulty=[['Tots','Todos'],['Fàcil','Fácil'],['Mitjà','Medio'],['Difícil','Difícil']]
 const prefs = play?localPlayer():{lang:'es', theme:'light', contrast:false, alarm:true}
 const t=(ca,es)=>prefs.lang==='ca'?ca:es
 const name=n=>play&&n===3?t('Nivells','Niveles'):names[prefs.lang][n]
@@ -61,17 +60,17 @@ const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
 const gameDate=()=>play?label(edition,prefs.lang,{year:'2-digit',day:'2-digit',month:'2-digit'}).replaceAll('/','.'):'16.12.26'
 const stats=[3,8,7,5,2,1]
-const baseFilter=()=>({category:'all',difficulty:0,pending:false,press:false,query:''})
 const example=()=>puzzleByNumber('es',357)
 const examplePuzzle=example
-let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, filter, filterDraft, picked, film=0, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
+let view, sheet, g, progress, statsDemo, historyPath=[], level, slot, locked, film=0, room=0, articleNo, custom, currentHint, indexOpen, priorAward, practiceMap
 // The film pack is only on offer until its last day, and never in the historical edition.
 const daysOfCine=()=>play&&!__SEPARATE_ARCHIVE__?cineDaysLeft(edition):0
 const cineOpen=()=>daysOfCine()>0
 const filmsWon=()=>films.filter(solved).length
+const roomOf=i=>rooms.findIndex(r=>r.films.includes(films[i]))
 const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
-const loadSheet=(id)=>['share','locked','filters','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind'].includes(id)
-const games=['daily','mission','backissue','replay','received','film']
+const loadSheet=(id)=>['share','locked','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind'].includes(id)
+const games=['daily','mission','backissue','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
  const note=$('#toast')
@@ -85,6 +84,16 @@ const journey=()=>play?numberedJourney(progress):journeyFor(prefs.lang,progress)
 const awardOf=state=>state?.award&&(!play||state.award.of===journey().levels.length)?state.award:null
 const chapter=(i=level)=>journey().levels[i]
 const solved=(p)=>progress[p.id]?.status==='won'
+/* ---------- Colour sheets ---------- */
+// Every puzzle has its own colour: the same in its level, on the home screen and while it is
+// played. The puzzle of the day is always coral and the films are always lilac.
+const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a']
+const LILACS=['#cdb4ff','#bda0fb','#d9c6ff','#c4aafd','#b596f7','#d2bcff']
+const CORAL='#ff8f70',GREY='#e4e0ea'
+const levelTone=i=>SHEETS[i%SHEETS.length]
+const toneOf=p=>!p.story?CORAL:p.story.level?levelTone(p.story.level+p.story.slot-2):LILACS[(p.number-1)%LILACS.length]
+const tint=tone=>`style="--tone:${tone}"`
+const bars=(list,now)=>`<span class="bars" aria-hidden="true">${list.map(p=>`<i class="${solved(p)?'on':''}${p===now?' now':''}"></i>`).join('')}</span>`
 const solvedLabel=saved=>saved.wildcard?t('Resolt amb un comodí','Resuelto con comodín'):t('Resolt','Resuelto')
 const empty=p=>({puzzleId:p.id,guesses:[],status:'playing',revealedIndices:[],extraHintUsed:false,events:[],draft:''})
 function fillStory(count){
@@ -96,8 +105,7 @@ function fillStory(count){
 }
 function fresh(){
   level=2;slot=0;locked=3;progress={};statsDemo=stats.slice()
-  filter=baseFilter();filterDraft=baseFilter()
-  picked=0;articleNo=2;custom=null;sheet='';g=null;historyPath=[];savedScroll=0
+  articleNo=2;custom=null;sheet='';g=null;historyPath=[];savedScroll=0
   currentHint='';indexOpen=false;priorAward=null;practiceMap={}
   if(play){
     const saved=loadBook(prefs.lang)
@@ -108,39 +116,27 @@ function fresh(){
     statsDemo=historyForPlayer().distribution
   }else fillStory(9)
 }
-// The archive holds what the player has already solved in the levels.
-const unlockedPuzzles=()=>journey().levels.flatMap(l=>l.puzzles.filter(solved))
-const archivePool=()=>play?unlockedPuzzles():getPuzzlesByLang(prefs.lang)
-// Search the question only, so a word in the answer never spoils a puzzle.
-// A number means a level in the game, and an issue in the design walkthrough.
-const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/['’.,?!·¿¡]/g,' ').replace(/\s+/g,' ').trim()
-function filtered(){
- const query=fold(filter.query||'')
- const number=query.match(/^(?:nivell? )?(\d+)$/)?.[1]
- const matches=p=>!query||(number?(play?p.story.level:p.number)===Number(number):query.split(' ').every(term=>fold(p.clue).includes(term)))
- return archivePool().filter(p=>matches(p)&&(filter.category==='all'||filter.category===p.category)&&(!filter.press||p.source?.publication==='La Vanguardia')&&(!filter.difficulty||filter.difficulty===p.difficulty)&&(!filter.pending||!progress[p.id]?.guesses?.length||progress[p.id].status==='playing'))
-}
-function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'||mode==='replay'?filtered()[picked]:mode==='received'?custom||examplePuzzle():mode==='film'?films[film]:today()){
+function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'?g?.p:mode==='received'?custom||examplePuzzle():mode==='film'?films[film]:today()){
   if(!p) return
-  // Replaying a solved puzzle from the archive never touches its win in the levels.
-  const store=mode==='replay'?(practiceMap.archive??={}):progress
+  const store=progress
   const playing=store[p.id]||empty(p)
   if(play)playing.playedOn=getLocalDateKey(edition)
-  const started=playing.status==='playing'&&(playing.events.length||playing.draft)
-  g={mode,p,state:playing,store,info:mode==='replay'&&!started}
+  g={mode,p,state:playing,store}
   // The level and its position travel with the puzzle, so going back finds them.
   if(mode==='mission')Object.assign(g,{level,slot})
-  if(mode==='film')g.film=film
+  if(mode==='film'){g.film=film;room=roomOf(film)}
   // A draft from before the small words were given no longer fits.
   if(playing.draft&&known().length+letters(playing.draft).length>letters(p.answer).length)playing.draft=''
   store[p.id]=playing;priorAward=awardOf(playing);view=mode;sheet='';currentHint=''
 }
 function sync(label,body,how='push',dir='push'){
   const from=view
-  if (how==='push')historyPath.push({view,g,scroll:$('.scroll')?.scrollTop||0,level,articleNo})
+  if (how==='push')historyPath.push({view,g,scroll:$('.scroll')?.scrollTop||0,level,room,articleNo})
+  const won=games.includes(from)&&g?.state.status!=='playing'
   sheet='';currentHint='';indexOpen=false
   body()
-  motion=dir==='push'&&games.includes(from)&&games.includes(view)?'swap':dir
+  // The next puzzle rises from the sheet that was already in sight.
+  motion=dir==='push'&&games.includes(from)&&games.includes(view)?won?'rise':'swap':dir
   render(label,0)
 }
 function clearSheet(){
@@ -148,22 +144,22 @@ function clearSheet(){
 }
 function showPanel(kind){
   if(!sheet)savedScroll=$('.scroll')?.scrollTop||0
-  if(kind==='filters')filterDraft={...filter}
   sheet=kind;render(kind)
   if(kind==='noAds')askPrice()
 }
 function navigate(id,how='push',dir=how==='push'?'push':'pop'){
  // Older links and the walkthrough opened a contact card. The rules replace it.
  if(id==='info')id='help'
- if(play&&['album','page','newspaper','article','print'].includes(id))id='story'
- if(id==='cine'&&!cineOpen())id='inbox'
+ if(play&&['album','page','newspaper','article','print','archive'].includes(id))id='story'
+ if(['cine','room'].includes(id)&&!cineOpen())id='inbox'
  if(id==='unlocked'&&priorAward?.unlocked)locked=priorAward.unlocked.number-1
  if(loadSheet(id))return showPanel(id)
  if(id==='inbox'){historyPath=[];how='replace'}
  // A list that is already behind this screen is a step back, never a second copy.
- const behind=how==='push'&&['story','level','archive','cine'].includes(id)?historyPath.findLastIndex(e=>e.view===id):-1
+ const behind=how==='push'&&['story','level','cine','room'].includes(id)?historyPath.findLastIndex(e=>e.view===id):-1
  if(behind>=0){
-   if(id!=='level'||historyPath[behind].level===level){historyPath.length=behind+1;return back()}
+   const there=historyPath[behind]
+   if(id==='level'?there.level===level:id!=='room'||there.room===room){historyPath.length=behind+1;return back()}
    historyPath.length=behind;how='replace'
  }
  sync(id,()=>{
@@ -171,9 +167,9 @@ function navigate(id,how='push',dir=how==='push'?'push':'pop'){
    if(games.includes(id))game(id)
  },how,dir)
 }
-const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',archive:'inbox',backissue:play?'inbox':'archive',replay:'archive',cine:'inbox',film:'cine',source:'backissue',received:'inbox',settings:'inbox',stats:'inbox',guide:'help',help:'inbox'}
+const defaults={daily:'inbox',mission:'level',level:'story',story:'inbox',page:'level',album:'story',newspaper:'album',article:'newspaper',print:'newspaper',backissue:'inbox',cine:'inbox',room:'cine',film:'room',source:'backissue',received:'inbox',settings:'inbox',stats:'inbox',guide:'help',help:'inbox'}
 function show(entry){
- view=entry.view;g=entry.g;level=entry.level;articleNo=entry.articleNo
+ view=entry.view;g=entry.g;level=entry.level;room=entry.room;articleNo=entry.articleNo
  if(view==='mission')({level,slot}=g)
  if(view==='film')film=g.film
  priorAward=awardOf(g?.state)
@@ -183,6 +179,8 @@ function back(dir='pop'){
  if(sheet)return clearSheet()
  const prev=historyPath.pop()
  if(!prev)return navigate(defaults[view]||'inbox','replace',dir)
+ // The films go on from one room to the next. Going back leads to the last one.
+ if(view==='film'&&prev.view==='room'&&prev.room!==room){prev.room=room;prev.scroll=0}
  show(prev)
  motion=dir
  render('',prev.scroll)
@@ -202,7 +200,6 @@ function menuActive(){
   }
   if(view==='inbox'&&progress[today().id]&&progress[today().id].status!=='playing')return 'next'
   if(view==='mission'&&g.state.status==='won')return 'solved'
-  if(view==='archive'&&Object.values(filter).some((v,i)=>v!==Object.values(baseFilter())[i]))return 'search'
   return view
 }
 // Each entry in the walkthrough is reproducible and isolated from game saves.
@@ -219,7 +216,6 @@ function sample(id){
     if(id==='clue')hint('author',true)
     if(id==='letter'){hint('letter',true);g.state.draft='ho'}
     if(['win','share','next'].includes(id))guess('Chocolate')
-    if(id==='win')party=true
     if(id==='share')sheet='share'
     if(id==='loss') ['Magdalena','Caramelos','Croquetas','Mermelada','Berenjena','Galletita'].forEach(guess)
     if(id==='next'){view='inbox';g=null}
@@ -232,16 +228,6 @@ function sample(id){
     if(id==='unlocked'){sheet='unlocked';locked=3}
   }else if(id==='locked'){view='story';sheet=id}
   else if(['newspaper','article','print'].includes(id))fillStory(36)
-  else if(['filters','search','backissue','source'].includes(id)){
-    view='archive'
-    const f={...baseFilter(),press:true,difficulty:3,pending:true}
-    if(id==='filters'){filterDraft=f;sheet=id}
-    else filter=f
-    if(id==='backissue'||id==='source'){
-      game('backissue')
-      if(id==='source'){guess(g.p.answer);view='source'}
-    }
-  }
   else if(id==='received')game(id)
   else if(id==='install'){view='settings';sheet=id}
   render(id)
@@ -251,9 +237,9 @@ function sample(id){
 const backBtn=()=>ib('back','ChevronLeft',t('Enrere','Volver'),26,'back')
 // One header for every screen: a way back, the title and its action. Where there are puzzles
 // to solve, the wildcards left are always in the corner.
-const bar=(title='',right='',left=backBtn(),cls='')=>`<header class="bar ${cls}"><div class="side">${left}</div><h1 class="barTitle">${title}</h1><div class="side end">${right}</div></header>`
-const pocket=()=>play?btn(go('wildcards'),`<span>${icon('JesterHat',20)}<b>${wildcards()}</b></span>`,'pocket',t('Comodins: ','Comodines: ')+wildcards()):''
-const page=(header,content,foot='',cls='')=>`<section class="page ${cls}">${header}<div class="scroll">${content}${foot?`<div class="foot">${foot}</div>`:''}</div></section>`
+const bar=(title='',right='',left=backBtn(),cls='',top='')=>`<header class="bar ${cls}">${top}<div class="side">${left}</div><h1 class="barTitle">${title}</h1><div class="side end">${right}</div></header>`
+const pocket=()=>play?btn(go('wildcards'),`<span>${icon('Wand',20)}<b>${wildcards()}</b></span>`,'pocket',t('Comodins: ','Comodines: ')+wildcards()):''
+const page=(header,content,foot='',cls='',tone='')=>`<section class="page ${cls}${tone?' toned':''}" ${tone?tint(tone):''}>${header}<div class="scroll">${content}${foot?`<div class="foot">${foot}</div>`:''}</div></section>`
 const paragraph=(p,cls='')=>`<p class="note ${cls}">${p}</p>`
 const intro=(text,kicker='')=>`<div class="intro">${kicker?`<p class="kicker">${kicker}</p>`:''}<p>${text}</p></div>`
 const segment=(id,pairs,val)=>`<div class="segment">${pairs.map(([label,code])=>btn(id+':'+code,label,val===code?'chosen':'','','aria-pressed="'+(val===code)+'"')).join('')}</div>`
@@ -262,40 +248,31 @@ const group=(html,cls='')=>`<div class="list ${cls}">${html}</div>`
 const pips=(n,on,cls='')=>`<span class="pips ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`
 const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="width:${Math.round(value*100/total)}%"></i></span>`
 
-const archiveNote=()=>{
- const n=unlockedPuzzles().length
- return n?n+(n===1?t(' repte desbloquejat',' reto desbloqueado'):t(' reptes desbloquejats',' retos desbloqueados')):t('Aquí es guarden els que resols','Aquí se guardan los que resuelves')
-}
-
 /* ---------- Today ---------- */
-// The daily puzzle comes first. Once it is decided the card changes: the answer, when
-// the next one arrives and the way to the levels.
 const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
-const prizeLine=text=>`<span class="prizeLine">${icon('JesterHat',20)}${text}</span>`
-let cardDay=''
-function decidedCard(p,day){
- const won=day.status==='won',n=day.guesses.length,{streak}=historyForPlayer(),j=journey()
- cardDay=getLocalDateKey()
- const facts=won?[n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`),streak>1?t(`Ratxa de ${streak} dies`,`Racha de ${streak} días`):'']
-   :[t('S’han acabat els intents','Se acabaron los intentos')]
- const next=nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
- const answer=`<span class="outcome">${won?`<span class="tick" aria-hidden="true">${icon('Check',26,3.2)}</span>`:''}<span><small>${won?t('Resolt','Resuelto'):t('Era…','Era…')}</small><b>${esc(p.answer)}</b></span></span>`
- const result=btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span>${answer}<span class="state">${facts.filter(Boolean).join(' · ')}</span>${day.gained?prizeLine(t('Has guanyat ','Has ganado ')+countWildcards(day.gained)):''}<span class="next">${next}</span><span class="sr">${t('Mira el resultat','Ver el resultado')}</span>`,'todayResult')
- return `<div class="today done ${day.status}">${result}${btn('suggest',(j.totalSolved?t('Segueix als nivells','Seguir en Niveles'):t('Juga als nivells','Jugar en Niveles'))+icon('ArrowRight',20,2.2),'cta')}</div>`
-}
-function inbox(){
- const p=today(),day=progress[p.id],done=day?.status==='won'||day?.status==='lost'
+const nextOne=()=>nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
+// The home screen is a pile of sheets. The level in play is in front and fills the screen;
+// the puzzle of the day and the films show their edge behind it.
+function todaySheet(){
+ const p=today(),day=progress[p.id],won=day?.status==='won',lost=day?.status==='lost'
  const tries=day?.guesses?.length||0
- const state=tries?t('Intent ','Intento ')+(tries+1)+t(' de 6',' de 6'):day?.draft?t('Tens un esborrany','Tienes un borrador'):''
- const action=tries||day?.draft||day?.events?.length?t('Continua','Continuar'):t('Juga','Jugar')
- const card=done?decidedCard(p,day)
-   :btn(go('daily'),`<span class="kicker">${name(0)} · ${dailyDate()}</span><span class="clue">${esc(p.clue)}</span>${art(p,'cover')}${state?`<span class="state">${state}</span>`:''}${prizeLine(t('Resol-lo i guanya ','Resuélvelo y gana ')+countWildcards(dailyPrize()))}<span class="cta">${action}${icon('ArrowRight',20,2.2)}</span>`,'today'+(day?'':' unread'))
- const j=journey(),cur=j.levels[Math.max(0,j.currentLevel-1)]
- const modes=group(
-   row(go('story'),play?'LayoutGrid':'Map',name(3),`${esc(cur.title)} · ${j.totalSolved} ${t('de','de')} ${j.totalPuzzles}`)+
-   row(go('archive'),'CalendarDays',name(4),play?archiveNote():getPuzzlesByLang(prefs.lang).length+t(' reptes',' retos')),'modes')+cineCard()
- const links=`<div class="homeLinks">${btn(go('help'),t('Com s’hi juga','Cómo se juega'),'textLink')}${btn(go('stats'),t('Estadístiques','Estadísticas'),'textLink')}</div>`
- return page(bar(name(1),pocket(),ib(go('settings'),'Settings',name(6),22),'brandBar'),card+sub(t('Més jocs','Más juegos'))+modes+links,'','inbox')
+ const state=won?t(', resolt',', resuelto'):lost?t(', sense encertar',', sin acertar'):tries?t(', intent ',', intento ')+(tries+1)+' de 6':day?.draft||day?.events?.length?t(', a mitges',', a medias'):''
+ const prize=`<span class="bonus"><span class="sr">${t('Resol-lo i guanya ','Resuélvelo y gana ')+countWildcards(dailyPrize())}</span><span aria-hidden="true">+${dailyPrize()} ${icon('Wand',18)}</span></span>`
+ return btn(go('daily'),`<span class="sheetText"><small><span class="when">${name(0)}${state}</span>${won||lost?'':prize}</small><strong>${lost?`<span>${t('Era…','Era…')}</span> `:''}${esc(won||lost?p.answer:p.clue)}</strong></span>${won?`<span class="tick" aria-hidden="true">${icon('Check',20,4)}</span>`:''}`,
+   'peekSheet today'+(won?' done won':lost?' done lost':day?'':' unread'),'',tint(lost?GREY:CORAL))
+}
+const cineSheet=()=>cineOpen()?btn(go('cine'),`<strong>${t('Cinema','Cine')}</strong><span class="limited">${icon('Clock',18,2.6)}${cineUntil()}</span>`,'peekSheet cineSheet','',tint(LILACS[0])):''
+function levelSheet(){
+ const j=journey(),p=j.suggested,l=p?chapter(p.story.level-1):j.levels.at(-1)
+ const all=btn(go('story'),t(`Mira els ${j.levels.length} nivells`,`Ver los ${j.levels.length} niveles`),'allLevels')
+ const head=btn('level:'+(l.number-1),`<strong>${esc(l.title)}</strong><small>${l.solved} de ${l.puzzles.length}</small>${bars(l.puzzles)}`,'frontHead')
+ const body=p?btn('suggest',art(p,'cover'),'frontArt',t('Juga al repte ','Jugar al reto ')+p.story.slot)+goOn('suggest',l.solved||j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'))
+   :`<p class="frontArt allDone">${t('Els tens tots!','¡Los tienes todos!')}</p>`
+ return `<section class="front" ${tint(p?toneOf(p):levelTone(l.number-1))}>${head}${body}${all}</section>`
+}
+const goOn=(action,text)=>btn(action,`<span class="goLabel">${text}</span>${icon('ArrowRight',24,2.8)}`,'goOn')
+function inbox(){
+ return page(bar(name(1),pocket()+ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todaySheet()}${cineSheet()}${levelSheet()}</div>`,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -303,36 +280,25 @@ const cineUntil=()=>{
  const left=daysOfCine()
  if(left===1)return t('Últim dia','Último día')
  if(left<=7)return t(`En queden ${left} dies`,`Quedan ${left} días`)
- return t('Fins al ','Hasta el ')+label(new Date(CINE_LAST_DAY+'T12:00:00'),prefs.lang,{day:'numeric',month:'long'})
+ return t('Només fins al ','Solo hasta el ')+label(new Date(CINE_LAST_DAY+'T12:00:00'),prefs.lang,{day:'numeric',month:'long'})
 }
-const cineBadge=()=>`<span class="cineBadge">${icon('Clock',12,2.6)}${t('Temps limitat','Tiempo limitado')}</span>`
-function cineCard(){
- if(!cineOpen())return ''
- const won=filmsWon()
- const detail=(won?`${won} ${t('de','de')} ${films.length}`:films.length+t(' pel·lícules',' películas'))+' · '+cineUntil()
- return btn(go('cine'),`<span class="rowIcon">${icon('Clapperboard',20,2)}</span><span class="rowText">${cineBadge()}<b>${t('Cinema','Cine')}</b><small>${detail}</small></span>${icon('ChevronRight',18,2.2)}`,'row cineCard')
-}
+// Six rooms, one sheet each. All of them are open from the start.
 function cine(){
- const won=filmsWon()
- const cards=rooms.map(room=>{
-   const list=room.films.map((p,i)=>{
-     const done=solved(p),saved=progress[p.id]
-     const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
-     const state=done?solvedLabel(saved):started?t('Començat','Empezado'):''
-     return challenge('film:'+(p.number-1),p,p.number,t('Pel·lícula ','Película ')+p.number+(state?' · '+state:''),done,i)
-   }).join('')
-   return `<section class="archiveLevel">${sub(room.title,`<span>${room.films.filter(solved).length} ${t('de','de')} ${room.films.length}</span>`)}${group(list,'challenges')}</section>`
+ const sheets=rooms.map((r,i)=>{
+   const won=r.films.filter(solved).length,next=r.films.find(p=>!solved(p))
+   return btn('room:'+i,`<span class="sheetText"><strong>${r.title}</strong><small>${won} de ${r.films.length}</small></span>${next?art(next,'peek'):`<span class="tick" aria-hidden="true">${icon('Check',20,4)}</span>`}`,'roomSheet',`${r.title} · ${won} de ${r.films.length}`,tint(LILACS[i]))
  }).join('')
- const all=won===films.length
- const lead=all?t('Les tens totes!','¡Las tienes todas!'):t('Endevina la pel·lícula','Adivina la película')
- const resume=all?'':btn('resumeCine',(won?t('Continua','Continuar'):t('Comença','Empezar'))+icon('ArrowRight',18,2.2),'cineGo')
- const head=`<div class="cineHead">${cineBadge()}<p>${lead}</p>${meter(won,films.length)}<small>${won} ${t('de','de')} ${films.length} · ${cineUntil()}</small>${resume}</div>`
- return page(bar(t('Cinema','Cine'),pocket()),head+cards,'','cine')
+ return page(bar(t('Cinema','Cine'),pocket()),`<p class="cineHead"><span class="limited">${icon('Clock',18,2.6)}${cineUntil()}</span><span>${filmsWon()} de ${films.length}</span></p><div class="pile rooms">${sheets}</div>`,'','cine')
+}
+function roomView(){
+ const r=rooms[room],won=r.films.filter(solved).length
+ const tiles=mosaic(r.films,p=>['film:'+(p.number-1),t('Pel·lícula ','Película ')+p.number])
+ const foot=won<r.films.length?goOn('resumeRoom',won?t('Continua','Continuar'):t('Comença','Empezar')):goOn(go('cine'),t('Totes les sales','Todas las salas'))
+ return page(bar(r.title,pocket()),`${bars(r.films)}<p class="sr">${won} de ${r.films.length}</p>${tiles}<div class="goBar">${foot}</div>`,'','roomPage')
 }
 
 /* ---------- Puzzle ---------- */
 const capText=value=>value.charAt(0).toUpperCase()+value.slice(1).toLowerCase()
-const free=()=>g.mode==='replay'
 // An answer is right or it is not: a miss is listed as it was written, with
 // nothing said about its letters. Written without spaces, it borrows the answer's.
 function written(e,p){
@@ -350,100 +316,102 @@ function board(){
  const items=s.events.map(e=>e.kind==='attempt'
    // The right answer is shown by the result, not among the misses.
    ?e.record.isWin?'':`<li class="attempt">${miss(written(e,p))}</li>`
-   :`<li class="hintNote">${icon(e.kind==='hint'?'Lightbulb':'Type',18,2)}<span>${esc(e.text)}</span></li>`).join('')
+   // A revealed letter is already in its box: only a screen reader needs to be told.
+   :e.kind==='letter'?`<li class="sr">${esc(e.text)}</li>`
+   :`<li class="hintNote">${icon('Lightbulb',19,2.4)}<span>${esc(e.text)}</span></li>`).join('')
  return `<ol class="board${justAdded?' added':''}" aria-label="${t('Intents i pistes','Intentos y pistas')}">${items}</ol>`
 }
-function kicker(){
- const {p,mode}=g
- if(mode==='daily')return name(0)+' · '+dailyDate()
- if(mode==='mission')return t('Repte ','Reto ')+(slot+1)+' de '+chapter().puzzles.length+' · '+t(...difficulty[p.difficulty||1])
- if(mode==='film')return rooms.find(room=>room.films.includes(p)).title+' · '+p.number+' de '+films.length
- if(mode==='replay')return t('Nivell ','Nivel ')+p.story.level+' · '+t('Repte ','Reto ')+p.story.slot
- if(mode==='backissue')return 'N.º '+p.number+' · '+t(...categories[p.category]||categories.all)
- if(mode==='received')return t('Un repte de ','Un reto de ')+(esc(p.author)||t('un amic','un amigo'))
- return ''
-}
-// Arrows on both sides of the drawing go through the level or the films, solved or not.
-// They stay in sight with the keyboard up, when there is no room for another row.
+// The arrows of the header go through the level or the films, solved or not.
 const sequence=()=>g.mode==='mission'?[chapter().puzzles,slot]:g.mode==='film'?[films,film]:null
-function withArrows(drawing){
- const run=sequence()
- if(!run)return drawing
- const [list,at]=run,isFilm=g.mode==='film'
- const arrow=(step,ico,label)=>btn('turn:'+step,icon(ico,26,2.4),'turn',label,list[at+step]?'':'disabled')
- return `<div class="turns">${arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior','Película anterior'):t('Repte anterior','Reto anterior'))}${drawing}${arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent','Película siguiente'):t('Repte següent','Reto siguiente'))}</div>`
+function arrows(){
+ const [list,at]=sequence(),isFilm=g.mode==='film'
+ const arrow=(step,ico,label)=>btn('turn:'+step,icon(ico,23,3),'turn',label,list[at+step]?'':'disabled')
+ return arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior','Película anterior'):t('Repte anterior','Reto anterior'))+arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent','Película siguiente'):t('Repte següent','Reto siguiente'))
 }
 function puzzleBlock(){
- const {p,mode}=g
+ const {p}=g
  const drawing=btn(go('puzzleArt'),art(p,'hero'),'rebusButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
  // A film has no question: the emojis say it all.
- const clue=p.clue?`<h2 class="clue">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula','Adivina la película')}</h2>`
- return `<div class="puzzle"><p class="kicker">${kicker()}</p>${clue}${withArrows(drawing)}</div>`
+ const clue=p.clue?`<h2 class="clue${p.clue.length>32?' long':''}">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula','Adivina la película')}</h2>`
+ return `<div class="puzzle">${clue}${drawing}</div>`
 }
+// The words that make up the answer stand out. The answer itself is already on screen, in
+// large type, so a text that ends by repeating it loses that part.
 function explanation(p){
- let exp=esc(p.explanation)
- if(g.mode==='mission'&&p.answer==='Besòs')exp='Un <b>bes</b> i un <b>os</b>. Només hi falta l’accent. Ja som al riu!'
- return exp
+ const answer=p.answer.toUpperCase()
+ let text=p.explanation
+ for(const end of [`. Todo junto, ${answer}.`,`: ${answer}.`])if(text.endsWith(end))text=text.slice(0,-end.length)+'.'
+ return esc(text).replace(/[A-ZÁÉÍÓÚÜÑ]{2,}(?: (?:[AEOY] )?[A-ZÁÉÍÓÚÜÑ]{2,})*/g,words=>words===answer?words:`<mark>${words}</mark>`)
 }
 function reward(action,ico,title,mini){
  return btn(action,`<span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText"><b>${esc(title)}</b><small>${mini}</small></span>${icon('ChevronRight',18,2.2)}`,'row reward')
 }
+// The pieces of the puzzle fly around the answer: where from left and from top, size and turn.
+const SPOTS=[[[3,8,84,-16],[70,5,90,14],[42,5,56,24],[25,54,44,-28],[57,52,42,-10]],[[4,30,60,20],[72,18,84,-14],[37,40,70,10],[22,4,40,-24],[57,2,42,26]]]
+// About how wide a word is in this type, so the longest one always fits on its line.
+const inEms=word=>[...word].reduce((sum,c)=>sum+(/[mw]/i.test(c)?.9:/[A-ZÁÉÍÓÚÑ]/.test(c)?.68:/[iljtfrí.,]/.test(c)?.4:.56),0)
+const oneByOne=text=>Intl.Segmenter?Array.from(new Intl.Segmenter().segment(text),x=>x.segment):[text]
+function scatter(p,k){
+ const all=[...p.scene.tokens,...(p.scene.bottomTokens||[])].filter(o=>o.content!=='□')
+ const emojis=all.filter(o=>(o.kind??'emoji')==='emoji'),pieces=[...new Set(emojis.length?emojis.flatMap(o=>oneByOne(o.content)):all.map(o=>o.content))]
+ return `<div class="bits" aria-hidden="true">${SPOTS[k].map(([x,y,size,turn],i)=>{
+   const piece=pieces[(i+k)%pieces.length],text=!emojis.length
+   return `<i class="${text?'text':''}" style="left:${x}%;top:${y}%;--size:${Math.round(size/(text?Math.max(1,piece.length*.6):1))};rotate:${turn}deg;--i:${i+k*5}">${esc(piece)}</i>`
+ }).join('')}</div>`
+}
+// Pieces cut, turned or inside one another only make sense in their place.
+const isPlain=({tokens,layout='row',bottomTokens})=>layout==='row'&&!bottomTokens?.length&&!tokens.some(o=>o.crop||o.rotate||o.flipX||o.strike||o.inset||o.sub||o.size)
 function result(){
  const {p,state,mode}=g
  const won=state.status==='won',n=state.guesses.length
- const verdict=g.info&&!won?t('La solució','La solución')
-   :!won?t('S’han acabat els intents','Se acabaron los intentos')
+ const verdict=!won?t('S’han acabat els intents. Era…','Se acabaron los intentos. Era…')
    :state.wildcard?t('Resolt amb un comodí','Resuelto con comodín')
    :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
- if(state.gained)more+=reward(go('wildcards'),'JesterHat',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
+ if(state.gained)more+=reward(go('wildcards'),'Wand',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
+ if(mode==='mission'&&priorAward?.unlocked)more+=reward('go:unlocked','ArrowRight',journey().levels[priorAward.unlocked.number-1].title,t('Nivell desbloquejat','Nivel desbloqueado'))
+ if(mode==='daily')more+=`<p class="nextOne">${nextOne()}</p>`
  const from=creditOf(p.source)
- if(from)more+=reward(go('source'),'Newspaper',t('Publicat el ','Publicado en ')+from.year,`${esc(from.name)}, ${from.what}`)
- else if(p.source)more+=reward(go('source'),'Newspaper',p.source.publication||p.source.title,t('La lectura i la font','La lectura y la fuente'))
- if(mode==='mission'){
-   const l=chapter()
-   const size=l.puzzles.length
-   more+=`<div class="progress">${pips(size,l.solved)}<span><b>${esc(l.title)}</b> · ${l.solved} de ${size}</span></div>`
-   if(!play&&priorAward?.page)more+=reward(go('page'),'Newspaper',l.headline,t('Pàgina recuperada','Página recuperada')+' · '+(level+1)+'/6')
-   if(priorAward?.unlocked)more+=reward('go:unlocked','ArrowRight',play?journey().levels[priorAward.unlocked.number-1].title:priorAward.unlocked.title,play?t('Nivell desbloquejat','Nivel desbloqueado'):t('Barri nou','Barrio nuevo'))
- }
- return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1"><p class="verdict">${verdict}</p><p class="answer">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</section>`
+ if(from)more+=btn(go('source'),`${t('Publicat el ','Publicado en ')+from.year} · ${esc(from.name)}, ${from.what}`,'credit')
+ else if(p.source)more+=btn(go('source'),t('La lectura i la font','La lectura y la fuente'),'credit')
+ const long=Math.max(...p.answer.split(/\s+/).map(inEms)).toFixed(2),size=p.answer.length>30?46:p.answer.length>18?56:92
+ const drawing=won&&isPlain(p.scene)?'':btn(go('puzzleArt'),art(p,'recap'),'recapButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
+ return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}px">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</div>${won?scatter(p,1):''}</section>`
 }
 function gameHeader(){
  const {p,mode}=g
- const rules=ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),22)
- if(mode==='mission')return bar(esc(chapter().title),ib(go('level'),'LayoutGrid',t('Tots els reptes','Todos los retos'),22)+pocket(),backBtn(),'gameBar')
- if(mode==='film')return bar(t('Cinema','Cine'),ib(go('cine'),'LayoutGrid',t('Totes les pel·lícules','Todas las películas'),22)+pocket(),backBtn(),'gameBar')
- if(mode==='replay')return bar(name(4),rules,backBtn(),'gameBar')
- if(mode==='backissue')return bar(play?name(1):name(4),rules,backBtn(),'gameBar')
- if(mode==='received')return bar(t('Repte rebut','Reto recibido'),rules,backBtn(),'gameBar')
- return bar(name(1),rules+pocket(),backBtn(),'gameBar')
+ const part=(where,what)=>`<span class="sr">${esc(where)} · </span>${what}`
+ const title=mode==='mission'?part(chapter().title,t('Repte ','Reto ')+(slot+1)):mode==='film'?part(rooms[room].title,t('Pel·lícula ','Película ')+p.number)
+   :mode==='daily'?name(0):mode==='received'?t('Repte rebut','Reto recibido'):t('Jeroglífic','Jeroglífico')
+ const progressBars=mode==='mission'?bars(chapter().puzzles,p):mode==='film'?bars(rooms[room].films,p):''
+ const right=sequence()?arrows():ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),23)
+ return bar(title,right+pocket(),backBtn(),'gameBar',progressBars)
 }
 function gamePage(){
- const done=g.state.status!=='playing'||g.info
- const body=puzzleBlock()+board()+(done?result():'')
- return page(gameHeader(),body,done?resultNav():composer(),'game '+g.mode+(done?' done':'')+(g.state.events.length?' later':''))
+ const done=g.state.status!=='playing',tone=g.state.status==='lost'?GREY:toneOf(g.p)
+ if(done)return page(gameHeader(),result(),resultNav(tone),'game done '+g.mode,tone)
+ return page(gameHeader(),puzzleBlock()+board(),composer(),'game '+g.mode+(g.state.events.length?' later':''),tone)
 }
-function resultNav(){
+// What comes next is already in sight: the edge of its sheet, with its drawing.
+function nextSheet(action,label,p,tone,under){
+ return btn(action,`<span class="goLabel">${label}</span>${p?art(p,'peek'):icon('ArrowRight',28,2.8)}`,'nextSheet',label,tint(tone===under?'#fff':tone))
+}
+function resultNav(under){
  const {mode}=g
  if(mode==='mission'){
-   const current=chapter()
-   if(nextInLevel(current,g.p,progress))return big('nextSlot',t('Següent repte','Siguiente reto'),'ArrowRight',true)
-   const next=play?chapter(level+1):null
-   if(next?.available)return big('level:'+(level+1),next.title,'ArrowRight',true)
-   return big(play?go('story'):go('level'),play?name(3):current.title,'ArrowRight',true)
+   const p=nextInLevel(chapter(),g.p,progress),next=chapter(level+1)
+   if(p)return nextSheet('nextSlot',t('Següent','Siguiente'),p,toneOf(p),under)
+   if(next?.available)return nextSheet('level:'+(level+1),next.title,null,levelTone(level+1),under)
+   return nextSheet(go('story'),name(3),null,'#fff',under)
  }
  if(mode==='film'){
-   if(cineOpen()&&nextFilm())return big('nextFilm',t('Següent pel·lícula','Siguiente película'),'ArrowRight',true)
-   return big(cineOpen()?go('cine'):go('inbox'),cineOpen()?t('Totes les pel·lícules','Todas las películas'):name(0),'ArrowRight',true)
+   const p=cineOpen()&&nextFilm()
+   if(p)return nextSheet('nextFilm',t('Següent','Siguiente'),p,toneOf(p),under)
+   return nextSheet(cineOpen()?go('cine'):go('inbox'),cineOpen()?t('Totes les sales','Todas las salas'):name(1),null,'#fff',under)
  }
- if(mode==='replay'){
-   const more=filtered().length>1
-   return `<div class="pair">${btn('retry',t('Torna a jugar','Volver a jugar'),'big '+(more?'soft':'solid'))}${more?big('nextArchive',t('Següent','Siguiente'),'ArrowRight',true):''}</div>`
- }
- const second=btn(go('story'),name(3),'big soft')
- return `<div class="pair">${second}${big(go('share'),t('Comparteix','Compartir'),'Share',true)}</div>`
+ const p=journey().suggested
+ return big(go('share'),t('Comparteix','Compartir'),'Share',true,'shareIt')+(p?nextSheet('suggest',t('Segueix al ','Seguir en ')+chapter(p.story.level-1).title,p,toneOf(p),under):nextSheet(go('story'),name(3),null,'#fff',under))
 }
 
 // Letters nobody has to type: the small words of a long sentence and the revealed ones.
@@ -574,7 +542,7 @@ function wildcardPanel(){
  const n=wildcards()
  const what=t('Et diem la resposta i per què ho és.','Te decimos la respuesta y por qué lo es.')+(g.mode==='mission'?' '+t('Compta per obrir nivells.','Cuenta para abrir niveles.'):'')
  const later=btn('close',t('Ara no','Ahora no'),'big soft')
- if(n)return paragraph(what)+btn('useWildcard',icon('JesterHat',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
+ if(n)return paragraph(what)+btn('useWildcard',icon('Wand',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
  const status=progress[today().id]?.status,open=status!=='won'&&status!=='lost'
  const prize=countWildcards(dailyPrize())
  const earn=open?t('Resol el repte d’avui i guanya ','Resuelve el reto de Hoy y gana ')+prize+'.'
@@ -646,18 +614,9 @@ function adsGone(){
  else render(menuActive())
  notify(t('Fet. No veuràs més anuncis.','Listo. No verás más anuncios.'))
 }
-let party=false
-const colors=['#1f9d55','#f2b632','#e8572a','#2f7de1','#ec4f8a','#7fd1a8']
 function edge(scroll){
  const page=scroll?.closest('.page')
  if(page)page.classList.toggle('scrolled',scroll.scrollTop>4)
-}
-// A short burst that never blocks the next tap.
-function confetti(){
- if(calm.matches||!phone.querySelector('.game'))return
- const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true')
- box.innerHTML=Array.from({length:40},(_,i)=>`<i style="--x:${Math.random()*100}%;--r:${Math.random()*720-360}deg;--dx:${Math.random()*80-40}px;--c:${colors[i%colors.length]};--t:${1.4+Math.random()*1.2}s;--w:${6+Math.random()*6}px;--s:${Math.random()*.3}s"></i>`).join('')
- phone.append(box);setTimeout(()=>box.remove(),3000)
 }
 function shake(){
  const f=$('.composer')
@@ -675,7 +634,7 @@ function settleWin(prev){
  if(pausesHere())countWin()
 }
 function submit(quiet=false){
- if(g.info||g.state.status!=='playing')return
+ if(g.state.status!=='playing')return
  const {state:s,p,mode,store}=g
  const guess=combined()
  if(guess.length!==letters(p.answer).length){
@@ -683,29 +642,27 @@ function submit(quiet=false){
    return
  }
  const prev=journey()
- const isFree=free()
  const record=buildGuessRecord(guess,p)
  const label=record.isWin?p.answer:capText(known().length?guess:s.draft.trim())
  const ev={kind:'attempt',label,record}
- const next=isFree?{...s,status:record.isWin?'won':'playing',guesses:[...s.guesses,record]}:applyGuess(p,s,guess)
+ const next=applyGuess(p,s,guess)
  next.events=[...s.events,ev];next.draft=''
  g.state=store[p.id]=next
  currentHint=''
  priorAward=null
  if(record.isWin)settleWin(prev)
  if(play){
-    if(!isFree&&p.id===today().id&&recordEdition(edition,prefs.lang,next,saveError)&&record.isWin){
+    if(p.id===today().id&&recordEdition(edition,prefs.lang,next,saveError)&&record.isWin){
       const {streak}=historyForPlayer(),gift=streak%7===0
       const gained=dailyPrize()+Number(gift)
       if(addWildcards(gained,saveError))Object.assign(next,{gained},gift?{streakGift:streak}:{})
       if(mode==='daily'&&!quiet)offerNotices()
     }
- }else if(record.isWin&&!isFree&&mode!=='mission')statsDemo[next.guesses.length-1]++
+ }else if(record.isWin&&mode!=='mission')statsDemo[next.guesses.length-1]++
  if(!quiet){
    const editor=$('.answerInput')
    if(editor)editor.value=''
    haptic(record.isWin?(priorAward?.unlocked?'unlock':'win'):next.status==='lost'?'loss':'error')
-   party=record.isWin
    justAdded=true
    render(menuActive())
    if(g.state.status==='playing')shake()
@@ -767,8 +724,7 @@ function composer(){
  const tools=tool('hint:author','Lightbulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
    +tool('hint:letter','Type',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left)
  const cards=wildcards()
- const right=['mission','film'].includes(mode)?tool(go('wildcard'),'JesterHat',t('Resol','Resolver'),t('Resol amb un comodí','Resolver con un comodín')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):0)
-   :free()?tool('reveal','Eye',t('Solució','Solución'),t('Solució: mostra-la','Solución: mostrarla'))
+ const right=['mission','film'].includes(mode)?tool(go('wildcard'),'Wand',t('Resol','Resolver'),t('Resol amb un comodí','Resolver con un comodín')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):0)
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
@@ -859,20 +815,20 @@ function sharing(){
 }
 
 /* ---------- Story ---------- */
+// Every level is a sheet of the pile. The one in play is open, with its next puzzle.
 function story(){
  const j=journey()
  if(play){
-   const cards=j.levels.map((l,i)=>{
-     const size=l.puzzles.length,done=l.available&&l.solved===size
+   const next=j.suggested
+   const sheets=j.levels.map((l,i)=>{
+     const size=l.puzzles.length,done=l.available&&l.solved===size,current=next?.story.level===l.number
      const caption=l.available?t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
        :t(`S’obre amb ${l.threshold} encerts`,`Se abre con ${l.threshold} aciertos`)
-     const mark=!l.available?icon('LockKeyhole',12,2.4):done?icon('Check',14,3):meter(l.solved,size)
-     const state=!l.available?' locked':done?' done':j.suggested?.story.level===l.number?' current':''
-     return btn('level:'+i,`<b>${l.number}</b><span class="levelMark" aria-hidden="true">${mark}</span>`,'levelTile'+state,l.title+' · '+caption,`style="--i:${Math.min(i,30)}"`)
+     const inside=current?`<span class="openHead"><strong>${esc(l.title)}</strong><small>${l.solved} de ${size}</small></span>${bars(l.puzzles)}${art(next,'cover')}`
+       :`<b>${l.number}</b><span class="levelMark" aria-hidden="true">${!l.available?icon('LockKeyhole',21,2.5):done?icon('Check',25,4):`${l.solved} de ${size}`}</span>`
+     return btn('level:'+i,inside,'levelTile'+(!l.available?' locked':done?' done':current?' current':''),l.title+' · '+caption,tint(current?toneOf(next):levelTone(i)))
    }).join('')
-   const description=t(`${j.totalSolved} de ${j.totalPuzzles} reptes resolts`,`${j.totalSolved} de ${j.totalPuzzles} retos resueltos`)
-   const resume=j.suggested?big('suggest',j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'),'ArrowRight',true,'inline'):''
-   return page(bar(name(3),pocket()),`<div class="levelsHead"><p>${description}</p>${resume}</div><div class="levelGrid">${cards}</div>`,'','story')
+   return page(bar(name(3),pocket()),`<p class="sr">${t(`${j.totalSolved} de ${j.totalPuzzles} reptes resolts`,`${j.totalSolved} de ${j.totalPuzzles} retos resueltos`)}</p><div class="levelList">${sheets}</div>`,'','story')
  }
  const cards=j.levels.map((l,i)=>{
    const label=l.available?(l.complete?t('Pàgina recuperada · ','Página recuperada · '):'')+t(`${l.solved} de 6 resolts`,`${l.solved} de 6 resueltos`)
@@ -883,29 +839,24 @@ function story(){
  const next=j.suggested?big('suggest',t('Continua','Continuar'),'ArrowRight',true):''
  return page(bar(name(3),ib(go('album'),'Newspaper',name(5),22)),head+group(cards,'levels'),next,'story')
 }
-// The card for one puzzle, the same in a level and in the archive.
-function challenge(action,p,number,label,done,i){
- const mark=done?`<span class="challengeMark" aria-hidden="true">${icon(progress[p.id]?.wildcard?'JesterHat':'Check',progress[p.id]?.wildcard?17:14,2.5)}</span>`:''
- return btn(action,`<span class="num" aria-hidden="true">${number}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${mark}`,'row challenge'+(done?' solved':''),label,`style="--i:${Math.min(i,20)}"`)
-}
-function levelView(){
- const l=chapter()
- const left=SOLVES_PER_PAGE-l.solved
- const goal=l.complete?t('Pàgina recuperada','Página recuperada')
-   :left===1?t('Amb un encert més recuperes la pàgina.','Con un acierto más recuperas la página.')
-   :t(`Amb ${left} encerts recuperes la pàgina.`,`Con ${left} aciertos recuperas la página.`)
- const pageLink=!play&&l.complete?reward('news:'+level,'Newspaper',paperName()+' · '+t('pàgina ','página ')+(level+1),esc(l.headline)):''
- const options=l.puzzles.map((p,i)=>{
-   const done=solved(p),saved=progress[p.id]
+// The puzzles of a level or a room. Each one is pale until it is solved: then it takes its
+// full colour and says its answer.
+function mosaic(list,name){
+ return `<div class="mosaic">${list.map((p,i)=>{
+   const saved=progress[p.id],done=solved(p),[action,label]=name(p,i)
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
    const state=done?solvedLabel(saved):started?t('Començat','Empezado'):''
-   const label=t('Repte ','Reto ')+(i+1)+(state?' · '+state:'')
-   return challenge('slot:'+i,p,i+1,label,done,i)
- }).join('')
- const size=l.puzzles.length
- const status=t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
- const head=play?intro(status):`<div class="intro"><p>${esc(l.intro)}</p><div class="progress">${pips(size,l.solved)}<span>${status} · ${goal}</span></div></div>`
- return page(bar(esc(l.title),play?pocket():ib(go('album'),'Newspaper',name(5),22)),head+pageLink+group(options,'challenges'),'','levelPage')
+   const mark=!done?p.story.slot:saved.wildcard?icon('Wand',19):icon('Check',19,4.5)
+   return btn(action,`<span class="num" aria-hidden="true">${mark}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${done?`<em>${esc(p.answer)}</em>`:''}`,
+     'challenge'+(done?' solved':''),label+(state?' · '+state:''),`style="--tone:${toneOf(p)};--i:${Math.min(i,20)}"`)
+ }).join('')}</div>`
+}
+function levelView(){
+ const l=chapter(),size=l.puzzles.length,next=chapter(level+1)
+ const tiles=mosaic(l.puzzles,(p,i)=>['slot:'+i,t('Repte ','Reto ')+(i+1)])
+ const foot=l.solved<size?goOn('resumeLevel',l.solved?t('Continua','Continuar'):t('Comença','Empezar'))
+   :next?.available?goOn('level:'+(level+1),t('Següent nivell','Siguiente nivel')):goOn(go('story'),t('Tots els nivells','Todos los niveles'))
+ return page(bar(esc(l.title),pocket()),`${bars(l.puzzles)}<p class="sr">${t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)}</p>${tiles}<div class="goBar">${foot}</div>`,'','levelPage')
 }
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
@@ -951,50 +902,7 @@ function printPage(){
  return page(bar(t('Vista prèvia','Vista previa')),`<div class="printpage"><div class="sheetA4">${journalHeader()}<div class="cols">${articles}</div></div><p class="note center">A4 · ${t('1 full · 6 cròniques','1 hoja · 6 crónicas')}</p></div>`,big('print',t('Imprimeix o desa en PDF','Imprimir o guardar en PDF'),'Printer',true),'print')
 }
 
-/* ---------- Archive ---------- */
-function archive(){
- if(play&&!unlockedPuzzles().length){
-   const text=t('L’arxiu encara és buit. Cada repte que resolguis als nivells es desbloqueja aquí, per tornar-hi quan vulguis.','El archivo aún está vacío. Cada reto que resuelvas en los niveles se desbloquea aquí, para volver cuando quieras.')
-   return page(bar(name(4)),`<div class="emptyArchive"><span>${icon('LockKeyhole',30,1.8)}</span>${paragraph(text,'center')}${big(go('story'),t('Ves als nivells','Ir a los niveles'),'ArrowRight',true,'inline')}</div>`,'','archive')
- }
- const search=`<form class="searchBox" role="search"><label>${icon('Search',18,2.3)}<input type="search" name="query" value="${esc(filter.query||'')}" maxlength="80" placeholder="${play?t('Nivell o paraules de la pregunta','Nivel o palabras de la pregunta'):t('Número o paraules de la pregunta','Número o palabras de la pregunta')}" aria-label="${t('Cerca a l’arxiu','Buscar en el archivo')}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"></label></form>`
- return page(bar(name(4),ib('random','Shuffle',t('A l’atzar','Al azar'),22)),search+`<div class="archiveResults">${archiveResults()}</div>`,'','archive')
-}
-// Typing in the search box only redraws this part. The field keeps its focus.
-function archiveResults(){
- const items=filtered()
- const tags=[filter.press?['press','La Vanguardia']:'',filter.category==='all'?'':['cat',t(...categories[filter.category])],filter.difficulty?['diff',t(...difficulty[filter.difficulty])]:'',filter.pending?['pending',t('Pendents','Pendientes')]:''].filter(Boolean)
- const searching=tags.length||filter.query
- const card=(p,i)=>play
-   ?challenge('archive:'+i,p,p.story.slot,t('Repte ','Reto ')+p.story.slot+' · '+p.clue,true,i)
-   :challenge('archive:'+i,p,p.number,p.number+' · '+p.clue,solved(p),i)
- // One long scroll, level by level, with the cards of each level under its name.
- const cards=play
-   ?journey().levels.map(l=>{
-     const own=items.flatMap((p,i)=>p.story.level===l.number?[card(p,i)]:[])
-     return own.length?`<section class="archiveLevel">${sub(esc(l.title),searching?'':`<span>${own.length} ${t('de','de')} ${l.puzzles.length}</span>`)}${group(own.join(''),'challenges')}</section>`:''
-   }).join('')
-   :items.length?group(items.map(card).join(''),'challenges'):''
- const chips=`<div class="chips">${btn('go:filters',icon('SlidersHorizontal',15,2.2)+t('Filtres','Filtros'),'chip'+(tags.length?' on':''))}${tags.map(([,label])=>btn('go:filters',label,'chip on')).join('')}${searching?btn('all',icon('X',15,2.6),'chip icon',t('Treu els filtres','Quitar los filtros')):play?'':btn('jump',icon('Hash',15,2.2)+t('Número','Número'),'chip')}</div>`
- const count=`<p class="count">${searching?items.length+(items.length===1?t(' repte',' reto'):t(' reptes',' retos')):play?t(`${items.length} de ${journey().totalPuzzles} desbloquejats`,`${items.length} de ${journey().totalPuzzles} desbloqueados`):items.length+t(' reptes · el mateix catàleg que el diari',' retos · el mismo catálogo que el diario')}</p>`
- const none=paragraph(t('No hi ha cap repte que coincideixi amb la cerca.','No hay retos que coincidan con la búsqueda.'),'center')+big('all',t('Mostra tots els reptes','Ver todos los retos'),'',true,'inline')
- return chips+count+(cards||none)
-}
-function refreshArchive(){
- const box=$('.archiveResults')
- if(!box)return
- box.innerHTML=archiveResults()
- fit()
-}
-function filters(){
- const before=filter
- filter=filterDraft
- const total=filtered().length
- filter=before
- const f=filterDraft
- const cats=Object.entries(categories).filter(([k])=>!__HISTORICAL__||k!=='movie').map(([k,v])=>btn('filter:'+k,(f.category===k?icon('Check',14,3):'')+t(...v),'chip'+(f.category===k?' on':''),'','aria-pressed="'+(f.category===k)+'"')).join('')
- return `<div class="filters"><h3>${t('Tema','Tema')}</h3><div class="chips wrap">${cats}</div><h3>${t('Dificultat','Dificultad')}</h3>${segment('difficulty',difficulty.map((d,i)=>[t(...d),i]),f.difficulty)}${__HISTORICAL__?'':group(check('press',t('Només La Vanguardia','Solo La Vanguardia'),f.press,'Newspaper')+(play?'':check('pending',t('Només pendents','Solo pendientes'),f.pending,'CircleDashed')))}</div>${btn('apply',t('Mostra ','Ver ')+total+(total===1?t(' repte',' reto'):t(' reptes',' retos')),'big solid','',!total?'disabled':'')}`
-}
+/* ---------- Where it comes from ---------- */
 function source(){
  const {p}=g,ref=p.source,from=creditOf(ref)
  const site=ref&&new URL(ref.url).hostname.replace(/^www\./,'')
@@ -1021,7 +929,7 @@ function settings(){
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
- const items=group(row(go('wildcards'),'JesterHat',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const items=group(row(go('wildcards'),'Wand',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
    ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
    :row(go('noAds'),'Sparkles',t('Treu els anuncis','Quitar los anuncios'),t('Un sol pagament, per sempre','Un solo pago, para siempre')))
@@ -1066,8 +974,6 @@ function overlays(id){
    const summary=play?'':`${photo(locked,'unlockPhoto',l.title)}${paragraph(esc(l.intro))}`
    const label=play?t('Ves al nivell','Ir al nivel'):t('Ves al barri','Ir al barrio')
    content=`<h3 class="sheetLead">${esc(l.title)}</h3>${summary}${big('level:'+locked,label,'ArrowRight',true)}${btn('close',t('Més tard','Más tarde'),'big soft')}`
- }else if(id==='filters'){
-   title=t('Filtres','Filtros');content=filters();action=btn('reset',t('Neteja','Limpiar'),'barLink')
  }else if(id==='share'){
    title=t('Comparteix','Compartir');content=sharing()
  }else if(id==='locked'){
@@ -1107,17 +1013,13 @@ function overlays(id){
      +(price||shopping?'':paragraph(t('Ara no es pot connectar amb ','Ahora no se puede conectar con ')+onPhone(t('l’App Store.','la App Store.'),'Google Play.')))
      +btn(price?'buyAdFree':'noAdsPrice',`<span>${label}</span>`,'big solid','',shopping?'disabled':'')
      +btn('restoreAdFree',t('Ja l’havia comprat: restaura-la','Ya lo compré: restaurar'),'big soft','',shopping?'disabled':'')
- }else if(id==='jump'){
-   title=t('Ves al número','Ir al número')
-   const max=filtered().at(-1).number
-   content=`<form id="jumpForm"><input name="number" inputmode="numeric" type="number" min="1" max="${max}" placeholder="1 – ${max}" aria-label="Número" required><button class="big solid" type="submit"><span>${t('Ves-hi','Ir')}</span></button></form>`
  }else if(id==='copyText'){
    title=t('Copia el text','Copia el texto');content=`<textarea class="manual" readonly aria-label="${t('Text per copiar','Texto para copiar')}">${esc(currentHint)}</textarea>`
  }else return ''
  return `<div class="veil"><button type="button" class="underlay" aria-label="${t('Tanca','Cerrar')}" data-do="close" tabindex="-1"></button><section class="sheet ${id}" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"><header><h2 id="sheetTitle">${title}</h2>${action}</header>${content}</section></div>`
 }
 
-const views={inbox,cine,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,archive,source,stats:statistics,settings,help,guide}
+const views={inbox,cine,room:roomView,story,level:levelView,page:pagePrize,album,newspaper,article,print:printPage,source,stats:statistics,settings,help,guide}
 let lastStudio=''
 function paintStudio(){
  if(flat)return
@@ -1141,7 +1043,7 @@ function picker(){
 }
 const screen=()=>games.includes(view)?gamePage():(views[view]||inbox)()
 function fit(){
- // Measure every drawing before resizing any. The archive can hold hundreds, and
+ // Measure every drawing before resizing any. A list can hold dozens, and
  // alternating reads and writes would lay out the whole page once per drawing.
  let drawings=Array.from(phone.querySelectorAll('.rebus'),el=>({el,child:el.firstElementChild}))
  for(const {child} of drawings)child.style.fontSize=''
@@ -1261,7 +1163,7 @@ let motion=play?'first':'',shownSheet=''
 function leave(node,scroller,top,cls,time){
  node.querySelectorAll('.answerInput').forEach(n=>n.remove())
  node.inert=true;node.setAttribute('aria-hidden','true')
- node.classList.remove('in-push','in-pop','in-swap','in-fade','stagger','fresh','still')
+ node.classList.remove('in-push','in-pop','in-swap','in-rise','in-fade','stagger','fresh','still')
  node.classList.add('ghost',cls)
  phone.append(node)
  const el=node.querySelector(scroller)
@@ -1298,7 +1200,7 @@ function render(chosen='',returnTo){
  const focusNewResult=justAdded
  justAdded=false
  const field=$('.answerInput')
- const thread=games.includes(view)&&!indexOpen&&!sheet&&!g.info&&g.state.status==='playing'?g:null
+ const thread=games.includes(view)&&!indexOpen&&!sheet&&g.state.status==='playing'?g:null
  if(thread&&thread===mountedGame&&field){
    // While a puzzle is open only the attempts, the boxes and the controls change.
    // The text field stays in the document with its cursor and any composition.
@@ -1334,23 +1236,21 @@ function render(chosen='',returnTo){
  const scroll=phone.querySelector('.scroll')
  fit()
  lastFit=phone.clientWidth+'x'+phone.clientHeight
- if(party&&!sheet&&games.includes(view)&&g.state.status==='won')setTimeout(confetti,600)
- party=false
  if(returnTo!=null)scroll.scrollTop=returnTo
  else if(sheet)scroll.scrollTop=savedScroll
- else if(focusNewResult)scroll.scrollTop=scroll.scrollHeight
+ else if(focusNewResult)scroll.scrollTop=g?.state.status==='playing'?scroll.scrollHeight:0
  else scroll.scrollTop=previousScroll||0
  if(view==='story'&&play&&(dir==='push'||dir==='first')){
-   // Open the grid at the level in play.
+   // Open the pile at the level in play.
    const tile=phone.querySelector('.levelTile.current')
-   if(tile)scroll.scrollTop=Math.max(0,tile.getBoundingClientRect().bottom-scroll.getBoundingClientRect().bottom+scroll.clientHeight*.4)
+   // One finished level stays in sight above it.
+   if(tile)scroll.scrollTop=Math.max(0,tile.getBoundingClientRect().top-scroll.getBoundingClientRect().top-64)
  }
  if(indexOpen)phone.querySelector('.pickerIndex .active')?.scrollIntoView({block:'center'})
  edge(scroll)
  if(sheet==='puzzleArt')phone.querySelector('.sheet .close').focus({preventScroll:true})
- else if(sheet&&!['copyText','jump'].includes(sheet))phone.querySelector('.sheet')?.focus({preventScroll:true})
+ else if(sheet&&sheet!=='copyText')phone.querySelector('.sheet')?.focus({preventScroll:true})
  if(sheet==='copyText')phone.querySelector('textarea').select()
- if(sheet==='jump')phone.querySelector('#jumpForm input')?.focus({preventScroll:true})
  animateScreen(old,oldTop,veil,veilTop,move)
  paintStudio()
  if(play){
@@ -1371,11 +1271,6 @@ function changeSlot(l,k){
  level=l;slot=k
  if(view==='mission')navigate('mission','replace','push')
  else navigate('mission')
-}
-function selectArchive(i){
- picked=i
- const mode=play?'replay':'backissue'
- navigate(mode,view===mode?'replace':'push','push')
 }
 async function shareOrCopy(id){
  const text=shareText()
@@ -1399,7 +1294,7 @@ function typeIn(before){
 function dispatch(cmd){
  const [id,v]=cmd.split(':')
  const num=Number(v)
- if(id==='contrast'||id==='alarm'||id==='alarmStreak'||id==='filter'||id==='difficulty'||id==='press'||id==='pending')haptic('select')
+ if(id==='contrast'||id==='alarm'||id==='alarmStreak')haptic('select')
  else if(id!=='hint')haptic('tap')
  switch(id){
   case 'sample':return sample(v)
@@ -1436,7 +1331,9 @@ function dispatch(cmd){
     return changeSlot(level,p.story.slot-1)
   }
   case 'film':film=num;return navigate('film',view==='film'?'replace':'push','push')
-  case 'resumeCine':film=Math.max(0,films.findIndex(p=>!solved(p)));return navigate('film')
+  case 'room':room=num;return navigate('room')
+  case 'resumeRoom':film=films.indexOf(rooms[room].films.find(p=>!solved(p)));return navigate('film')
+  case 'resumeLevel':return changeSlot(level,chapter().puzzles.findIndex(p=>!solved(p)))
   case 'nextFilm':{
     const p=cineOpen()&&nextFilm()
     if(!p)return navigate('cine')
@@ -1446,26 +1343,6 @@ function dispatch(cmd){
   case 'news':articleNo=num;return navigate('article')
   case 'read':articleNo=num;return render()
   case 'print':return window.print()
-  case 'filter':filterDraft.category=v;break
-  case 'difficulty':filterDraft.difficulty=num;break
-  case 'press':case 'pending':filterDraft[id]=!filterDraft[id];break
-  case 'reset':filterDraft=baseFilter();break
-  case 'all':filter=baseFilter();$('.scroll').scrollTop=0;break
-  case 'apply':filter={...filterDraft,query:filter.query};savedScroll=0;return clearSheet()
-  case 'archive':return selectArchive(num)
-  case 'random':{
-    const n=filtered().length
-    if(n)return selectArchive(Math.floor(Math.random()*n))
-    return
-  }
-  case 'nextArchive':{
-    const items=filtered(),idx=items.findIndex(p=>p.id===g.p.id)
-    return items.length?selectArchive((idx+1)%items.length):navigate('archive')
-  }
-  case 'reveal':g.info=true;break
-  case 'retry':
-    if(g.mode==='replay')g.state=g.store[g.p.id]=empty(g.p)
-    g.info=false;motion='swap';break
   case 'theme':prefs.theme=v;motion='fade';break
   case 'contrast':prefs.contrast=!prefs.contrast;break
   case 'alarm':case 'alarmStreak':
@@ -1491,7 +1368,8 @@ document.addEventListener('click',e=>{
    pausing=true
    // The very first time, Google's form takes a few seconds to arrive.
    hit.disabled=true
-   if(hit.lastElementChild&&!hit.matches('.turn'))hit.lastElementChild.textContent=t('Un moment…','Un momento…')
+   const text=hit.querySelector('.goLabel')
+   if(text)text.textContent=t('Un moment…','Un momento…')
    takePause().finally(()=>{pausing=false;go()})
    return
  }
@@ -1503,7 +1381,6 @@ for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>
 })
 document.addEventListener('input',e=>{
  if(e.target.matches('.answerInput'))return !e.isComposing&&editMessage(e.target)
- if(e.target.closest('.searchBox')){filter.query=e.target.value;return refreshArchive()}
 })
 // The caret moves without an input event when the player taps or uses the arrows.
 document.addEventListener('selectionchange',()=>{
@@ -1521,19 +1398,12 @@ document.addEventListener('compositionend',e=>{
 document.addEventListener('submit',e=>{
  e.preventDefault()
  if(e.target.matches('.composer'))return submit()
- if(e.target.matches('.searchBox'))return e.target.querySelector('input').blur()
- const input=new FormData(e.target)
- const i=Number(input.get('number'))
- const target=sheet==='jump'?Math.max(0,filtered().findIndex(p=>p.number>=i)):-1
- clearSheet()
- if(target>=0)phone.querySelector(`[data-do="archive:${target}"]`)?.scrollIntoView({block:'center'})
 })
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&e.target.closest('.searchBox')&&e.target.value){e.preventDefault();e.target.value='';filter.query='';return refreshArchive()}
  if(e.key==='Escape'){e.preventDefault();return back()}
  if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,textarea,select'))return
  if(!play&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}
- if(sheet||indexOpen||!games.includes(view)||g.state.status!=='playing'||g.info)return
+ if(sheet||indexOpen||!games.includes(view)||g.state.status!=='playing')return
  if(e.target.closest('button,a')&&(e.key==='Enter'||e.key===' '))return
  // A physical keystroke can begin an answer after a reload or a tap outside
  // the field. Once focused, normal text editing handles every key.
@@ -1559,16 +1429,16 @@ function peek(){
  const id=defaults[view]
  if(historyPath.length)return historyPath.at(-1)
  if(!id)return null
- if(!games.includes(id))return {view:id,g:null,scroll:0,level,articleNo}
- return g?{view:g.mode,g,scroll:0,level,articleNo}:null
+ if(!games.includes(id))return {view:id,g:null,scroll:0,level,room,articleNo}
+ return g?{view:g.mode,g,scroll:0,level,room,articleNo}:null
 }
 // The screen underneath is a lifeless copy. The real one is drawn on release.
 function placeUnder(entry){
- const now=[view,g,level,slot,articleNo,priorAward]
+ const now=[view,g,level,slot,film,room,articleNo,priorAward]
  show(entry)
  const template=document.createElement('template')
  template.innerHTML=screen()
- ;[view,g,level,slot,articleNo,priorAward]=now
+ ;[view,g,level,slot,film,room,articleNo,priorAward]=now
  const under=template.content.querySelector('.page')
  under.querySelectorAll('.answerInput').forEach(n=>n.remove())
  under.inert=true;under.setAttribute('aria-hidden','true')
@@ -1636,7 +1506,7 @@ function lift(along){
  if(kind==='page'){
    // A new gesture completes whatever was still moving.
    phone.querySelectorAll('.ghost').forEach(n=>n.remove())
-   node.classList.remove('in-push','in-pop','in-swap','in-fade','stagger')
+   node.classList.remove('in-push','in-pop','in-swap','in-rise','in-fade','stagger')
    node.getAnimations().forEach(a=>a.cancel())
    drag.size=phone.clientWidth
    drag.under=placeUnder(peek())
@@ -1718,7 +1588,7 @@ phone.addEventListener('focusout',e=>{
 useDark.addEventListener('change',()=>{if(prefs.theme==='system')render()})
 // Only real game routes can be opened in the published PWA. A link such as
 // #win or #solved must never create a win or unlock a neighbourhood.
-const publicScreens=['inbox','daily','archive','cine','story','stats','settings','guide','help','album']
+const publicScreens=['inbox','daily','cine','story','stats','settings','guide','help','album']
 function updateLocation(){
  const url=new URL(location.href)
  url.search=''
@@ -1731,8 +1601,7 @@ function updateLocation(){
    url.searchParams.set('nivel',level+1)
    if(view==='mission')url.searchParams.set('j',g.p.linkSlot??slot+1)
  }else if(view!=='inbox'&&publicScreens.includes(view))url.hash=view
- else if(view==='replay')url.hash='archive'
- else if(view==='film')url.hash='cine'
+ else if(view==='film'||view==='room')url.hash='cine'
  else if(view==='article'||view==='newspaper'||view==='page'||view==='print')url.hash='album'
  if(location.href!==url.href){
    try{window.history.replaceState(null,'',url.href)}catch{}
@@ -1741,32 +1610,30 @@ function updateLocation(){
 function refreshDay(){
  const next=editionDate()
  if(getLocalDateKey(next)===getLocalDateKey(edition)){
-   // After midnight «mañana» becomes «hoy» on the card.
-   if(view==='inbox'&&!sheet&&cardDay&&cardDay!==getLocalDateKey()&&$('.today.done'))render()
+   // After midnight «mañana» becomes «hoy» under the answer.
+   if(view==='daily'&&!sheet&&g.state.status!=='playing'&&$('.nextOne')?.textContent!==nextOne())render()
    return
  }
  persist()
  edition=next
  progress=progressForDay(progress,today(),edition)
- // A previous day's game can still be found in the archive. Keep a draft open
- // in a level when the new edition arrives.
+ // Keep a draft open in a level when the new edition arrives.
  if(view==='daily'){sheet='';game('daily')}
  for(const entry of historyPath){
    if(entry.view==='daily'){entry.g=null;entry.view='inbox'}
  }
  // A film already on screen can be finished. The list closes with the pack.
- if(view==='cine'&&!cineOpen())return navigate('inbox','replace','pop')
- if(['daily','inbox','stats','archive','cine'].includes(view))render()
+ if(['cine','room'].includes(view)&&!cineOpen())return navigate('inbox','replace','pop')
+ if(['daily','inbox','stats','cine','room'].includes(view))render()
  notify(t('Ja tens el repte d’avui.','Ya tienes el reto de hoy.'))
 }
 function startPlayer(received,linked){
  fresh()
  view='inbox'
- const first=hash()==='info'?'help':hash()==='album'?'story':hash()
+ const first=hash()==='info'?'help':['album','archive'].includes(hash())?'story':hash()
  if(received){
    custom=received;game('received')
  }else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
-   // A shared link always opens, whether or not the puzzle is in the archive yet.
    game('backissue',puzzleByNumber(linked[1],Number(linked[2])))
  }else if(params.get('modo')==='historia'&&params.get('l')!=='ca'){
    const n=Number(params.get('nivel'))-1,k=Number(params.get('j'))-1
@@ -1838,7 +1705,7 @@ if(play&&isNativeApp()){
 }else if(received){
  fresh();custom=received;game('received');render()
 }else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
- fresh();picked=filtered().findIndex(p=>p.number===Number(linked[2]));game('backissue');render()
+ fresh();game('backissue',puzzleByNumber(linked[1],Number(linked[2])));render()
 }else sample(hash()||'inbox')
 document.fonts?.ready.then(fit)
 if(!isNativeApp()&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){

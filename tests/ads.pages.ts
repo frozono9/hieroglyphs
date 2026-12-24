@@ -71,7 +71,7 @@ const action = (page: Page, name: string) => page.locator('#phone [data-do="' + 
 const press = (page: Page, name: string) => action(page, name).click();
 const calls = (page: Page, name: string) => page.evaluate(n => (window as any).calls.filter((c: string) => c === n).length, name);
 const closeAd = (page: Page) => page.evaluate(() => (window as any).closeAd());
-const letters = (page: Page) => page.locator('.hintNote');
+const letters = (page: Page) => page.locator('.slotWord .known:not(.given)');
 const winLevels = (page: Page, count: number) => page.addInitScript(saved => {
   if (!localStorage.getItem('jeroglifics-sms-v1:games:es')) localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify(saved));
 }, Object.fromEntries(levels.slice(0, count).flatMap(l => l.puzzles).map(p => [p.id, {
@@ -127,7 +127,7 @@ test('Cerrar el anuncio antes de tiempo no da la letra; la pista escrita sigue g
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(letters(page)).toHaveCount(0);
   await press(page, 'hint:author');
-  await expect(letters(page)).toHaveCount(1);
+  await expect(page.locator('.hintNote')).toHaveCount(1);
   expect(await calls(page, 'showRewardVideoAd')).toBe(1);
 });
 
@@ -181,7 +181,7 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
   // The arrow leads to the next puzzle as well as the big button.
   await press(page, 'turn:1');
   await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
-  await expect(page.locator('.puzzle')).toContainText(second.clue);
+  await expect(page.locator('.result .answer')).toHaveText(second.answer);
   await closeAd(page);
   await expect(page.locator('.puzzle')).toContainText(third.clue);
   await expect(page.locator('.answerInput')).toBeFocused();
@@ -194,6 +194,7 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
 test('En Cine también hay pausas, pero nunca justo después de un vídeo', async ({ page }) => {
   await install(page, { wins: 2 });
   await page.goto('./#cine');
+  await press(page, 'room:0');
   await press(page, 'film:0');
   await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
   await press(page, 'hint:letter');
@@ -229,8 +230,8 @@ test('El primer nivel y el reto del día nunca llevan pausa', async ({ page }) =
   await page.goto('./#daily');
   await page.reload();
   await solve(page, getPuzzlesByLang('es')[0] as (typeof levels)[number]['puzzles'][number]);
-  await press(page, 'go:story');
-  await expect(page.locator('.levelGrid')).toBeVisible();
+  await press(page, 'suggest');
+  await expect(page.locator('.puzzle')).toContainText(levels[0].puzzles[1].clue);
   expect(await calls(page, 'showInterstitial')).toBe(0);
 });
 

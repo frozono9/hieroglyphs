@@ -1,12 +1,9 @@
 import paths from 'ui:icons'
 
-// Our own drawing: the jester's hat of the wildcards. It has its colours unless the
-// background needs a single one (see --hat in app.css).
-const hat = (() => {
-  const [red, blue, green, gold] = ['#d92f4b', '#2347cc', '#1c9a5b', '#f2ae1c'].map(c => `fill="var(--hat,${c})"`)
-  return `<g stroke="none"><path ${red} d="M6.6 16.6C7 13.2 6 10.8 3.3 12.3 1.8 7.6 5.6 4.3 8.6 6.2c1.9 1.2 2.5 4.6 2.7 10.4z"/><path ${blue} d="M17.4 16.6C17 13.2 18 10.8 20.7 12.3 22.2 7.6 18.4 4.3 15.4 6.2c-1.9 1.2-2.5 4.6-2.7 10.4z"/><path ${green} d="M9.7 5.2C10.3 4.3 11 3.6 12 3c1 .6 1.7 1.3 2.3 2.2-1.1.8-1.8 2-2.3 3.7-.5-1.7-1.2-2.9-2.3-3.7z"/><g ${gold}><rect x="5.6" y="17.9" width="12.8" height="3.6" rx="1.5"/><circle cx="2.9" cy="14.3" r="1.8"/><circle cx="12" cy="1.9" r="1.6"/><circle cx="21.1" cy="14.3" r="1.8"/></g></g>`
-})()
-const drawings = { ...paths, JesterHat: hat }
+// Our own drawing: the magician's wand of the wildcards, black with white tips. On a
+// dark button its outline turns white (see --wand in app.css).
+const wand = '<g transform="rotate(45 12 12)" stroke="var(--wand,var(--ink))"><rect x="8.8" y="0" width="6.4" height="24" rx="1.7" fill="#fff" stroke-width="2"/><rect x="8.8" y="4.6" width="6.4" height="14.8" fill="var(--ink)" stroke="none"/></g>'
+const drawings = { ...paths, Wand: wand }
 
 export function icon(name, size = 22, weight = 1.9) {
   if (!drawings[name]) throw Error('Missing icon ' + name)

@@ -638,4 +638,128 @@ f1P173|Tener monos en la cara|TENER MONOS EN LA CARA|🙂{🐒🐒}|¿Qué sient
 w3P215|Clarinete|C LA RIN E TE|C LA 🏞️ E T|¿Qué estudia tu hija?|El río pasa por Colonia. La última letra, por su nombre.|La C, LA, el río RIN, la E y la letra TE.
 w1P275|Milagrosa|MI LA G ROSA|MI LA G 🌹|¿Cómo es esa crema?|Dos notas, una letra y una flor.|MI, LA, la G y una ROSA.
 w1y060818100102|Sobredorado|SOBRE DORA DO|DO // DORA|¿Cómo es el marco de ese espejo?|Di dónde está lo de arriba. Lo de arriba se lee al final.|DO está SOBRE DORA. Se lee SOBRE, DORA y DO.
+f3n0548|El principio de autoridad|EL PRINCIPIO DE AUTORIDAD|AUTO|¿Qué ha perdido ese ministro?|No es un coche. Es una palabra sin terminar.|AUTO es solo EL PRINCIPIO DE la palabra AUTORIDAD.
+f2n0570|Entre dos luces|ENTRE DOS LUCES|💡 🧍‍♀️ 💡|¿A qué hora salisteis de la fiesta?|¿Dónde se ha puesto ella?|Ella está ENTRE DOS LUCES. Se dice del amanecer y del anochecer.
+l2n0570|Aranjuez|ARAN JUEZ|🚜 👨‍⚖️|¿Adónde fuisteis en tren el domingo?|¿Qué hacen con eso en el campo? ¿Y quién dicta la sentencia?|Con el tractor ARAN y el del mazo es el JUEZ.
+l2n0570|Oropesa|ORO PESA|@Au 🏋️|¿Dónde veranea tu suegra?|Es un metal caro. ¿Qué levanta ese?|El Au es el ORO y lo que levanta es una PESA.
+w3n05176|Cortapisas|CORTA PISA S|✂️ 👞 S|¿Qué puso el jefe a tu idea?|¿Para qué sirven? Di lo que hace cada uno.|La tijera CORTA, el zapato PISA y queda la S.
+w2n05113|Asterisco|AS TE RISCO|&A♠ 🍵 ⛰️|¿Qué hay al lado del precio?|Una carta, una bebida y un peñasco.|Un AS, un TÉ y un RISCO.
+w2n05151|Apéndice|A PEN DICE|A PEN 🗣️|¿Qué le quitaron a tu hermano?|¿Qué hace el del final con lo que tiene delante?|La A, y alguien que PEN DICE.
+w2n05151|Asqueroso|AS QUER OSO|&A♠ QUER 🐻|¿Cómo estaba el baño del bar?|Una carta al principio y un animal al final.|El AS, QUER y un OSO.
+w3n05151|Entomología|EN TOMO LOGÍA|📕{LOGIA}|¿Qué estudia tu sobrino?|No lo llames libro. ¿Dónde están las letras?|El libro es un TOMO. EN TOMO está LOGÍA: es la ciencia de los insectos.
+w1n05312|Guisante|GUISAN TE|👨‍🍳 👩‍🍳 🍵|¿Qué llevas pegado en la camisa?|Son dos y están trabajando. ¿Qué hacen?|Los cocineros GUISAN y al lado hay un TÉ.
+w1n05422|Correo|CORRE O|🏃 O|¿Qué estás esperando?|Ese no pasea. ¿Qué hace?|Uno que CORRE y la O.
+f2n05422|Picar muy alto|PICAR MUY ALTO|⛏️ // 🏔️|¿Qué le reprochan al nuevo?|¿Para qué sirve el pico? ¿Y dónde está?|El pico es para PICAR, y ahí arriba está MUY ALTO. Se dice de quien aspira a demasiado.
+f1n05442|Echar margaritas a los cerdos|ECHAR MARGARITAS A LOS CERDOS|🌼 🌼 ➡️ 🐷 🐷|¿Qué es recitarle poemas a tu cuadrilla?|¿Qué flores son? ¿Y quién se las come?|Es ECHAR MARGARITAS A LOS CERDOS: dar algo fino a quien no lo aprecia.
+f2n05462|Ver el mundo por un agujero|VER EL MUNDO POR UN AGUJERO|🕳️{🌍}|¿Qué es viajar por la tele?|¿Qué se ve? ¿Y por dónde?|Es VER EL MUNDO POR UN AGUJERO.
+w3n05462|Paréntesis|PAR EN TESIS|TESIS{2}|¿Qué abristeis en mitad de la reunión?|¿Dónde está el número? Y no lo llames dos.|El 2 es un PAR, y está EN TESIS.
+w2n05462|Molestia|MOLES TÍA|🏔️ 🏔️ TÍA|¿Qué notas en la rodilla?|Montañas, no: algo aún más pesado.|Dos MOLES y una TÍA.
+w2n05462|Misterioso|MISTER I OSO|🤵 I 🐻|¿Cómo es tu vecino de arriba?|Al de la pajarita, llámalo señor en inglés.|Un MISTER, la I y un OSO.
+w1n05462|Resalada|RES ALADA|🐄 🪽|¿Cómo es tu prima de Cádiz?|¿Qué es para el ganadero? ¿Y qué le ha salido?|Una RES con alas es una RES ALADA.
+f2n05394|Un diablo se parece a otro|UN DIABLO SE PARECE A OTRO|😈 😈|¿Qué dijo la maestra de los dos hermanos?|Compáralos bien.|Son iguales: UN DIABLO SE PARECE A OTRO.
+w2n05482|Avechucho|AVE CHUCHO|🦅 🐕|¿Qué se ha colado en el patio?|No digas qué pájaro es. Y al otro, sin cariño.|Un AVE y un CHUCHO.
+f1n05520|Pedir la luna|PEDIR LA LUNA|🙏 🌙|¿Qué es querer ese sueldo?|¿Qué hacen las manos? ¿Y qué quieren?|Es PEDIR LA LUNA.
+f2n05520|Metido en un puño|METIDO EN UN PUÑO|✊{🧍}|¿Cómo lo tiene su mujer?|¿Dónde está el pobre?|Está METIDO EN UN PUÑO.
+f2n05540|Sacar los pies del plato|SACAR LOS PIES DEL PLATO|🍽️ ➡️ 🦶 🦶|¿Qué no debes hacer el primer día?|¿Dónde estaban antes? ¿Y ahora?|Es SACAR LOS PIES DEL PLATO: pasarse de la raya.
+f2n05540|Calentarse los cascos|CALENTARSE LOS CASCOS|🪖 🪖 // 🔥 🔥|¿Qué haces tú con los problemas?|No son sombreros. ¿Y qué tienen debajo?|Con el fuego debajo, empiezan a CALENTARSE LOS CASCOS.
+p2n05560|Unamuno|UNA M UNO|1 M 1|¿A quién citó el alcalde?|Los números no se leen igual: primero ella y luego él.|UNA, la M y UNO.
+w2n05638|Portamonedas|POR TA MONEDAS|× TA 🪙 🪙|¿Qué te dejaste en el taxi?|Lo primero no es una letra. Es de hacer cuentas.|El signo es POR. Siguen TA y las MONEDAS.
+w2n05638|Trasplantado|TRAS PLANTA DO|🪴 DO|¿Cómo está el olivo del jardín?|¿Detrás de qué va la nota?|TRAS la PLANTA va DO.
+w2n05658|Solares|SOLA RES|□ 🐄 □|¿Qué compró tu abuelo en las afueras?|¿Cuántas hay en el prado? ¿Y qué es una vaca?|Es una RES y está SOLA. Se lee SOLA RES.
+c3n05658|La Eneida|LA ENE IDA|BARCELO_A|¿Qué te han mandado leer?|¿Quién se ha marchado de la ciudad?|De BARCELONA falta una letra: LA ENE, IDA. Es el poema de Virgilio.
+w2n05678|Casetas|CA SETAS|K 🍄 🍄|¿Qué montan en la plaza?|La letra, por su nombre. Lo otro sale en otoño.|La K es CA y al lado hay SETAS.
+l1n05678|Cárpatos|CAR PATOS|CAR 🦆 🦆|¿Dónde está ese castillo?|¿Qué aves son?|CAR y dos PATOS.
+w2n05716|Zalamero|ZA LAME RO|ZA 👅 RO|¿Cómo se pone tu gato a la hora de cenar?|¿Qué hace la lengua?|La lengua LAME entre ZA y RO.
+w2n05716|Porcelana|POR CE LANA|× C 🧶|¿De qué es ese jarrón?|El primer signo es de multiplicar.|El signo POR, la letra CE y un ovillo de LANA.
+f1n05736|Montar en cólera|MONTAR EN CÓLERA|🏇 // CÓLERA|¿Qué hizo al ver la multa?|¿Qué hace el jinete? ¿Y encima de qué?|El jinete ha ido a MONTAR EN CÓLERA.
+f2n05736|Al freír será el reír|AL FREÍR SERÁ EL REÍR|🍳 ➡️ 😂|¿Qué le contestaste al que se burlaba?|¿Qué se hace en la sartén? ¿Y qué viene después?|Primero la sartén y luego la risa: AL FREÍR SERÁ EL REÍR.
+f1n05736|Oír campanas y no saber dónde|OÍR CAMPANAS Y NO SABER DÓNDE|👂 🔔 🔔 ❓|¿Qué le pasa a tu cuñado cuando opina?|¿Qué suena? ¿Y de qué sitio viene?|Es OÍR CAMPANAS Y NO SABER DÓNDE: hablar de algo sin enterarse bien.
+w1n05736|Mesón|MES ON|JULIO ON|¿Dónde cenasteis anoche?|¿Qué es julio?|Julio es un MES, y al lado va ON.
+f1n05756|Hacer castillos en el aire|HACER CASTILLOS EN EL AIRE|☁️ 🏰 ☁️|¿En qué se te van las tardes?|¿Dónde lo han construido?|Entre las nubes: es HACER CASTILLOS EN EL AIRE.
+f1n05796|Tener la mosca detrás de la oreja|TENER LA MOSCA DETRÁS DE LA OREJA|👂 🪰|¿Qué es no fiarse de esa oferta?|¿Dónde se ha escondido el bicho?|Es TENER LA MOSCA DETRÁS DE LA OREJA.
+f2n05816|Comerse los niños crudos|COMERSE LOS NIÑOS CRUDOS|👹 🍴 👦 👧|¿Qué dicen que hace ese profesor?|¿Qué hay de menú? Pues ni los ha cocinado.|Parece dispuesto a COMERSE LOS NIÑOS CRUDOS.
+w2n05816|Cúspide|CÚS PIDE|CUS 🤲|¿Adónde llegaron por fin?|Esas manos no rezan. Quieren una moneda.|CÚS y alguien que PIDE.
+w1n05816|Candado|CAN DADO|🐕 🎲|¿Qué le has puesto a la bici?|Al animal, llámalo de otra manera.|Un CAN y un DADO.
+w2n05876|Inopia|I NO PÍA|I ~🐤|¿Dónde vive tu hermano?|¿Qué hace un pollito? Pues este, al revés.|La I y un pollito tachado, que NO PÍA.
+f1n05876|La gallina ciega|LA GALLINA CIEGA|🐔 🦯|¿A qué jugabais en el patio?|¿De quién es ese bastón?|El bastón blanco es de LA GALLINA CIEGA.
+f1n05876|Estar con un pie en la sepultura|ESTAR CON UN PIE EN LA SEPULTURA|⚰️{🦶}|¿Qué es cumplir ciento dos años?|¿Qué ha metido ahí, y cuántos?|Solo ha metido uno: es ESTAR CON UN PIE EN LA SEPULTURA.
+w2n05895|Alicaído|ALÍ CAÍDO|%ALÍ|¿Cómo has visto a tu padre?|Es un nombre árabe. ¿Qué le ha pasado?|ALÍ ya no está de pie: es ALÍ CAÍDO.
+w2n05936|Barco submarino|BARCO SUB MARINO|👨‍✈️ // ⛵|¿Qué han encontrado en la ría?|El de la gorra no vuela. ¿Qué tiene debajo?|El BARCO está debajo, SUB, del MARINO.
+w2n05957|Marimorena|MAR I MORENA|🌊 I 👩🏽|¿Qué hubo en la cena?|No es rubia. ¿Y dónde rompen las olas?|El MAR, la I y una MORENA.
+w2n05957|Amoratado|AMOR ATADO|💘 🪢|¿Cómo tienes el brazo?|¿Qué causa esa flecha? ¿Y qué le han hecho?|Es el AMOR, y lo han ATADO.
+f2n05978|Recoger velas|RECOGER VELAS|🫳 🕯️ 🕯️ 🕯️|¿Qué decidieron los socios?|¿Qué hace esa mano?|La mano va a RECOGER VELAS. Se dice de quien se echa atrás.
+w2n05978|Resbala|RES BALA|🐄 ¡BEEE!|¿Qué le pasa a ese suelo?|Eso no es un mugido.|Una vaca es una RES, y esta no muge: BALA.
+f1n07220|Despedirse a la francesa|DESPEDIRSE A LA FRANCESA|👋 AU_REVOIR|¿Qué queda fatal en una boda?|¿Qué dice esa mano? ¿Y en qué idioma?|Es DESPEDIRSE A LA FRANCESA: irse sin decir nada a nadie.
+f1n07125|Dar la cara|DAR LA CARA|🫴 🙂|¿Qué tiene que hacer el presidente?|¿Qué te ofrece esa mano?|La mano te va a DAR LA CARA.
+f3n07390|No hay quinto malo|NO HAY QUINTO MALO|🪖 👍 / 🪖 👍|¿Qué dijiste al pedir otra ronda?|Así llamaban antes a los reclutas. ¿Qué tal son estos?|Los reclutas eran los QUINTOS. Aquí todos son buenos: NO HAY QUINTO MALO.
+f1n07390|Estar con el agua al cuello|ESTAR CON EL AGUA AL CUELLO|😰 // 🌊|¿Qué es deber tres hipotecas?|¿Hasta dónde le llega?|Solo asoma la cabeza: es ESTAR CON EL AGUA AL CUELLO.
+w2n07580|Domesticado|DOMÉSTICA DO|👩 🧹 DO|¿Cómo está ya el león del circo?|Si trabaja limpiando una casa, es una empleada… ¿qué más?|Una DOMÉSTICA y DO.
+l3j07580|Messina|MES SIN A|JUNIO|¿Dónde hace escala el crucero?|¿Qué es junio? ¿Y qué vocal, la primera, no tiene?|Junio es un MES SIN A: MESSINA, en Sicilia.
+f1n07893|La letra con sangre entra|LA LETRA CON SANGRE ENTRA|A 🩸 ➡️ 🚪|¿Qué decía tu bisabuelo?|¿Quién va hacia la puerta? ¿Y qué lleva?|LA LETRA, CON SANGRE, ENTRA.
+w3n07893|Platina|P LATINA|P i|¿Qué pieza le falta al microscopio?|Hay dos con ese sonido: una es griega. ¿Y esta?|La P y la i LATINA. En la platina se pone lo que vas a mirar.
+w2n071104|Anchoas|ANCHO AS|↔️ &A♠|¿Qué le pides a la pizza?|¿Qué forma tiene ese naipe? No es largo.|Un ANCHO AS.
+f2n071176|Un loco hace ciento|UN LOCO HACE CIENTO|🤪 🔨 100|¿Por qué está bailando toda la oficina?|¿Qué está fabricando ese?|UN LOCO HACE CIENTO: la locura se contagia.
+f2n09104|Caer del burro|CAER DEL BURRO|🫏 // 🤕|¿Qué le costó tanto a tu jefe?|¿Dónde iba subido el herido?|Acaba de CAER DEL BURRO: por fin reconoce que no tenía razón.
+f1n09124|Dejarle con la palabra en la boca|DEJARLE CON LA PALABRA EN LA BOCA|👄{PALABRA}|¿Qué le hiciste al vendedor?|¿Qué no ha llegado a salir?|Es DEJARLE CON LA PALABRA EN LA BOCA.
+f2n09124|Tirar a dar|TIRAR A DAR|🏹 ➡️ DAR|¿Qué hacen en ese programa con los políticos?|¿Contra qué apunta la flecha?|Alguien va a TIRAR A la palabra DAR.
+w2n09159|Emisario|E MISA RÍO|E ⛪ 🏞️|¿A quién mandó el rey?|¿A qué se va ahí los domingos?|La E, la MISA y un RÍO.
+w2n09159|Entereza|EN TE REZA|T{🙏}|¿Qué valoras más en una jefa?|¿Qué hacen esas manos? ¿Y dónde?|Alguien EN TE REZA.
+w2n09215|Cansancio|CAN SAN CIO|🐕 😇 CIO|¿Qué se te nota en la cara?|Al animal, llámalo de otra manera. Al del halo, en corto.|Un CAN, un SAN y CIO.
+f1n09263|Meterse en harina|METERSE EN HARINA|HARINA{🧍}|¿Qué toca después del café?|¿Dónde está ese?|Es METERSE EN HARINA: ponerse a la tarea de verdad.
+f3n09303|Dar pan a perro ajeno|DAR PAN A PERRO AJENO|🥖 ➡️ 🐕|¿Qué es prestarle dinero a tu cuñado?|¿Qué le das de comer? Y fíjate: no es el tuyo.|Es DAR PAN A PERRO AJENO. El refrán sigue: pierde el pan y pierde el perro.
+f3n09361|Ver lo blanco negro|VER LO BLANCO NEGRO|👁️ BLANCO|¿Qué le pasa a ese árbitro?|¿De qué color es la tinta?|La palabra dice BLANCO, pero la ves en NEGRO.
+f2n09381|Quedarse con tres palmos de narices|QUEDARSE CON TRES PALMOS DE NARICES|🤥 ✋ ✋ ✋|¿Qué os pasó en la taquilla?|¿Qué le ha crecido? ¿Y cuánto mide?|Es QUEDARSE CON TRES PALMOS DE NARICES.
+f1n09445|Tirar la piedra y esconder la mano|TIRAR LA PIEDRA Y ESCONDER LA MANO|🪨 💨 ~✋|¿Qué hizo tu hermano, como siempre?|¿Qué sale volando? ¿Y qué no se ve ya?|Es TIRAR LA PIEDRA Y ESCONDER LA MANO.
+f2n09481|Armar un lío|ARMAR UN LÍO|🪢{⚔️}|¿Qué se le da tan bien a tu sobrino?|¿Qué le han dado al nudo para la guerra?|Le han dado espadas: es ARMAR UN LÍO.
+f1n09501|Coserse los labios|COSERSE LOS LABIOS|🪡 👄|¿Qué tuvo que hacer el testigo?|¿Qué se hace con hilo y aguja?|Es COSERSE LOS LABIOS: no decir ni una palabra.
+f2n09537|Tener las uñas largas|TENER LAS UÑAS LARGAS|💅 📏|¿Qué dicen del nuevo cajero?|¿Qué están midiendo?|Es TENER LAS UÑAS LARGAS. Se dice de quien roba.
+f1n09658|Poner el dedo en la llaga|PONER EL DEDO EN LA LLAGA|👉 🩹|¿Qué hizo esa pregunta?|¿Dónde aprieta? Eso duele.|Es PONER EL DEDO EN LA LLAGA.
+f1n09678|Dar gato por liebre|DAR GATO POR LIEBRE|🫴 🐈 × 🐇|¿Qué hacen en esa tienda?|¿Qué te ofrecen? ¿Y cómo se lee el signo?|La mano te quiere DAR GATO POR LIEBRE.
+p2n09738|Quevedo|QUE VE DO|QUE 👁️ DO|¿De quién es ese soneto?|¿Qué hace el ojo con la nota?|Hay un ojo QUE VE DO.
+f1n09774|Dar su brazo a torcer|DAR SU BRAZO A TORCER|🫴 💪 🌀|¿Qué no ha hecho nunca tu abuela?|¿Qué ofrece? ¿Y cómo va a acabar?|Es DAR SU BRAZO A TORCER: ceder.
+f1n09796|Entre dos fuegos|ENTRE DOS FUEGOS|🔥 🧍 🔥|¿Dónde estabas cuando discutieron tus hermanas?|¿Quién tienes a los lados?|Está ENTRE DOS FUEGOS.
+f1n09816|Con la puerta en las narices|CON LA PUERTA EN LAS NARICES|🚪 👃|¿Cómo os recibieron en el banco?|¿Qué se ha cerrado, y dónde?|Nos dieron CON LA PUERTA EN LAS NARICES.
+f1n09876|Ver los toros desde la barrera|VER LOS TOROS DESDE LA BARRERA|👀 🚧 🐂 🐂|¿Qué hace tu primo cuando hay trabajo?|¿Qué hay entre los ojos y los animales?|Es VER LOS TOROS DESDE LA BARRERA: mirar sin arriesgarse.
+f2n09896|Tener mala sombra|TENER MALA SOMBRA|🧍 // 👿|¿Qué le pasa a tu primo el bromista?|¿Qué deja en el suelo cuando le da el sol?|A sus pies hay un demonio: es TENER MALA SOMBRA.
+f1n09916|Pedir peras al olmo|PEDIR PERAS AL OLMO|🙏 🍐 🌳|¿Qué es esperar que Luis llegue a su hora?|¿Qué quiere sacar de ese árbol?|Es PEDIR PERAS AL OLMO, que no las da.
+f2n09956|Viendo visiones|VIENDO VISIONES|👀 👻 👻|¿Qué estabas haciendo a las tres de la mañana?|¿Qué hacen los ojos? Y nadie más se los encuentra.|Están VIENDO VISIONES.
+f2n09996|En todas partes cuecen habas|EN TODAS PARTES CUECEN HABAS|🌍 🍲 🫘|¿Qué te contestó el alcalde?|¿Dónde pasa? ¿Qué hay en la olla?|Por el mundo entero hay una olla: EN TODAS PARTES CUECEN HABAS.
+w2n09996|Honorarios|HONORA RÍOS|🎖️ 🏞️ 🏞️|¿De qué hablasteis en la comida?|¿Qué hace una medalla con quien la recibe?|La medalla HONORA y al lado hay dos RÍOS.
+f3n091016|Mariscal de campo|MAR IS CAL DE CAMPO|🌊 IS CAL DE 🌾|¿Qué era su bisabuelo?|¿Dónde rompen las olas? ¿Y dónde crece el trigo?|El MAR, IS, CAL, DE y el CAMPO.
+f1n091016|Música celestial|MÚSICA CELESTIAL|🎻 👼|¿Qué te parecen sus promesas?|¿Qué se oye? ¿Y de dónde viene quien la toca?|Un ángel con su violín: MÚSICA CELESTIAL.
+f1n0858|Dorar la píldora|DORAR LA PÍLDORA|🖌️ @Au 💊|¿Qué no quiero que me hagas?|¿De qué metal es la pintura?|Es DORAR LA PÍLDORA: disimular una mala noticia.
+f2n0858|Cambiar de estado|CAMBIAR DE ESTADO|TEXAS ➡️ FLORIDA|¿Qué van a hacer los novios?|¿Qué son esos dos sitios?|De Texas a Florida: es CAMBIAR DE ESTADO.
+w2n0890|Careta|CA RETA|CA 🤺|¿Qué llevabas en la fiesta?|Aún no lucha. ¿Qué le hace a su rival?|CA y alguien que RETA.
+f2n08234|Medir las palabras|MEDIR LAS PALABRAS|📏 HOLA_ADIÓS|¿Qué hay que hacer con tu suegra?|¿Para qué sirve la regla? ¿Y qué tiene al lado?|HOLA y ADIÓS son dos PALABRAS, y la regla es para MEDIR.
+f2n08420|Poner pies en polvorosa|PONER PIES EN POLVO ROSA|🦶 🦶 // POLVO 🌹|¿Qué hicieron al ver la cuenta?|¿Dónde están pisando? La flor da el color, o el nombre.|Es PONER PIES EN POLVO y una ROSA: salir corriendo.
+w3n08516|Subsidiario|SUB SÍ DIARIO|SÍ // 📰|¿Cómo es ese contrato?|¿Qué hay debajo de la respuesta?|SUB es debajo. SUB el SÍ hay un DIARIO.
+w3n08576|Internacional|INTER NACIÓN AL|ESP !AL AÑA|¿Cómo es ese premio?|¿Qué se ha partido en dos? ¿Y qué ha quedado en medio?|España es una NACIÓN, y en medio, INTER, le han metido AL.
+f1n08736|Ir por lana|IR POR LANA|🚶 × 🧶|¿Qué hiciste en las rebajas?|El signo no es una letra. ¿De qué es el ovillo?|Es IR POR LANA. El refrán sigue: y volver trasquilado.
+w3n08768|Brillantez|BRILLAN TEZ|💎 ⭐ 😊|¿Qué le falta a ese orador?|¿Qué hacen los dos primeros? ¿Y cómo se llama la piel del rostro?|El diamante y la estrella BRILLAN, y la piel de la cara es la TEZ.
+f1n08896|Hacer de tripas corazón|HACER DE TRIPAS CORAZÓN|🌭 🌭 ➡️ ❤️|¿Qué hiciste cuando te tocó hablar?|¿De qué está hecha la piel de la salchicha? ¿Y en qué se convierte?|Con las tripas del embutido se hace un corazón: HACER DE TRIPAS CORAZÓN.
+f3n081024|De antemano|DE ANTE MANO|D ✋|¿Cuándo lo supiste?|¿Delante de qué está la letra?|La DE está ANTE la MANO.
+f1n081216|Escribir con los pies|ESCRIBIR CON LOS PIES|🦶 🦶 🖊️|¿Qué hace ese novelista?|¿Quién sujeta el bolígrafo?|Es ESCRIBIR CON LOS PIES: escribir fatal.
+f2n081440|Medio mundo se ríe del otro medio|MEDIO MUNDO SE RÍE DEL OTRO MEDIO|🌍[0-50] 😂 🌍[50-100]|¿Qué has aprendido en las redes?|¿Qué parte del globo hay a cada lado? ¿Y qué le hace gracia?|MEDIO MUNDO SE RÍE DEL OTRO MEDIO.
+f1n08864|Llegar con las manos vacías|LLEGAR CON LAS MANOS VACÍAS|🚶 🚪 👐|¿Qué no se hace en un cumpleaños?|¿Qué trae el invitado?|No trae nada: es LLEGAR CON LAS MANOS VACÍAS.
+w2n09718|Alcance|AL CAN CE|🫎{🐕}|¿Qué tiene de bueno ese mando?|Al ciervo grande del norte, dale su nombre. ¿Quién lo parte por la mitad?|El ALCE tiene un CAN dentro: AL, CAN, CE.
+f3n09738|Un Grande de España|UN GRANDE DE ESPAÑA|>UN MELILLA|¿Quién vivía en ese palacio?|¿Cómo está escrito lo primero? ¿Y de qué país es lo otro?|El UN es GRANDE, y Melilla es DE ESPAÑA.
+p3n09774|Prometeo|PROMETE O|MAÑANA_TE_LO_DOY — O|¿Quién sale en ese cuadro?|Es una nota firmada con una sola letra. ¿Qué hace quien la firma?|Quien firma es la O, y la O PROMETE: PROMETE O.
+f3n09461|Paz en los Balcanes|PAZ EN LOS BAL CANES|BAL🐕🐕{🕊️}|¿Qué pedía aquella pancarta?|¿Qué lleva la paloma? A los de alrededor, llámalos de otra manera.|La paloma es la PAZ, y está EN LOS BAL CANES.
+f2n0858|Quitar a uno de en medio|QUITAR A UNO DE EN MEDIO|0 ~1 2|¿Qué planeaba la banda?|¿A quién han tachado? ¿Y dónde estaba?|Falta el que iba entre el 0 y el 2: es QUITAR A UNO DE EN MEDIO.
+c3n08150|Las tres gracias|LAS TRES GRACIAS|GARBO PERDÓN / CHISTE|¿Qué visteis en el museo?|La tiene quien anda bien, la concede el rey y la hace un cómico. ¿Cuántas van?|Garbo, perdón y chiste son GRACIAS, y van TRES. Rubens las pintó.
+w2n08800|Equipajes|EQUI PAJE S|X{PAJE}|¿Qué estorba en el pasillo?|No es un signo. ¿Cómo se llama la letra grande?|EQUIS con un PAJE dentro: EQUI, PAJE, S.
+w2n08896|Pescadería|PES CA DE RÍA|P P K D 🏞️|¿Dónde trabaja tu madre?|La primera está dos veces, y se dice en plural. En lo último ya entra el mar.|Dos P son PES. Siguen CA, DE y una RÍA.
+f3n081248|El Estado soy yo|EL ESTADO SOY YO|EL ITALIA SOY YO|¿Qué soltó el jefe en la reunión?|Hay una palabra que no pega con EL. ¿Qué es ese país?|Italia es un ESTADO. La frase se atribuye a Luis XIV.
+f2n081504|Tomarse libertades|TOMARSE LIBERTADES|LIBERTAD LIBERTAD 🥤|¿Qué hizo el nuevo con la jefa?|¿Qué se hace con la pajita? ¿Y qué hay de beber?|Con la pajita va a TOMARSE dos LIBERTADES.
+f1n07172|Coser y cantar|COSER Y CANTAR|🪡 Y 🎤|¿Qué tal el examen de conducir?|¿Para qué sirve cada cosa?|La aguja es para COSER, Y el micrófono, para CANTAR.
+f1n07172|En boca cerrada no entran moscas|EN BOCA CERRADA NO ENTRAN MOSCAS|🤐 ~🪰 ~🪰|¿Qué te aconsejaba tu abuelo?|¿Qué no puede pasar con la cremallera echada?|EN BOCA CERRADA NO ENTRAN MOSCAS: quien calla no mete la pata.
+f1n07196|Por el hilo se saca el ovillo|POR EL HILO SE SACA EL OVILLO|🧵 ➡️ 🧶|¿Cómo dio la inspectora con el ladrón?|¿Con qué se empieza? ¿Y adónde se llega?|POR EL HILO SE SACA EL OVILLO: una pista pequeña lleva al resto.
+f2n07556|Estar en su papel|ESTAR EN SU PAPEL|🧍 // 📰|¿Qué hizo la suegra en la boda?|¿Encima de qué se ha puesto? ¿Y de qué está hecho?|El periódico es de papel: es ESTAR EN SU PAPEL.
+w3n05366|Desentendido|DES EN TENDIDO|🏟️{DES}|¿Qué se hizo el camarero?|¿Cómo se llaman los asientos de una plaza de toros? ¿Quién los ocupa?|DES está EN el TENDIDO.
+f2n05482|Quemar el último cartucho|QUEMAR EL ÚLTIMO CARTUCHO|~🧨 ~🧨 🧨 🔥|¿Qué hizo el entrenador en el minuto noventa?|¿Cuántos quedan? ¿Y qué va a pasar con ese?|Solo queda uno, y tiene el fuego al lado: es QUEMAR EL ÚLTIMO CARTUCHO.
+f2n05502|Estar en guardia|ESTAR EN GUARDIA|👮{ESTAR}|¿Qué toca cuando viene tu prima?|¿Quién lleva ese uniforme? ¿Y dónde está la palabra?|La palabra ESTAR va EN un GUARDIA.
+f2n05560|Fumar de gorra|FUMAR DE GORRA|🧢 // 🚬|¿Qué hace tu primo en todos los descansos?|¿Qué lleva puesto? ¿Y qué hace?|Es FUMAR DE GORRA: con el tabaco de los demás.
+w2n05620|Sobrecargada|SOBRE CARGA DA|DA // 📦|¿Cómo iba la furgoneta?|¿Encima de qué va la sílaba? Eso es para transportar.|SOBRE la CARGA está DA.
+w2n05756|Satisfecha|SA TIS FECHA|SA TIS 📅|¿Cómo salió tu madre de la reunión?|¿Qué señala el calendario?|SA, TIS y una FECHA.
+f2n05716|Hacerse cruces|HACERSE CRUCES|🧍 ➡️ ✝️ ✝️ ✝️|¿Qué hizo al ver el precio?|¿En qué se convierte?|Acaba de HACERSE CRUCES: es lo que hace quien se asombra mucho.
 `;

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Test de dificultad</title>
+<meta name="claude:search" content="Página para valorar jeroglíficos de emojis uno a uno. Se ve la pregunta y el dibujo, se puede destapar la solución y se elige entre demasiado fácil, fácil, adecuado, difícil e imposible. También se puede marcar si falla la pregunta o el dibujo y escribir un comentario. Cada nota se guarda y se pasa al siguiente. Hojas de color con letra gruesa, pensada para el móvil. Otros nombres: encuesta de dificultad, votar retos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* One screen: progress on top, the puzzle on its colour sheet, five grades at the thumb. */
+:root{
+ color-scheme:light;
+ --ink:#17131f;--paper:#ffffff;--tone:#ffd21f;--sub:#17131fb8;--red:#c3202b;--bg:#ffffff;
+ --ui:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--display:var(--ui);
+ --emoji:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--tone);color:var(--ink);font:600 17px/1.35 var(--ui);transition:background-color .25s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px 0;min-height:56px}
+header button{height:44px;padding:0 14px;border-radius:22px;background:#ffffff80;font-weight:700}
+header button:disabled{opacity:.35;cursor:default}
+#count{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+#status{padding:4px 20px 0;font-size:14px;text-align:right;color:var(--sub)}
+#status.bad{color:var(--ink);background:#fff;margin:8px 20px 0;padding:8px 12px;border-radius:12px;text-align:left}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:14px 20px 18px;container-type:inline-size;text-align:center}
+h1{margin:0;font-size:29px;line-height:1.08;font-weight:800;letter-spacing:-.04em;text-wrap:balance}
+#art{flex:1 0 130px;width:100%;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:12px 0}
+#slots,#answerBox,h1{flex:none}
+#slots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 14px;min-height:22px}
+#slots span{display:flex;gap:4px}
+#slots i{width:15px;height:20px;border-radius:5px;background:#ffffffa6}
+#answerBox{width:100%;margin-top:16px;min-height:52px;display:grid;place-items:center}
+#show{min-height:48px;padding:0 24px;border-radius:24px;background:var(--ink);color:#fff;font-weight:700}
+#answer{font-size:27px;font-weight:800;letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+#why{margin:6px auto 0;max-width:46ch;font-size:16px;font-weight:500}
+footer{background:var(--paper);border-radius:26px 26px 0 0;padding:12px 12px 18px;display:grid;gap:10px}
+#flags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#flags button{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px;letter-spacing:-.02em;box-shadow:inset 0 0 0 1.5px #17131f38}
+#flags button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+#text{width:100%;min-height:62px;resize:none;border:0;border-radius:14px;background:#17131f12;color:inherit;padding:10px 12px;font:500 16px/1.3 var(--ui)}
+#on{min-height:46px;border-radius:23px;background:var(--ink);color:#fff;font-weight:700}
+#on.skip{background:#17131f12;color:var(--ink)}
+#grades{display:grid;grid-template-columns:1.22fr .8fr 1.12fr .88fr 1.18fr;gap:5px}
+#grades button{min-height:62px;border-radius:16px;padding:4px 2px;font-size:clamp(11px,3.5vw,15px);letter-spacing:-.03em;line-height:1.12;font-weight:700;background:var(--c);transition:transform .12s}
+#grades button:active{transform:scale(.94)}
+#grades button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+#done{flex:1;display:grid;place-content:center;gap:10px;padding:24px;text-align:center}
+#done strong{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.05em}
+@media (min-width:600px){footer{margin-bottom:20px;border-radius:26px}}
+@media (max-height:600px){h1{font-size:24px}#art{flex-basis:90px;padding:6px 0}#grades button{min-height:46px}#on{min-height:40px}footer{gap:7px;padding:9px 12px 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+%%rebus%%
+.rebus{max-height:none;font-size:min(30cqw,128px)}
+.tok.text,.tok.element{font-weight:800;letter-spacing:-.04em}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button type="button" id="back" disabled>Anterior</button>
+    <span id="count" role="status"></span>
+  </header>
+  <div id="status" role="status" hidden></div>
+  <main id="puzzle" hidden>
+    <h1 id="clue"></h1>
+    <div id="art"></div>
+    <div id="slots" role="img"></div>
+    <div id="answerBox">
+      <button type="button" id="show">Ver solución</button>
+      <div id="solution" hidden><div id="answer"></div><p id="why"></p></div>
+    </div>
+  </main>
+  <div id="done"><span>Cargando los retos…</span></div>
+  <footer id="foot" hidden>
+   <div id="flags" role="group" aria-label="Qué falla (opcional)">
+    <button type="button" data-flag="pregunta-dificil" aria-pressed="false">Pregunta difícil</button>
+    <button type="button" data-flag="pregunta-mal" aria-pressed="false">Pregunta mal hecha</button>
+    <button type="button" data-flag="dibujo" aria-pressed="false">Dibujo mejorable</button>
+    <button type="button" id="write" aria-expanded="false">Escribir…</button>
+   </div>
+   <textarea id="text" hidden maxlength="600" aria-label="Qué cambiarías" placeholder="Qué cambiarías"></textarea>
+   <div id="grades" role="group" aria-label="¿Cómo es este reto?">
+    <button type="button" data-grade="1" style="--c:#8fe3a0">Demasiado fácil</button>
+    <button type="button" data-grade="2" style="--c:#cdee8c">Fácil</button>
+    <button type="button" data-grade="3" style="--c:#ffe27a">Adecuado</button>
+    <button type="button" data-grade="4" style="--c:#ffbd80">Difícil</button>
+    <button type="button" data-grade="5" style="--c:#ff9a93">Imposible</button>
+   </div>
+   <button type="button" id="on">Saltar</button>
+  </footer>
+</div>
+<script>
+const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a'];
+const KEY='jeroglificos-notas-v1';
+const $=id=>document.getElementById(id);
+// Reviews by puzzle number: {g: 1 (too easy) to 5 (impossible), 0 if not graded, f: what is wrong, t: comment}.
+// `mine` is everything this browser knows. `waiting` is what the shared store has not confirmed
+// yet: it is kept here until it does. `draft` is what is marked on a puzzle still without a grade.
+let mine={},waiting={},draft=null,db=null,puzzles=[],current=null,trail=[],skipped=new Set(),sending=false,ready=false,touched=false,offline=false;
+const whole=o=>Object.fromEntries(Object.entries(o||{}).map(([n,v])=>[n,typeof v==='number'?{g:v,f:[],t:''}:v]));
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');mine=whole(s.mine);waiting=whole(s.waiting);draft=s.draft||null}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({mine,waiting,draft}))}catch{}};
+
+function status(){
+  const n=Object.keys(waiting).length,done=puzzles.filter(p=>mine[p.n]).length;
+  $('count').textContent=done+' de '+puzzles.length;
+  const bad=n>0&&offline;
+  $('status').hidden=!bad;
+  $('status').className=bad?'bad':'';
+  $('status').textContent=bad?(n===1?'1 nota sin enviar. Está guardada':n+' notas sin enviar. Están guardadas')+' en este navegador y se reintenta solo. No borres sus datos.':'';
+}
+function fit(){
+  const box=$('art'),art=box.querySelector('.piecesArt');
+  if(!art)return;
+  art.style.transform='';
+  const scale=Math.min(1,(box.clientWidth-4)/art.scrollWidth,Math.max(110,box.clientHeight-20)/art.scrollHeight);
+  art.style.transform=scale<1?`scale(${scale})`:'';
+  box.querySelector('.rebus').style.height=art.scrollHeight*scale+'px';
+}
+function show(p){
+  current=p;
+  const over=!p;
+  $('puzzle').hidden=$('foot').hidden=over;
+  $('done').hidden=!over;
+  $('back').disabled=!trail.length;
+  if(over){$('done').innerHTML='<strong>¡Todos valorados!</strong><span>Ya puedes decírselo a Claude.</span>';status();return}
+  document.body.style.setProperty('--tone',SHEETS[p.n%SHEETS.length]);
+  $('clue').textContent=p.clue;
+  $('art').innerHTML=p.art;
+  const words=p.answer.split(/\s+/).map(w=>(w.match(/[\p{L}\p{N}]/gu)||[]).length).filter(Boolean);
+  $('slots').innerHTML=words.map(n=>'<span>'+'<i></i>'.repeat(n)+'</span>').join('');
+  $('slots').setAttribute('aria-label','Letras: '+words.join(', '));
+  $('answer').textContent=p.answer;
+  $('why').textContent=p.why;
+  $('show').hidden=false;$('solution').hidden=true;
+  for(const b of document.querySelectorAll('[data-grade]'))b.setAttribute('aria-pressed',String(mine[p.n]?.g===+b.dataset.grade));
+  const {f=[],t=''}=mine[p.n]||(draft?.n===p.n?draft:{});
+  for(const b of document.querySelectorAll('[data-flag]'))b.setAttribute('aria-pressed',String(f.includes(b.dataset.flag)));
+  $('text').value=t;openText(!!t);label();
+  $('puzzle').scrollTop=0;
+  fit();status();
+}
+// Skipped puzzles come back once the rest are done.
+function next(){
+  const left=puzzles.filter(p=>!mine[p.n]);
+  if(left.every(p=>skipped.has(p.n)))skipped.clear();
+  show(left.find(p=>!skipped.has(p.n)));
+}
+function reveal(){$('show').hidden=true;$('solution').hidden=false;touched=true;fit()}
+function openText(open){$('text').hidden=!open;$('write').setAttribute('aria-expanded',String(open));$('write').hidden=open}
+const marked=()=>({f:[...document.querySelectorAll('[data-flag][aria-pressed=true]')].map(b=>b.dataset.flag),t:$('text').value.trim()});
+function label(){
+  const {f,t}=marked(),skip=!f.length&&!t&&!mine[current?.n];
+  $('on').textContent=skip?'Saltar':'Siguiente';$('on').classList.toggle('skip',skip);
+}
+// A flag or comment on a graded puzzle is saved at once. Without a grade it waits as a draft.
+function mark(){
+  if(!current)return;
+  touched=true;label();
+  const n=current.n;
+  if(mine[n]){mine[n]=waiting[n]={g:mine[n].g,...marked()};keep();send()}
+  else{draft={n,...marked()};keep()}
+}
+function grade(g){
+  if(!current)return;
+  touched=true;
+  clearTimeout(typing);typing=0;document.activeElement?.blur();
+  mine[current.n]=waiting[current.n]={g,...marked()};
+  if(draft?.n===current.n)draft=null;
+  keep();
+  trail=trail.filter(p=>p!==current);trail.push(current);
+  next();send();
+}
+async function send(){
+  if(sending||!db)return;
+  sending=true;
+  try{
+    for(let n;(n=Object.keys(waiting)[0]);){
+      const v=waiting[n];
+      await db.doc('notas/'+n).set({n:+n,nota:v.g||null,pegas:v.f,texto:v.t,cuando:new Date().toISOString()});
+      if(waiting[n]===v)delete waiting[n];
+      offline=false;keep();status();
+    }
+  }catch{offline=true;status()}
+  sending=false;
+}
+setInterval(()=>{if(Object.keys(waiting).length)send()},6000);
+function begin(){if(!ready){ready=true;next()}}
+async function connect(){
+  const slow=setTimeout(()=>{offline=true;begin();status()},10000);
+  const use=window.claude?.use;
+  db=use?await use('db').catch(()=>null):null;
+  if(!db){clearTimeout(slow);offline=true;begin();status();return}
+  // Read in ranges, so no single query has to bring more than a thousand grades.
+  const ranges=[[0,2000],[2000,3400],[3400,4200],[4200,9999]],heard=new Set();
+  ranges.forEach(([from,to],i)=>db.collection('notas').where('n','>=',from).where('n','<',to).limit(1000).onSnapshot(snap=>{
+    for(const d of snap.docs){const v=d.data();if(v&&!waiting[v.n])mine[v.n]={g:v.nota||0,f:v.pegas||[],t:v.texto||''}}
+    keep();
+    if(!snap.metadata.fromCache)heard.add(i);
+    if(heard.size===ranges.length){
+      clearTimeout(slow);offline=false;
+      if(!ready)begin();else if(!touched&&current&&mine[current.n])next();
+    }
+    if(ready)status();
+  },()=>{clearTimeout(slow);offline=true;begin();status()}));
+  send();
+}
+$('show').onclick=reveal;
+$('back').onclick=()=>{saveText();const p=trail.pop();if(p)show(p)};
+$('on').onclick=()=>{
+  saveText();
+  const {f,t}=marked();
+  if(mine[current.n]||!(f.length||t)){
+    if(!mine[current.n])skipped.add(current.n);
+    trail=trail.filter(p=>p!==current);trail.push(current);next();
+  }else grade(0);
+};
+$('flags').onclick=e=>{
+  const b=e.target.closest('[data-flag]');
+  if(b){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));mark()}
+};
+$('write').onclick=()=>{openText(true);$('text').focus();fit()};
+let typing;
+function saveText(){if(typing){clearTimeout(typing);typing=0;mark()}}
+$('text').oninput=()=>{label();clearTimeout(typing);typing=setTimeout(saveText,700)};
+$('text').onblur=saveText;
+addEventListener('pagehide',saveText);
+$('grades').onclick=e=>{const b=e.target.closest('[data-grade]');if(b)grade(+b.dataset.grade)};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target===$('text'))return;
+  if(e.key>='1'&&e.key<='5')grade(+e.key);
+  else if(e.key==='s'&&current)reveal();
+  else if(e.key==='ArrowLeft')$('back').click();
+});
+addEventListener('resize',fit);
+document.fonts?.ready.then(fit);
+fetch('retos.json').then(r=>r.json()).then(list=>{
+  puzzles=list;
+  // Whoever already has grades here goes on at once. The rest wait for the store to answer.
+  if(Object.keys(mine).length)begin();
+  connect();
+}).catch(()=>{$('done').innerHTML='<strong>No se han podido cargar los retos</strong><span>Recarga la página.</span>'});
+</script>
+</body>
+</html>

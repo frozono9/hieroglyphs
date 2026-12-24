@@ -11,7 +11,7 @@ import { creditOf } from '../src/lib/credit';
 const root = resolve('dist-pages');
 const action = (page: Page, name: string) => page.locator('#phone [data-do="' + name + '"]:visible').last();
 const press = (page: Page, name: string) => action(page, name).click();
-// The archive only holds puzzles solved in the levels. Start with whole levels won.
+// Start with whole levels won.
 const winLevels = async (page: Page, count: number) => {
   const won = numberedJourney({}).levels.slice(0, count).flatMap(l => l.puzzles);
   await page.addInitScript(({ key, saved }) => {
@@ -55,8 +55,8 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   const puzzle = getPuzzlesByLang('es')[0];
   const word = normalizeToInputLetters(puzzle.answer);
   await page.goto('./');
-  await expect(page.locator('.inbox')).toContainText('0 de 937');
-  await expect(page.locator('.today .kicker')).toContainText('Hoy');
+  await expect(page.locator('.front')).toContainText('0 de 10');
+  await expect(page.locator('.today .when')).toHaveText('Hoy');
   await expect(page.locator('.today')).toContainText(puzzle.clue);
   await press(page, 'go:daily');
   await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
@@ -70,7 +70,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(action(page, 'go:share')).toBeVisible();
   await page.reload();
   await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
-  await expect(page.locator('.result')).not.toContainText('Próximo reto');
+  await expect(page.locator('.result')).toContainText('El siguiente, mañana a las 8:34');
   await expect(page.locator('.countdown')).toHaveCount(0);
   await press(page, 'back');
   await press(page, 'go:settings');
@@ -81,14 +81,13 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
   await page.goto('./#win');
   await expect(page.locator('.today.won')).toContainText(puzzle.answer);
-  await expect(page.locator('.today.won')).toContainText('El siguiente, mañana a las 8:34');
+  await expect(page.locator('.today.won')).toContainText('Hoy, resuelto');
   await expect(page.locator('.today .rebus')).toHaveCount(0);
-  await expect(page.locator('.inbox')).not.toContainText('Próximo reto');
   await expect(page.locator('.countdown')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
   await page.goto('./#daily');
   await page.reload();
-  await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
+  await expect(page.locator('.result .answer')).toHaveText(puzzle.answer);
   await page.clock.setFixedTime(new Date('2026-12-17T07:34:01Z'));
   await page.reload();
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[1].clue);
@@ -97,12 +96,12 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelGrid .levelTile')).toHaveCount(84);
+  await expect(page.locator('.levelList .levelTile')).toHaveCount(95);
   await expect(page.locator('.levelTile.locked')).toHaveCount(numberedJourney({}).levels.length - 1);
-  const columns = await page.locator('.levelTile').evaluateAll(nodes =>
-    nodes.filter(n => n.getBoundingClientRect().top === nodes[0].getBoundingClientRect().top).length);
-  expect(columns).toBeGreaterThanOrEqual(5);
-  expect((await action(page, 'level:0').boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  expect((await action(page, 'level:0').boundingBox())!.width).toBe(390);
+  // Only the level in play is open, with its next puzzle.
+  await expect(page.locator('.levelTile .rebus')).toHaveCount(1);
+  await expect(page.locator('.levelTile.current .rebus')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Nivel 1 · 0 de 10 resueltos', exact: true })).toBeVisible();
   await expect(page.locator('.story')).not.toContainText('Barcelona');
   await press(page, 'level:1');
@@ -132,11 +131,18 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.locator('.levelPage h1')).toContainText('Nivel 2');
   await press(page, 'back');
   await press(page, 'level:0');
+  // A solved puzzle says its answer. The others say nothing.
+  await expect(page.locator('.levelPage .challenge.solved em')).toHaveText(puzzles.slice(0, 8).map(p => p.answer));
+  await expect(page.locator('.levelPage .challenge em')).toHaveCount(8);
   await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(8);
   await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('8 de 937');
+  await expect(page.locator('.front')).toContainText('Nivel 2');
+  await press(page, 'go:story');
+  await press(page, 'level:0');
+  await press(page, 'resumeLevel');
+  await expect(page.locator('.puzzle')).toContainText(puzzles[8].clue);
 });
 
 test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', async ({ page }) => {
@@ -146,7 +152,7 @@ test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', as
   for (const level of levels) {
     await page.goto('./?modo=historia&l=es&nivel=' + level.number + '&j=1');
     for (const [i, puzzle] of level.puzzles.entries()) {
-      await expect(page.locator('.gameBar h1')).toHaveText('Nivel ' + level.number);
+      await expect(page.locator('.gameBar h1')).toHaveText(`Nivel ${level.number} · Reto ${i + 1}`);
       await expect(page.locator('.puzzle')).toContainText(puzzle.clue);
       const drawing = (await page.locator('.puzzle .rebusButton').boundingBox())!;
       expect(drawing.x, puzzle.answer).toBeGreaterThanOrEqual(0);
@@ -161,11 +167,11 @@ test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', as
     }
   }
   await page.goto('./?modo=historia&l=es&nivel=6&j=1');
-  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 6');
+  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 6 · Reto 1');
 });
 
 test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio', async ({ page }) => {
-  // A shared link opens its puzzle even if the archive has not unlocked it.
+  // A shared link opens its puzzle, solved or not.
   await page.goto('./?reto=es-' + getPuzzlesByLang('es').at(-1)!.number);
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es').at(-1)!.clue);
   await page.reload();
@@ -177,11 +183,11 @@ test('Búsqueda, enlaces internos y versiones independientes en el mismo sitio',
   await page.goto('./?reto=es-32');
   await expect(page.locator('.inbox .today')).toBeVisible();
   await page.goto('./propuesta/#win');
-  await expect(page.locator('.inbox')).toContainText('0 de 937');
+  await expect(page.locator('.front')).toContainText('0 de 10');
   await page.goto('./#daily');
   await expect(page.locator('.answerInput')).toBeVisible();
   await page.goto('./clasico/');
-  await expect(page.locator('.inbox')).toContainText('0 de 937');
+  await expect(page.locator('.front')).toContainText('0 de 10');
 });
 
 test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta la partida guardada', async ({ page }) => {
@@ -193,7 +199,7 @@ test('Solo hay castellano: los enlaces en catalán van a la portada y se respeta
   for (const link of ['./', './?reto=ca-1', './?modo=historia&l=ca&nivel=1&j=2']) {
     await page.goto(link);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-    await expect(page.locator('.today .kicker')).toContainText('Hoy');
+    await expect(page.locator('.today .when')).toHaveText('Hoy');
   }
   await expect(action(page, 'switchLang')).toHaveCount(0);
   await press(page, 'go:settings');
@@ -229,7 +235,7 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
   await page.goto('./#guide');
   await expect(page.locator('.guide')).toContainText('PI + RATA = PIRATA');
   await press(page, 'go:daily');
-  await expect(page.locator('.gameBar .barTitle')).toHaveText('Jeroglíficos');
+  await expect(page.locator('.gameBar .barTitle')).toHaveText('Hoy');
   await expect(page.getByRole('heading', { name: getPuzzlesByLang('es')[0].clue })).toBeVisible();
   await expect(page.locator('.rebusButton')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.bubble, .avatar, .typing, .thread')).toHaveCount(0);
@@ -244,82 +250,26 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
   await expect(page.locator('.answerInput')).toBeVisible();
 });
 
-test('El archivo busca al escribir, sin perder el foco ni revelar soluciones', async ({ page }) => {
-  const won = await winLevels(page, 5);
-  const last = won[41];
+test('Sin Archivo: los enlaces antiguos llevan a Niveles y los resueltos se vuelven a ver en su nivel', async ({ page }) => {
+  const won = await winLevels(page, 1);
   await page.goto('./');
-  await expect(page.locator('.today.unread')).toContainText(getPuzzlesByLang('es')[0].clue);
-  await expect(action(page, 'go:archive')).toContainText('50 retos desbloqueados');
-  await press(page, 'go:archive');
-  await expect(page.locator('.count')).toContainText('50 de 937');
-  const search = page.getByRole('searchbox');
-  await search.tap();
-  // The archive looks like the levels: every drawing, grouped, in a single scroll.
-  const cards = page.locator('.archive .challenge');
-  await expect(cards).toHaveCount(50);
-  await expect(page.locator('.archive .challenge .storyIcon')).toHaveCount(50);
-  await expect(page.locator('.archiveLevel h2')).toHaveText(['Nivel 1', 'Nivel 2', 'Nivel 3', 'Nivel 4', 'Nivel 5']);
-  await expect(page.locator('.pager')).toHaveCount(0);
-  // Opening a puzzle far down and coming back keeps the place.
-  await action(page, 'archive:45').scrollIntoViewIfNeeded();
-  const scrolled = () => page.locator('.archive:not(.ghost) .scroll').evaluate(n => Math.round(n.scrollTop));
-  const place = await scrolled();
-  expect(place).toBeGreaterThan(300);
-  await press(page, 'archive:45');
-  await expect(page.locator('.puzzle')).toContainText(won[45].clue);
+  await expect(action(page, 'go:archive')).toHaveCount(0);
+  await expect(page.locator('.today.unread')).toBeVisible();
+  await page.goto('./#archive');
+  await expect(page.locator('.levelList')).toBeVisible();
+  await expect(page.locator('.levelTile.current')).toContainText('Nivel 2');
+  await press(page, 'level:0');
+  await expect(page.locator('.goBar')).toContainText('Siguiente nivel');
+  await press(page, 'slot:0');
+  await expect(page.locator('.result .answer')).toHaveText(won[0].answer);
+  await expect(page.locator('.answerInput')).toHaveCount(0);
   await press(page, 'back');
-  await expect.poll(scrolled).toBe(place);
-  // A number finds a level. Words look in the question, never in the answer.
-  await search.tap();
-  await search.pressSequentially('5');
-  await expect(search).toBeFocused();
-  await expect(page.locator('.archiveLevel h2')).toHaveText(['Nivel 5']);
-  const words = last.clue.slice(0, 60);
-  await search.fill(words);
-  await expect(cards.first()).toBeVisible();
-  await expect(page.getByRole('button', { name: `Reto ${last.story!.slot} · ${last.clue}`, exact: true })).toBeVisible();
-  await expect(page.locator('.archiveResults')).not.toContainText(last.answer);
-  await page.getByRole('button', { name: `Reto ${last.story!.slot} · ${last.clue}`, exact: true }).click();
-  await expect(page.locator('.puzzle')).toContainText(last.clue);
-  await press(page, 'back');
-  await expect(search).toHaveValue(words);
-  await search.fill('xxzzxx');
-  await expect(page.locator('.archiveResults')).toContainText('No hay retos');
-  await press(page, 'all');
-  await expect(search).toHaveValue('');
-  await expect(cards).toHaveCount(50);
-  await press(page, 'back');
+  await press(page, 'level:1');
+  await expect(page.locator('.levelPage h1')).toHaveText('Nivel 2');
+  await page.goto('./');
   await press(page, 'go:daily');
   await press(page, 'back');
   await expect(page.locator('.today.unread')).toHaveCount(0);
-});
-
-test('El archivo se llena con los niveles y volver a jugar no borra el acierto', async ({ page }) => {
-  const [first, second] = numberedJourney({}).levels[0].puzzles;
-  await page.goto('./#archive');
-  await expect(page.locator('.emptyArchive')).toBeVisible();
-  await expect(page.locator('.challenge')).toHaveCount(0);
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
-  await press(page, 'go:story');
-  await press(page, 'level:0');
-  await press(page, 'slot:0');
-  await answer(page, first.answer);
-  await page.goto('./#archive');
-  await expect(page.locator('.challenge')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Reto 1 · ' + first.clue, exact: true })).toBeVisible();
-  await expect(page.locator('.archive .challenge[aria-label*="' + second.clue + '"]')).toHaveCount(0);
-  await press(page, 'archive:0');
-  await expect(page.locator('.result .answer')).toHaveText(first.answer);
-  await press(page, 'retry');
-  await expect(page.locator('.result')).toHaveCount(0);
-  await answer(page, 'x'.repeat(normalizeToInputLetters(first.answer).length));
-  await expect(page.locator('.board .attempt')).toHaveCount(1);
-  await answer(page, first.answer);
-  await expect(page.locator('.result')).toContainText('¡Acertado!');
-  await press(page, 'back');
-  await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('1 de 937');
-  await expect(action(page, 'go:archive')).toContainText('1 reto desbloqueado');
 });
 
 test('Se excluyen los retos personalizados, incluso por enlace', async ({ page }) => {
@@ -354,7 +304,7 @@ test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page })
   await press(page, 'slot:0');
   await answer(page, numberedJourney({}).levels[0].puzzles[0].answer);
   await expect(page.locator('.page.fresh .result')).toBeVisible();
-  expect(await moving('nextSlot', 'out-swap')).toBe(true);
+  expect(await moving('nextSlot', 'out-rise')).toBe(true);
   await expect(page.locator('.answerInput')).toHaveCount(1);
   await expect(page.locator('.answerInput')).toBeFocused();
   expect(await moving('back', 'out-pop')).toBe(true);
@@ -430,10 +380,9 @@ test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async 
   await drag([40, 300], [350, 310]);
   await settled('level');
   await expect(page.locator('.challenge')).toHaveCount(10);
-  // Opening the list of puzzles from a puzzle returns to it instead of piling up.
   await press(page, 'slot:3');
   await settled('mission');
-  await press(page, 'go:level');
+  await press(page, 'back');
   await settled('level');
   await press(page, 'slot:3');
   await settled('mission');
@@ -444,7 +393,7 @@ test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async 
   await expect(page.getByRole('dialog')).toBeVisible();
   await drag([200, sheet.y + 30], [200, sheet.y + 230]);
   await expect(page.locator('.veil')).toHaveCount(0);
-  await expect(page.locator('.kicker')).toContainText('Reto 4');
+  await expect(page.locator('.gameBar h1')).toContainText('Reto 4');
   await expect(page.locator('.answerInput')).toBeFocused();
   await drag([60, 300], [340, 300]);
   await settled('level');
@@ -472,14 +421,15 @@ test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclad
   await page.keyboard.type(word[2]);
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
   await action(page, 'hint:author').tap();
-  await expect(page.locator('.board .hintNote')).toHaveCount(2);
+  // The revealed letter is in its box: only the clue takes up room.
+  await expect(page.locator('.board .hintNote')).toHaveCount(1);
   await expect(action(page, 'hint:author')).toBeDisabled();
   await expect(input).toBeFocused();
   await action(page, 'hint:letter').tap();
   await action(page, 'hint:letter').tap();
   await expect(action(page, 'hint:letter')).toBeDisabled();
   await action(page, 'turn:1').tap();
-  await expect(page.locator('.game .kicker')).toContainText('Reto 4');
+  await expect(page.locator('.gameBar h1')).toContainText('Reto 4');
   await expect(input).toBeFocused();
 });
 
@@ -538,14 +488,16 @@ test('Es todo o nada: un fallo queda anotado sin decir qué letras van bien', as
   await expect(page.locator('.attempts')).toContainText('Intento 2 de 6');
   await input.fill('Entre');
   await press(page, 'back');
-  await expect(page.locator('.today')).toContainText('Intento 2 de 6');
-  await expect(page.locator('.today')).toContainText('Continuar');
+  await expect(page.locator('.today')).toContainText('Hoy, intento 2 de 6');
   await press(page, 'go:daily');
   await expect(input).toHaveValue('Entre');
+  await expect(page.locator('.board .attempt')).toHaveText(['No es: Marinos']);
+  await expect(page.locator('.composer .send')).toBeHidden();
   await input.fill(getPuzzlesByLang('es')[0].answer);
+  // With every box full, checking takes the place of the helps.
+  await expect(page.locator('.shortcuts .tool').first()).toBeHidden();
   await page.locator('.composer .send').tap();
   await expect(action(page, 'go:share')).toBeVisible();
-  await expect(page.locator('.board .attempt')).toHaveText(['No es: Marinos']);
   await expect(page.locator('.result .answer')).toHaveText(getPuzzlesByLang('es')[0].answer);
   await press(page, 'go:share');
   await expect(page.locator('.tries i')).toHaveCount(2);
@@ -630,7 +582,7 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   expect(await canvas()).toEqual(Array(5).fill('rgb(255, 255, 255)'));
   await action(page, 'go:daily').tap();
   await expect(input).toBeFocused();
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 143, 112)'));
   const checkEditor = async (bottom: number, inset: number) => {
     const field = (await bounds('.answerInput'))[1];
     const hint = (await bounds('.shortcuts [data-do="hint:author"]'))[1];
@@ -654,15 +606,15 @@ test('El fondo cubre la pantalla y el campo sigue el teclado al abrirse, girar y
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
   await visual(810, 0);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', 'rgb(255, 255, 255)');
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 143, 112)'));
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', 'rgb(255, 143, 112)');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
   await input.tap();
   await visual(460, 20);
   await expect.poll(() => bounds('#phone')).toEqual([20, 480, 390]);
   await checkEditor(480, 0);
-  await expect(page.locator('.game .foot')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 255, 255)'));
+  await expect(page.locator('.game .foot')).toHaveCSS('background-color', 'rgb(255, 143, 112)');
+  await expect.poll(canvas).toEqual(Array(5).fill('rgb(255, 143, 112)'));
   await input.blur();
   await visual(810, 0);
   await expect.poll(() => bounds('#phone')).toEqual([0, 844, 390]);
@@ -802,7 +754,7 @@ test('La partida y su resultado se desplazan como una sola página', async ({ pa
   await expect(scroll.locator('.board .attempt')).toHaveCount(5);
   await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   if (browserName === 'chromium') {
-    const send = await scroll.locator('.send').boundingBox();
+    const send = await scroll.locator('.shortcuts').boundingBox();
     await page.mouse.move(send!.x + send!.width / 2, send!.y + send!.height / 2);
     await page.mouse.wheel(0, -1000);
   } else {
@@ -817,7 +769,9 @@ test('La partida y su resultado se desplazan como una sola página', async ({ pa
   await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(0);
   await page.locator('.answerInput').fill(getPuzzlesByLang('es')[0].answer);
   await page.locator('.composer .send').tap();
-  await expect(scroll.locator('.result')).toBeVisible();
+  // The answer comes first. The rest is a scroll away on a screen this short.
+  await expect(scroll.locator('.result .answer')).toBeInViewport({ ratio: 1 });
+  await footer.scrollIntoViewIfNeeded();
   await expect(scroll.locator('.foot [data-do="go:share"]')).toBeInViewport();
 });
 
@@ -832,7 +786,7 @@ test('El nivel 2 abre con las partidas antiguas y su progreso es independiente d
     localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify(saved));
   }, oldProgress);
   await page.goto('./?modo=historia&l=es&nivel=2&j=1');
-  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 2');
+  await expect(page.locator('.gameBar h1')).toHaveText('Nivel 2 · Reto 1');
   await expect(page.locator('.puzzle')).toContainText(extra.clue);
   await answer(page, extra.answer);
   await expect(page.locator('.result')).toContainText(extra.answer);
@@ -874,10 +828,11 @@ test('En la app, la partida vuelve de los archivos del iPhone y el widget recibe
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./#story');
   await page.reload();
-  await expect(page.locator('.levelGrid')).toBeVisible();
+  await expect(page.locator('.levelList')).toBeVisible();
   await page.evaluate(() => (window as unknown as { openWidget: (e: unknown) => void }).openWidget({ screen: 'hoy' }));
   await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
   await press(page, 'back');
+  await press(page, 'go:settings');
   await press(page, 'go:stats');
   await expect(page.locator('.streakCount')).toHaveText('1');
 });
@@ -896,18 +851,17 @@ test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) 
   await expect(page.locator('.sourcePage .richLink')).toHaveAttribute('href', puzzle.source!.url);
 });
 
-test('Cine está debajo de Archivo, por tiempo limitado, y tiene su propio progreso', async ({ page }) => {
+test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene su propio progreso', async ({ page }) => {
   await page.goto('./');
   const card = action(page, 'go:cine');
-  await expect(card).toContainText('Tiempo limitado');
-  await expect(card).toContainText('180 películas · Hasta el 28 de febrero');
-  const [archive, cinema] = [await action(page, 'go:archive').boundingBox(), await card.boundingBox()];
-  expect(cinema!.y).toBeGreaterThanOrEqual(archive!.y + archive!.height);
+  await expect(card).toContainText('Solo hasta el 28 de febrero');
+  await expect(card.locator('.rebus')).toHaveCount(0);
   await card.click();
-  await expect(page.locator('.cine .archiveLevel')).toHaveCount(6);
-  await expect(page.locator('.cine .challenge')).toHaveCount(180);
-  await press(page, 'resumeCine');
-  await expect(page.locator('.kicker')).toHaveText('Taquillazos · 1 de 180');
+  await expect(page.locator('.cine .roomSheet')).toHaveCount(6);
+  await press(page, 'room:0');
+  await expect(page.locator('.roomPage .challenge')).toHaveCount(30);
+  await press(page, 'resumeRoom');
+  await expect(page.locator('.gameBar h1')).toHaveText('Taquillazos · Película 1');
   // Only the emojis. What the film is about is a hint, for whoever asks.
   await expect(page.locator('.puzzle .clue')).toHaveCount(0);
   await expect(page.locator('.game')).not.toContainText('¿');
@@ -923,17 +877,18 @@ test('Cine está debajo de Archivo, por tiempo limitado, y tiene su propio progr
   await page.keyboard.press('Enter');
   await expect(page.locator('.result .answer')).toHaveText('Cazafantasmas');
   await press(page, 'nextFilm');
-  await expect(page.locator('.kicker')).toContainText('2 de 180');
+  await expect(page.locator('.gameBar h1')).toContainText('Película 2');
   await press(page, 'turn:1');
-  await expect(page.locator('.kicker')).toContainText('3 de 180');
-  // One step back is the list, and one more is the home screen.
+  await expect(page.locator('.gameBar h1')).toContainText('Película 3');
+  // One step back is the room, then the six rooms and the home screen.
+  await press(page, 'back');
+  await expect(page.locator('.roomPage .challenge.solved')).toHaveText(/Cazafantasmas/);
   await press(page, 'back');
   await expect(page.locator('.cineHead')).toContainText('1 de 180');
   await page.reload();
   await expect(page.locator('.cineHead')).toContainText('1 de 180');
   await press(page, 'back');
-  await expect(page.locator('.inbox')).toContainText('0 de 937');
-  await expect(action(page, 'go:cine')).toContainText('1 de 180');
+  await expect(page.locator('.front')).toContainText('0 de 10');
 });
 
 test('Cine avisa cuando se acaba y desaparece al día siguiente', async ({ page }) => {
@@ -947,13 +902,13 @@ test('Cine avisa cuando se acaba y desaparece al día siguiente', async ({ page 
   await page.clock.setFixedTime(new Date('2027-03-01T08:00:00Z'));
   await page.reload();
   await expect(page.locator('.inbox')).toBeVisible();
-  await expect(page.locator('.cineCard')).toHaveCount(0);
+  await expect(page.locator('.cineSheet')).toHaveCount(0);
 });
 
 test('La edición histórica no tiene Cine', async ({ page }) => {
   await page.goto('./historicos/#cine');
   await expect(page.locator('.inbox')).toBeVisible();
-  await expect(page.locator('.cineCard')).toHaveCount(0);
+  await expect(page.locator('.cineSheet')).toHaveCount(0);
 });
 
 test('Una palabra de lado no se sale de su recuadro ni tapa la pregunta', async ({ page }) => {

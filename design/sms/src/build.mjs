@@ -68,7 +68,9 @@ const photos=[0,1,2,3,4,5].map(n=>{
 })
 const fontDir=require.resolve('@fontsource-variable/fraunces/package.json',{paths:[process.cwd()]}).replace(/package\.json$/,'files/')
 const font=file=>readFileSync(fontDir+file).toString('base64')
+const typeDir=require.resolve('@fontsource-variable/bricolage-grotesque/package.json',{paths:[process.cwd()]}).replace(/package\.json$/,'files/')
 let style=read('src/app.css')
+  .replace('%%bricolage%%',readFileSync(typeDir+'bricolage-grotesque-latin-wght-normal.woff2').toString('base64'))
   .replace('%%fraunces%%',font('fraunces-latin-full-normal.woff2'))
   .replace('%%frauncesItalic%%',font('fraunces-latin-full-italic.woff2'))
 // Every Android brand draws its own emojis and old phones lack the newest. The app carries
@@ -85,6 +87,7 @@ if(android){
 photos.forEach((p,n)=>{style=style.replace('%%foto'+n+'%%',p)})
 const license = readFileSync('node_modules/lucide-react/LICENSE','utf8')
 const ofl = readFileSync(fontDir+'../LICENSE','utf8')
+const bricolage = readFileSync(typeDir+'../LICENSE','utf8')
 const html=`<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -116,6 +119,7 @@ const html=`<!DOCTYPE html>
   <noscript>Activa JavaScript para jugar.</noscript>
   <!-- Lucide icons: ${license} -->
   <!-- Fraunces, SIL Open Font License 1.1: ${ofl.replace(/--/g,'—')} -->
+  <!-- Bricolage Grotesque, SIL Open Font License 1.1: ${bricolage.replace(/--/g,'—')} -->
   <script>${code.replace(/<\/script/gi,'<\\/script')}</script>
 </body></html>`
 write('index.html',html)
@@ -123,6 +127,6 @@ const version=createHash('sha256').update(html+read('sms.webmanifest')+read('src
 for(const name of ['p-180.png','p-192.png','p-512.png'])version.update(readFileSync(base+name))
 const hash=version.digest('hex').slice(0,12)
 if(!app)write('sw.js',read('src/worker.txt').replace('%%version%%',hash))
-const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n]&&n!=='JesterHat')
+const missing=[...code.matchAll(/icon\(\s*['"]([A-Z][a-zA-Z0-9]+)['"]/g)].map(m=>m[1]).filter(n=>!paths[n]&&n!=='Wand')
 if(missing.length)console.warn('Missing icons: '+[...new Set(missing)].join(', '))
 console.log('SMS '+hash+' · '+Object.keys(paths).length+' icons · '+(Buffer.byteLength(html)/1e6).toFixed(2)+' MB')

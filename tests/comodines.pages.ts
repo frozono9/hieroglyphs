@@ -142,7 +142,8 @@ test('Los comodines se ven arriba a la derecha en cada pantalla, también a 320 
     await expect(pocket(page), url).toHaveText('128');
     await expect(pocket(page)).toHaveAccessibleName('Comodines: 128');
     const [box, title] = [(await pocket(page).boundingBox())!, (await page.locator('.barTitle').boundingBox())!];
-    expect(box.x + box.width, url).toBeGreaterThan(300);
+    // Only the settings are further to the right, on the home screen.
+    expect(box.x + box.width, url).toBeGreaterThan(url === './' ? 260 : 300);
     expect(box.x + box.width, url).toBeLessThanOrEqual(320);
     expect(title.x + title.width, url).toBeLessThanOrEqual(box.x);
     expect(await page.locator('.barTitle').evaluate(n => n.scrollWidth <= n.clientWidth + 1), url).toBe(true);
@@ -164,11 +165,10 @@ test('Las flechas pasan de un reto a otro, resueltos o no, sin perder el teclado
   await next.tap();
   await expect(page.locator('.puzzle')).toContainText(third.clue);
   await expect(page.locator('.answerInput')).toBeFocused();
-  const [left, drawing, right] = [(await previous.boundingBox())!, (await page.locator('.rebusButton').boundingBox())!, (await next.boundingBox())!];
-  expect(left.x).toBeGreaterThanOrEqual(0);
-  expect(left.x + left.width).toBeLessThanOrEqual(drawing.x + 1);
-  expect(drawing.x + drawing.width).toBeLessThanOrEqual(right.x + 1);
-  expect(right.x + right.width).toBeLessThanOrEqual(390);
+  const [left, right, count] = [(await previous.boundingBox())!, (await next.boundingBox())!, (await pocket(page).boundingBox())!];
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x + 1);
+  expect(right.x + right.width).toBeLessThanOrEqual(count.x + 1);
+  for (const box of [left, right]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(42);
   await previous.click();
   await previous.click();
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
@@ -178,10 +178,11 @@ test('Las flechas pasan de un reto a otro, resueltos o no, sin perder el teclado
   await press(page, 'slot:' + (levels[0].puzzles.length - 1));
   await expect(next).toBeDisabled();
   await page.goto('./#cine');
+  await press(page, 'room:0');
   await press(page, 'film:0');
   await expect(page.getByRole('button', { name: 'Película anterior' })).toBeDisabled();
   await page.getByRole('button', { name: 'Película siguiente' }).click();
-  await expect(page.locator('.kicker')).toContainText('2 de 180');
+  await expect(page.locator('.gameBar h1')).toContainText('Película 2');
   await page.goto('./#daily');
   await expect(page.locator('.turn')).toHaveCount(0);
 });
@@ -198,7 +199,6 @@ test('El reto de Hoy no admite comodines, pero da uno al resolverlo, y solo una 
   await page.reload();
   await press(page, 'back');
   await expect(page.locator('.today.won')).toContainText(daily.answer);
-  await expect(page.locator('.today.won')).toContainText('Has ganado un comodín');
   await press(page, 'suggest');
   await expect(page.locator('.puzzle')).toContainText(levels[0].puzzles[0].clue);
   await page.goto('./#settings');
@@ -218,7 +218,7 @@ test('A los siete días seguidos hay uno más, y quien quitó los anuncios gana 
   await expect(action(page, 'go:wildcards')).toContainText('Uno, por 7 días seguidos · Tienes 13');
 });
 
-test('Si se falla el de Hoy, la tarjeta sale en gris con la respuesta y sin comodín', async ({ page }) => {
+test('Si se falla el de Hoy, la hoja sale en gris con la respuesta y sin comodín', async ({ page }) => {
   await page.goto('./#daily');
   const size = normalizeToInputLetters(daily.answer).length;
   for (const letter of 'uvwxyz') {
@@ -235,7 +235,8 @@ test('Si se falla el de Hoy, la tarjeta sale en gris con la respuesta y sin como
   // After midnight the next puzzle comes out the same day.
   await page.clock.setFixedTime(new Date('2026-12-16T23:10:00Z'));
   await page.reload();
-  await expect(page.locator('.today.lost')).toContainText('El siguiente, hoy a las 8:34');
+  await press(page, 'go:daily');
+  await expect(page.locator('.result.lost')).toContainText('El siguiente, hoy a las 8:34');
 });
 
 test('Sin comodines, en la web se ofrece el reto de Hoy', async ({ page }) => {
@@ -295,6 +296,7 @@ test('Sin vídeos disponibles no se regala la solución', async ({ page }) => {
 
 test('En Cine también se puede usar', async ({ page }) => {
   await page.goto('./#cine');
+  await press(page, 'room:0');
   await press(page, 'film:0');
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).not.toContainText('abrir niveles');
