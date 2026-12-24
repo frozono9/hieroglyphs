@@ -10,7 +10,7 @@ En Android es igual: `pnpm android:release` lleva anuncios de prueba y `pnpm and
 
 - **Letra a cambio de un vídeo.** Un panel lo explica cada vez, porque Google lo exige. Si se cierra antes de tiempo, no hay letra.
 - **Resolver un reto sin comodines.** Con 0 comodines, un vídeo resuelve ese reto, hasta tres al día (`VIDEOS_A_DAY` en `play.js`). Usa el mismo bloque bonificado. Si no hay vídeo disponible, la solución no se regala.
-- **Pausa entre retos.** Un anuncio a pantalla completa cada tres aciertos, desde el nivel 2 y en Cine, al pulsar «Siguiente». Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio. Se cambia en `WINS_PER_PAUSE` y `REST`.
+- **Pausa entre retos.** Un anuncio a pantalla completa cada tres aciertos, desde el nivel 2 y en Cine, al pulsar «Siguiente». Los diez primeros aciertos de cada persona no llevan pausa ni cuentan para ella, así que la primera sale como pronto tras el decimotercero. Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio. Se cambia en `QUIET_WINS`, `WINS_PER_PAUSE` y `REST`.
 - **Gratis siempre:** la pista escrita y pasar de reto.
 - **Sin conexión o sin anuncios disponibles,** la letra es gratis y no hay pausa.
 - **Permiso.** En Europa, el formulario de Google sale justo antes del primer anuncio. Después se cambia en *Ajustes → Privacidad de los anuncios*.
@@ -39,7 +39,7 @@ Para probarla sin App Store Connect, abre el proyecto en Xcode y elige `ios/App/
 3. En *Privacidad y mensajes*, publica el mensaje del **RGPD**. Sin él no habrá anuncios en Europa. No publiques el de IDFA: haría aparecer el permiso de rastreo.
 4. Pon los dos identificadores de bloque en `FORMATS` (`design/sms/src/ads.js`) y el de la app en `GADApplicationIdentifier` (`ios/App/App/Info.plist`).
 5. Cuando la app esté en la App Store y la uses tú, paga «Sin anuncios» o no toques ninguno. **No toques anuncios reales en tu propia app:** Google puede cerrar la cuenta.
-6. Publica `app-ads.txt` en la raíz del dominio que figure en la App Store. Con la web actual sería `https://frozono9.github.io/app-ads.txt`, que necesita un repositorio llamado `frozono9.github.io`.
+6. Publica `app-ads.txt` en la raíz del dominio que figure en la App Store. Está explicado en [DOMINIO.md](DOMINIO.md).
 7. Cuando la app esté publicada, enlázala con su ficha desde AdMob.
 
 `pnpm ios:upload` comprueba que la versión lleve solo los anuncios que tocan: de prueba o, con `--store`, reales.

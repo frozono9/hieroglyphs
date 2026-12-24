@@ -12,7 +12,8 @@ Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_
 - **Hoja de compartir nativa de iOS** (`@capacitor/share`) con enlaces públicos a `https://frozono9.github.io/hieroglyphs/`.
 - **Widget del reto diario** (`ios/App/DailyWidget`) para la pantalla de inicio (pequeño y mediano) y la de bloqueo. Cambia solo a las 8:34, muestra el resultado y la racha, y abre el reto con `jeroglificos://hoy`. Dibuja los emojis como texto del sistema: no los incluyas como imágenes (Guideline 4.5.6).
 - **Partidas en archivos de la app** (`GameStorePlugin.swift`, en `Application Support/Partidas`), que iOS no borra y que entran en la copia de seguridad del iPhone.
-- **Solo iPhone, iOS 16 o posterior**, y solo en modo claro.
+- **iPhone y iPad, iOS 16 o posterior**, y solo en modo claro. En el iPad gira, se puede usar a media pantalla y funciona con teclado físico. La versión 1.0 era solo para iPhone.
+- **Arranque:** la imagen fija son las dos casillas del icono sobre blanco, y luego suben las hojas de la portada. La dibuja `scripts/icon.mjs` y la repite `.launch` en `app.css`, con el mismo tamaño.
 - **Privacy Manifest** (`ios/App/App/PrivacyInfo.xcprivacy`) declarado con `NSPrivacyTracking = false`. El SDK de Google trae el suyo.
 - **Sin avisos de instalación PWA** dentro de la app nativa (para cumplir la Guideline 4.2 de Apple).
 
@@ -61,12 +62,12 @@ pnpm ios:upload
    - El identificador es `com.jeroglificos834.app`. No uses `com.hieroglyphs.jeroglificos`: lo tiene registrado la cuenta gratuita con la que se probó la app en el iPhone.
 3. **Probar en tu iPhone:** conecta el iPhone por cable, selecciónalo en la barra superior de Xcode y pulsa **Run (⌘R)**.
 4. **Crear la ficha en App Store Connect:**
-   - **Nombre:** Jeroglíficos · 8:34 (o Jeroglíficos)
+   - **Nombre:** Jeroglíficos: Pasatiempos
    - **Categoría:** Juegos → Palabras (secundaria: Puzles)
    - **Idioma principal:** Español (España)
    - **URL de política de privacidad:** `https://frozono9.github.io/hieroglyphs/privacidad.html`
    - **Privacidad de la app:** sigue el apartado *Cuestionarios* de [FICHA_APP_STORE.md](FICHA_APP_STORE.md): el SDK de anuncios recopila datos.
-   - **Clasificación por edades:** 4+
+   - **Clasificación por edades:** la de los *Cuestionarios*, que sale 12+/13+
    - **Derechos de contenido:** los 1008 retos históricos (279 en la versión 1.0) proceden de publicaciones de 1845–1932 de presumible dominio público en España (documentados en `REFERENCIAS.md`). Los 50 de los cinco primeros niveles son propios, escritos con IA para este juego.
 5. **Archivar y subir:**
    - En Xcode, selecciona **Any iOS Device (arm64)**.
@@ -74,4 +75,4 @@ pnpm ios:upload
    - En el Organizer, pulsa **Distribute App → App Store Connect → Upload**.
 6. **TestFlight y revisión:**
    - Prueba la build en TestFlight con tu padre y amigos antes de enviarla a revisión.
-   - Añade las capturas de `docs/capturas/` y envía a revisión.
+   - Añade las capturas de `docs/capturas/` (iPhone) y `docs/capturas/ipad/`, y envía a revisión.

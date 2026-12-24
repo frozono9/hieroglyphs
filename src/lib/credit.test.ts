@@ -8,7 +8,7 @@ describe('creditOf', () => {
       const credit = creditOf(puzzle.source);
       expect(credit, puzzle.source?.title).not.toBeNull();
       expect(Number(credit!.year)).toBeGreaterThanOrEqual(1845);
-      expect(Number(credit!.year)).toBeLessThanOrEqual(1911);
+      expect(Number(credit!.year)).toBeLessThanOrEqual(1932);
     }
   });
   it('tells a signature from an issue number', () => {

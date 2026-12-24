@@ -37,11 +37,11 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 ## Procedencia de los retos de Hoy y Niveles
 
-[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten los mismos 279 jeroglíficos. Niveles añade [729 «comprimidos»](src/data/anthology/comprimidos.ts) que no salen en Hoy. Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
+[Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten 279 jeroglíficos. Niveles añade [729 «comprimidos»](src/data/anthology/comprimidos.ts), y 97 de ellos salen también en Hoy cuando se acaban los primeros (desde septiembre de 2027). Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
 
 Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos con IA](src/data/anthology/primeros.ts) para aprender a jugar. No salen en Hoy, en el widget ni en la edición histórica. La tabla cuenta solo los históricos.
 
-| Publicación | Hoy y Niveles | Solo Niveles |
+| Publicación | Jeroglíficos | Comprimidos |
 |---|---:|---:|
 | Blanco y Negro | 193 | 144 |
 | Caras y Caretas | | 139 |
@@ -79,6 +79,17 @@ De cuatro revistas más se han tomado otros 168:
 - [Fray Mocho](https://archive.org/search?query=identifier%3ARevistaFrayMocho_*) (Buenos Aires, 1927–1929). La página de Entretenimientos iba casi siempre sin firma. Los de J. Fernández y otros colaboradores con nombre no se usan.
 
 De [Pluma y Lápiz](https://archive.org/details/plumaylapiz1901unse) (Barcelona, 1901–1902) hay ocho: seis sin firma o con seudónimo y dos de Teodoro Gascón, que murió en 1926. Al revisarla aparecieron cuatro comprimidos iguales a otros que Niveles había tomado de Caras y Caretas y PBT, firmados allí con nombre y apellidos (E. Pigrau, Pedro F. Guillem y E. Bernabeu Torregrosa). Se retiraron el 23 de diciembre de 2026 y otros ocupan su sitio.
+
+### Revisión de los publicados entre 1910 y 1932
+
+El 24 de diciembre de 2026 se repasaron los 308 retos de esos años, que son los más recientes y los únicos en los que podría haber dudas.
+
+- 29 son de Ángel Novejarque, que murió en 1922. Los autores españoles muertos antes de 1946 ya están en dominio público (80 años desde la muerte, por la disposición transitoria cuarta).
+- Los otros 279 iban sin firma, con iniciales o con un seudónimo que la revista no aclaró. Para las obras anónimas y seudónimas, el plazo es de 70 años desde la publicación (artículo 27). El más reciente es de 1932, así que se cumplió en 2003.
+- En Fray Mocho, que mezclaba piezas sin firma con otras de J. Fernández, se comprobaron de nuevo los números en los que salen ambas (804 a 831), con la página y con las soluciones del número siguiente. Ninguna de las usadas llevaba su firma.
+- No ha hecho falta retirar ninguno.
+
+`src/data/rights.test.ts` impide añadir un reto firmado cuyo autor no esté en la lista de fallecidos antes de 1946. Esto es una comprobación propia, no un dictamen legal.
 
 Los originales se adaptan con emojis sin reproducir los facsímiles. Si se identifica la autoría de una pieza sin firma, habrá que comprobar de nuevo el plazo. Véanse los artículos 27, 30 y 41 y la disposición transitoria cuarta de la [Ley de Propiedad Intelectual](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930).
 

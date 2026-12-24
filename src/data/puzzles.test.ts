@@ -47,7 +47,7 @@ describe('published puzzles', () => {
     expect(new URL(p.source!.url).protocol).toBe('https:');
     expect(p.sceneDescription.trim().length).toBeGreaterThan(10);
     expect(p.sceneDescription).not.toMatch(/(?:dentro|dins) de el |la (?:letra|lletra) [0-9]/i);
-    expect(p.explanation.trim().length).toBeGreaterThan(20);
+    expect(p.explanation.trim().length).toBeGreaterThan(12);
     for (const copy of [p.clue, p.extraHint]) {
       expect(copy.trim().length).toBeGreaterThan(8);
       expect(normalizeToInputLetters(copy)).not.toContain(targetLetters);

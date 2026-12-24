@@ -128,7 +128,7 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await press(page, 'back');
   await page.goto('./?modo=historia&l=es&nivel=1');
   await page.reload();
-  await expect(action(page, 'slot:0')).toHaveAccessibleName('Reto 1 · Resuelto con comodín');
+  await expect(action(page, 'slot:0')).toHaveAccessibleName('Reto 1 · Baloncesto · Resuelto con comodín');
   await expect(page.locator('.levelPage')).toContainText('1 de 10 resueltos');
   await page.goto('./#settings');
   await expect(action(page, 'go:wildcards')).toContainText('Tienes 9');
@@ -200,7 +200,7 @@ test('El reto de Hoy no admite comodines, pero da uno al resolverlo, y solo una 
   await expect(action(page, 'go:wildcards')).toContainText('Tienes 11');
   await page.reload();
   await press(page, 'back');
-  await expect(page.locator('.today.won')).toContainText(daily.answer);
+  await expect(page.locator('.today')).toHaveCount(0);
   await press(page, 'suggest');
   await expect(page.locator('.puzzle')).toContainText(levels[0].puzzles[0].clue);
   await page.goto('./#settings');
@@ -220,7 +220,7 @@ test('A los siete días seguidos hay uno más, y quien quitó los anuncios gana 
   await expect(action(page, 'go:wildcards')).toContainText('Uno, por 7 días seguidos · Tienes 13');
 });
 
-test('Si se falla el de Hoy, la hoja sale en gris con la respuesta y sin comodín', async ({ page }) => {
+test('Si se falla el de Hoy, su hoja también se va y no hay comodín', async ({ page }) => {
   await page.goto('./#daily');
   const size = normalizeToInputLetters(daily.answer).length;
   for (const letter of 'uvwxyz') {
@@ -230,11 +230,11 @@ test('Si se falla el de Hoy, la hoja sale en gris con la respuesta y sin comodí
   await expect(page.locator('.result.lost')).toBeVisible();
   await expect(page.locator('.result')).not.toContainText('comodín');
   await press(page, 'back');
-  await expect(page.locator('.today.lost')).toContainText('Era…');
-  await expect(page.locator('.today.lost')).toContainText(daily.answer);
-  await expect(page.locator('.today.lost')).not.toContainText('comodín');
+  await expect(page.locator('.front')).toBeVisible();
+  await expect(page.locator('.today')).toHaveCount(0);
   // After midnight the next puzzle comes out the same day.
   await page.clock.setFixedTime(new Date('2026-12-16T23:10:00Z'));
+  await page.goto('./#settings');
   await page.reload();
   await press(page, 'go:daily');
   await expect(page.locator('.result.lost')).toContainText('El siguiente, hoy a las 8:34');

@@ -2,7 +2,7 @@ import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
 import {editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
-import {appIcon} from './appIcon'
+import {appIcon,boxes} from './appIcon'
 import {icon,status,esc,btn,ib,big,sub,row,photo,art} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
@@ -15,8 +15,10 @@ import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {challengeUrl} from '../../../src/lib/challenge'
+import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,SHEET_TIME} from './sheets'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
-import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices} from './ads'
+import {count,countOpen,letUsage,measuresUsage} from './usage'
+import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
 const list=spreads.flatMap(([group,items],j)=>items.map(([id,title,copy])=>({id,title,copy,group,chapter:j+1})))
@@ -31,6 +33,7 @@ const shot=!play&&params.has('shot')
 const flat=play||params.has('phone')||shot||matchMedia('(pointer:coarse)').matches
 document.body.classList.toggle('playingApp',play)
 document.body.classList.toggle('native',isNativeApp())
+document.body.classList.toggle('android',isAndroid())
 // What the player's store and phone are called in the texts.
 const onPhone=(iphone,android)=>isAndroid()?android:iphone
 const useDark=matchMedia('(prefers-color-scheme: dark)')
@@ -132,12 +135,12 @@ function game(mode,p=mode==='mission'?chapter().puzzles[slot]:mode==='backissue'
 }
 function sync(label,body,how='push',dir='push'){
   const from=view
-  if (how==='push')historyPath.push({view,g,scroll:$('.scroll')?.scrollTop||0,level,room,articleNo})
+  if (how==='push')historyPath.push({view,g,scroll:$('.scroll')?.scrollTop||0,level,room,articleNo,sheet:touched&&sheetName(touched)})
   const won=games.includes(from)&&g?.state.status!=='playing'
   sheet='';currentHint='';indexOpen=false
   body()
   // The next puzzle rises from the sheet that was already in sight.
-  motion=dir==='push'&&games.includes(from)&&games.includes(view)?won?'rise':'swap':dir
+  motion=dir==='push'&&games.includes(from)&&games.includes(view)?won?'rise':'swap':dir==='push'&&touched?'open':dir
   render(label,0)
 }
 function clearSheet(){
@@ -180,10 +183,14 @@ function back(dir='pop'){
  if(sheet)return clearSheet()
  const prev=historyPath.pop()
  if(!prev)return navigate(defaults[view]||'inbox','replace',dir)
+ // The puzzle on screen may not be the one that was opened: its own sheet takes it back.
+ if(prev.sheet&&view==='mission')prev.sheet=prev.sheet.replace(/slot:\d+/,'slot:'+slot)
+ if(prev.sheet&&view==='film')prev.sheet=prev.sheet.replace(/film:\d+/,'film:'+film)
  // The films go on from one room to the next. Going back leads to the last one.
  if(view==='film'&&prev.view==='room'&&prev.room!==room){prev.room=room;prev.scroll=0}
  show(prev)
- motion=dir
+ motion=dir==='pop'&&prev.sheet?'close':dir
+ closing=prev.sheet
  render('',prev.scroll)
 }
 // The walkthrough names each state of the game. The published game never uses these names.
@@ -252,14 +259,15 @@ const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="wid
 const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
 const nextOne=()=>nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
 // The home screen is a pile of sheets. The level in play is in front and fills the screen;
-// the puzzle of the day and the films show their edge behind it.
+// the puzzle of the day and the films show their edge behind it. Once the puzzle of the day
+// is over its sheet leaves until the next one arrives: Settings still leads to it.
+const todayDone=()=>['won','lost'].includes(progress[today().id]?.status)
 function todaySheet(){
- const p=today(),day=progress[p.id],won=day?.status==='won',lost=day?.status==='lost'
+ const p=today(),day=progress[p.id]
  const tries=day?.guesses?.length||0
- const state=won?t(', resolt',', resuelto'):lost?t(', sense encertar',', sin acertar'):tries?t(', intent ',', intento ')+(tries+1)+' de 6':day?.draft||day?.events?.length?t(', a mitges',', a medias'):''
+ const state=tries?t(', intent ',', intento ')+(tries+1)+' de 6':day?.draft||day?.events?.length?t(', a mitges',', a medias'):''
  const prize=`<span class="bonus"><span class="sr">${t('Resol-lo i guanya ','Resuélvelo y gana ')+countWildcards(dailyPrize())}</span><span aria-hidden="true">+${dailyPrize()} ${icon('Wand',18)}</span></span>`
- return btn(go('daily'),`<span class="sheetText"><small><span class="when">${name(0)}${state}</span>${won||lost?'':prize}</small><strong>${lost?`<span>${t('Era…','Era…')}</span> `:''}${esc(won||lost?p.answer:p.clue)}</strong></span>${won?`<span class="tick" aria-hidden="true">${icon('Check',20,4)}</span>`:''}`,
-   'peekSheet today'+(won?' done won':lost?' done lost':day?'':' unread'),'',tint(lost?GREY:CORAL))
+ return btn(go('daily'),`<span class="sheetText"><small><span class="when">${name(0)}${state}</span>${prize}</small><strong>${esc(p.clue)}</strong></span>`,'peekSheet today'+(day?'':' unread'),'',tint(CORAL))
 }
 const cineSheet=()=>cineOpen()?btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema','Cine')}</strong></span>`,'peekSheet cineSheet','',tint(LILACS[0])):''
 function levelSheet(){
@@ -272,7 +280,7 @@ function levelSheet(){
 }
 const goOn=(action,text)=>btn(action,`<span class="goLabel">${text}</span>${icon('ArrowRight',24,2.8)}`,'goOn')
 function inbox(){
- return page(bar(name(1),ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todaySheet()}${cineSheet()}${levelSheet()}</div>`,'','inbox')
+ return page(bar(name(1),ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${levelSheet()}</div>`,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -292,9 +300,9 @@ function cine(){
 }
 function roomView(){
  const r=rooms[room],won=r.films.filter(solved).length
- const tiles=mosaic(r.films,p=>['film:'+(p.number-1),t('Pel·lícula ','Película ')+p.number])
- const foot=won<r.films.length?goOn('resumeRoom',won?t('Continua','Continuar'):t('Comença','Empezar')):goOn(go('cine'),t('Totes les sales','Todas las salas'))
- return page(bar(r.title),`${bars(r.films)}<p class="sr">${won} de ${r.films.length}</p>${tiles}<div class="goBar">${foot}</div>`,'','roomPage')
+ const sheets=stack(r.films,p=>['film:'+(p.number-1),t('Pel·lícula ','Película ')+p.number])
+ const foot=won<r.films.length?'':goOn(go('cine'),t('Totes les sales','Todas las salas'))
+ return page(bar(r.title),`${bars(r.films)}<p class="sr">${won} de ${r.films.length}</p>${sheets}${foot&&`<div class="goBar">${foot}</div>`}`,'','roomPage')
 }
 
 /* ---------- Puzzle ---------- */
@@ -342,6 +350,8 @@ function explanation(p){
  let text=p.explanation
  for(const end of [`. Todo junto, ${answer}.`,`: ${answer}.`])if(text.endsWith(end))text=text.slice(0,-end.length)+'.'
  return esc(text).replace(/[A-ZÁÉÍÓÚÜÑ]{2,}(?: (?:[AEOY] )?[A-ZÁÉÍÓÚÜÑ]{2,})*/g,words=>words===answer?words:`<mark>${words}</mark>`)
+   // GA-VIO-TA stays on one line.
+   .replace(/<mark>[^<]{1,5}<\/mark>(?:-<mark>[^<]{1,5}<\/mark>){1,2}/g,'<span class="whole">$&</span>')
 }
 function reward(action,ico,title,mini){
  return btn(action,`<span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText"><b>${esc(title)}</b><small>${mini}</small></span>${icon('ChevronRight',18,2.2)}`,'row reward')
@@ -377,7 +387,7 @@ function result(){
  else if(p.source)more+=btn(go('source'),t('La lectura i la font','La lectura y la fuente'),'credit')
  const long=Math.max(...p.answer.split(/\s+/).map(inEms)).toFixed(2),size=p.answer.length>30?46:p.answer.length>18?56:92
  const drawing=won&&isPlain(p.scene)?'':btn(go('puzzleArt'),art(p,'recap'),'recapButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
- return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}px">${esc(p.answer)}</p><p class="explanation">${explanation(p)}</p>${more}</div>${won?scatter(p,1):''}</section>`
+ return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><div class="said"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}">${esc(p.answer)}</p></div><div class="why"><p class="explanation">${explanation(p)}</p>${more}</div></div>${won?scatter(p,1):''}</section>`
 }
 function gameHeader(){
  const {p,mode}=g
@@ -477,10 +487,12 @@ function hint(kind,quiet=false){
     const c=target[idx]
     const which=t('La lletra '+(idx+1)+' és la ','La letra '+(idx+1)+' es la ')
     s.events.push({kind,text:which+c+'.'})
+    count('help_used',{kind:'letter',...where()})
  }else if(!s.extraHintUsed){
     s.extraHintUsed=true
     const text=p.extraHint
     s.events.push({kind:'hint',text})
+    count('help_used',{kind:'hint',...where()})
  }
  sheet=''
  if(!quiet){
@@ -516,6 +528,7 @@ const videoSolves=()=>!wildcards()&&videosLeft(edition)>0&&offersVideo()
 function solveIt(){
  const {p,state:s,store}=g,prev=journey()
  g.state=store[p.id]={...s,status:'won',wildcard:true,draft:'',completedAt:new Date().toISOString()}
+ count('help_used',{kind:'wildcard',...where()})
  settleWin(prev)
  sheet='';justAdded=true
  haptic(priorAward?.unlocked?'unlock':'win')
@@ -602,7 +615,10 @@ async function shop(kind){
  shopping=kind;repaintShop()
  const outcome=await(kind==='buy'?buyAdFree():restoreAdFree())
  shopping=''
- if(outcome==='owned')return adsGone()
+ if(outcome==='owned'){
+   if(kind==='buy')count('adfree_bought')
+   return adsGone()
+ }
  repaintShop()
  if(outcome==='pending')notify(t('Quan aprovin la compra, els anuncis desapareixeran sols.','Cuando aprueben la compra, los anuncios desaparecerán solos.'))
  else if(outcome==='none')notify(t('No hi ha cap compra en aquest compte ','No hay ninguna compra en esta cuenta ')+onPhone(t('d’Apple.','de Apple.'),'de Google.'))
@@ -622,8 +638,11 @@ function shake(){
  const f=$('.composer')
  f?.classList.remove('shake');void f?.offsetWidth;f?.classList.add('shake')
 }
-// Level 1 and the daily puzzle never lead to a full-screen ad.
-const pausesHere=()=>g.mode==='film'||g.mode==='mission'&&level>0
+// Level 1, the daily puzzle and the first puzzles anybody solves never lead to a full-screen ad.
+const winsSoFar=()=>Object.values(progress).filter(saved=>saved?.status==='won').length
+const pausesHere=()=>(g.mode==='film'||g.mode==='mission'&&level>0)&&winsSoFar()>QUIET_WINS
+// Which puzzle it was, for the anonymous counts. Never what was typed.
+const where=()=>({mode:g.mode==='mission'?'level':g.mode,puzzle:g.p.id,...(g.mode==='mission'?{level:level+1}:{})})
 // What a puzzle solved in a level or in Cinema opens, whoever solved it.
 function settleWin(prev){
  priorAward=null
@@ -632,6 +651,7 @@ function settleWin(prev){
     if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
  }
  if(pausesHere())countWin()
+ count('puzzle_solved',{...where(),how:g.state.wildcard?'wildcard':'typed',tries:g.state.guesses.length})
 }
 function submit(quiet=false){
  if(g.state.status!=='playing')return
@@ -839,24 +859,24 @@ function story(){
  const next=j.suggested?big('suggest',t('Continua','Continuar'),'ArrowRight',true):''
  return page(bar(name(3),ib(go('album'),'Newspaper',name(5),22)),head+group(cards,'levels'),next,'story')
 }
-// The puzzles of a level or a room. Each one is pale until it is solved: then it takes its
-// full colour and says its answer.
-function mosaic(list,name){
- return `<div class="mosaic">${list.map((p,i)=>{
+// The puzzles of a level or a room, one sheet each. The one to play now is tall and in full
+// colour, the ones to come are tall and pale. A solved one shrinks and says its answer.
+function stack(list,name){
+ const now=list.find(p=>!solved(p))
+ return `<div class="stack">${list.map((p,i)=>{
    const saved=progress[p.id],done=solved(p),[action,label]=name(p,i)
    const started=saved?.draft||saved?.events?.length||saved?.guesses?.length
    const state=done?solvedLabel(saved):started?t('Començat','Empezado'):''
-   const mark=!done?p.story.slot:saved.wildcard?icon('Wand',19):icon('Check',19,4.5)
-   return btn(action,`<span class="num" aria-hidden="true">${mark}</span><span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>${done?`<em>${esc(p.answer)}</em>`:''}`,
-     'challenge'+(done?' solved':''),label+(state?' · '+state:''),`style="--tone:${toneOf(p)};--i:${Math.min(i,20)}"`)
+   const head=done?`<em>${esc(p.answer)}${saved.wildcard?icon('Wand',17):''}</em>`:`<b aria-hidden="true">${p.story.slot}</b>`
+   return btn(action,`${head}<span class="challengeDrawing" aria-hidden="true">${art(p,'storyIcon')}</span>`,
+     'challenge'+(done?' solved':p===now?' now':''),label+(done?' · '+esc(p.answer):'')+(state?' · '+state:''),tint(toneOf(p)))
  }).join('')}</div>`
 }
 function levelView(){
  const l=chapter(),size=l.puzzles.length,next=chapter(level+1)
- const tiles=mosaic(l.puzzles,(p,i)=>['slot:'+i,t('Repte ','Reto ')+(i+1)])
- const foot=l.solved<size?goOn('resumeLevel',l.solved?t('Continua','Continuar'):t('Comença','Empezar'))
-   :next?.available?goOn('level:'+(level+1),t('Següent nivell','Siguiente nivel')):goOn(go('story'),t('Tots els nivells','Todos los niveles'))
- return page(bar(esc(l.title)),`${bars(l.puzzles)}<p class="sr">${t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)}</p>${tiles}<div class="goBar">${foot}</div>`,'','levelPage')
+ const sheets=stack(l.puzzles,(p,i)=>['slot:'+i,t('Repte ','Reto ')+(i+1)])
+ const foot=l.solved<size?'':next?.available?goOn('level:'+(level+1),t('Següent nivell','Siguiente nivel')):goOn(go('story'),t('Tots els nivells','Todos los niveles'))
+ return page(bar(esc(l.title)),`${bars(l.puzzles)}<p class="sr">${t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)}</p>${sheets}${foot&&`<div class="goBar">${foot}</div>`}`,'','levelPage')
 }
 function lockedMessage(){
  const j=journey(),l=j.levels[locked]
@@ -929,15 +949,19 @@ function settings(){
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
- const items=group(row(go('wildcards'),'Wand',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const seeToday=play&&todayDone()?row(go('daily'),'CalendarCheck',t('El repte d’avui','El reto de hoy'),esc(today().answer)):''
+ const items=group(seeToday+row(go('wildcards'),'Wand',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+   +(measuresUsage?group(check('usage',t('Dades d’ús anònimes','Datos de uso anónimos'),prefs.usage,'ChartNoAxesColumn',t('Ens diuen quins reptes costen més. Res sobre tu.','Nos dicen qué retos cuestan más. Nada sobre ti.'))):'')
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
    ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
    :row(go('noAds'),'Sparkles',t('Treu els anuncis','Quitar los anuncios'),t('Un sol pagament, per sempre','Un solo pago, para siempre')))
    +(hasAdChoices()?row('adChoices','SlidersHorizontal',t('Privadesa dels anuncis','Privacidad de los anuncios')):''))
  const hour=`<label class="row choice"><span class="rowIcon">${icon('Clock',20,2)}</span><span class="rowText"><b>${t('Hora','Hora')}</b></span><select data-set="alarmTime">${NOTICE_TIMES.map(time=>`<option${time===prefs.alarmTime?' selected':''}>${time}</option>`).join('')}</select></label>`
  const alarm=play&&!native?'':`<h2 class="groupTitle">${t('Avisos','Avisos')}</h2>`+group(check('alarm',t('El repte de cada dia','El reto de cada día'),prefs.alarm,'Bell')+(play&&prefs.alarm?hour:'')+(play?check('alarmStreak',t('Ratxa a punt d’acabar','Racha a punto de acabar'),prefs.alarmStreak,'Flame',t('A les 20:30, si no has jugat','A las 20:30, si no has jugado')):''))
+ // The idea arrived in a message at 8:34:30 one morning.
+ const origin=`<p class="why834"><b>${t('Per què a les 8:34?','¿Por qué a las 8:34?')}</b> ${t('Un matí, a aquesta hora, un pare va enviar per WhatsApp la idea d’aquest joc.','Una mañana, a esa hora, un padre mandó por WhatsApp la idea de este juego.')}</p>`
  const colophon=`<div class="colophon"><span>${name(1)} · 8:34</span>${__SEPARATE_ARCHIVE__?'<span>Edición histórica</span>':__HISTORICAL__?'':play?`<a href="./historicos/" class="textLink">Edición histórica</a><a href="./propuesta/" class="textLink">${t('Veure el disseny','Ver el diseño')}</a>`:btn('index',t(`Les ${list.length} pantalles`,`Las ${list.length} pantallas`),'textLink')}</div>`
- return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}${ads}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${colophon}`,'','settings')
+ return page(bar(name(6)),`<h2 class="groupTitle">${t('Aparença','Aspecto')}</h2>${group(check('contrast',t('Contrast alt','Alto contraste'),prefs.contrast,'Contrast'))}${alarm}${ads}<h2 class="groupTitle">${t('Més','Más')}</h2>${items}${origin}${colophon}`,'','settings')
 }
 function statistics(){
  const history=play?historyForPlayer():null
@@ -1081,9 +1105,11 @@ function fitSlots(el){
  }
  // Measure against the whole screen, so opening the keyboard changes nothing.
  const screen=Math.max(restHeight,phone.clientHeight)
- const budget=phone.clientHeight<300?30:screen<460?40:Math.max(84,Math.min(100,screen*.108))
+ // A tablet has room for larger boxes.
+ const wide=phone.clientWidth>=680
+ const budget=phone.clientHeight<300?30:screen<460?40:wide?Math.min(180,screen*.17):Math.max(84,Math.min(100,screen*.108))
  let size=0
- for(let c=46;c>=22&&!size;c--){
+ for(let c=wide?68:46;c>=22&&!size;c--){
    const n=lines(c)
    if(n*c*1.15+(n-1)*7<=budget)size=c
  }
@@ -1160,6 +1186,9 @@ function scheduleResize(){
 // Screens slide like pages of one app. The outgoing page stays on top or
 // underneath as a lifeless copy until the new one has settled.
 let motion=play?'first':'',shownSheet=''
+// The sheet under the finger, the one a screen goes back into, and whether the home screen
+// has shown the puzzle of the day, so that its sheet can be seen leaving.
+let touched=null,closing='',todayShown=false
 function leave(node,scroller,top,cls,time){
  node.querySelectorAll('.answerInput').forEach(n=>n.remove())
  node.inert=true;node.setAttribute('aria-hidden','true')
@@ -1172,13 +1201,32 @@ function leave(node,scroller,top,cls,time){
 }
 function animateScreen(old,oldTop,veil,veilTop,move){
  const page=phone.querySelector('.page')
+ if(view==='inbox'&&move==='first')comeUp(phone,page,isNativeApp()?`<svg viewBox="0 0 1024 1024" aria-hidden="true">${boxes}</svg>`:'')
+ if(move==='open'||move==='close'){
+   const opening=move==='open',target=opening?touched:closing&&page.querySelector(closing)
+   if(old&&target){
+     if(!opening)bring(target)
+     leave(old,'.scroll',oldTop,'out-sheet',SHEET_TIME+240)
+     return moveSheet({phone,list:opening?old:page,detail:opening?page:old,sheet:target,opening})
+   }
+   move=opening?'push':'pop'
+ }
  if(move){
    const lively=move!=='pop'&&move!=='fade'
    page.classList.add('in-'+move);page.classList.toggle('stagger',lively)
    setTimeout(()=>page.classList.remove('in-'+move,'stagger'),900)
  }
  if(old)leave(old,'.scroll',oldTop,'out-'+move,360)
+ if(play&&view==='inbox'){
+   if(todayShown&&todayDone()&&move)sendAway(page,todaySheet())
+   todayShown=!todayDone()
+ }
  if(veil)leave(veil,'.sheet',veilTop,'leaving',240)
+}
+// A sheet only opens or closes in plain sight.
+function bring(el){
+ const scroll=el.closest('.scroll'),a=el.getBoundingClientRect(),b=scroll.getBoundingClientRect()
+ if(a.top<b.top||a.top>b.bottom-120)scroll.scrollTop+=a.top-b.top-b.height/3
 }
 let mountedGame
 function render(chosen='',returnTo){
@@ -1187,6 +1235,7 @@ function render(chosen='',returnTo){
  const old=move&&move!=='first'?phone.querySelector('.page'):null,oldTop=old?.querySelector('.scroll').scrollTop
  const veil=!calm.matches&&!shot&&shownSheet&&!sheet?phone.querySelector('.veil:not(.ghost)'):null,veilTop=veil?.querySelector('.sheet').scrollTop
  const settled=sheet&&sheet===shownSheet
+ settle()
  shownSheet=sheet
  const active=menuActive()
  const previousScroll=phone.dataset.view===view?$('.scroll')?.scrollTop:0
@@ -1240,11 +1289,16 @@ function render(chosen='',returnTo){
  else if(sheet)scroll.scrollTop=savedScroll
  else if(focusNewResult)scroll.scrollTop=g?.state.status==='playing'?scroll.scrollHeight:0
  else scroll.scrollTop=previousScroll||0
- if(view==='story'&&play&&(dir==='push'||dir==='first')){
+ if(view==='story'&&play&&['push','open','first'].includes(dir)){
    // Open the pile at the level in play.
    const tile=phone.querySelector('.levelTile.current')
    // One finished level stays in sight above it.
    if(tile)scroll.scrollTop=Math.max(0,tile.getBoundingClientRect().top-scroll.getBoundingClientRect().top-64)
+ }
+ if(['level','room'].includes(view)&&['push','open','first'].includes(dir)){
+   // A level opens at the puzzle to play, with a couple of the solved ones above it.
+   const now=phone.querySelector('.challenge.now')
+   if(now)scroll.scrollTop=Math.max(0,now.getBoundingClientRect().top-scroll.getBoundingClientRect().top-110)
  }
  if(indexOpen)phone.querySelector('.pickerIndex .active')?.scrollIntoView({block:'center'})
  edge(scroll)
@@ -1273,6 +1327,7 @@ function changeSlot(l,k){
  else navigate('mission')
 }
 async function shareOrCopy(id){
+ count('share_tapped',{how:id==='copy'?'copy':'send',...where()})
  const text=shareText()
  if(id==='share-device'){
    if(await nativeShare({title:name(1),text}))return
@@ -1287,14 +1342,17 @@ async function shareOrCopy(id){
 }
 // iOS accepts focus during the original touch. Open the keyboard as soon as the
 // player enters a puzzle, never from a timer or background refresh.
-function typeIn(before){
+// Inside the app there is no such limit, so there it waits for the sheet to arrive.
+function typeIn(before,wait=0){
  const after=$('.answerInput')
- if(after&&after!==before&&!sheet&&!indexOpen)resumeDraft(after)
+ if(!after||after===before||sheet||indexOpen)return
+ if(wait&&isNativeApp()&&!calm.matches)setTimeout(()=>{if(after.isConnected&&!sheet)resumeDraft(after)},wait)
+ else resumeDraft(after)
 }
 function dispatch(cmd){
  const [id,v]=cmd.split(':')
  const num=Number(v)
- if(id==='contrast'||id==='alarm'||id==='alarmStreak')haptic('select')
+ if(['contrast','alarm','alarmStreak','usage'].includes(id))haptic('select')
  else if(id!=='hint')haptic('tap')
  switch(id){
   case 'sample':return sample(v)
@@ -1321,6 +1379,7 @@ function dispatch(cmd){
   case 'turn':{
     const [list,at]=sequence()||[]
     if(!list?.[at+num])return
+    if(num>0&&g.state.status==='playing')count('puzzle_skipped',where())
     if(g.mode==='mission')return changeSlot(level,at+num)
     film=at+num
     return navigate('film','replace','push')
@@ -1332,8 +1391,6 @@ function dispatch(cmd){
   }
   case 'film':film=num;return navigate('film',view==='film'?'replace':'push','push')
   case 'room':room=num;return navigate('room')
-  case 'resumeRoom':film=films.indexOf(rooms[room].films.find(p=>!solved(p)));return navigate('film')
-  case 'resumeLevel':return changeSlot(level,chapter().puzzles.findIndex(p=>!solved(p)))
   case 'nextFilm':{
     const p=cineOpen()&&nextFilm()
     if(!p)return navigate('cine')
@@ -1348,6 +1405,7 @@ function dispatch(cmd){
   case 'alarm':case 'alarmStreak':
     if(isNativeApp())return switchNotice(id)
     prefs[id]=!prefs[id];notify(t('Avís de mostra · no s’enviarà cap notificació','Aviso de muestra · no se enviarán notificaciones'));break
+  case 'usage':prefs.usage=!prefs.usage;break
   case 'acceptNotices':return acceptNotices()
   case 'useWildcard':return useWildcard()
   case 'wildcardVideo':return solveForVideo()
@@ -1361,7 +1419,13 @@ document.addEventListener('click',e=>{
  const hit=e.target.closest('[data-do]')
  if(!hit||hit.disabled)return
  const before=$('.answerInput')
- const go=()=>{dispatch(hit.dataset.do);typeIn(before)}
+ const go=()=>{
+   touched=sheet?null:sheetOf(hit)
+   const opens=!!touched
+   dispatch(hit.dataset.do)
+   touched=null
+   typeIn(before,opens?SHEET_TIME-40:0)
+ }
  // A full-screen ad only fits between two puzzles, on the way to the next one.
  if(/^(nextSlot|nextFilm|turn:1|level:)/.test(hit.dataset.do)&&view===g?.mode&&pausesHere()&&!sheet&&g.state.status==='won'&&pauseDue()){
    if(pausing)return
@@ -1401,7 +1465,21 @@ document.addEventListener('submit',e=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();return back()}
- if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing||e.target.matches('input,textarea,select'))return
+ if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
+ // With a keyboard, the arrows go through the puzzles while there is nothing written to move in.
+ const step={ArrowLeft:'turn:-1',ArrowRight:'turn:1'}[e.key]
+ if(play&&step&&!sheet&&!indexOpen&&games.includes(view)&&!(g.state.status==='playing'&&g.state.draft)&&!e.target.matches('textarea,select')){
+   e.preventDefault()
+   phone.querySelector(`.page:not(.ghost) [data-do="${step}"]:not(:disabled)`)?.click()
+   return
+ }
+ if(e.target.matches('input,textarea,select'))return
+ // On the answer, Enter opens the sheet that is coming up.
+ if(play&&e.key==='Enter'&&!sheet&&games.includes(view)&&g.state.status!=='playing'&&!e.target.closest('button,a')){
+   e.preventDefault()
+   phone.querySelector('.page:not(.ghost) .nextSheet')?.click()
+   return
+ }
  if(!play&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();return selectSample(e.key==='ArrowLeft'?-1:1)}
  if(sheet||indexOpen||!games.includes(view)||g.state.status!=='playing')return
  if(e.target.closest('button,a')&&(e.key==='Enter'||e.key===' '))return
@@ -1505,6 +1583,7 @@ function lift(along){
  Object.assign(drag,{on:true,offset:along,at:0})
  if(kind==='page'){
    // A new gesture completes whatever was still moving.
+   settle()
    phone.querySelectorAll('.ghost').forEach(n=>n.remove())
    node.classList.remove('in-push','in-pop','in-swap','in-rise','in-fade','stagger')
    node.getAnimations().forEach(a=>a.cancel())
@@ -1662,9 +1741,18 @@ function openToday(){
  typeIn(null)
 }
 function watchEdition(){
+ letUsage(()=>prefs.usage)
+ const opened=()=>countOpen(prefs.since,getLocalDateKey(new Date()))
+ // Coming back after a while is another visit.
+ let leftAt=0
+ opened()
  window.addEventListener('pagehide',()=>persist())
  window.addEventListener('pageshow',refreshDay)
- document.addEventListener('visibilitychange',()=>document.hidden?persist():refreshDay())
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){leftAt=Date.now();return persist()}
+   if(leftAt&&Date.now()-leftAt>30*60e3)opened()
+   refreshDay()
+ })
  setInterval(refreshDay,30000)
 }
 
@@ -1694,7 +1782,7 @@ if(play&&isNativeApp()){
    onAdFreeChange(()=>{
      if(!isAdFree())return void startAds()
      // At launch this is an old purchase, not news.
-     if(launching)return ['inbox','daily','settings'].includes(view)&&!sheet?render(menuActive()):undefined
+     if(launching)return void setTimeout(()=>{if(['inbox','daily','settings'].includes(view)&&!sheet)render(menuActive())},900)
      adsGone()
    })
    checkAdFree().then(()=>{launching=false;return startAds()}).then(()=>{if(games.includes(view)&&!sheet&&g.state.status==='playing')render(menuActive())})
@@ -1708,6 +1796,8 @@ if(play&&isNativeApp()){
  fresh();game('backissue',puzzleByNumber(linked[1],Number(linked[2])));render()
 }else sample(hash()||'inbox')
 document.fonts?.ready.then(fit)
+// Android's emoji font arrives after the first drawings have been measured with another one.
+document.fonts?.addEventListener?.('loadingdone',fit)
 if(!isNativeApp()&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
 }

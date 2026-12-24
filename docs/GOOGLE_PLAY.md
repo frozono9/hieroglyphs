@@ -45,7 +45,7 @@ Antes de empezar, ten en cuenta:
 
 ### 2. Crear la app
 
-*Crear aplicación*: nombre «Jeroglíficos», español (España), **juego**, **gratis**.
+*Crear aplicación*: nombre «Jeroglíficos: Pasatiempos», español (España), **juego**, **gratis**.
 
 En *Configurar tu aplicación*, usa los [cuestionarios](#cuestionarios) de abajo.
 
@@ -89,33 +89,33 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
   - Ubicación aproximada (a partir de la IP), interacciones con la app, registros de fallos y diagnósticos, e ID del dispositivo.
   - Finalidad: publicidad, analíticas y prevención del fraude. Se cifran en tránsito.
   - No hay cuentas de usuario, así que tampoco hay cuenta que borrar.
-- **Contenido creado con IA:** Google pide marcar las [imágenes y vídeos de la ficha](https://support.google.com/googleplay/android-developer/answer/17262077) hechos con IA. El icono, el gráfico y las capturas no lo son: están dibujados con código y son pantallas reales. La página no habla del contenido de dentro de la app.
+- **Contenido creado con IA:** Google pide marcar las [imágenes y vídeos de la ficha](https://support.google.com/googleplay/android-developer/answer/17262077) hechos con IA. El icono, el gráfico y las capturas no lo son: están dibujados con código o son pantallas del juego. La página no habla del contenido de dentro de la app.
 - **Países:** los mismos que en la App Store.
 
 ## Ficha
 
-- **Nombre (30):** Jeroglíficos
+- **Nombre (30):** Jeroglíficos: Pasatiempos
 - **Categoría:** Juegos → Palabras
 - **Contacto:** un correo tuyo, que será público, y la web https://frozono9.github.io/hieroglyphs/
 
 **Descripción breve (80):**
 
-> Mira los emojis, dilo en voz alta y adivina. Un jeroglífico nuevo cada día.
+> Acertijos con emojis: míralos, dilo en voz alta y adivina. Uno nuevo cada día.
 
 **Descripción completa (4000):**
 
-> Mira los dibujos. Dilos en voz alta. Ahí está la respuesta.
+> Un perro y un dado. ¿Qué le has puesto a la bici? Un can… dado.
 >
-> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Una pregunta, unos dibujos y las casillas vacías. Media gata, unos ojos y la otra media: ga-vio-ta.
+> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Mira los dibujos, dilos en voz alta y ahí está la respuesta.
 >
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> 95 NIVELES, DE MENOS A MÁS
-> Los cinco primeros son para coger el truco. Después te esperan 1008 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1932, cada vez más difíciles. En los niveles puedes probar tantas veces como quieras.
+> 95 NIVELES, DE FÁCIL A DIFÍCIL
+> Los cinco primeros son para coger el truco. Después te esperan 1008 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1932. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
 >
-> CUANDO TE ATASCAS
-> Pide una pista, destapa una letra viendo un anuncio corto o pasa al siguiente y vuelve más tarde.
+> CUANDO NO SALE
+> Pide una pista, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
 >
 > EN TU PANTALLA DE INICIO
 > El widget muestra el reto del día y tu racha.
@@ -124,12 +124,12 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > • Sin cuenta ni registro
 > • Puedes quitar los anuncios para siempre con un solo pago
 > • También sin conexión
-> • Aviso diario opcional
+> • Avisos opcionales
 > • Modo de alto contraste
 >
-> Al resolver un jeroglífico histórico puedes ver cómo se lee y de qué publicación viene.
+> Al resolver un jeroglífico histórico ves cómo se lee, de qué publicación viene y en qué año salió.
 >
-> Reta a tu familia: comparte el dibujo del día sin desvelar la solución.
+> ¿Por qué a las 8:34? Una mañana, a esa hora, un padre mandó por WhatsApp la idea de este juego.
 
 **Novedades (500):**
 
@@ -138,4 +138,4 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 **Imágenes**, en [`docs/play/`](play):
 
 - `icono-512.png` y `grafico-1024x500.png`. Se redibujan con `node scripts/icon.mjs --android`.
-- `capturas/`, seis pantallas reales de la app a 1440 × 2560, en el orden en que conviene subirlas.
+- `capturas/`, siete pantallas de la app a 1440 × 2560, en el orden en que conviene subirlas. La sexta es de Cine: quítala el 1 de marzo de 2027.

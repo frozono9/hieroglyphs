@@ -1,6 +1,7 @@
 import { registerPlugin } from '@capacitor/core'
 import { isAndroid, isNativeApp, keepSave } from './native'
 import { isAdFree } from './adfree'
+import { count } from './usage'
 
 // AdMob units, one set per store. The app ID lives in Info.plist (iPhone) and in
 // scripts/android-release.mjs (Android). Every build uses Google's test ads, which are
@@ -15,6 +16,8 @@ const FORMATS = {
 }
 
 const WINS_PER_PAUSE = 3
+// A new player solves this many puzzles, of any kind, before the first pause can come.
+export const QUIET_WINS = 10
 // Never two ads almost in a row, whichever kind they are.
 const REST = 60e3
 let lastAd = -Infinity
@@ -84,7 +87,10 @@ async function present(kind) {
     // A rewarded ad answers when the reward is earned, before the player closes it.
     await AdMob[show]({ adId })
     const outcome = await over
-    if (outcome === 'seen') lastAd = Date.now()
+    if (outcome === 'seen') {
+      lastAd = Date.now()
+      count('ad_shown', { kind })
+    }
     return outcome
   } catch (err) {
     if (err?.code !== 'REWARDED_AD_CANCELLED') return 'failed'

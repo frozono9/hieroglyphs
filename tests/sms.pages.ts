@@ -80,9 +80,15 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.streakCount')).toHaveText('1');
   await expect(page.locator('.statsStrip b').first()).toHaveText('1');
   await page.goto('./#win');
-  await expect(page.locator('.today.won')).toContainText(puzzle.answer);
-  await expect(page.locator('.today.won')).toContainText('Hoy, resuelto');
-  await expect(page.locator('.today .rebus')).toHaveCount(0);
+  // Its sheet has left the home screen. Settings still leads to it.
+  await expect(page.locator('.front')).toBeVisible();
+  await expect(page.locator('.today')).toHaveCount(0);
+  await press(page, 'go:settings');
+  await expect(action(page, 'go:daily')).toContainText(puzzle.answer);
+  await press(page, 'go:daily');
+  await expect(page.locator('.result .answer')).toHaveText(puzzle.answer);
+  await press(page, 'back');
+  await expect(page.locator('.settings')).toBeVisible();
   await expect(page.locator('.countdown')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-17T07:33:59Z'));
   await page.goto('./#daily');
@@ -92,6 +98,10 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await page.reload();
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[1].clue);
   await expect(page.locator('.answerInput')).toBeVisible();
+  await press(page, 'back');
+  await expect(page.locator('.today')).toContainText(getPuzzlesByLang('es')[1].clue);
+  await press(page, 'go:settings');
+  await expect(action(page, 'go:daily')).toHaveCount(0);
 });
 
 test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
@@ -135,13 +145,15 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.locator('.levelPage .challenge.solved em')).toHaveText(puzzles.slice(0, 8).map(p => p.answer));
   await expect(page.locator('.levelPage .challenge em')).toHaveCount(8);
   await expect(page.locator('.levelPage .challenge.solved')).toHaveCount(8);
-  await expect(page.getByRole('button', { name: 'Reto 1 · Resuelto', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Reto 1 · ${puzzles[0].answer} · Resuelto`, exact: true })).toBeVisible();
   await press(page, 'back');
   await press(page, 'back');
   await expect(page.locator('.front')).toContainText('Nivel 2');
   await press(page, 'go:story');
   await press(page, 'level:0');
-  await press(page, 'resumeLevel');
+  // The one to play is the first in full colour that is still tall.
+  await expect(page.locator('.challenge.now')).toHaveAttribute('data-do', 'slot:8');
+  await page.locator('.challenge.now').click();
   await expect(page.locator('.puzzle')).toContainText(puzzles[8].clue);
 });
 
@@ -293,8 +305,13 @@ test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page })
     buttons[buttons.length - 1].click();
     return !!document.querySelector('.ghost.' + cls);
   }, { name, cls });
-  expect(await moving('go:story', 'out-push')).toBe(true);
+  expect(await moving('go:settings', 'out-push')).toBe(true);
   await expect(page.locator('.ghost')).toHaveCount(0);
+  expect(await moving('back', 'out-pop')).toBe(true);
+  await expect(page.locator('.ghost')).toHaveCount(0);
+  // A sheet opens into its screen.
+  expect(await moving('go:story', 'out-sheet')).toBe(true);
+  await expect(page.locator('.ghost,.moving')).toHaveCount(0);
   await expect(page.locator('.page')).toHaveCount(1);
   expect(await moving('level:1', 'leaving')).toBe(false);
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -307,7 +324,9 @@ test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page })
   expect(await moving('nextSlot', 'out-rise')).toBe(true);
   await expect(page.locator('.answerInput')).toHaveCount(1);
   await expect(page.locator('.answerInput')).toBeFocused();
-  expect(await moving('back', 'out-pop')).toBe(true);
+  // Two puzzles later, the one on screen goes back into its own sheet.
+  await expect(page.locator('.ghost')).toHaveCount(0);
+  expect(await moving('back', 'out-sheet')).toBe(true);
   // Two quick taps during a transition leave one clean page.
   await page.evaluate(() => {
     for (let i = 0; i < 2; i++) document.querySelector<HTMLElement>('#phone .page:not(.ghost) [data-do="back"]')!.click();
@@ -318,7 +337,7 @@ test('Las pantallas se deslizan y no dejan restos al terminar', async ({ page })
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // WebKit refreshes existing media queries on the next frame.
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-  expect(await moving('go:story', 'out-push')).toBe(false);
+  expect(await moving('go:story', 'out-sheet')).toBe(false);
 });
 
 test('Deslizar a la derecha vuelve atrás y hacia abajo cierra un panel', async ({ page, context, browserName }) => {
@@ -860,7 +879,7 @@ test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene 
   await expect(page.locator('.cine .roomSheet')).toHaveCount(6);
   await press(page, 'room:0');
   await expect(page.locator('.roomPage .challenge')).toHaveCount(30);
-  await press(page, 'resumeRoom');
+  await press(page, 'film:0');
   await expect(page.locator('.gameBar h1')).toHaveText('Taquillazos · Película 1');
   // Only the emojis. What the film is about is a hint, for whoever asks.
   await expect(page.locator('.puzzle .clue')).toHaveCount(0);

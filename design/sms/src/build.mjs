@@ -17,6 +17,9 @@ const historical=process.argv.includes('--historical')
 const android=process.argv.includes('--android')
 const app=android||process.argv.includes('--ios')
 const pages=fileURLToPath(new URL(`../../../dist-${android?'android':app?'ios':'pages'}/`,import.meta.url))
+// The public address lives in src/lib/site.ts.
+const site=readFileSync(new URL('../../../src/lib/site.ts',import.meta.url),'utf8')
+const [,publicUrl]=site.match(/PUBLIC_WEB_URL = '(.+?)'/),[,storeId]=site.match(/APP_STORE_ID = '(\d+)'/)
 const output=pages+(historical&&!app?'historicos/':'')
 mkdirSync(output,{recursive:true})
 const write=(name,body)=>writeFileSync(output+name,body)
@@ -101,7 +104,14 @@ const html=`<!DOCTYPE html>
 <meta name="description" content="Un jeroglífico de emojis cada día a las 8:34. Resuélvelo en seis intentos.">
 <meta name="referrer" content="no-referrer">
 <title>Jeroglíficos · 8:34</title>
-<script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
+${app?'':`<meta name="apple-itunes-app" content="app-id=${storeId}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jeroglíficos">
+<meta property="og:description" content="Mira los emojis, dilo en voz alta y adivina. Un reto nuevo cada día a las 8:34.">
+<meta property="og:url" content="${publicUrl}">
+<meta property="og:image" content="${publicUrl}compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+`}<script>if(location.protocol!=='file:')for(const [rel,href] of [['manifest','./sms.webmanifest'],['apple-touch-icon','./p-180.png'],['icon','./p-192.png']]){const n=document.createElement('link');n.rel=rel;n.href=href;document.head.append(n)}</script>
 <style>${style}</style>
 <script>
   document.documentElement.style.colorScheme = 'light';

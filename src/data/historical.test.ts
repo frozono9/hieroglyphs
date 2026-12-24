@@ -9,6 +9,19 @@ import { givenLetters } from '../lib/givenWords';
 
 const comprimido = (p: { id: string }) => /-v2-3\d{3}$/.test(p.id);
 
+describe('calendario de Hoy', () => {
+  const days = getPuzzlesByLang('es');
+  it('dura más de un año sin repetir', () => {
+    expect(days.length).toBeGreaterThanOrEqual(366);
+    expect(new Set(days.map(p => p.id)).size).toBe(days.length);
+    expect(new Set(days.map(p => normalizeToInputLetters(p.answer))).size).toBe(days.length);
+  });
+  it('se alarga por el final: los días ya publicados no cambian', () => {
+    expect(days.slice(0, historical.length)).toEqual(historical);
+    expect(days.slice(historical.length).every(comprimido)).toBe(true);
+  });
+});
+
 describe('edición histórica', () => {
   it('solo incluye jeroglíficos de prensa y no repite soluciones', () => {
     expect(historical).toHaveLength(279);
@@ -88,10 +101,8 @@ describe('edición histórica', () => {
     expect(added.every((l, i) => i < 3 || l.number > added[i - 3].number + 3)).toBe(true);
     const old = levels.slice(5).filter(l => !added.includes(l));
     expect(levels.slice(5).every(l => [10, 11, 12].includes(l.puzzles.length))).toBe(true);
-    const daily = getPuzzlesByLang('es');
-    expect(new Set(daily.map(p => p.id)).size).toBe(279);
-    expect(old.flatMap(l => l.puzzles.map(p => p.id)).sort()).toEqual(daily.map(p => 'level-v1-' + p.id).sort());
-    expect(widgetData()).toHaveLength(279);
+    expect(old.flatMap(l => l.puzzles.map(p => p.id)).sort()).toEqual(historical.map(p => 'level-v1-' + p.id).sort());
+    expect(widgetData()).toHaveLength(getPuzzlesByLang('es').length);
   });
 
   it('los cinco primeros niveles se leen tal cual, sin repetir nada de los históricos', () => {

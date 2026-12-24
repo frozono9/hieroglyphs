@@ -6,7 +6,7 @@ import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { NOTICE_IDS } from '../../../src/lib/notices'
 
-export const PUBLIC_WEB_URL = 'https://frozono9.github.io/hieroglyphs/'
+export { PUBLIC_WEB_URL } from '../../../src/lib/site'
 
 export function isNativeApp() {
   return Boolean(Capacitor.isNativePlatform() || window.Capacitor?.isNativePlatform?.())
@@ -66,7 +66,8 @@ let splashHidden = false
 export function hideSplash() {
   if (!isNativeApp() || splashHidden) return
   splashHidden = true
-  SplashScreen.hide({ fadeOutDuration: 220 }).catch(() => {})
+  // The first screen draws the same two boxes, once the letter has its typeface.
+  Promise.resolve(document.fonts?.ready).then(() => SplashScreen.hide({ fadeOutDuration: 120 })).catch(() => {})
 }
 
 let statusBarSet = false

@@ -25,7 +25,9 @@ if(!process.argv.includes('--android')){
   await save('design/sms/p-180.png',180,icon(1,180))
   // Android crops these to a circle, so the boxes need more room around them.
   for(const size of [192,512])await save(`design/sms/p-${size}.png`,size,icon(.76,size))
-  for(const n of ['','-1','-2'])await save(ios+`Splash.imageset/splash-2732x2732${n}.png`,2732,icon(1,340,'border-radius:76px'))
+  // The app opens on the two boxes alone. Its first screen draws them again in the same place
+  // (.launch in app.css), so keep both sizes together.
+  for(const n of ['','-1','-2'])await save(ios+`Splash.imageset/splash-2732x2732${n}.png`,2732,svg(tiles(1),558))
 }
 // Android draws the icon in two layers and shows about the middle two thirds, cut to a circle.
 await save('android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png',432,svg(tiles(.6),432),{clear:true})

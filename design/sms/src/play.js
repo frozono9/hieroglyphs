@@ -41,7 +41,8 @@ export function localPlayer(){
     // Whoever had asked for the morning notice also gets the one about the streak.
     alarmStreak:saved.alarmStreak??saved.alarm===true,
     alarmTime:NOTICE_TIMES.includes(saved.alarmTime)?saved.alarmTime:NOTICE_TIMES[0],
-    asked:saved.asked===true}
+    asked:saved.asked===true,
+    usage:saved.usage!==false,since:saved.since||getLocalDateKey()}
 }
 export function loadBook(lang){
   const progress=read('games:'+lang),practice=read('books:'+lang)

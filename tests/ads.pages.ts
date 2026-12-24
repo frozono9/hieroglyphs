@@ -72,9 +72,9 @@ const press = (page: Page, name: string) => action(page, name).click();
 const calls = (page: Page, name: string) => page.evaluate(n => (window as any).calls.filter((c: string) => c === n).length, name);
 const closeAd = (page: Page) => page.evaluate(() => (window as any).closeAd());
 const letters = (page: Page) => page.locator('.slotWord .known:not(.given)');
-const winLevels = (page: Page, count: number) => page.addInitScript(saved => {
+const winLevels = (page: Page, count: number, puzzles = Infinity) => page.addInitScript(saved => {
   if (!localStorage.getItem('jeroglifics-sms-v1:games:es')) localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify(saved));
-}, Object.fromEntries(levels.slice(0, count).flatMap(l => l.puzzles).map(p => [p.id, {
+}, Object.fromEntries(levels.slice(0, count).flatMap(l => l.puzzles).slice(0, puzzles).map(p => [p.id, {
   puzzleId: p.id, guesses: [buildGuessRecord(p.answer, p)], status: 'won', revealedIndices: [], extraHintUsed: false, draft: '', events: [],
 }])));
 const solve = async (page: Page, puzzle: (typeof levels)[number]['puzzles'][number]) => {
@@ -191,8 +191,33 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
   expect(await calls(page, 'showInterstitial')).toBe(1);
 });
 
+test('Los diez primeros aciertos no llevan pausa ni cuentan para ella', async ({ page }) => {
+  await install(page);
+  await winLevels(page, 1, 8);
+  await page.goto('./#cine');
+  await press(page, 'room:0');
+  await press(page, 'film:0');
+  for (let i = 0; i < 6; i++) {
+    const given = givenLetters(films[i]);
+    await page.locator('.answerInput').focus();
+    await page.keyboard.type(Array.from(normalizeToInputLetters(films[i].answer)).filter((_, at) => !given.includes(at)).join(''));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.result.won')).toBeVisible();
+    // Puzzles 9 and 10 are free of ads. The next three bring the first pause.
+    expect(await page.evaluate(() => Number(localStorage.getItem('jeroglifics-ads-v1:wins')))).toBe(Math.max(0, i - 1));
+    await press(page, 'nextFilm');
+    if (i === 4) {
+      await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
+      return;
+    }
+    await expect(page.locator('.result')).toHaveCount(0);
+    expect(await calls(page, 'showInterstitial')).toBe(0);
+  }
+});
+
 test('En Cine también hay pausas, pero nunca justo después de un vídeo', async ({ page }) => {
   await install(page, { wins: 2 });
+  await winLevels(page, 2);
   await page.goto('./#cine');
   await press(page, 'room:0');
   await press(page, 'film:0');

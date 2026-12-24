@@ -1,6 +1,6 @@
 // All published entry points use the same historical catalogue.
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
@@ -15,5 +15,11 @@ for(const dir of ['design/sms','dist-pages/propuesta','dist-pages/clasico']){
     : ['index.html','sw.js','sms.webmanifest','p-180.png','p-192.png','p-512.png']
   for(const file of files) copyFileSync('dist-pages/'+file,dir+'/'+file)
 }
-copyFileSync('public/privacidad.html','dist-pages/privacidad.html')
+// The policy only speaks of usage counts once they exist (design/sms/telemetry.json).
+const counts=JSON.parse(readFileSync('design/sms/telemetry.json','utf8'))
+const [without,withCounts]=counts.appID&&counts.namespace?['sin','con']:['con','sin']
+writeFileSync('dist-pages/privacidad.html',readFileSync('public/privacidad.html','utf8')
+  .replace(new RegExp(`\\s*<!-- ${without} datos de uso -->[\\s\\S]*?<!-- fin -->`,'g'),'')
+  .replace(new RegExp(`\\s*<!-- (?:${withCounts} datos de uso|fin) -->`,'g'),''))
+copyFileSync('docs/play/grafico-1024x500.png','dist-pages/compartir.png')
 writeFileSync('dist-pages/.nojekyll','')

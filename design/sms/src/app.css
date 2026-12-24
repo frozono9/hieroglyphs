@@ -181,7 +181,7 @@ b,strong{font-weight:600}
 .hintNote{display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15.5px;line-height:1.4;text-align:left;text-wrap:pretty}
 .hintNote .icon{color:var(--near);margin-top:1px}
 .game.later .puzzle{padding-bottom:4px}
-.game.later .puzzle .clue{font-size:clamp(20px,6cqw,27px)}
+.withKeyboard .game.later .puzzle .clue{font-size:clamp(20px,6cqw,27px)}
 /* Answer boxes. One native field lies over them and does the editing. */
 .composer{width:100%;max-width:480px;margin:0 auto}
 .composer.shake .field{animation:shake .32s}
@@ -433,6 +433,8 @@ b,strong{font-weight:600}
 .solution{margin:6px auto 0;padding:14px var(--pad);text-align:center;font-size:24px;font-weight:800;letter-spacing:.01em;color:var(--ok)}
 .settings .colophon{display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 0 6px;font-size:13.5px;color:var(--sub);flex-wrap:wrap}
 .settings .list+.list{margin-top:12px}
+.why834{padding:24px var(--pad) 0;font-size:16.5px;font-weight:500;line-height:1.35;text-wrap:pretty}
+.why834 b{font-weight:800}
 .streak{margin:4px auto 0;width:calc(100% - 2*var(--pad));max-width:480px;padding:18px 18px 16px;border-radius:22px;background:var(--ok);color:#fff}
 .streakTop{display:flex;align-items:center;gap:14px}
 .streakCount{font-size:60px;line-height:.9;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -536,7 +538,7 @@ b,strong{font-weight:600}
 /* ---------- Installed game ---------- */
 
 @media screen and (min-width:600px) and (min-height:520px) and (hover:hover) and (pointer:fine) and (display-mode:browser){
- .playingApp #stage{max-width:560px;margin-inline:auto;box-shadow:0 0 0 1px #2b200e12,0 16px 70px -24px #2b200e3a}
+ .playingApp:not(.native) #stage{max-width:560px;margin-inline:auto;box-shadow:0 0 0 1px #2b200e12,0 16px 70px -24px #2b200e3a}
 }
 @media screen and (display-mode:standalone),(display-mode:fullscreen){
  .playingApp #phone{--top:max(4px,var(--safe-top));--bottom:var(--safe-bottom)}
@@ -604,13 +606,13 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .big{min-height:58px;border-radius:29px;font-size:19px;font-weight:800;letter-spacing:-.03em}
 .big.solid{--wand:#fff}
 .goOn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;flex:none;border-radius:31px;background:var(--ink);color:#fff;font-size:22px;font-weight:800;letter-spacing:-.03em;transition:transform .12s}
-.goOn:active,.nextSheet:active,.challenge:active,.peekSheet:active,.roomSheet:active{transform:scale(.98)}
+.goOn:active,.nextSheet:active{transform:scale(.98)}
 .tick{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff}
 
 /* The pile. Each sheet covers the lower edge of the one behind it. */
 .scroll:has(>.pile){display:flex;flex-direction:column;padding-bottom:0}
 .pile{flex:1;display:flex;flex-direction:column;max-width:none!important}
-.peekSheet,.roomSheet,.front,.levelTile,.nextSheet{background:var(--tone);border-radius:var(--round) var(--round) 0 0;text-align:left}
+.peekSheet,.roomSheet,.front,.levelTile,.challenge,.nextSheet{background:var(--tone);border-radius:var(--round) var(--round) 0 0;text-align:left}
 .peekSheet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:16px 24px calc(var(--round) + 14px);margin-bottom:calc(-1*var(--round))}
 .sheetText{min-width:0;display:flex;flex-direction:column}
 .peekSheet small{display:flex;align-items:center;gap:10px;min-height:24px;font-size:16px;font-weight:700;letter-spacing:-.02em}
@@ -628,8 +630,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .allLevels{min-height:46px;font-size:17px;font-weight:700;text-align:center}
 .rebus.cover{font-size:clamp(76px,36cqw,150px);max-height:clamp(84px,27cqh,230px)}
 .rebus.peek{font-size:44px;max-height:50px;width:auto;max-width:46cqw;justify-content:flex-end}
-.rebus.storyIcon{font-size:52px;max-height:62px}
-.solved .rebus.storyIcon{font-size:40px;max-height:48px}
+.rebus.storyIcon{font-size:52px;max-height:62px;width:auto;justify-content:flex-end}
+.solved .rebus.storyIcon{font-size:27px;max-height:34px}
 .rebus:is(.peek,.storyIcon,.cover) .tok .cap{display:none}
 .tok.text,.tok.element{font-family:'Bricolage',var(--ui);font-weight:800;letter-spacing:-.04em}
 
@@ -646,13 +648,18 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .levelTile .rebus.cover{font-size:84px;max-height:118px;margin-top:6px}
 .levelPage .scroll,.roomPage .scroll{display:flex;flex-direction:column;padding-bottom:0}
 .levelPage .bars,.roomPage .bars{flex:none;margin:2px auto 12px;max-width:none}
-.mosaic{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(94px,1fr);max-width:none!important}
-.challenge{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:14px 8px 10px;text-align:center;background:color-mix(in srgb,var(--tone) 26%,#fff);transition:transform .14s,background .2s}
-.challenge.solved{background:var(--tone)}
-.hc .challenge:not(.solved){background:#fff;box-shadow:inset 0 0 0 1px #17131f80}
-.challenge .num{position:absolute;left:12px;top:9px;font-size:18px;font-weight:800;line-height:22px;letter-spacing:-.02em}
-.challengeDrawing{width:100%;padding:0 16px}
-.challenge em{font-style:normal;font-size:16px;font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.stack{flex:1 0 auto;display:flex;flex-direction:column;max-width:none!important}
+.challenge{--row:92px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;flex:none;padding:0 24px var(--round);margin-bottom:calc(-1*var(--round));background:color-mix(in srgb,var(--tone) 26%,#fff)}
+.challenge:is(.now,.solved){background:var(--tone)}
+.challenge.solved{--row:46px}
+.challenge:last-child{flex:1 0 auto;margin-bottom:0;padding-bottom:calc(var(--bottom) + 14px)}
+.challenge>*{min-height:var(--row);display:flex;align-items:center}
+.challenge b{font-size:34px;font-weight:800;letter-spacing:-.045em}
+.challenge em{flex:1;min-width:0;gap:7px;padding-block:6px;font-style:normal;font-size:21px;font-weight:800;line-height:1.05;letter-spacing:-.04em}
+.challenge em .icon{flex:none}
+.challengeDrawing{flex:none;justify-content:flex-end;max-width:64cqw}
+.solved .challengeDrawing{max-width:36cqw}
+.hc .challenge:not(.solved,.now){background:#fff;box-shadow:inset 0 0 0 1px #17131f80}
 .goBar{position:sticky;bottom:0;z-index:2;flex:none;max-width:none!important;padding:14px 22px calc(var(--bottom) + 16px);background:var(--bg)}
 .goBar .goOn{max-width:476px;margin-inline:auto}
 
@@ -718,7 +725,9 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .recapButton{width:100%}
 .rebus.recap{font-size:clamp(46px,17cqw,78px);max-height:80px}
 .lost .rebus.recap{font-size:clamp(64px,26cqw,120px);max-height:170px}
-.answer{font-size:min(var(--most),calc((min(100cqw,520px) - 40px)/var(--long)));font-weight:800;letter-spacing:-.055em;line-height:.95}
+.answer{font-size:min(calc(var(--most)*var(--grow,1px)),calc((min(100cqw,var(--line-room,520px)) - 40px)/var(--long)));font-weight:800;letter-spacing:-.055em;line-height:.95}
+.explanation .whole{white-space:nowrap}
+.said,.why{display:contents}
 .explanation{max-width:26ch;font-size:clamp(19px,5.8cqw,24px);font-weight:700;line-height:1.3;letter-spacing:-.02em;color:var(--ink)}
 .explanation mark{padding:.02em .34em .06em;border-radius:.36em;background:var(--ink);color:#fff;font-size:.86em;letter-spacing:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .result .row{width:auto;max-width:100%;min-height:54px;padding:8px 16px 8px 12px;gap:10px;border-radius:27px;background:#ffffff80}
@@ -728,6 +737,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .nextOne{font-size:16px;font-weight:600}
 .credit{min-height:44px;font-size:15px;font-weight:600;line-height:1.25;text-align:center;opacity:.8;text-wrap:balance}
 .game.done .foot{gap:14px;max-width:none!important;padding:8px 0 0}
+.game.done .foot>.nextSheet{max-width:none}
 .game .shareIt{width:auto;align-self:center;padding-inline:28px;min-height:52px}
 .nextSheet{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:calc(var(--bottom) + 92px);padding:20px 26px calc(var(--bottom) + 18px);font-size:27px;font-weight:800;letter-spacing:-.045em}
 .nextSheet .goLabel{white-space:nowrap;line-height:50px}
@@ -794,9 +804,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .bar{padding-inline:2px 6px}.brandBar{padding-left:16px}
  .turn{width:34px}
  .gameBar .barTitle{font-size:17px}
- .peekSheet,.front,.roomSheet{padding-inline:18px}
+ .peekSheet,.front,.roomSheet,.challenge{padding-inline:18px}
  .frontHead strong,.openHead strong{font-size:42px}
- .challenge em{font-size:14.5px}
 }
 @container (height < 620px){
  .goOn{height:54px;font-size:20px}
@@ -825,6 +834,162 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .send.ready{min-height:36px}
 }
 
+/* ---------- Tablets ---------- */
+/* The same sheets, larger. Colour still reaches every edge; what is read stays near the middle.
+   The size of the window decides, not the device, so half a screen looks like a phone. */
+@container (width >= 680px) and (height >= 520px){
+ .bar{padding-inline:20px 24px;min-height:calc(var(--top) + 72px)}
+ .brandBar{padding-left:36px}
+ .barTitle,.brandBar .barTitle{font-size:36px}
+ .gameBar .barTitle{font-size:26px}
+ .bar .iconButton,.turn{width:52px;min-height:52px}
+ .turn .icon,.bar .iconButton .icon{width:28px;height:28px}
+ .bars{height:8px;padding-inline:36px;gap:6px}
+ .gameBar .bars{padding-inline:8px 4px}
+ .foot>*,.scroll>*,.front>*{max-width:640px}
+ .list,.segment,.statsStrip,.distribution{max-width:640px;width:calc(100% - 2*var(--pad))}
+ .sheet .list{width:100%}
+ .scroll>.steps{max-width:calc(640px)}
+ .groupTitle,.section,.note,.why834{padding-inline:20px}
+ .big,.goOn{min-height:66px;height:auto;border-radius:33px;font-size:23px}
+ .goOn{font-size:26px}
+ .goBar .goOn{max-width:560px}
+
+ .peekSheet,.roomSheet{padding-inline:36px}
+ .peekSheet{padding-block:24px calc(var(--round) + 24px)}
+ .peekSheet small{font-size:20px}
+ .peekSheet strong{font-size:36px}
+ .bonus span:last-child{height:30px;border-radius:15px;font-size:18px}
+ .front{padding:36px 36px calc(var(--bottom) + 24px)}
+ .frontHead strong,.openHead strong{font-size:76px}
+ .frontHead small,.openHead small{font-size:24px}
+ .front .bars,.levelTile .bars{height:9px}
+ .allLevels{font-size:20px;min-height:56px}
+ .rebus.cover{font-size:clamp(120px,30cqw,250px);max-height:min(36cqh,340px)}
+
+ .levelList{display:flex;flex-wrap:wrap}
+ .levelTile{flex:1 0 30%;min-height:150px;margin:0;padding:22px 26px;border-radius:0}
+ .levelTile:last-child{padding-bottom:22px}
+ .levelTile b{font-size:46px;line-height:50px}
+ .levelMark{min-height:50px;font-size:19px}
+ .levelTile.current{flex-basis:100%;padding:32px 36px 36px;gap:20px}
+ .levelTile .rebus.cover{font-size:140px;max-height:170px}
+ .story .scroll{padding-bottom:var(--bottom)}
+
+ .challenge{--row:124px;padding-inline:36px}
+ .challenge.solved{--row:62px}
+ .challenge b{font-size:46px}
+ .challenge em{font-size:29px;gap:10px}
+ .rebus.storyIcon{font-size:76px;max-height:88px}
+ .solved .rebus.storyIcon{font-size:38px;max-height:46px}
+ .cineHead{padding-inline:36px;font-size:20px}
+ .roomSheet strong{font-size:44px}
+ .roomSheet small{font-size:20px}
+ .roomSheet .peek{max-width:280px}
+ .rebus.peek{font-size:64px;max-height:72px}
+
+ .game .puzzle{padding:12px 48px;gap:20px}
+ .game .scroll>.puzzle{max-width:840px}
+ .game .puzzle .clue{font-size:64px}
+ .game .puzzle .clue.long{font-size:52px}
+ .withKeyboard .game .puzzle .clue{font-size:min(56px,8cqh)}
+ .withKeyboard .game .puzzle .clue.long{font-size:min(46px,7cqh)}
+ .rebus.hero{font-size:clamp(90px,28cqw,260px);max-height:38cqh}
+ .withKeyboard .game.later .rebus.hero{max-height:26cqh}
+ .game .board{padding-inline:48px;gap:12px}
+ .attempt{font-size:20px;padding:10px 18px 10px 14px;border-radius:22px}
+ .hintNote{font-size:21px;padding:16px 20px;border-radius:24px}
+ .composer{max-width:720px}
+ .game .foot>.composer{max-width:720px}
+ .game .foot{padding-bottom:calc(var(--bottom) + 24px)}
+ .withKeyboard .game:not(.done) .foot{padding-bottom:12px}
+ .shortcuts{margin-top:18px;min-height:76px}
+ .tool,.attempts{min-height:72px;gap:6px}
+ .tool .toolIcon>.icon{width:34px;height:34px}
+ .tool small,.attempts small{font-size:20px}
+ .attempts b{font-size:28px;line-height:32px}
+ .send.ready{min-height:66px;border-radius:33px;font-size:25px}
+
+ .result{--grow:1.55px;--line-room:760px}
+ .reveal{max-width:760px;gap:24px}
+ .explanation{font-size:32px}
+ .verdict,.result.lost .verdict,.result.wild .verdict{font-size:24px}
+ .rebus.recap{font-size:120px;max-height:130px}
+ .lost .rebus.recap{font-size:180px;max-height:240px}
+ .credit,.nextOne{font-size:19px}
+ .bits i{font-size:min(calc(var(--size)*1.5px),calc(var(--size)*.8cqh))}
+ .nextSheet{padding:28px 40px calc(var(--bottom) + 28px);min-height:calc(var(--bottom) + 124px);font-size:38px}
+ .nextSheet .goLabel{line-height:66px}
+ .nextSheet>.icon{width:38px;height:38px;margin-top:14px}
+
+ /* A panel is a loose sheet in the middle, not a drawer at the far edge. */
+ .veil{justify-content:center}
+ .sheet{border-radius:var(--round);padding:8px 30px 30px;max-height:calc(100% - var(--top) - 48px);animation-name:setSheet}
+ .sheet::before{display:none}
+ .leaving .sheet{animation-name:liftSheet}
+ .steps>li{padding-inline:28px}
+ .streak{max-width:640px!important;margin-inline:auto}
+}
+@keyframes setSheet{from{opacity:0;transform:translateY(40px)}}
+@keyframes liftSheet{to{opacity:0;transform:translateY(40px)}}
+
+/* On its side: two sheets, one beside the other. */
+@container (width >= 900px) and (aspect-ratio > 5/4){
+ .inbox .pile{display:grid;grid-template-columns:3fr 2fr;grid-auto-rows:1fr}
+ .inbox .front{grid-column:1;grid-row:1/span 2;border-radius:0 var(--round) 0 0;padding-top:28px}
+ .inbox .peekSheet{grid-column:2;margin:0;border-radius:var(--round) 0 0 0;align-items:flex-end;padding:32px 36px calc(var(--bottom) + 32px)}
+ .inbox .peekSheet strong{font-size:44px}
+ .inbox .peekSheet.today{margin-bottom:calc(-1*var(--round));padding-bottom:calc(var(--round) + 32px)}
+ .inbox .peekSheet:first-child:nth-last-child(2){grid-row:1/span 2;margin:0}
+ .inbox .front:only-child{grid-column:1/-1;border-radius:0}
+ .levelTile:not(.current){flex-basis:18%}
+ .levelTile .rebus.cover{font-size:120px;max-height:140px}
+ .pile.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .roomSheet{flex-direction:column;align-items:flex-start;justify-content:space-between;margin:0;border-radius:0;padding:28px 32px}
+ .roomSheet:last-child{padding-bottom:28px}
+ .roomSheet .peek{flex:none;max-width:100%;font-size:84px;max-height:96px}
+}
+/* The drawing on one side; the question, the boxes and the help on the other. */
+@container (width >= 900px) and (aspect-ratio > 5/4){
+ .game:not(.done) .scroll,.withKeyboard .game:not(.done) .scroll{
+  display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);grid-template-rows:1fr auto auto 1fr;column-gap:24px;padding:0 48px var(--bottom)
+ }
+ .game:not(.done) .scroll>*{max-width:none!important}
+ .game:not(.done) .puzzle{display:contents}
+ .game:not(.done) .rebusButton{grid-column:1;grid-row:1/-1;align-self:stretch}
+ #phone .game:not(.done) .puzzle .clue{grid-column:2;grid-row:1;align-self:end;flex:none;max-width:none;font-size:clamp(38px,8cqh,60px);padding:0 6px 14px}
+ #phone .game:not(.done) .puzzle .clue.long{font-size:clamp(32px,7cqh,50px)}
+ .game:not(.done) .board{grid-column:2;grid-row:2;justify-content:flex-start;padding:4px 6px 14px}
+ .game:not(.done) .foot,.withKeyboard .game:not(.done) .foot{grid-column:2;grid-row:3;position:static;padding:10px 6px;background:none}
+ .game:not(.done) .slots{justify-content:flex-start}
+ .rebus.hero,.withKeyboard .game.later .rebus.hero{font-size:clamp(80px,17cqw,230px);max-height:60cqh}
+
+ .game.done .reveal{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);align-items:center;gap:56px;max-width:1080px;text-align:left;--line-room:560px}
+ .result{--grow:1.3px;--line-room:540px}
+ .said,.why{display:flex;flex-direction:column;gap:20px;min-width:0}
+ .said{align-items:center;text-align:center}
+ .why{align-items:flex-start}
+ .credit{text-align:left}
+}
+@container (width >= 900px) and (aspect-ratio > 5/4) and (height < 520px){
+ /* The keyboard is up. */
+ .bar{padding-inline:20px 24px;min-height:calc(var(--top) + 72px)}
+ .gameBar .barTitle{font-size:26px}
+ .bar .iconButton,.turn{width:52px;min-height:52px}
+ .turn .icon,.bar .iconButton .icon{width:28px;height:28px}
+ .bars{height:8px;gap:6px}
+ .gameBar .bars{padding-inline:8px 4px}
+ .composer{max-width:none}
+ .withKeyboard .game .shortcuts{margin-top:14px;min-height:72px}
+ .withKeyboard .game :is(.tool,.attempts){min-height:68px;flex-direction:column;gap:6px}
+ .tool .toolIcon>.icon{width:32px;height:32px}
+ .tool small,.attempts small{font-size:19px}
+ .withKeyboard .game .send.ready{min-height:62px;border-radius:31px;font-size:24px}
+ .attempt{font-size:19px}
+ .hintNote{font-size:20px;padding:12px 18px}
+ .rebus.hero{max-height:70cqh}
+}
+
 /* ---------- Moving between screens ---------- */
 .ghost{pointer-events:none}
 .page.ghost{position:absolute;inset:0;z-index:1}
@@ -849,6 +1014,14 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .leaving .sheet{animation:sink .22s cubic-bezier(.4,0,1,1) both}
 @keyframes sink{to{transform:translateY(100%)}}
 
+/* A sheet that becomes a screen: sheets.js moves the pieces. */
+.page.falling{z-index:3;background:none;pointer-events:none;overflow:hidden}
+.moving{position:absolute!important;inset:0;z-index:1;display:block!important;overflow:hidden;pointer-events:none}
+.launch{position:absolute;inset:0;display:grid;place-items:center}
+/* The size and place of the still image that iOS shows first (LaunchScreen). */
+.launch svg{width:calc(.2043*max(100cqw,100cqh));height:auto}
+.android .launch svg{width:173px}
+
 /* Content arrives in a quick wave, once per visit. */
 .stagger .puzzle .tok{animation:pop .36s cubic-bezier(.2,1.4,.4,1) 140ms backwards}
 .stagger .puzzle .tok:nth-child(2){animation-delay:200ms}
@@ -863,7 +1036,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .fresh .bits i{animation:drop .46s cubic-bezier(.2,1.2,.4,1) calc(var(--i)*32ms) backwards}
 .fresh .reveal{animation:setDown .34s cubic-bezier(.2,.9,.3,1) .12s backwards}
 .fresh .nextSheet{animation:rise .44s cubic-bezier(.2,.9,.3,1) .3s backwards}
-.stagger .challenge{animation:land .3s ease-out calc(40ms + var(--i)*22ms) backwards}
 @keyframes drop{from{opacity:0;translate:0 -70px;scale:.6}}
 @keyframes setDown{from{opacity:0;transform:scale(1.5)}}
 

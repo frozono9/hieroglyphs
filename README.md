@@ -4,7 +4,7 @@
 
 [**Edición histórica de 1008 jeroglíficos**](https://frozono9.github.io/hieroglyphs/historicos/) · [Fuentes y soluciones](investigacion/jeroglificos-1023-1034.md)
 
-La web y la edición histórica comparten **1008 jeroglíficos** de 23 publicaciones de 1845 a 1932. De ellos, 279 salen también en Hoy y 729 son «comprimidos» que solo están en Niveles. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
+La web y la edición histórica comparten **1008 jeroglíficos** de 23 publicaciones de 1845 a 1932. De ellos, 376 salen también en Hoy, y los otros 632 solo en Niveles. Guardan las partidas por separado. La web y la app añaden al principio de Niveles **50 retos fáciles creados con IA**. [Procedencia y criterio de dominio público en España](REFERENCIAS.md#procedencia-de-los-retos-de-hoy-y-niveles).
 
 El reto de **Hoy** abre la portada. Combina los emojis, las letras y los signos para responder a la pregunta. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera, y el juego no dice qué letras van bien. Lo que ya has probado queda anotado debajo del dibujo.
 
@@ -12,7 +12,7 @@ Escribe con el teclado de tu teléfono directamente en las casillas, agrupadas p
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
-La app para iPhone está en [APP_STORE.md](docs/APP_STORE.md) y la de Android, en [GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md).
+La app para iPhone y iPad está en [APP_STORE.md](docs/APP_STORE.md) y la de Android, en [GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md). Aparte están el [dominio propio](docs/DOMINIO.md) y las [estadísticas anónimas](docs/ESTADISTICAS.md), aún sin encender.
 
 En el iPhone, abre el juego en Safari y toca **Compartir → Añadir a la pantalla de inicio**. En Android, abre el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 
@@ -20,12 +20,12 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 
 ## Qué puedes jugar
 
-- **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles.
-- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 95 niveles, con 10 a 12 retos cada uno. Los cinco primeros son modernos y muy sencillos, y los otros 90 son históricos y van de fácil a difícil. Más de la mitad son de «comprimidos», enigmas cortos que juegan con dónde están las letras. Cada ocho aciertos se abre otro. Cada nivel es una hoja de color y la del que estás jugando sale abierta. Dentro, cada reto empieza pálido y toma su color al resolverlo. Los intentos son ilimitados y las flechas de arriba pasan de un reto a otro.
+- **[Reto diario](https://frozono9.github.io/hieroglyphs/#daily)**. Una partida de seis intentos. La racha mide días consecutivos con al menos un acierto en el reto de ese día. Al terminar puedes seguir en Niveles, y su hoja se va de la portada hasta el día siguiente. En Ajustes se puede volver a ver.
+- **[Niveles](https://frozono9.github.io/hieroglyphs/#story)**. Hay 95 niveles, con 10 a 12 retos cada uno. Los cinco primeros son modernos y muy sencillos, y los otros 90 son históricos y van de fácil a difícil. Más de la mitad son de «comprimidos», enigmas cortos que juegan con dónde están las letras. Cada ocho aciertos se abre otro. Cada nivel es una hoja de color y la del que estás jugando sale abierta. Dentro, cada reto es otra hoja: el que toca va con todo su color, los que faltan, pálidos, y los resueltos se encogen y dicen la respuesta. Al tocar una hoja, sube y ocupa la pantalla (`design/sms/src/sheets.js`). Los intentos son ilimitados y las flechas de arriba pasan de un reto a otro.
 - **Flechas.** A los lados del dibujo, para pasar de un reto a otro dentro de un nivel o en Cine, resueltos o no.
 - **Comodines.** Uno resuelve un reto de Niveles o de Cine y explica la respuesta. Se empieza con diez y se gana uno cada día que se resuelve el reto de Hoy, más otro por cada siete días seguidos. No caducan ni tienen tope. El botón «Resolver» está siempre a mano, con los que quedan en un globito; también se ven en Ajustes. En el reto de Hoy no se pueden usar.
 
-Hoy utiliza los 279 retos históricos. Niveles tiene esos mismos retos, los 729 comprimidos y los 50 iniciales. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
+Hoy tiene 376, más de un año sin repetir: 279 jeroglíficos de revista y, después, 97 comprimidos. Niveles tiene esos mismos retos, los otros 632 comprimidos y los 50 iniciales. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## La versión en catalán
 
