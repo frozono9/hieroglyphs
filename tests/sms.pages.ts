@@ -494,6 +494,47 @@ test('El campo se coloca con el aviso del teclado de iOS', async ({ page }) => {
   expect(await bottom()).toBe(844);
 });
 
+test('Las hojas no dejan ver la pantalla anterior cuando terminan de moverse', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => {
+    const w = window as unknown as { flashes: number };
+    w.flashes = 0;
+    const look = () => {
+      // An old screen that is still there when nothing moves is a flash.
+      const phone = document.querySelector('#phone')!;
+      if (phone.querySelector('.ghost') && !phone.getAnimations({ subtree: true }).length) w.flashes++;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (const name of ['go:cine', 'room:0', 'back', 'back', 'go:story', 'level:0', 'slot:2', 'back', 'back', 'back', 'go:daily', 'back']) {
+    await page.locator(`.page:not(.ghost) [data-do="${name}"]`).first().click();
+    await page.waitForTimeout(650);
+    await expect(page.locator('.ghost, .moving')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => (window as unknown as { flashes: number }).flashes)).toBe(0);
+});
+
+test('La pregunta y el dibujo acompañan al teclado sin saltos', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await press(page, 'go:daily');
+  await page.waitForTimeout(700);
+  const jumps = await page.evaluate(() => {
+    const tops = () => ['.clue', '.rebus.hero', '.foot'].map(name => document.querySelector('.game ' + name)!.getBoundingClientRect().top);
+    const before = tops();
+    window.dispatchEvent(Object.assign(new Event('nativeKeyboard'), { height: 336, duration: 250 }));
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; }
+    return tops().map((top, i) => Math.abs(top - before[i]));
+  });
+  expect(jumps[0]).toBeLessThan(2);
+  // The drawing changes its box as well as its size: only its middle stays exactly in place.
+  expect(jumps[1]).toBeLessThan(60);
+  expect(jumps[2]).toBeLessThan(2);
+});
+
 test('Es todo o nada: un fallo queda anotado sin decir qué letras van bien', async ({ page }) => {
   await page.goto('./#daily');
   const input = page.getByRole('textbox', { name: /Respuesta/ });

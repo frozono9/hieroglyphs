@@ -15,7 +15,7 @@ import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {challengeUrl} from '../../../src/lib/challenge'
-import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,SHEET_TIME} from './sheets'
+import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
@@ -1163,22 +1163,25 @@ function resize(){
  if(size!==lastFit){lastFit=size;fit()}
  if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
-// The boxes ride up and down with the keyboard, on the curve iOS uses for it.
+// The question, the drawing and the boxes ride up and down with the keyboard, on the curve
+// iOS uses for it. Nothing jumps to its new place.
 let arrived=0
 window.addEventListener('nativeKeyboard',e=>{
- const foot=phone.querySelector('.page:not(.ghost) .composer')?.closest('.foot')
- const before=foot?.getBoundingClientRect().top
+ const page=phone.querySelector('.page:not(.ghost)'),foot=page?.querySelector('.composer')?.closest('.foot')
+ if(foot)settle()
+ const was=foot&&placesOf(page)
  keyboardInset=e.height
  resize()
- const shift=foot?before-foot.getBoundingClientRect().top:0
- if(!shift||!e.duration||calm.matches)return
+ if(!foot||!e.duration||calm.matches)return
+ const steps=backTo(page,was)
+ if(!steps.length)return
  // On its way it is outside the page, which would cut it off. A page that scrolls keeps
  // its edges: without them it would jump back to the top.
  const board=foot.closest('.scroll')
  document.body.classList.toggle('keyboardMoving',!board||board.scrollHeight<=board.clientHeight+1)
  clearTimeout(arrived)
  arrived=setTimeout(()=>document.body.classList.remove('keyboardMoving'),e.duration)
- foot.animate([{transform:`translateY(${shift}px)`},{transform:'none'}],{duration:e.duration,easing:'cubic-bezier(.38,.7,.125,1)'})
+ for(const {el,to,origin} of steps)el.animate([{transform:to,transformOrigin:origin},{transform:'none',transformOrigin:origin}],{duration:e.duration,easing:'cubic-bezier(.38,.7,.125,1)'})
 })
 function scheduleResize(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(resize)
@@ -1198,16 +1201,18 @@ function leave(node,scroller,top,cls,time){
  const el=node.querySelector(scroller)
  if(el)el.scrollTop=top
  setTimeout(()=>node.remove(),time)
+ return ()=>node.remove()
 }
-function animateScreen(old,oldTop,veil,veilTop,move){
+function animateScreen(old,oldTop,veil,veilTop,move,was){
  const page=phone.querySelector('.page')
  if(view==='inbox'&&move==='first')comeUp(phone,page,isNativeApp()?`<svg viewBox="0 0 1024 1024" aria-hidden="true">${boxes}</svg>`:'')
  if(move==='open'||move==='close'){
    const opening=move==='open',target=opening?touched:closing&&page.querySelector(closing)
    if(old&&target){
      if(!opening)bring(target)
-     leave(old,'.scroll',oldTop,'out-sheet',SHEET_TIME+240)
-     return moveSheet({phone,list:opening?old:page,detail:opening?page:old,sheet:target,opening})
+     // moveSheet takes it away as soon as it ends. The time is only for when it cannot.
+     const gone=leave(old,'.scroll',oldTop,'out-sheet',2000)
+     return moveSheet({phone,list:opening?old:page,detail:opening?page:old,sheet:target,opening,gone,was})
    }
    move=opening?'push':'pop'
  }
@@ -1233,9 +1238,12 @@ function render(chosen='',returnTo){
  const dir=motion,move=calm.matches||shot?'':motion
  motion=''
  const old=move&&move!=='first'?phone.querySelector('.page'):null,oldTop=old?.querySelector('.scroll').scrollTop
+ const was=move==='close'?placesOf(old):null
  const veil=!calm.matches&&!shot&&shownSheet&&!sheet?phone.querySelector('.veil:not(.ghost)'):null,veilTop=veil?.querySelector('.sheet').scrollTop
  const settled=sheet&&sheet===shownSheet
  settle()
+ // A new screen has to scroll, even if the keyboard of the last one is still leaving.
+ if(old)document.body.classList.remove('keyboardMoving')
  shownSheet=sheet
  const active=menuActive()
  const previousScroll=phone.dataset.view===view?$('.scroll')?.scrollTop:0
@@ -1305,7 +1313,7 @@ function render(chosen='',returnTo){
  if(sheet==='puzzleArt')phone.querySelector('.sheet .close').focus({preventScroll:true})
  else if(sheet&&sheet!=='copyText')phone.querySelector('.sheet')?.focus({preventScroll:true})
  if(sheet==='copyText')phone.querySelector('textarea').select()
- animateScreen(old,oldTop,veil,veilTop,move)
+ animateScreen(old,oldTop,veil,veilTop,move,was)
  paintStudio()
  if(play){
    persist()
@@ -1424,7 +1432,7 @@ document.addEventListener('click',e=>{
    const opens=!!touched
    dispatch(hit.dataset.do)
    touched=null
-   typeIn(before,opens?SHEET_TIME-40:0)
+   typeIn(before,opens?SHEET_TIME-160:0)
  }
  // A full-screen ad only fits between two puzzles, on the way to the next one.
  if(/^(nextSlot|nextFilm|turn:1|level:)/.test(hit.dataset.do)&&view===g?.mode&&pausesHere()&&!sheet&&g.state.status==='won'&&pauseDue()){

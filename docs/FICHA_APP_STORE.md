@@ -93,7 +93,7 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 > NATIVE FEATURES
 > - Home Screen (small and medium) and Lock Screen widgets with today's puzzle and the current streak. Tapping one opens that puzzle.
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
-- iPad: every orientation, Split View and hardware keyboards.
+> - iPad: every orientation, Split View and hardware keyboards.
 > - Haptic feedback, the system share sheet and full offline play. All puzzles are bundled in the app.
 > - Progress is stored in the app's own files and is included in the device backup.
 >
