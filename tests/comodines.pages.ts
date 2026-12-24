@@ -104,16 +104,16 @@ const streakOf = (page: Page, days: number) => page.addInitScript(log => {
   if (!localStorage.getItem('jeroglifics-sms-v1:daily')) localStorage.setItem('jeroglifics-sms-v1:daily', JSON.stringify(log));
 }, Object.fromEntries(Array.from({ length: days }, (_, i) => [getLocalDateKey(new Date(2026, 11, 15 - i)) + ':es', 1])));
 const daily = getPuzzlesByLang('es')[0];
-const pocket = (page: Page) => page.locator('.page:not(.ghost) .pocket');
+const left = (page: Page) => page.locator('.page:not(.ghost) [data-do="go:wildcard"] .toolIcon i');
 const tools = (page: Page) => page.locator('.shortcuts .tool small');
 const planned = (page: Page) => page.evaluate(() => ((window as any).planned ?? []).map((n: any) => [n.channelId, new Date(n.schedule.at).toISOString(), n.title, n.body]));
 
 test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda marcado', async ({ page }) => {
   const [first, second] = levels[0].puzzles;
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  // At hand from the first moment, with the count in the corner.
+  // At hand from the first moment, with the count on the button.
   await expect(tools(page)).toHaveText(['Pista', 'Letra', 'Resolver']);
-  await expect(pocket(page)).toHaveText('10');
+  await expect(left(page)).toHaveText('10');
   await expect(action(page, 'go:wildcard')).toHaveAccessibleName(/Tienes 10/);
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).toContainText('Cuenta para abrir niveles');
@@ -122,8 +122,8 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await expect(page.locator('.result .verdict')).toHaveText('Resuelto con comodín');
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
   await expect(page.locator('.result .explanation')).not.toBeEmpty();
-  await expect(pocket(page)).toHaveText('9');
   await press(page, 'nextSlot');
+  await expect(left(page)).toHaveText('9');
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   await press(page, 'back');
   await page.goto('./?modo=historia&l=es&nivel=1');
@@ -134,22 +134,24 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await expect(action(page, 'go:wildcards')).toContainText('Tienes 9');
 });
 
-test('Los comodines se ven arriba a la derecha en cada pantalla, también a 320 píxeles', async ({ page }) => {
+test('Los comodines que quedan se ven en Resolver y en Ajustes, también a 320 píxeles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await purse(page, { left: 128 });
-  for (const url of ['./', './#story', './?modo=historia&l=es&nivel=1', './?modo=historia&l=es&nivel=1&j=1', './#cine', './#daily']) {
-    await page.goto(url);
-    await expect(pocket(page), url).toHaveText('128');
-    await expect(pocket(page)).toHaveAccessibleName('Comodines: 128');
-    const [box, title] = [(await pocket(page).boundingBox())!, (await page.locator('.barTitle').boundingBox())!];
-    // Only the settings are further to the right, on the home screen.
-    expect(box.x + box.width, url).toBeGreaterThan(url === './' ? 260 : 300);
-    expect(box.x + box.width, url).toBeLessThanOrEqual(320);
-    expect(title.x + title.width, url).toBeLessThanOrEqual(box.x);
-    expect(await page.locator('.barTitle').evaluate(n => n.scrollWidth <= n.clientWidth + 1), url).toBe(true);
-  }
-  await page.goto('./');
-  await pocket(page).click();
+  const fits = async () => {
+    await expect(left(page)).toHaveText('128');
+    const box = (await left(page).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    expect(await page.locator('.shortcuts').evaluate(n => n.scrollWidth <= n.clientWidth + 1)).toBe(true);
+  };
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await fits();
+  // The iPhone SE with its keyboard up.
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.locator('.answerInput').tap();
+  await fits();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./#settings');
+  await press(page, 'go:wildcards');
   await expect(page.getByRole('dialog')).toContainText('Tus comodines');
 });
 
@@ -165,10 +167,10 @@ test('Las flechas pasan de un reto a otro, resueltos o no, sin perder el teclado
   await next.tap();
   await expect(page.locator('.puzzle')).toContainText(third.clue);
   await expect(page.locator('.answerInput')).toBeFocused();
-  const [left, right, count] = [(await previous.boundingBox())!, (await next.boundingBox())!, (await pocket(page).boundingBox())!];
-  expect(left.x + left.width).toBeLessThanOrEqual(right.x + 1);
-  expect(right.x + right.width).toBeLessThanOrEqual(count.x + 1);
-  for (const box of [left, right]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(42);
+  const [back, forth] = [(await previous.boundingBox())!, (await next.boundingBox())!];
+  expect(back.x + back.width).toBeLessThanOrEqual(forth.x + 1);
+  expect(forth.x + forth.width).toBeLessThanOrEqual(390);
+  for (const box of [back, forth]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(42);
   await previous.click();
   await previous.click();
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
@@ -227,7 +229,6 @@ test('Si se falla el de Hoy, la hoja sale en gris con la respuesta y sin comodí
   }
   await expect(page.locator('.result.lost')).toBeVisible();
   await expect(page.locator('.result')).not.toContainText('comodín');
-  await expect(pocket(page)).toHaveText('10');
   await press(page, 'back');
   await expect(page.locator('.today.lost')).toContainText('Era…');
   await expect(page.locator('.today.lost')).toContainText(daily.answer);
@@ -242,6 +243,7 @@ test('Si se falla el de Hoy, la hoja sale en gris con la respuesta y sin comodí
 test('Sin comodines, en la web se ofrece el reto de Hoy', async ({ page }) => {
   await purse(page, { left: 0 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await expect(left(page)).toHaveText('0');
   await press(page, 'go:wildcard');
   await expect(page.getByRole('dialog')).toContainText('Resuelve el reto de Hoy y gana un comodín.');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);

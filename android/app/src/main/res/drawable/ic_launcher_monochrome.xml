@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The eye of the app icon, for the launchers that tint their icons. -->
+<!-- The sun of the app icon, for the launchers that tint their icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,30 +8,51 @@
     <group
         android:pivotX="200"
         android:pivotY="200"
-        android:scaleX="0.5"
-        android:scaleY="0.5">
+        android:scaleX="0.6"
+        android:scaleY="0.6">
         <path
-            android:pathData="M66,116 Q200,24 334,112"
-            android:strokeWidth="32"
+            android:pathData="M200,124 a76,76 0 1,1 -0.1,0 Z"
+            android:strokeWidth="30"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:pathData="M200.0,78.0 L200.0,50.0"
+            android:strokeWidth="34"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round" />
         <path
-            android:pathData="M178,262 V340"
-            android:strokeWidth="32"
+            android:pathData="M286.3,113.7 L306.1,93.9"
+            android:strokeWidth="34"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round" />
         <path
-            android:pathData="M226,262 Q240,336 294,338 Q336,336 328,298 Q318,276 298,290"
-            android:strokeWidth="26"
+            android:pathData="M322.0,200.0 L350.0,200.0"
+            android:strokeWidth="34"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round" />
         <path
-            android:pathData="M50,194 Q200,78 350,194 Q200,310 50,194 Z"
-            android:strokeWidth="32"
+            android:pathData="M286.3,286.3 L306.1,306.1"
+            android:strokeWidth="34"
             android:strokeColor="#FFFFFF"
-            android:strokeLineJoin="round" />
+            android:strokeLineCap="round" />
         <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M200,154 a40,40 0 1,0 0.1,0 Z" />
+            android:pathData="M200.0,322.0 L200.0,350.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M113.7,286.3 L93.9,306.1"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M78.0,200.0 L50.0,200.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M113.7,113.7 L93.9,93.9"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
     </group>
 </vector>

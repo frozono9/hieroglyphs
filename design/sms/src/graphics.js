@@ -3,21 +3,15 @@ import paths from 'ui:icons'
 // Our own drawing: the magician's wand of the wildcards, black with white tips. On a
 // dark button its outline turns white (see --wand in app.css).
 const wand = '<g transform="rotate(45 12 12)" stroke="var(--wand,var(--ink))"><rect x="8.8" y="0" width="6.4" height="24" rx="1.7" fill="#fff" stroke-width="2"/><rect x="8.8" y="4.6" width="6.4" height="14.8" fill="var(--ink)" stroke="none"/></g>'
-const drawings = { ...paths, Wand: wand }
+// The hint and the letter, in the same black and white. The letter is one of the answer's boxes.
+const bulb = '<g stroke="var(--ink)" stroke-width="2.2"><path d="M8.2 16.4c0-1.7-.8-2.6-1.7-3.7a6.9 6.9 0 1 1 11 0c-.9 1.1-1.7 2-1.7 3.7Z" fill="#fff"/><rect x="8.2" y="16.4" width="7.6" height="6" rx="1.8" fill="var(--ink)"/></g>'
+const tile = '<rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="var(--ink)" stroke-width="2.2"/><text x="12" y="17.2" font-family="Bricolage" font-weight="800" font-size="15" text-anchor="middle" fill="var(--ink)" stroke="none">A</text>'
+const drawings = { ...paths, Wand: wand, Bulb: bulb, LetterTile: tile }
 
 export function icon(name, size = 22, weight = 1.9) {
   if (!drawings[name]) throw Error('Missing icon ' + name)
   return `<svg class="icon" width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${drawings[name]}</svg>`
 }
-
-// A sunrise at 08:34, shared by the installed app icon and the design walkthrough.
-export const dayMark = `<svg viewBox="0 0 80 80" class="dayMark" aria-hidden="true">
-  <g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round">
-    <path d="M40 11v7M16.5 20.5l5 5M63.5 20.5l-5 5M8 42h6.8M65.2 42H72"/>
-    <path d="M13 54h54M26 64h28"/>
-  </g>
-  <path fill="currentColor" d="M20 43a20 20 0 0 1 40 0v.8a1.8 1.8 0 0 1-1.8 1.8H21.8a1.8 1.8 0 0 1-1.8-1.8Z"/>
-</svg>`
 
 export const esc = (v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 export const btn = (action,html,cls='',label='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(action)}"${label?' aria-label="'+esc(label)+'"':''} ${extra}>${html}</button>`

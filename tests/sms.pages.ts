@@ -417,7 +417,7 @@ test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclad
   await expect(page.locator('.draftPreview .known')).toHaveText(word[0]);
   await expect(input).toBeFocused();
   await expect(input).toHaveValue(word.slice(1, 2).toLowerCase());
-  await expect(page.locator('.toolIcon i')).toHaveText('2');
+  await expect(action(page, 'hint:letter').locator('.toolIcon i')).toHaveText('2');
   await page.keyboard.type(word[2]);
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
   await action(page, 'hint:author').tap();
@@ -854,7 +854,7 @@ test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) 
 test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene su propio progreso', async ({ page }) => {
   await page.goto('./');
   const card = action(page, 'go:cine');
-  await expect(card).toContainText('Solo hasta el 28 de febrero');
+  await expect(card).toContainText('Hasta el 28 de febrero');
   await expect(card.locator('.rebus')).toHaveCount(0);
   await card.click();
   await expect(page.locator('.cine .roomSheet')).toHaveCount(6);

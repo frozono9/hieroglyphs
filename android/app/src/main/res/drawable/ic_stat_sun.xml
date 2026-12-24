@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sun of the app icon, in the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <group
+        android:pivotX="200"
+        android:pivotY="200"
+        android:scaleX="1.12"
+        android:scaleY="1.12">
+        <path
+            android:pathData="M200,124 a76,76 0 1,1 -0.1,0 Z"
+            android:strokeWidth="30"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:pathData="M200.0,78.0 L200.0,50.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M286.3,113.7 L306.1,93.9"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M322.0,200.0 L350.0,200.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M286.3,286.3 L306.1,306.1"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M200.0,322.0 L200.0,350.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M113.7,286.3 L93.9,306.1"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M78.0,200.0 L50.0,200.0"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M113.7,113.7 L93.9,93.9"
+            android:strokeWidth="34"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

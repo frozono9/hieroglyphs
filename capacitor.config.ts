@@ -29,7 +29,7 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       iconColor: '#ff732c',
-      smallIcon: 'ic_stat_eye',
+      smallIcon: 'ic_stat_sun',
     },
   },
 }
