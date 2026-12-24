@@ -107,9 +107,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   const drawn = [...sheet.querySelectorAll('.rebus')].find(el => getComputedStyle(el).visibility !== 'hidden')
   const pile = [...detail.querySelectorAll(PILE)]
   // Half a screen wide, a sheet cannot turn into a whole list: the list comes up over it.
-  // The same when the player has scrolled away from the level that the sheet stands for.
-  const astray = sheet.matches('.front') && pile[0]?.matches('.levelTile') && !pile.some(el => el.matches('.current') && inView(el))
-  const plain = pile.length && (!wide || astray)
+  // The same when the list is a grid, and no sheet of it is as wide.
+  const plain = pile.length && (!wide || pile[0].matches('.levelTile') && at(pile[0]).w < from.w - 2)
   for (const el of plain ? front : [sheet, ...front]) style(el, 'visibility', 'hidden')
   style(detail, 'zIndex', 2)
 
@@ -166,7 +165,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
     // it, and those in front are uncovered by the sheets that fall, or come up from below.
     // Copies move in their place, long enough to leave no gap under any of them.
     const seen = pile.filter(inView), places = seen.map(at)
-    const lead = plain ? -1 : Math.max(0, sheet.matches('.front') ? seen.findIndex(el => el.matches('.levelTile.current')) : 0)
+    // The one that leads to all the levels is none of them. It rises as it is and they cover it.
+    const under = !plain && sheet.matches('.allSheet'), lead = plain || under ? -1 : 0
     const edge = plain || !front.length ? H : spots[0].y
     const moving = document.createElement('div')
     moving.className = seen[0].parentNode.className + ' moving'
@@ -188,6 +188,11 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
       if (fly(el, skin, cover, places[i], from.y - y)) el.querySelector('.rebus').style.visibility = 'hidden'
       appear(inside, 0)
     })
+    if (under) {
+      const { y } = places[0], own = loose(sheet, { ...from, y }, H)
+      moving.prepend(own)
+      slide(own, from.y - y)
+    }
   }
   finishAfter()
 }

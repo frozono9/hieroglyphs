@@ -1,6 +1,6 @@
 // The home screen is a pile with one sheet open. Dragging it down brings forward the one
-// behind: the level in play sinks to the lower edge, the films grow, and then the puzzle of
-// the day. The sheet follows the finger and always settles with one of them open.
+// behind: the level in play sinks to the lower edge and the list of levels grows, then the
+// films, and then the puzzle of the day. The sheet follows the finger and always settles with one of them open.
 // Lying down, a tablet shows the sheets side by side and none of this is needed.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 // The size of the level's name down at the edge.

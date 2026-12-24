@@ -63,7 +63,7 @@ Es [obligatoria en las cuentas personales nuevas](https://support.google.com/goo
 Se puede crear cuando el primer paquete esté subido.
 
 1. En *Configuración → Perfil de pagos*, pon los datos bancarios y fiscales.
-2. En *Monetizar con Play → Productos → Productos únicos*, crea `com.jeroglificos834.app.sinanuncios`, con el nombre «Sin anuncios», la descripción «Un solo pago, para siempre.» y el precio de 1,99 €. Actívalo.
+2. En *Monetizar con Play → Productos → Productos únicos*, crea `com.jeroglificos834.app.sinanuncios`, con el nombre «Sin anuncios», la descripción «Un solo pago, para siempre.» y el precio de 4,99 €. Actívalo.
 3. En *Configuración → Prueba de licencias*, añade los correos de los testers. Así prueban la compra sin pagar.
 
 ### 5. Anuncios reales
@@ -115,7 +115,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > Los cinco primeros son para coger el truco. Después te esperan 1008 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1932. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
 >
 > CUANDO NO SALE
-> Pide una pista, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
+> Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
 >
 > EN TU PANTALLA DE INICIO
 > El widget muestra el reto del día y tu racha.

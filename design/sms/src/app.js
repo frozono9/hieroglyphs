@@ -19,6 +19,7 @@ import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPil
 import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,PUBLIC_WEB_URL} from './native'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
+import {hintsOf} from '../../../src/data/hints'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
 
@@ -95,6 +96,8 @@ const solved=(p)=>progress[p.id]?.status==='won'
 const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a']
 const LILACS=['#cdb4ff','#bda0fb','#d9c6ff','#c4aafd','#b596f7','#d2bcff']
 const CORAL='#ff8f70',GREY='#e4e0ea'
+// Deeper than any level. It belongs to the sheet of the home screen that leads to them all.
+const SKY='#5fc0ff'
 const levelTone=i=>SHEETS[i%SHEETS.length]
 const toneOf=p=>!p.story?CORAL:p.story.level?levelTone(p.story.level+p.story.slot-2):LILACS[(p.number-1)%LILACS.length]
 const tint=tone=>`style="--tone:${tone}"`
@@ -260,11 +263,11 @@ const meter=(value,total)=>`<span class="meter" aria-hidden="true"><i style="wid
 const countWildcards=n=>n===1?t('un comodí','un comodín'):n+t(' comodins',' comodines')
 const nextOne=()=>nextIsToday(edition,new Date())?t('El següent, avui a les 8:34','El siguiente, hoy a las 8:34'):t('El següent, demà a les 8:34','El siguiente, mañana a las 8:34')
 // The home screen is a pile of sheets. The level in play is in front and fills the screen;
-// the puzzle of the day and the films show their edge behind it, and dragging the pile down
+// the puzzle of the day, the films and all the levels show their edge behind it, and dragging the pile down
 // opens them (home.js): what they have to say then is their sheetMore. Once the puzzle of the day
 // is over its sheet leaves until the next one arrives: Settings still leads to it.
 const todayDone=()=>['won','lost'].includes(progress[today().id]?.status)
-const sheetMore=(drawing,action,note)=>`<span class="sheetMore" aria-hidden="true"><span class="frontArt">${drawing}</span><span class="goOn"><span class="goLabel">${action}</span>${icon('ArrowRight',24,2.8)}</span><span class="sheetNote">${note}</span></span>`
+const sheetMore=(drawing,action,note)=>`<span class="sheetMore" aria-hidden="true"><span class="frontArt">${drawing}</span><span class="goOn"><span class="goLabel">${action}</span>${icon('ArrowRight',24,2.8)}</span>${note?`<span class="sheetNote">${note}</span>`:''}</span>`
 function todaySheet(){
  const p=today(),day=progress[p.id]
  const tries=day?.guesses?.length||0
@@ -278,17 +281,27 @@ function cineSheet(){
  const more=sheetMore(next?art(next,'cover'):`<b class="allDone">${t('Les tens totes!','¡Las tienes todas!')}</b>`,t('Entra','Entrar'),`${filmsWon()} de ${films.length} ${t('pel·lícules','películas')}`)
  return btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema','Cine')}</strong></span>${more}`,'peekSheet cineSheet','',tint(LILACS[0]))
 }
+// What a level says of itself in one line: here and in its list.
+const levelMark=l=>!l.available?icon('LockKeyhole',21,2.5):l.solved===l.puzzles.length?icon('Check',25,4):`${l.solved} de ${l.puzzles.length}`
+// All the levels, right behind the one in play. The rows are only a sample of the list.
+function allSheet(){
+ const j=journey(),p=j.suggested,total=j.levels.length,here=p?p.story.level-1:total-1
+ const from=Math.max(0,Math.min(here-1,total-5)),near=j.levels.slice(from,from+5).map((l,i)=>[l,p&&from+i===here?toneOf(p):levelTone(from+i)])
+ // Beside a level that is blue as well, it takes a colour that is not in sight.
+ const tone=['#86d8ff','#9cc2ff'].includes(p?toneOf(p):levelTone(here))?['#5fe3c5','#ffc078','#ffd21f','#a9e34b','#ff9fc0'].find(c=>!near.some(n=>n[1]===c))||'#5fe3c5':SKY
+ const rows=`<span class="sample">${near.map(([l,c])=>`<span class="${l.available?'':'locked'}" ${tint(c)}><b>${l.number}</b><span class="levelMark">${levelMark(l)}</span></span>`).join('')}</span>`
+ return btn(go('story'),`<span class="sheetText"><small>${p?t('Vas pel ','Vas por el ')+`${here+1} de ${total}`:t('Els tens tots','Los tienes todos')}</small><strong>${t('Tots els nivells','Todos los niveles')}</strong></span>${sheetMore(rows,t('Mira els ','Ver los ')+total,'')}`,'peekSheet allSheet','',tint(tone))
+}
 function levelSheet(){
  const j=journey(),p=j.suggested,l=p?chapter(p.story.level-1):j.levels.at(-1)
- const all=btn(go('story'),t(`Mira els ${j.levels.length} nivells`,`Ver los ${j.levels.length} niveles`),'allLevels')
  const head=btn('level:'+(l.number-1),`<strong>${esc(l.title)}</strong><small>${l.solved} de ${l.puzzles.length}</small>${bars(l.puzzles)}`,'frontHead')
  const body=p?btn('suggest',art(p,'cover'),'frontArt',t('Juga al repte ','Jugar al reto ')+p.story.slot)+goOn('suggest',l.solved||j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'))
    :`<p class="frontArt allDone">${t('Els tens tots!','¡Los tienes todos!')}</p>`
- return `<section class="front" ${tint(p?toneOf(p):levelTone(l.number-1))}>${head}${body}${all}</section>`
+ return `<section class="front" ${tint(p?toneOf(p):levelTone(l.number-1))}>${head}${body}</section>`
 }
 const goOn=(action,text)=>btn(action,`<span class="goLabel">${text}</span>${icon('ArrowRight',24,2.8)}`,'goOn')
 function inbox(){
- return page(bar(name(1),ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${levelSheet()}</div>`,'','inbox')
+ return page(bar(name(1),ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${allSheet()}${levelSheet()}</div>`,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -496,11 +509,12 @@ function hint(kind,quiet=false){
     const which=t('La lletra '+(idx+1)+' és la ','La letra '+(idx+1)+' es la ')
     s.events.push({kind,text:which+c+'.'})
     count('help_used',{kind:'letter',...where()})
- }else if(!s.extraHintUsed){
+ }else{
+    const used=hintsUsed(s),text=hintsOf(p)[used]
+    if(!text)return
     s.extraHintUsed=true
-    const text=p.extraHint
     s.events.push({kind:'hint',text})
-    count('help_used',{kind:'hint',...where()})
+    count('help_used',{kind:'hint',number:used+1,...where()})
  }
  sheet=''
  if(!quiet){
@@ -514,17 +528,21 @@ function hint(kind,quiet=false){
  }
 }
 const lettersLeft=()=>Math.min(3,letters(g.p.answer).length)-g.state.revealedIndices.length
+// Up to three hints, each one more helpful. The first is always free.
+const hintsUsed=s=>s.extraHintUsed?Math.max(1,s.events.filter(e=>e.kind==='hint').length):0
+const hintsLeft=()=>Math.max(0,hintsOf(g.p).length-hintsUsed(g.state))
+const hintNeedsVideo=()=>hintsUsed(g.state)>0&&hintsLeft()>0&&offersVideo()
 // The panel says what the video is for, and stays until it can be shown.
-let videoWait=false
-async function letterForVideo(){
+let videoWait=false,videoFor='letter'
+async function helpForVideo(){
  if(videoWait)return
- const asked=g
+ const asked=g,kind=videoFor
  const wanted=()=>g===asked&&sheet==='video'
  videoWait=true;render(sheet)
  const outcome=await watchForLetter(wanted)
  videoWait=false
  if(!wanted())return
- if(outcome==='letter')return hint('letter')
+ if(outcome==='letter')return hint(kind)
  clearSheet()
  resumeDraft($('.answerInput'))
 }
@@ -748,8 +766,9 @@ function composer(){
  const {p,mode,state}=g
  const used=known().length+letters(state.draft).length, len=letters(p.answer).length
  const left=lettersLeft(),video=left>0&&offersVideo()
+ const clues=hintsLeft(),clueVideo=hintNeedsVideo()
  // One tap each, with no panel in between.
- const tools=tool('hint:author','Bulb',t('Pista','Pista'),state.extraHintUsed?t('Pista escrita, ja la tens','Pista escrita, ya la tienes'):t('Pista escrita','Pista escrita'),state.extraHintUsed)
+ const tools=tool('hint:author','Bulb',t('Pista','Pista'),t(`Pista escrita, en queden ${clues}`,`Pista escrita, quedan ${clues}`)+(clueVideo?t('. Amb un anunci','. Con un anuncio'):''),!clues,clueVideo?icon('Play',9,3):clues||'')
    +tool('hint:letter','LetterTile',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left||'')
  const cards=wildcards()
  const right=['mission','film'].includes(mode)?tool(go('wildcard'),'Wand',t('Resol','Resolver'),t('Resol amb un comodí','Resolver con un comodín')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):cards)
@@ -853,7 +872,7 @@ function story(){
      const caption=l.available?t(`${l.solved} de ${size} resolts`,`${l.solved} de ${size} resueltos`)
        :t(`S’obre amb ${l.threshold} encerts`,`Se abre con ${l.threshold} aciertos`)
      const inside=current?`<span class="openHead"><strong>${esc(l.title)}</strong><small>${l.solved} de ${size}</small></span>${bars(l.puzzles)}${art(next,'cover')}`
-       :`<b>${l.number}</b><span class="levelMark" aria-hidden="true">${!l.available?icon('LockKeyhole',21,2.5):done?icon('Check',25,4):`${l.solved} de ${size}`}</span>`
+       :`<b>${l.number}</b><span class="levelMark" aria-hidden="true">${levelMark(l)}</span>`
      return btn('level:'+i,inside,'levelTile'+(!l.available?' locked':done?' done':current?' current':''),l.title+' · '+caption,tint(current?toneOf(next):levelTone(i)))
    }).join('')
    return page(bar(name(3)),`<p class="sr">${t(`${j.totalSolved} de ${j.totalPuzzles} reptes resolts`,`${j.totalSolved} de ${j.totalPuzzles} retos resueltos`)}</p><div class="levelList">${sheets}</div>`,'','story')
@@ -1021,9 +1040,9 @@ function overlays(id){
    // The same signs mean the same in every puzzle.
    content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['DO',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
  }else if(id==='video'){
-   const left=lettersLeft()
-   title=t('Descobreix una lletra','Descubre una letra')
-   content=paragraph(t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.')+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`)))
+   const isClue=videoFor==='author',left=isClue?hintsLeft():lettersLeft()
+   title=isClue?t('Una altra pista','Otra pista'):t('Descobreix una lletra','Descubre una letra')
+   content=paragraph((isClue?t('Mira un anunci en vídeo fins al final i et donem una pista més clara.','Mira un anuncio en vídeo hasta el final y te damos una pista más clara.'):t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.'))+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`)))
      +btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
      +btn('close',t('Ara no','Ahora no'),'big soft')
      +btn(go('noAds'),t('Treu els anuncis per sempre','Quitar los anuncios para siempre'),'textLink adFreeLink')
@@ -1041,7 +1060,7 @@ function overlays(id){
    const label=shopping==='price'?t('Consultant el preu…','Consultando el precio…')
      :shopping?t('Un moment…','Un momento…')
      :price?t(`Compra per ${esc(price)}`,`Comprar por ${esc(price)}`):t('Torna-ho a provar','Volver a intentarlo')
-   content=paragraph(t('Un sol pagament i no en veuràs cap més. Les lletres es descobreixen sense vídeo i no hi ha pauses entre reptes.','Un solo pago y no verás ninguno más. Las letras se descubren sin vídeo y no hay pausas entre retos.'))
+   content=paragraph(t('Un sol pagament i no en veuràs cap més. Les pistes i les lletres surten sense vídeo i no hi ha pauses entre reptes.','Un solo pago y no verás ninguno más. Las pistas y las letras salen sin vídeo y no hay pausas entre retos.'))
      +(price||shopping?'':paragraph(t('Ara no es pot connectar amb ','Ahora no se puede conectar con ')+onPhone(t('l’App Store.','la App Store.'),'Google Play.')))
      +btn(price?'buyAdFree':'noAdsPrice',`<span>${label}</span>`,'big solid','',shopping?'disabled':'')
      +btn('restoreAdFree',t('Ja l’havia comprat: restaura-la','Ya lo compré: restaurar'),'big soft','',shopping?'disabled':'')
@@ -1156,6 +1175,8 @@ function syncViewport(){
    root.style.removeProperty('--view-top')
  }
 }
+// Another size of screen, or the letters have just arrived: what was measured no longer counts.
+const refit=()=>{fit();if(!drag?.on)layPile(phone.querySelector('.page:not(.ghost)'))}
 let lastFit=''
 function resize(){
  resizeFrame=0
@@ -1168,7 +1189,7 @@ function resize(){
  const keyboardOpened=!keyboardWasOpen&&document.body.classList.contains('withKeyboard')
  // Only a new size can change the fit. Scrolling the visual viewport cannot.
  const size=phone.clientWidth+'x'+phone.clientHeight
- if(size!==lastFit){lastFit=size;fit();if(!drag?.on)layPile(phone.querySelector('.page:not(.ghost)'))}
+ if(size!==lastFit){lastFit=size;refit()}
  if(keyboardOpened&&board?.querySelector('.answerInput:focus'))board.scrollTop=board.scrollHeight
 }
 // The question, the drawing and the boxes ride up and down with the keyboard, on the curve
@@ -1384,8 +1405,11 @@ function dispatch(cmd){
   case 'go':return navigate(v)
   case 'close':return clearSheet()
   case 'back':return back()
-  case 'hint':return v==='letter'&&offersVideo()?showPanel('video'):hint(v)
-  case 'video':return letterForVideo()
+  case 'hint':
+    if(v==='letter'?!offersVideo():!hintNeedsVideo())return hint(v)
+    videoFor=v
+    return showPanel('video')
+  case 'video':return helpForVideo()
   case 'noAdsPrice':return askPrice()
   case 'buyAdFree':return shop('buy')
   case 'restoreAdFree':return shop('restore')
@@ -1849,9 +1873,9 @@ if(play&&isNativeApp()){
 }else if(linked&&puzzleByNumber(linked[1],Number(linked[2]))){
  fresh();game('backissue',puzzleByNumber(linked[1],Number(linked[2])));render()
 }else sample(hash()||'inbox')
-document.fonts?.ready.then(fit)
+document.fonts?.ready.then(refit)
 // Android's emoji font arrives after the first drawings have been measured with another one.
-document.fonts?.addEventListener?.('loadingdone',fit)
+document.fonts?.addEventListener?.('loadingdone',refit)
 if(!isNativeApp()&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.isSecureContext&&!shot&&!document.querySelector('script[src*="@vite/client"]')){
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})
 }

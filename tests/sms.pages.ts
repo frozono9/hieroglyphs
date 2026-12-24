@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { storyPuzzles } from '../src/data/story';
 import { getPuzzlesByLang } from '../src/data/historical';
+import { hintsOf } from '../src/data/hints';
 import { numberedJourney } from '../src/data/historicalEdition';
 import { buildGuessRecord, encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
 import { givenLetters } from '../src/lib/givenWords';
@@ -251,7 +252,7 @@ test('Las reglas y el ejemplo resuelto dejan intacto el reto de Hoy', async ({ p
   await expect(page.getByRole('heading', { name: getPuzzlesByLang('es')[0].clue })).toBeVisible();
   await expect(page.locator('.rebusButton')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.bubble, .avatar, .typing, .thread')).toHaveCount(0);
-  await expect(action(page, 'hint:author')).toHaveText('Pista');
+  await expect(action(page, 'hint:author').locator('small')).toHaveText('Pista');
   await expect(page.locator('.attempts')).toContainText('Intento 1 de 6');
   await press(page, 'go:help');
   await expect(page.locator('.howto')).toContainText('Todo o nada');
@@ -442,6 +443,13 @@ test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclad
   await action(page, 'hint:author').tap();
   // The revealed letter is in its box: only the clue takes up room.
   await expect(page.locator('.board .hintNote')).toHaveCount(1);
+  await expect(input).toBeFocused();
+  // Two more, one under the other. On the web they are free.
+  await expect(action(page, 'hint:author').locator('.toolIcon i')).toHaveText('2');
+  await action(page, 'hint:author').tap();
+  await action(page, 'hint:author').tap();
+  await expect(page.locator('.board .hintNote')).toHaveText(hintsOf(puzzle));
+  await expect(page.locator('.board .hintNote').last()).toBeInViewport({ ratio: 1 });
   await expect(action(page, 'hint:author')).toBeDisabled();
   await expect(input).toBeFocused();
   await action(page, 'hint:letter').tap();
@@ -450,6 +458,18 @@ test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclad
   await action(page, 'turn:1').tap();
   await expect(page.locator('.gameBar h1')).toContainText('Reto 4');
   await expect(input).toBeFocused();
+});
+
+test('En un iPhone SE con el teclado, las tres pistas no tapan el dibujo', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('./?modo=historia&l=es&nivel=1&j=3');
+  for (let i = 0; i < 3; i++) await press(page, 'hint:author');
+  await expect(page.locator('.hintNote')).toHaveCount(3);
+  await expect(page.locator('.hintNote:visible')).toHaveCount(3);
+  await page.evaluate(() => window.dispatchEvent(Object.assign(new Event('nativeKeyboard'), { height: 260, duration: 0 })));
+  await expect(page.locator('.hintNote:visible')).toHaveCount(1);
+  await expect(page.locator('.rebus.hero')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hintNote').last()).toBeInViewport({ ratio: 1 });
 });
 
 test('«Letra» destapa cualquier casilla y se puede escribir la palabra entera', async ({ page }) => {
@@ -517,7 +537,7 @@ test('Las hojas no dejan ver la pantalla anterior cuando terminan de moverse', a
   expect(await page.evaluate(() => (window as unknown as { flashes: number }).flashes)).toBe(0);
 });
 
-test('La portada se arrastra: encoge el nivel, crece Cine y luego Hoy', async ({ page }) => {
+test('La portada se arrastra: encoge el nivel y crecen los niveles, Cine y Hoy', async ({ page }) => {
   await page.goto('./');
   const pull = (by: number) => page.evaluate(by => {
     const target = document.querySelector('.deck')!;
@@ -531,13 +551,23 @@ test('La portada se arrastra: encoge el nivel, crece Cine y luego Hoy', async ({
   }, by);
   const top = (name: string) => page.locator('.deck > ' + name).evaluate(n => Math.round(n.getBoundingClientRect().top));
   const height = page.viewportSize()!.height, start = await top('.front');
+  await expect(page.locator('.allSheet .goOn')).toBeHidden();
+  await pull(260);
+  await expect(page.locator('.allSheet .goOn')).toBeVisible();
   await expect(page.locator('.cineSheet .goOn')).toBeHidden();
+  expect(await top('.front')).toBeGreaterThan(height - 120);
+  // The title grows without leaving its margins.
+  expect(await page.locator('.allSheet strong').evaluate(n => {
+    const line = document.createRange();
+    line.selectNodeContents(n);
+    return line.getBoundingClientRect().right - n.closest('.allSheet')!.getBoundingClientRect().right;
+  })).toBeLessThan(-14);
   await pull(260);
   await expect(page.locator('.cineSheet .goOn')).toBeVisible();
-  expect(await top('.front')).toBeGreaterThan(height - 120);
+  expect(await top('.allSheet')).toBeGreaterThan(height - 220);
   await pull(260);
   await expect(page.locator('.today .goOn')).toBeVisible();
-  expect(await top('.cineSheet')).toBeGreaterThan(height - 220);
+  expect(await top('.cineSheet')).toBeGreaterThan(height - 320);
   // A small pull is not enough to change, and there is nothing beyond the last one.
   await pull(40);
   await expect(page.locator('.today .goOn')).toBeVisible();
@@ -553,6 +583,27 @@ test('La portada se arrastra: encoge el nivel, crece Cine y luego Hoy', async ({
   expect(await top('.front')).toBe(start);
   await page.locator('.front .goOn').click();
   await expect(page.locator('.game')).toBeVisible();
+});
+
+test('La hoja de todos los niveles lleva a la lista y nunca se confunde con el nivel', async ({ page }) => {
+  await page.goto('./');
+  const names = await page.locator('.pile > *').evaluateAll(all => all.map(n => n.className.split(' ')[1] ?? n.className));
+  expect(names).toEqual(['today', 'cineSheet', 'allSheet', 'front']);
+  const sheet = page.locator('.allSheet'), tone = (name: string) => page.locator(name).evaluate(n => getComputedStyle(n).backgroundColor);
+  await expect(sheet).toContainText('Vas por el 1 de 95');
+  await expect(sheet.locator('.sample > *')).toHaveCount(5);
+  const blue = await tone('.allSheet');
+  await press(page, 'go:story');
+  await expect(page.locator('.levelTile.current')).toBeInViewport();
+  await press(page, 'back');
+  // The second puzzle is blue too: the sheet changes its colour while that lasts.
+  const [first] = numberedJourney({}).levels[0].puzzles;
+  await page.evaluate(([id, game]) => localStorage.setItem('jeroglifics-sms-v1:games:es', JSON.stringify({ [id as string]: game })),
+    [first.id, { puzzleId: first.id, guesses: [buildGuessRecord(first.answer, first)], status: 'won', revealedIndices: [], extraHintUsed: false, draft: '', events: [] }] as const);
+  await page.reload();
+  await expect(page.locator('.front')).toContainText('1 de 10');
+  expect(await tone('.allSheet')).not.toBe(blue);
+  expect(await tone('.allSheet')).not.toBe(await tone('.front'));
 });
 
 test('La pregunta y el dibujo acompañan al teclado sin saltos', async ({ page }) => {

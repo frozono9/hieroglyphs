@@ -619,7 +619,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .peekSheet strong{font-size:25px;font-weight:800;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
 .bonus{position:relative}
 .bonus span:last-child{display:flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:#ffffff80;font-size:15px}
-.front{flex:1;display:flex;flex-direction:column;padding:22px 24px calc(var(--bottom) + 10px)}
+.front{flex:1;display:flex;flex-direction:column;padding:22px 24px calc(var(--bottom) + 22px)}
 .front>*{max-width:520px;width:100%;margin-inline:auto}
 .frontHead{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:14px 10px;text-align:left}
 .frontHead strong,.openHead strong{font-size:50px;font-weight:800;letter-spacing:-.05em;line-height:1}
@@ -627,7 +627,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .frontHead .bars,.levelTile .bars{grid-column:1/-1;padding:0}
 .frontArt{flex:1;min-height:112px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:14px 0;text-align:center}
 .allDone{font-size:34px;font-weight:800;letter-spacing:-.045em;align-content:center}
-.allLevels{min-height:46px;font-size:17px;font-weight:700;text-align:center}
 .rebus.cover{font-size:clamp(76px,36cqw,150px);max-height:clamp(84px,27cqh,230px)}
 .rebus.peek{font-size:44px;max-height:50px;width:auto;max-width:46cqw;justify-content:flex-end}
 .rebus.storyIcon{font-size:52px;max-height:62px;width:auto;justify-content:flex-end}
@@ -647,6 +646,16 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .sheetMore{position:absolute;top:0;left:24px;right:24px;display:flex;flex-direction:column;align-items:center;visibility:hidden;opacity:0;pointer-events:none}
 .sheetMore>*{width:100%;max-width:520px}
 .sheetNote{min-height:46px;display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:-.02em}
+
+.sheetMore>.goOn:last-child{margin-bottom:22px}
+/* A handful of levels, on the sheet that leads to all of them. */
+.allSheet .frontArt{min-height:0;grid-template-rows:minmax(0,1fr)}
+.sample{display:flex;flex-direction:column;width:100%;height:100%;max-height:290px;border-radius:26px;overflow:hidden}
+.sample>span{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:relative;background:var(--tone);border-radius:26px 26px 0 0}
+/* Each one goes on under the round corners of the next. */
+.sample>span:not(:last-child){box-shadow:0 26px var(--tone)}
+.sample b{font-size:28px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.sample .levelMark{min-height:0}
 
 /* Levels */
 .levelList{max-width:none!important;padding-top:4px}
@@ -699,6 +708,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .withKeyboard .game.later .rebus.hero{max-height:clamp(60px,20cqh,130px)}
 .withKeyboard .game.later .rebusButton{min-height:70px}
 .withKeyboard .hintNote{padding-block:8px}
+.withKeyboard .board:has(.hintNote ~ .hintNote){gap:5px}
+.withKeyboard .board:has(.hintNote ~ .hintNote) .hintNote{padding-block:6px;font-size:15px;line-height:1.2}
 .attempt{background:#ffffff80;color:var(--ink);font-weight:600}
 .hintNote{align-items:center;border:0;border-radius:18px;background:#ffffffa6;font-size:16px;font-weight:600;line-height:1.25}
 .hintNote .icon{margin:0;color:var(--ink)}
@@ -820,6 +831,12 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .peekSheet,.front,.roomSheet,.challenge{padding-inline:18px}
  .frontHead strong,.openHead strong{font-size:42px}
 }
+@container (height < 700px){
+ .sample{border-radius:18px}
+ .sample>span{border-radius:18px 18px 0 0}
+ .sample>span:nth-child(n+4){display:none}
+ .sample b{font-size:24px}
+}
 @container (height < 620px){
  .goOn{height:54px;font-size:20px}
  .peekSheet{padding-top:12px;padding-bottom:calc(var(--round) + 9px)}
@@ -835,6 +852,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .withKeyboard .game .rebusButton{min-height:76px}
  .withKeyboard .rebus.hero{max-height:clamp(64px,24cqh,110px)}
  .gameBar .bars{margin-top:3px}
+ /* The drawing matters more: the earlier hints come back with the keyboard down. */
+ .withKeyboard .game .hintNote:has(~ .hintNote){display:none}
 }
 @container (height < 430px) and (width < 350px){
  .withKeyboard .game .tool small{font-size:14px}
@@ -873,12 +892,16 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .peekSheet small{font-size:20px}
  .peekSheet strong{font-size:36px}
  .bonus span:last-child{height:30px;border-radius:15px;font-size:18px}
- .front{padding:36px 36px calc(var(--bottom) + 24px)}
+ .front{padding:36px 36px calc(var(--bottom) + 36px)}
  .frontHead strong,.openHead strong{font-size:76px}
  .frontHead small,.openHead small{font-size:24px}
  .front .bars,.levelTile .bars{height:9px}
- .allLevels{font-size:20px;min-height:56px}
  .rebus.cover{font-size:clamp(120px,30cqw,250px);max-height:min(36cqh,340px)}
+
+ .sample{max-height:440px;border-radius:var(--round)}
+ .sample>span{padding-inline:28px;border-radius:var(--round) var(--round) 0 0}
+ .sample>span:not(:last-child){box-shadow:0 var(--round) var(--tone)}
+ .sample b{font-size:40px}
 
  .levelList{display:flex;flex-wrap:wrap}
  .levelTile{flex:1 0 30%;min-height:150px;margin:0;padding:22px 26px;border-radius:0}
@@ -950,12 +973,12 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 @container (width >= 900px) and (aspect-ratio > 5/4){
  .inbox .sheetMore{display:none}
  .inbox .pile{display:grid;grid-template-columns:3fr 2fr;grid-auto-rows:1fr}
- .inbox .front{grid-column:1;grid-row:1/span 2;border-radius:0 var(--round) 0 0;padding-top:28px}
+ .inbox .front{grid-column:1;grid-row:1/span 3;border-radius:0 var(--round) 0 0;padding-top:28px}
  .inbox .peekSheet{grid-column:2;margin:0;border-radius:var(--round) 0 0 0;align-items:flex-end;padding:32px 36px calc(var(--bottom) + 32px)}
  .inbox .peekSheet strong{font-size:44px}
- .inbox .peekSheet.today{margin-bottom:calc(-1*var(--round));padding-bottom:calc(var(--round) + 32px)}
- .inbox .peekSheet:first-child:nth-last-child(2){grid-row:1/span 2;margin:0}
- .inbox .front:only-child{grid-column:1/-1;border-radius:0}
+ .inbox .peekSheet:not(.allSheet){margin-bottom:calc(-1*var(--round));padding-bottom:calc(var(--round) + 32px)}
+ .inbox .pile:not(:has(>:nth-child(4))) .front{grid-row:1/span 2}
+ .inbox .peekSheet:first-child:nth-last-child(2){grid-row:1/span 2}
  .levelTile:not(.current){flex-basis:18%}
  .levelTile .rebus.cover{font-size:120px;max-height:140px}
  .pile.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}

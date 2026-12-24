@@ -11,16 +11,17 @@ En Android es igual: `pnpm android:release` lleva anuncios de prueba y `pnpm and
 - **Letra a cambio de un vídeo.** Un panel lo explica cada vez, porque Google lo exige. Si se cierra antes de tiempo, no hay letra.
 - **Resolver un reto sin comodines.** Con 0 comodines, un vídeo resuelve ese reto, hasta tres al día (`VIDEOS_A_DAY` en `play.js`). Usa el mismo bloque bonificado. Si no hay vídeo disponible, la solución no se regala.
 - **Pausa entre retos.** Un anuncio a pantalla completa cada tres aciertos, desde el nivel 2 y en Cine, al pulsar «Siguiente». Los diez primeros aciertos de cada persona no llevan pausa ni cuentan para ella, así que la primera sale como pronto tras el decimotercero. Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio. Se cambia en `QUIET_WINS`, `WINS_PER_PAUSE` y `REST`.
-- **Gratis siempre:** la pista escrita y pasar de reto.
-- **Sin conexión o sin anuncios disponibles,** la letra es gratis y no hay pausa.
+- **Segunda y tercera pista a cambio de un vídeo.** Cada reto tiene tres pistas, cada una más clara. Funcionan igual que la letra y usan el mismo bloque bonificado.
+- **Gratis siempre:** la primera pista y pasar de reto.
+- **Sin conexión o sin anuncios disponibles,** las pistas y la letra son gratis y no hay pausa.
 - **Permiso.** En Europa, el formulario de Google sale justo antes del primer anuncio. Después se cambia en *Ajustes → Privacidad de los anuncios*.
 - **No personalizados** (`npa`), sin permiso de rastreo de Apple (ATT) y sin el ID de publicidad de Android.
 
 ## Quitar los anuncios (compra)
 
-Un solo pago, para siempre. Está en *Ajustes → Anuncios* y en el panel del vídeo. Quien paga descubre las letras sin vídeo (siguen siendo tres por reto), no tiene pausas, gana dos comodines en vez de uno con cada reto de Hoy y su app no contacta con Google. Apple o Google guardan la compra: vuelve sola en otro teléfono con la misma cuenta, y hay botón para restaurarla. No pasa de iPhone a Android ni al revés.
+Un solo pago, para siempre. Está en *Ajustes → Anuncios* y en el panel del vídeo. Quien paga tiene las pistas y las letras sin vídeo (siguen siendo tres por reto), no tiene pausas, gana dos comodines en vez de uno con cada reto de Hoy y su app no contacta con Google. Apple o Google guardan la compra: vuelve sola en otro teléfono con la misma cuenta, y hay botón para restaurarla. No pasa de iPhone a Android ni al revés.
 
-El código está en `design/sms/src/adfree.js`, `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `AdFreePlugin.java` (Google Play Billing). El precio no está en el código: se pone y se cambia en cada tienda.
+El código está en `design/sms/src/adfree.js`, `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `AdFreePlugin.java` (Google Play Billing). El precio no está en el código: se pone y se cambia en cada tienda. Desde el 24 de diciembre de 2026 son 4,99 € (antes, 1,99 €).
 
 Para Android, sigue [GOOGLE_PLAY.md](GOOGLE_PLAY.md#4-la-compra-sin-anuncios). Para el iPhone:
 

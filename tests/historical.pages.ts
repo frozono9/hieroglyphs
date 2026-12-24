@@ -32,7 +32,7 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 
 test('La edición histórica solo ofrece las fuentes antiguas y usa su propio progreso', async ({ page }) => {
   await page.goto('./historicos/');
-  await expect(page.locator('.inbox')).toContainText('Ver los 90 niveles');
+  await expect(page.locator('.inbox')).toContainText('Vas por el 1 de 90');
   await page.locator('[data-do="go:story"]').first().click();
   await expect(page.locator('.levelList .levelTile')).toHaveCount(90);
   for (const link of ['#classics', '?libro=5&ficha=1#volume', '?libro=2&ficha=1#practice', '?libro=1#booklet']) {
