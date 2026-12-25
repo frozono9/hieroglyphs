@@ -46,6 +46,8 @@ export function localPlayer(){
     reviewed:Number(saved.reviewed)||0,
     // Whether the pile of the home screen has been dragged, and how often it has been hinted.
     dragged:saved.dragged===true,shown:Number(saved.shown)||0,
+    // How much of the screen the keyboard covers, for each width.
+    keyboard:saved.keyboard&&typeof saved.keyboard==='object'?saved.keyboard:{},
     usage:saved.usage!==false,since:saved.since||getLocalDateKey()}
 }
 // The guide of the first visit. seen: 1 once a puzzle has been opened with it, 2 when it is all

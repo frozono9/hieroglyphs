@@ -624,6 +624,114 @@ test('La portada se arrastra: encoge el nivel y crecen los niveles, Cine y Hoy',
   await expect(page.locator('.game')).toBeVisible();
 });
 
+test('Un reto se abre ya en su sitio, con el teclado subiendo a la vez', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'webkit', { configurable: true, value: { messageHandlers: { bridge: { postMessage() {} } } } });
+    (window as unknown as Record<string, unknown>).Capacitor = {
+      PluginHeaders: [{ name: 'GameStore', methods: ['load', 'save'].map(name => ({ name, rtype: 'promise' })) }],
+      nativePromise: async (_: string, method: string) => method === 'load' ? { saves: {} } : {},
+    };
+    // The phone says how tall the keyboard is a moment after the field has the focus.
+    let up = false;
+    const tell = (height: number) => dispatchEvent(Object.assign(new Event('nativeKeyboard'), { height, duration: 250 }));
+    addEventListener('focusin', e => { if ((e.target as Element).matches('.answerInput') && !up) { up = true; setTimeout(() => tell(291), 60); } });
+    setInterval(() => { if (up && !document.querySelector('.answerInput:focus')) { up = false; tell(0); } }, 30);
+  });
+  await page.goto('./');
+  await expect(page.locator('.front')).toBeVisible();
+  await page.waitForTimeout(1500);
+  const open = (name: string) => page.evaluate(async name => {
+    (document.querySelector(`.page:not(.ghost) [data-do="${name}"]`) as HTMLElement).click();
+    // Where the layout puts things, apart from the way each of them comes in.
+    const spots = () => ['.clue', '.rebusButton', '.composer'].map(s => {
+      let top = 0;
+      for (let el = document.querySelector<HTMLElement>('.page:not(.ghost) ' + s); el && !el.matches('.page'); el = el.offsetParent as HTMLElement) top += el.offsetTop;
+      return top;
+    });
+    const seen: string[] = [], sizes: number[] = [];
+    for (const start = performance.now(); performance.now() - start < 1300;) {
+      seen.push(JSON.stringify(spots()));
+      sizes.push(Math.round(document.querySelector('.page:not(.ghost)')!.getBoundingClientRect().bottom));
+      await new Promise(requestAnimationFrame);
+    }
+    return { seen: [...new Set(seen)], sizes, composer: document.querySelector('.composer')!.getBoundingClientRect().bottom };
+  }, name);
+  const check = async (name: string) => {
+    const { seen, sizes, composer } = await open(name);
+    expect(seen, name).toHaveLength(1);
+    expect(composer).toBeLessThanOrEqual(844 - 291);
+    // On its way there is never a gap between the page and the edge of the screen.
+    expect(sizes.slice(0, 20).every(bottom => bottom >= 843)).toBe(true);
+    await expect(page.locator('.answerInput')).toBeFocused();
+    await expect(page.locator('.ghost')).toHaveCount(0);
+    await expect(page.locator('body')).not.toHaveClass(/reaching/);
+  };
+  await check('go:daily');
+  await press(page, 'back');
+  await page.waitForTimeout(700);
+  await press(page, 'go:story');
+  await page.waitForTimeout(700);
+  await press(page, 'level:0');
+  await page.waitForTimeout(700);
+  await check('slot:2');
+  await answer(page, numberedJourney({}).levels[0].puzzles[2].answer);
+  await page.waitForTimeout(900);
+  await check('nextSlot');
+});
+
+test('En un reto resuelto, deslizar hacia arriba pasa al siguiente igual que tocar su hoja', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const [first, second] = numberedJourney({}).levels[0].puzzles;
+  await page.goto('./');
+  await press(page, 'go:story');
+  await press(page, 'level:0');
+  await press(page, 'slot:0');
+  const pull = (dx: number, dy: number, lift = true) => page.evaluate(async ({ dx, dy, lift }) => {
+    const target = document.querySelector('.page:not(.ghost) .scroll')!.firstElementChild!;
+    const send = (type: string, x: number, y: number) => {
+      const touch = { identifier: 1, target, clientX: x, clientY: y };
+      target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }));
+    };
+    send('touchstart', 60, 500);
+    for (let i = 1; i <= 8; i++) { send('touchmove', 60 + dx * i / 8, 500 + dy * i / 8); await new Promise(r => setTimeout(r, 16)); }
+    // A finger that has stopped: only the distance counts.
+    await new Promise(r => setTimeout(r, 120));
+    if (lift) send('touchend', 60 + dx, 500 + dy);
+  }, { dx, dy, lift });
+  const clue = page.locator('.page:not(.ghost) .clue');
+  await expect(clue).toContainText(first.clue);
+  // Nothing to lift until it is solved.
+  await pull(0, -300);
+  await expect(clue).toContainText(first.clue);
+  await answer(page, first.answer);
+  const sheet = page.locator('.page:not(.ghost) .nextSheet');
+  await expect(sheet).toBeVisible();
+  await page.waitForTimeout(900);
+  const rest = (await sheet.boundingBox())!.y;
+  // The sheet goes with the finger, and a short pull leaves it where it was.
+  await pull(0, -90, false);
+  const lifted = (await sheet.boundingBox())!.y;
+  expect(rest - lifted).toBeGreaterThan(60);
+  expect(rest - lifted).toBeLessThan(91);
+  // Only the sheet has its colour: nothing is painted behind the answer.
+  expect(await page.locator('.page:not(.ghost) .scroll').evaluate(n => getComputedStyle(n).backgroundImage)).toBe('none');
+  await pull(0, -60);
+  await expect(page.locator('.nextSheet.lifted')).toHaveCount(0);
+  await expect(page.locator('.result')).toBeVisible();
+  expect(Math.abs((await sheet.boundingBox())!.y - rest)).toBeLessThan(1);
+  await pull(0, -300);
+  await expect(clue).toContainText(second.clue);
+  await expect(page.locator('.page')).toHaveCount(1);
+  await expect(page.locator('.answerInput')).toBeFocused();
+  // Tapping it still works, and so does going back by swiping to the right.
+  await answer(page, second.answer);
+  await page.waitForTimeout(900);
+  await sheet.click();
+  await expect(page.locator('.result')).toHaveCount(0);
+  await expect(clue).not.toContainText(second.clue);
+});
+
 test('La hoja de todos los niveles lleva a la lista y nunca se confunde con el nivel', async ({ page }) => {
   await page.goto('./');
   const names = await page.locator('.pile > *').evaluateAll(all => all.map(n => n.className.split(' ')[1] ?? n.className));

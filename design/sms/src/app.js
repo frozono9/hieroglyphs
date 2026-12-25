@@ -667,7 +667,7 @@ function edge(scroll){
  if(page)page.classList.toggle('scrolled',scroll.scrollTop>4)
 }
 // Pulled past its end, the list shows what is behind it: the colour of its last sheet goes on.
-const LAST='.levelTile:last-child,.challenge:last-child,.roomSheet:last-child,.nextSheet:last-child'
+const LAST='.levelTile:last-child,.challenge:last-child,.roomSheet:last-child'
 function endless(scroll){
  if(!scroll||scroll.closest('.ghost')||scroll.closest('.page')?.querySelector('.moving'))return
  const last=[...scroll.querySelectorAll(LAST)].at(-1),a=last?.getBoundingClientRect(),b=scroll.getBoundingClientRect()
@@ -1300,10 +1300,53 @@ function fitSlots(el){
 let restHeight=0,restWidth=0,resizeFrame=0
 // The app announces how much the keyboard will cover before it moves.
 let keyboardInset=null
+// A puzzle opens with everything already where it will be once the keyboard is up, and both
+// come up together. For that its height has to be known: it is the one it had the last time.
+let typing=false,awaited=false,noKeyboard=0,without=false
+function usualKeyboard(){
+ const known=prefs.keyboard?.[window.innerWidth]
+ if(without||known)return without?0:known
+ // The first time ever, what an iPhone usually has. An error here is put right once.
+ if(isAndroid()||window.innerWidth>=500)return 0
+ return window.innerHeight/window.innerWidth<1.9?216:window.innerWidth>=414?301:291
+}
+function awaitKeyboard(before){
+ clearTimeout(noKeyboard);awaited=false
+ const input=$('.answerInput')
+ if(!typing||!isNativeApp()||shot||!input||input===before||sheet||indexOpen||quietKeyboard()||keyboardInset>90)return
+ const height=usualKeyboard()
+ if(!height)return
+ keyboardInset=height;awaited=true
+ // With a keyboard of its own, an iPad shows none on the screen.
+ noKeyboard=setTimeout(()=>{
+   if(!awaited)return
+   awaited=false;without=true
+   window.dispatchEvent(Object.assign(new Event('nativeKeyboard'),{height:0,duration:250}))
+ },1500)
+}
+// Until the keyboard has covered it, the page goes on down to the edge of the screen, and the
+// one that is leaving keeps its size.
+let reaching=0
+function reachDown(page,old,full){
+ const covered=full-phone.clientHeight
+ if(!awaited||covered<=0)return 0
+ Object.assign(page.style,{flex:'none',boxSizing:'border-box',height:full+'px',paddingBottom:covered+'px'})
+ if(old){
+   Object.assign(old.style,{bottom:'auto',height:full+'px',containerType:'size'})
+   old.style.setProperty('--bottom','var(--safe-bottom)')
+ }
+ document.body.classList.add('reaching')
+ clearTimeout(reaching)
+ reaching=setTimeout(()=>{
+   document.body.classList.remove('reaching')
+   Object.assign(page.style,{flex:'',boxSizing:'',height:'',paddingBottom:''})
+ },620)
+ return covered
+}
 function syncViewport(){
  if(!flat||shot)return
  const root=document.documentElement,vv=window.visualViewport
- const editing=phone.querySelector('input:focus,textarea:focus,[contenteditable="true"]:focus')
+ const editing=awaited||phone.querySelector('input:focus,textarea:focus,[contenteditable="true"]:focus')
  const layout=Math.max(root.clientHeight||0,window.innerHeight)
  if(!editing||restWidth!==window.innerWidth){
    restWidth=window.innerWidth
@@ -1357,6 +1400,20 @@ function resize(){
 // iOS uses for it. Nothing jumps to its new place.
 let arrived=0
 window.addEventListener('nativeKeyboard',e=>{
+ if(e.height>90){
+   without=false
+   prefs.keyboard={...prefs.keyboard,[window.innerWidth]:e.height}
+ }
+ if(awaited){
+   // The last one may still be saying goodbye.
+   if(e.height<=90)return
+   awaited=false;clearTimeout(noKeyboard)
+   // Everything is in its place already. If it is not, it waits for the page to arrive.
+   if(e.height!==keyboardInset)setTimeout(()=>{
+     if($('.answerInput:focus'))window.dispatchEvent(Object.assign(new Event('nativeKeyboard'),{height:e.height,duration:200}))
+   },SHEET_TIME)
+   return
+ }
  const page=phone.querySelector('.page:not(.ghost)'),foot=page?.querySelector('.composer')?.closest('.foot')
  if(foot)settle()
  const was=foot&&placesOf(page)
@@ -1393,7 +1450,7 @@ function leave(node,scroller,top,cls,time){
  setTimeout(()=>node.remove(),time)
  return ()=>node.remove()
 }
-function animateScreen(old,oldTop,veil,veilTop,move,was){
+function animateScreen(old,oldTop,veil,veilTop,move,was,extra){
  const page=phone.querySelector('.page')
  if(view==='inbox'&&move==='first')comeUp(phone,page,isNativeApp()?`<svg viewBox="0 0 1024 1024" aria-hidden="true">${boxes}</svg>`:'')
  // Until it has been dragged once, the pile moves a little on its own to show that it can.
@@ -1407,7 +1464,7 @@ function animateScreen(old,oldTop,veil,veilTop,move,was){
      if(!opening)bring(target)
      // moveSheet takes it away as soon as it ends. The time is only for when it cannot.
      const gone=leave(old,'.scroll',oldTop,'out-sheet',2000)
-     return moveSheet({phone,list:opening?old:page,detail:opening?page:old,sheet:target,opening,gone,was})
+     return moveSheet({phone,list:opening?old:page,detail:opening?page:old,sheet:target,opening,gone,was,extra})
    }
    move=opening?'push':'pop'
  }
@@ -1430,9 +1487,10 @@ function bring(el){
 }
 let mountedGame
 function render(chosen='',returnTo){
+ if(raised&&motion)motion='rise'
  const dir=motion,move=calm.matches||shot?'':motion
  motion=''
- const old=move&&move!=='first'?phone.querySelector('.page'):null,oldTop=old?.querySelector('.scroll').scrollTop
+ const full=phone.clientHeight,old=move&&move!=='first'?phone.querySelector('.page'):null,oldTop=old?.querySelector('.scroll').scrollTop
  const was=move==='close'?placesOf(old):null
  const veil=!calm.matches&&!shot&&shownSheet&&!sheet?phone.querySelector('.veil:not(.ghost)'):null,veilTop=veil?.querySelector('.sheet').scrollTop
  const settled=sheet&&sheet===shownSheet
@@ -1481,6 +1539,7 @@ function render(chosen='',returnTo){
  syncStatusBar()
  hideSplash()
  keepBack(!!(sheet||historyPath.length||defaults[view]))
+ awaitKeyboard(field)
  syncViewport()
  phone.classList.toggle('sheetOpen',!!sheet)
  if(sheet||indexOpen)phone.querySelector('.page').inert=true
@@ -1510,7 +1569,8 @@ function render(chosen='',returnTo){
  if(sheet==='puzzleArt')phone.querySelector('.sheet .close').focus({preventScroll:true})
  else if(sheet&&sheet!=='copyText')phone.querySelector('.sheet')?.focus({preventScroll:true})
  if(sheet==='copyText')phone.querySelector('textarea').select()
- animateScreen(old,oldTop,veil,veilTop,move,was)
+ const extra=move?reachDown(phone.querySelector('.page'),old,full):0
+ animateScreen(old,oldTop,veil,veilTop,move,was,extra)
  paintStudio()
  if(play){
    persist()
@@ -1552,7 +1612,7 @@ async function shareOrCopy(id){
 function typeIn(before,wait=0){
  const after=$('.answerInput')
  if(!after||after===before||sheet||indexOpen||quietKeyboard())return
- if(wait&&isNativeApp()&&!calm.matches)setTimeout(()=>{if(after.isConnected&&!sheet)resumeDraft(after)},wait)
+ if(wait&&!awaited&&isNativeApp()&&!calm.matches)setTimeout(()=>{if(after.isConnected&&!sheet)resumeDraft(after)},wait)
  else resumeDraft(after)
 }
 function dispatch(cmd){
@@ -1634,7 +1694,8 @@ document.addEventListener('click',e=>{
  const go=()=>{
    touched=sheet?null:sheetOf(hit)
    const opens=!!touched
-   dispatch(hit.dataset.do)
+   typing=true
+   try{dispatch(hit.dataset.do)}finally{typing=false}
    touched=null
    typeIn(before,opens?SHEET_TIME-160:0)
  }
@@ -1712,9 +1773,10 @@ phone.addEventListener('touchend',e=>{
 /* ---------- Swiping ---------- */
 // Drag a screen to the right to go back, or a sheet down to close it. Both follow
 // the finger, can be cancelled halfway and settle at the speed of the gesture.
+// On an answer, dragging up lifts the sheet that is coming up, the same as tapping it.
 const PARALLAX=.26, SETTLE='cubic-bezier(.22,.8,.3,1)'
 const installed=isNativeApp()||matchMedia('(display-mode:standalone)').matches
-let drag=null
+let drag=null,raised=false
 function peek(){
  const id=defaults[view]
  if(historyPath.length)return historyPath.at(-1)
@@ -1760,11 +1822,14 @@ function grab(e){
    for(let el=e.target;el!==phone;el=el.parentElement)if(el.scrollTop>0)return
    drag={...start,kind:'sheet',node:panel}
  }else{
-   if(view==='article'||!peek())return
+   const node=phone.querySelector('.page:not(.ghost)')
    // In a browser tab the screen edge belongs to the browser's own gesture.
-   if(!installed&&x<24)return
-   if(x>28&&scrollsSideways(e.target))return
-   drag={...start,kind:'page',node:phone.querySelector('.page:not(.ghost)')}
+   const goesBack=view!=='article'&&peek()&&(installed||x>=24)&&!(x>28&&scrollsSideways(e.target))
+   // A long answer scrolls to its end first.
+   const scroll=node?.querySelector('.scroll'),atEnd=scroll&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<2
+   const next=atEnd&&!pausing&&node.matches('.game.done')&&node.querySelector('.nextSheet:not(:disabled)')
+   if(!goesBack&&!next)return
+   drag={...start,kind:'page',node,goesBack,next}
  }
 }
 function follow(e){
@@ -1787,8 +1852,9 @@ function follow(e){
    drag.hold?.move(along-drag.offset)
    return
  }
+ if(drag.kind==='next'||!drag.on&&drag.next&&across>6&&clientY<drag.y&&across>Math.abs(along)*1.2)return raise(e,drag.y-clientY)
  if(!drag.on){
-   if(across>8&&across>=along||along<-8){drag=null;return}
+   if(across>8&&across>=along||along<-8||sideways&&!drag.goesBack&&along>8){drag=null;return}
    if(along<=(sideways?8:5)||along<across*1.2)return
    if(!e.cancelable){drag=null;return}
    lift(along)
@@ -1805,6 +1871,36 @@ function follow(e){
    drag.node.style.transform=`translateY(${drag.at}px)`
    drag.veil.style.opacity=1-p
  }
+}
+function raise(e,up){
+ const {next,node}=drag
+ if(!drag.on){
+   if(!e.cancelable){drag=null;return}
+   settle()
+   next.getAnimations().forEach(a=>a.cancel())
+   next.classList.add('lifted')
+   Object.assign(drag,{on:true,kind:'next',offset:up,size:next.getBoundingClientRect().top-node.getBoundingClientRect().top})
+ }
+ e.preventDefault()
+ drag.at=Math.max(0,Math.min(drag.size,up-drag.offset))
+ drag.trail.push([e.timeStamp,drag.at])
+ while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>90)drag.trail.shift()
+ next.style.setProperty('--lift',drag.at+'px')
+}
+// The next screen goes on rising from where the finger left its sheet. It is a tap for all
+// the rest: the ad between two puzzles, the keyboard and where it leads.
+function letGo({next,at,size},speed,cancelled){
+ if(!cancelled&&at>0&&(speed>.35||speed>-.2&&at>size*.22)){
+   phone.style.setProperty('--rise-from',size-at+'px')
+   raised=true
+   haptic('tap');next.click()
+   raised=false
+   setTimeout(()=>phone.style.removeProperty('--rise-from'),420)
+   if(next.closest('.ghost')||!next.isConnected)return
+ }
+ const rest=()=>{next.classList.remove('lifted');next.style.removeProperty('--lift')}
+ if(calm.matches||!at)return rest()
+ next.animate([{translate:`0 ${-at}px`},{translate:'0 0'}],{duration:240,easing:SETTLE}).finished.then(rest,()=>{})
 }
 const underAt=p=>({transform:`translateX(${-PARALLAX*100*(1-p)}%)`,opacity:.5+p/2})
 function lift(along){
@@ -1835,6 +1931,7 @@ function release(cancelled=false,time=0){
  // A finger that stops before lifting has no speed left.
  const speed=t1>t0&&time-t1<80?(p1-p0)/(t1-t0):0
  if(kind==='pile'){if(d.hold?.drop(cancelled?0:speed,calm.matches))haptic('select');return}
+ if(kind==='next')return letGo(d,speed,cancelled)
  const go=!cancelled&&(speed>.35||speed>-.2&&at>size*(kind==='page'?.42:.3))
  const left=go?size-at:at
  const duration=calm.matches?0:Math.round(Math.max(140,Math.min(320,left/Math.max(.9,Math.abs(speed))*1.4)))

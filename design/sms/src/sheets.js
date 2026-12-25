@@ -70,11 +70,12 @@ export function backTo(page, places) {
  * Everything moves on the same curve. That is what keeps a sheet from uncovering a gap, and
  * the drawing from sinking behind the sheets that fall.
  */
-export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
+export function moveSheet({ phone, list, detail, sheet, opening, gone, was, extra = 0 }) {
   const { run, undo, finishAfter } = begin()
   // In the same instant the movement ends. A moment later, the old screen would flash.
   undo.push(gone)
-  const zone = phone.getBoundingClientRect(), H = zone.height
+  // The page may be as short as the keyboard will leave it: extra is the rest of the screen.
+  const zone = phone.getBoundingClientRect(), H = zone.height + extra
   const at = el => { const r = el.getBoundingClientRect(); return { x: r.left - zone.left, y: r.top - zone.top, w: r.width, h: r.height } }
   const from = at(sheet), tone = getComputedStyle(sheet).backgroundColor
   const inView = el => { const r = at(el); return r.y < H && r.y + r.h > 0 }
@@ -90,6 +91,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
   const front = [...sheet.parentNode.children].slice([...sheet.parentNode.children].indexOf(sheet) + 1).filter(inView)
   const spots = front.map(at)
   const layer = document.createElement('div')
+  layer.style.height = H + 'px'
+  layer.style.bottom = 'auto'
   layer.className = list.className.replace(/\b(in|out)-\w+/g, '') + ' ghost falling'
   const loose = (el, { x, y, w, h }, longer = 0) => {
     const copy = lifeless(el), px = { left: x, top: y, width: w, height: h + longer, paddingBottom: parseFloat(getComputedStyle(el).paddingBottom) + longer }
@@ -153,8 +156,8 @@ export function moveSheet({ phone, list, detail, sheet, opening, gone, was }) {
     const paper = getComputedStyle(detail).backgroundColor
     if (paper !== tone) {
       path(detail, { backgroundColor: tone }, { backgroundColor: paper }, { easing: 'linear' })
-      // The header has a colour of its own, and it would stand out as a band.
-      for (const el of detail.querySelectorAll('.bar')) style(el, 'background', 'none')
+      // The header and the boxes have a colour of their own, and it would stand out as a band.
+      for (const el of detail.querySelectorAll('.bar,.foot')) style(el, 'background', 'none')
     }
     const still = kept.filter(k => k !== stays).map(({ el }) => el)
     const hold = ({ el, to, origin }) => {

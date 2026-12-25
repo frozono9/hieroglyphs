@@ -769,6 +769,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .nextSheet{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:calc(var(--bottom) + 92px);padding:20px 26px calc(var(--bottom) + 18px);font-size:27px;font-weight:800;letter-spacing:-.045em}
 .nextSheet .goLabel{white-space:nowrap;line-height:50px}
 .nextSheet>.icon{margin-top:11px}
+.nextSheet.lifted{position:relative;z-index:3;translate:0 calc(-1*var(--lift,0px));transform:none!important}
+.nextSheet.lifted::after{content:'';position:absolute;inset:calc(100% - 1px) 0 auto;height:calc(var(--lift,0px) + 1px);background:inherit}
 
 /* Everything else is white paper with the same ink. */
 .list{border:0;border-radius:26px;background:var(--soft)}
@@ -1047,7 +1049,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 @keyframes popIn{from{transform:translateX(-26%);opacity:.5}}
 @keyframes popOut{from{box-shadow:0 0 40px #0004}to{transform:translateX(100%)}}
 @keyframes swapIn{from{transform:translateX(36px);opacity:0}}
-@keyframes riseIn{from{transform:translateY(calc(100% - 100px));border-radius:var(--round) var(--round) 0 0}}
+@keyframes riseIn{from{transform:translateY(var(--rise-from,calc(100% - 100px)));border-radius:var(--round) var(--round) 0 0}}
 @keyframes fadeOut{to{opacity:0}}
 .veil.still *{animation:none}
 .leaving .underlay{animation:fadeOut .2s ease-in both}
@@ -1087,6 +1089,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .dragging :active{transform:none!important}
 .sheet::before{content:'';position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}
 
+.reaching #phone{overflow:visible}
 .keyboardMoving :is(#phone,.page:not(.ghost) .scroll){overflow:visible}
 
 /* In the app a long press must not select the interface like a web page. */
