@@ -23,3 +23,4 @@ writeFileSync('dist-pages/privacidad.html',readFileSync('public/privacidad.html'
   .replace(new RegExp(`\\s*<!-- (?:${withCounts} datos de uso|fin) -->`,'g'),''))
 copyFileSync('docs/play/grafico-1024x500.png','dist-pages/compartir.png')
 writeFileSync('dist-pages/.nojekyll','')
+await import('./revisar.mjs')

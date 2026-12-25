@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Revisar retos</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:Bricolage;src:url(letra.woff2);font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--ink:#17131f;--paper:#fff;--bg:#fff;--sub:#17131fb8;--red:#c3202b;--tone:#ffd21f;
+ --ui:Bricolage,-apple-system,BlinkMacSystemFont,sans-serif;--display:var(--ui);--emoji:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--tone);color:var(--ink);font:500 16px/1.35 var(--ui)}
+button,select{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.app{min-height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+select,#copy{height:44px;border-radius:22px;padding:0 14px;font-weight:700;background:#ffffff80}
+select{min-width:0;flex:1;appearance:none;-webkit-appearance:none}
+#copy{background:var(--ink);color:#fff;white-space:nowrap}
+#warn{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:#fff;font-weight:700}
+main{flex:1;display:flex;flex-direction:column;padding:12px 16px 0;container-type:inline-size}
+#where{font-size:14px;font-weight:700;color:var(--sub);text-align:center}
+h1{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-align:center;text-wrap:balance}
+#art{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);min-height:120px;padding:10px 0}
+#answer{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-align:center;text-wrap:balance}
+#why{margin:4px 0 0;text-align:center}
+ol{margin:14px 0 0;padding:12px 14px 12px 34px;border-radius:18px;background:#ffffff8c}
+li+li{margin-top:6px}li::marker{font-weight:800}
+#flags{display:flex;gap:6px;margin-top:14px}
+#flags button{flex:1;min-height:44px;padding:0 4px;border-radius:22px;background:#ffffff80;font-size:15px;font-weight:700}
+#flags button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{display:block;width:100%;height:84px;margin-top:8px;resize:none;border:0;border-radius:18px;background:#fff;color:inherit;padding:12px 14px;font:500 16px/1.3 var(--ui)}
+#saved{height:20px;margin-top:4px;font-size:14px;font-weight:700;text-align:center;color:var(--sub)}
+nav{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 16px calc(12px + env(safe-area-inset-bottom));background:var(--tone)}
+nav button{height:52px;border-radius:26px;font-weight:700;background:#ffffff80;flex:1}
+#next{flex:2;background:var(--ink);color:#fff}
+nav button:disabled{opacity:.35}
+dialog{width:calc(100% - 32px);max-width:480px;border:0;border-radius:24px;padding:18px;color:inherit}
+dialog p{margin:0 0 10px;font-weight:700}dialog textarea{height:40vh;background:#17131f12}
+dialog button{width:100%;height:48px;margin-top:10px;border-radius:24px;background:var(--ink);color:#fff;font-weight:700}
+%%rebus%%
+.rebus{max-height:none;font-size:min(27cqw,116px)}
+.tok.text,.tok.element{font-weight:800;letter-spacing:-.04em}
+</style>
+</head>
+<body>
+<div class="app">
+ <header><select id="jump" aria-label="Ir a"></select><button type="button" id="copy">Copiar notas</button></header>
+ <div id="warn" role="alert" hidden></div>
+ <main hidden>
+  <div id="where"></div>
+  <h1 id="clue"></h1>
+  <div id="art"></div>
+  <div id="answer"></div><p id="why"></p>
+  <ol id="hints" aria-label="Pistas"></ol>
+  <div id="flags" role="group" aria-label="Qué falla">
+   <button type="button" data-flag="quitar" aria-pressed="false">Quitar</button>
+   <button type="button" data-flag="pregunta" aria-pressed="false">Pregunta</button>
+   <button type="button" data-flag="dibujo" aria-pressed="false">Dibujo</button>
+   <button type="button" data-flag="pistas" aria-pressed="false">Pistas</button>
+  </div>
+  <textarea id="text" aria-label="Comentario" placeholder="Comentario"></textarea>
+  <div id="saved" role="status"></div>
+ </main>
+ <nav hidden><button type="button" id="back">Anterior</button><button type="button" id="next">Siguiente</button></nav>
+</div>
+<dialog id="manual"><p>Mantén pulsado el texto, elige Seleccionar todo y Copiar.</p><textarea readonly aria-label="Tus notas"></textarea><button type="button">Cerrar</button></dialog>
+<script>
+const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a'];
+const $=id=>document.getElementById(id),K='jeroglificos-revision:';
+let list=[],at=0;
+// One entry per puzzle, {f: what is wrong, t: comment, m: when}, so two open tabs never
+// overwrite each other. An entry with nothing wrong means «seen and fine».
+const get=k=>{try{return JSON.parse(localStorage.getItem(K+k))}catch{return null}};
+function set(k,v){
+  try{const s=JSON.stringify(v);localStorage.setItem(K+k,s);if(localStorage.getItem(K+k)!==s)throw 0;$('warn').hidden=true;return true}
+  catch{$('warn').textContent='No se está guardando. Abre la página fuera del modo privado, o copia tus notas ahora.';$('warn').hidden=false;return false}
+}
+const hasNote=v=>!!v&&(v.f.length>0||!!v.t.trim());
+const flags=()=>[...document.querySelectorAll('[data-flag][aria-pressed=true]')].map(b=>b.dataset.flag);
+function count(){
+  const sent=get('copiado')||0,n=list.filter(p=>{const v=get(p.k);return v?.m>sent&&(hasNote(v)||v.had)}).length;
+  $('copy').textContent=n?'Copiar notas · '+n:'Copiar notas';
+}
+function save(){
+  const p=list[at],old=get(p.k),v={f:flags(),t:$('text').value,m:Date.now()};
+  // A note that was deleted still counts as a change to send.
+  if(old&&(old.had||hasNote(old)))v.had=1;
+  $('saved').textContent=set(p.k,v)?'Guardado':'';count();
+}
+function fit(){
+  const art=$('art').querySelector('.piecesArt');if(!art)return;
+  art.style.transform='';
+  const s=Math.min(1,($('art').clientWidth-4)/art.scrollWidth,200/art.scrollHeight);
+  art.style.transform=s<1?`scale(${s})`:'';
+  $('art').querySelector('.rebus').style.height=art.scrollHeight*s+'px';
+}
+function show(i){
+  at=Math.max(0,Math.min(list.length-1,i));
+  const p=list[at],v=get(p.k)||{f:[],t:''},group=list.filter(q=>q.g===p.g);
+  set('ultimo',p.k);
+  document.body.style.setProperty('--tone',SHEETS[at%SHEETS.length]);
+  $('jump').value=p.g;
+  $('where').textContent=(group.indexOf(p)+1)+' de '+group.length+' · #'+p.k;
+  $('clue').textContent=p.clue;$('clue').hidden=!p.clue;
+  $('art').innerHTML=p.art;$('answer').textContent=p.answer;$('why').textContent=p.why;
+  $('hints').replaceChildren(...p.hints.map(h=>Object.assign(document.createElement('li'),{textContent:h})));
+  for(const b of document.querySelectorAll('[data-flag]'))b.setAttribute('aria-pressed',String(v.f.includes(b.dataset.flag)));
+  $('text').value=v.t;$('saved').textContent=hasNote(v)?'Guardado':'';
+  $('back').disabled=!at;$('next').textContent=at===list.length-1?'Terminar':'Siguiente';
+  scrollTo(0,0);fit();
+}
+function report(){
+  const noted=[],fine=[];
+  for(const p of list){
+    const v=get(p.k);if(!v)continue;
+    if(hasNote(v))noted.push(`#${p.k} ${p.answer}${v.f.length?' ['+v.f.join(', ')+']':''}${v.t.trim()?': '+v.t.trim().replace(/\s*\n\s*/g,' / '):''}`);else fine.push(p.k);
+  }
+  return `Revisión de retos: ${noted.length} con notas, ${fine.length} bien\n\n${noted.join('\n')}\n\nBien: ${fine.join(' ')}`;
+}
+$('copy').onclick=async()=>{
+  const text=report(),when=Date.now();
+  try{
+    await navigator.clipboard.writeText(text);
+    set('copiado',when);count();$('copy').textContent='Copiado';setTimeout(count,1800);
+  }catch{$('manual').querySelector('textarea').value=text;$('manual').showModal()}
+};
+$('manual').querySelector('button').onclick=()=>$('manual').close();
+$('flags').onclick=e=>{const b=e.target.closest('[data-flag]');if(b){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));save()}};
+$('text').oninput=save;
+$('back').onclick=()=>show(at-1);
+$('next').onclick=()=>{
+  document.activeElement?.blur();
+  if(!get(list[at].k))set(list[at].k,{f:[],t:'',m:Date.now()});
+  if(at===list.length-1)$('copy').click();else show(at+1);
+};
+$('jump').onchange=()=>show(list.findIndex(p=>p.g===$('jump').value));
+addEventListener('resize',fit);document.fonts.ready.then(fit);
+navigator.storage?.persist?.().catch(()=>{});
+fetch('retos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
+  list=data;
+  $('jump').append(...[...new Set(list.map(p=>p.g))].map(g=>new Option(g,g)));
+  document.querySelector('main').hidden=document.querySelector('nav').hidden=false;
+  show(list.findIndex(p=>p.k===get('ultimo')));count();
+}).catch(()=>{$('warn').textContent='No se han podido cargar los retos. Recarga la página. Tus notas siguen guardadas.';$('warn').hidden=false});
+</script>
+</body>
+</html>

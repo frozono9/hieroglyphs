@@ -1,0 +1,40 @@
+// Builds dist-pages/revisar/: every puzzle with its answer and hints, for the author to
+// comment on from the phone. Its source is design/revisar/index.src.html. Nothing links to it.
+import { createRequire } from 'node:module';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+const { build } = createRequire(import.meta.resolve('vite'))('esbuild');
+
+const out = new URL('../dist-pages/revisar/', import.meta.url);
+mkdirSync(out, { recursive: true });
+const { outputFiles } = await build({
+  stdin: { resolveDir: process.cwd(), contents: `
+    import { numberedJourney } from './src/data/historicalEdition';
+    import { calendar } from './src/data/historical';
+    import { rooms } from './src/data/cine';
+    import { hintsOf } from './src/data/hints';
+    import { art } from './design/sms/src/graphics.js';
+    const number = p => p.id.match(/(\\d+)$/)[1];
+    const row = (p, k, g) => ({ k, g, clue: p.clue, answer: p.answer, why: p.explanation, hints: hintsOf(p).filter(Boolean), art: art(p) });
+    const levels = numberedJourney({}).levels.flatMap((l, i) => l.puzzles.map(p => row(p, number(p), 'Nivel ' + (i + 1))));
+    const seen = new Set(levels.map(p => p.k));
+    export const puzzles = [...levels,
+      ...calendar.filter(p => !seen.has(number(p))).map(p => row(p, number(p), 'Solo en Hoy')),
+      ...rooms.flatMap(r => r.films.map(p => row(p, 'C' + p.number, 'Cine: ' + r.title)))];` },
+  bundle: true, format: 'esm', write: false, platform: 'node',
+  define: { __SEPARATE_ARCHIVE__: 'false' },
+  plugins: [{ name: 'icons', setup(b) {
+    b.onResolve({ filter: /^ui:icons$/ }, () => ({ path: 'icons', namespace: 'none' }));
+    b.onLoad({ filter: /.*/, namespace: 'none' }, () => ({ contents: '{}', loader: 'json' }));
+  } }],
+});
+const { puzzles } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+if (new Set(puzzles.map(p => p.k)).size !== puzzles.length) throw new Error('Retos repetidos');
+
+const css = readFileSync(new URL('../design/sms/src/app.css', import.meta.url), 'utf8');
+const rebus = css.slice(css.indexOf('/* ---------- Rebus ---------- */'), css.indexOf('.rebus.hero{'));
+writeFileSync(new URL('retos.json', out), JSON.stringify(puzzles));
+writeFileSync(new URL('index.html', out),
+  readFileSync(new URL('../design/revisar/index.src.html', import.meta.url), 'utf8').replace('%%rebus%%', () => rebus));
+copyFileSync(new URL('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2', import.meta.url), new URL('letra.woff2', out));
+const groups = Map.groupBy(puzzles, p => p.g.replace(/[ :].*/, ''));
+console.log('Revisar: ' + [...groups].map(([g, l]) => g + ' ' + l.length).join(', ') + ' · sin pistas ' + puzzles.filter(p => !p.hints.length).length);
