@@ -37,6 +37,28 @@ test('La página de revisión guarda cada nota al momento y las copia todas', as
   await expect(page.locator('#copy')).toHaveText('Copiar notas');
 });
 
+test('Instalada, trae las notas copiadas en Safari sin pisar las suyas', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { readText: async () =>
+      '#2001 Baloncesto: del portapapeles\n#2002 Camaleón [pregunta, pistas]: Muy fácil: cámbiala\n\nBien: 2003 9999' } });
+  });
+  await page.goto('./revisar/');
+  await page.locator('#text').fill('mía');
+  await page.locator('#paste').click();
+  await expect(page.locator('#bring')).toBeHidden();
+  await expect(page.locator('#where')).toHaveText('4 de 10 · #2004');
+  await page.locator('#back').click();
+  await page.locator('#back').click();
+  await expect(page.locator('#text')).toHaveValue('Muy fácil: cámbiala');
+  await expect(page.locator('[data-flag][aria-pressed=true]')).toHaveText(['Pregunta', 'Pistas']);
+  await page.locator('#back').click();
+  await expect(page.locator('#text')).toHaveValue('mía');
+  await page.reload();
+  await expect(page.locator('#text')).toHaveValue('mía');
+  await expect(page.locator('#bring')).toBeHidden();
+});
+
 test('Todos los retos caben en la página de revisión', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('./revisar/');

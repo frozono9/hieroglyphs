@@ -36,5 +36,7 @@ writeFileSync(new URL('retos.json', out), JSON.stringify(puzzles));
 writeFileSync(new URL('index.html', out),
   readFileSync(new URL('../design/revisar/index.src.html', import.meta.url), 'utf8').replace('%%rebus%%', () => rebus));
 copyFileSync(new URL('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2', import.meta.url), new URL('letra.woff2', out));
+for (const file of ['revisar.webmanifest', 'sw.js', 'icono-180.png', 'icono-512.png'])
+  copyFileSync(new URL('../design/revisar/' + file, import.meta.url), new URL(file, out));
 const groups = Map.groupBy(puzzles, p => p.g.replace(/[ :].*/, ''));
 console.log('Revisar: ' + [...groups].map(([g, l]) => g + ' ' + l.length).join(', ') + ' · sin pistas ' + puzzles.filter(p => !p.hints.length).length);
