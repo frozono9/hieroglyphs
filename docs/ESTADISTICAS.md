@@ -1,6 +1,6 @@
 # Estadísticas anónimas
 
-Sirven para responder a cuatro preguntas: cuánta gente vuelve, en qué reto se atascan, qué ayudas usan y si comparten. **Ahora no se envía nada**: falta la cuenta.
+Sirven para responder a cuatro preguntas: cuánta gente vuelve, en qué reto se atascan, qué ayudas usan y si comparten. Están encendidas en el código desde el 25 de diciembre de 2026, con la cuenta de TelemetryDeck `com.alexlatorre`. Las compilaciones de TestFlight y las páginas locales se marcan como prueba y no se mezclan con los jugadores; en el panel se ven con el modo de prueba (*Test Mode*).
 
 ## Qué se cuenta
 
@@ -19,6 +19,8 @@ No se envía nada escrito por la persona, ni nombre, ni identificador del teléf
 El código está en `src/lib/usage.ts` y `design/sms/src/usage.js`.
 
 ## Encenderlas
+
+Hecho todo menos el punto 4, que se rellena en las tiendas al enviar la versión.
 
 1. Crea una cuenta en [TelemetryDeck](https://telemetrydeck.com) y una app. Mira el límite del plan gratuito.
 2. Copia el *App ID* y el *namespace* en `design/sms/telemetry.json`. No son secretos. Con los dos rellenos aparecen el interruptor de Ajustes y el apartado de la política de privacidad.

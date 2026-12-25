@@ -87,6 +87,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 - **App de noticias, sanitaria, financiera o gubernamental:** no.
 - **Seguridad de los datos:** sí se recopilan y comparten datos, por el [SDK de anuncios de Google](https://developers.google.com/admob/android/privacy/play-data-disclosure). Compruébalo el día que lo rellenes:
   - Ubicación aproximada (a partir de la IP), interacciones con la app, registros de fallos y diagnósticos, e ID del dispositivo.
+  - Las estadísticas anónimas de [TelemetryDeck](ESTADISTICAS.md) también son interacciones con la app, para analíticas.
   - Finalidad: publicidad, analíticas y prevención del fraude. Se cifran en tránsito.
   - No hay cuentas de usuario, así que tampoco hay cuenta que borrar.
 - **Contenido creado con IA:** Google pide marcar las [imágenes y vídeos de la ficha](https://support.google.com/googleplay/android-developer/answer/17262077) hechos con IA. El icono, el gráfico y las capturas no lo son: están dibujados con código o son pantallas del juego. La página no habla del contenido de dentro de la app.

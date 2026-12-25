@@ -20,7 +20,7 @@ describe('datos de uso anónimos', () => {
     expect(url).toBe('https://nom.telemetrydeck.com/v3/com.example/');
     expect(first.credentials).toBe('omit');
     const [a] = JSON.parse(String(first.body)), [b] = JSON.parse(String(second.body));
-    expect(a).toEqual({ appID: 'APP', type: 'puzzle_solved', mode: 'level', level: 2, isTestMode: 'false', clientUser: a.sessionID, sessionID: expect.stringMatching(/^[0-9a-f]{32}$/) });
+    expect(a).toEqual({ appID: 'APP', type: 'puzzle_solved', mode: 'level', level: 2, isTestMode: 'false', clientUser: a.sessionID, sessionID: expect.stringMatching(/^[0-9a-f]{32}$/), receivedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/) });
     expect(b.isTestMode).toBe('true');
     expect(b.clientUser).not.toBe(a.clientUser);
   });

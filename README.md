@@ -12,7 +12,7 @@ Escribe con el teclado de tu teléfono directamente en las casillas, agrupadas p
 
 <a href="https://frozono9.github.io/hieroglyphs/"><img src="assets/jugar.png" width="154" height="154" alt="Escanea este código para abrir Jeroglíficos"></a>
 
-La app para iPhone y iPad está en [APP_STORE.md](docs/APP_STORE.md) y la de Android, en [GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md). Aparte están el [dominio propio](docs/DOMINIO.md) y las [estadísticas anónimas](docs/ESTADISTICAS.md), aún sin encender.
+La app para iPhone y iPad está en [APP_STORE.md](docs/APP_STORE.md) y la de Android, en [GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md). Aparte están el [dominio propio](docs/DOMINIO.md) y las [estadísticas anónimas](docs/ESTADISTICAS.md).
 
 En el iPhone, abre el juego en Safari y toca **Compartir → Añadir a la pantalla de inicio**. En Android, abre el menú del navegador y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
 

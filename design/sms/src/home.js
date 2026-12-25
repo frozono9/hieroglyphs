@@ -65,9 +65,9 @@ function paint(d, at) {
   const s = clamp(at, 0, d.last), from = Math.min(d.last - 1, Math.floor(s)), t = s - from
   const tops = d.place.map(p => mix(p[from], p[from + 1], t))
   // A little give past either end.
-  const over = (at - s) * d.room * .6
+  const over = (at - s) * d.room * .6, give = i => over * i / d.last
   d.parts.forEach(({ el, i, most, least, title, more, grow, top, space, ink }) => {
-    el.style.translate = `0 ${tops[i] + (i ? over * i / d.last : 0)}px`
+    el.style.translate = `0 ${tops[i] + give(i)}px`
     const shown = (i === d.last ? d.room : tops[i + 1]) - tops[i], big = clamp((shown - least) / (most - least))
     if (i === d.last) {
       const k = mix(SMALL, 1, big), [head] = el.children, bars = head.querySelector('.bars'), count = head.querySelector('small')
@@ -77,8 +77,9 @@ function paint(d, at) {
       el.toggleAttribute('data-down', big < .5)
       return
     }
-    // As tall as what it shows, and the corner that the next one covers.
-    el.style.height = shown + d.round + 'px'
+    // As tall as what it shows, and the corner that the next one covers. Past the end they
+    // spread out, and each one stretches to reach the next.
+    el.style.height = shown + give(1) + d.round + 'px'
     title.style.transform = big > 0 ? `scale(${mix(1, grow, big)})` : ''
     const lit = clamp((big - .12) / .4)
     more.style.opacity = lit

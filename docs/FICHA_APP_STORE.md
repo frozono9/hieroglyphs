@@ -79,7 +79,7 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 
 > Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus printed in Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There is no analytics or tracking. The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
+> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved or whether a hint was used) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
 >
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
@@ -105,7 +105,7 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 
 ## Cuestionarios
 
-- **Privacidad de la app:** *Sí, recopilamos datos*, por el SDK de AdMob. Google declara ubicación aproximada, ID del dispositivo, datos de publicidad, interacción con el producto, datos de fallos y datos de rendimiento. Finalidad: publicidad de terceros y análisis. Compruébalo el día que lo rellenes en [la página de Google](https://developers.google.com/admob/ios/privacy/data-disclosure).
+- **Privacidad de la app:** *Sí, recopilamos datos*, por el SDK de AdMob y por las estadísticas anónimas de TelemetryDeck. Por TelemetryDeck, declara *Interacción con el producto*, para *análisis*, sin vincular a la persona y sin rastreo. Google declara ubicación aproximada, ID del dispositivo, datos de publicidad, interacción con el producto, datos de fallos y datos de rendimiento. Finalidad: publicidad de terceros y análisis. Compruébalo el día que lo rellenes en [la página de Google](https://developers.google.com/admob/ios/privacy/data-disclosure).
 - **Rastreo:** no. La app pide anuncios no personalizados y no solicita el permiso de rastreo (ATT).
 - **Cifrado:** ya está declarado en `Info.plist`, así que no debería preguntar.
 - **Derechos de contenido:** sí, contiene material de terceros y tienes los derechos o permisos necesarios. Es el criterio de dominio público de `REFERENCIAS.md`.

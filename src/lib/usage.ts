@@ -7,6 +7,7 @@ export type UsageEvent =
 export interface UsageConfig { appID: string; namespace: string }
 export type UsageDetail = Record<string, string | number>;
 
+// Its v3 turns away, whole, any event without appID, clientUser or receivedAt.
 const TARGET = 'https://nom.telemetrydeck.com/v3/';
 
 // Days since the first launch, to know whether people come back. Counted in the device;
@@ -25,7 +26,7 @@ export function usageMeter(config: UsageConfig, { testing = false, send = (url: 
     on,
     count(type: UsageEvent, detail: UsageDetail = {}): void {
       if (!on) return;
-      const body = JSON.stringify([{ ...detail, appID: config.appID, clientUser: visit, sessionID: visit, type, isTestMode: String(testing) }]);
+      const body = JSON.stringify([{ ...detail, appID: config.appID, clientUser: visit, sessionID: visit, receivedAt: new Date().toISOString(), type, isTestMode: String(testing) }]);
       try {
         // A count that does not arrive is simply lost. It never waits for a connection.
         send(TARGET + config.namespace + '/', {

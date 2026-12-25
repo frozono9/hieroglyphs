@@ -113,6 +113,33 @@ test('La última hoja sigue por debajo al tirar de la lista', async ({ page }) =
   }
 });
 
+test('Al tirar de la portada más allá del final no se abre ningún hueco entre las hojas', async ({ page }) => {
+  await start(page, pick(levels[0].puzzles.slice(0, 2)));
+  await page.goto('./');
+  await expect(page.locator('.deck')).toHaveCount(1);
+  const gaps = (by: number, settled: boolean) => page.evaluate(async ({ by, settled }) => {
+    const target = document.querySelector('.deck .front')!;
+    const send = (type: string, y: number) => {
+      const touch = { identifier: 1, target, clientX: 190, clientY: y };
+      target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }));
+    };
+    const found: number[] = [];
+    send('touchstart', 300);
+    for (let i = 1; i <= 40; i++) {
+      send('touchmove', 300 + by * i / 40);
+      const sheets = [...document.querySelectorAll('.deck>*')].map(n => n.getBoundingClientRect());
+      // Each one has to reach under the round corners of the next.
+      for (let k = 1; k < sheets.length; k++) found.push(sheets[k].top - sheets[k - 1].bottom);
+    }
+    if (settled) send('touchend', 300 + by);
+    return Math.max(...found);
+  }, { by, settled });
+  expect(await gaps(2600, false)).toBeLessThan(-20);
+  await shot(page, 'tirar');
+  await page.reload();
+  expect(await gaps(-500, true)).toBeLessThan(-20);
+});
+
 const solve = async (page: Page, slot: number) => {
   await page.goto('./#story');
   await page.locator('.levelTile').first().click();
