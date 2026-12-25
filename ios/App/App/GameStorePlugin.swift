@@ -1,32 +1,20 @@
 import Foundation
 import Capacitor
-import WidgetKit
 
 /// Keeps the saved games in the app's own files, where iOS never clears them and
-/// the iPhone backup includes them. It also passes today's result to the widget.
+/// the iPhone backup includes them.
 @objc(GameStorePlugin)
 final class GameStorePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "GameStorePlugin"
     let jsName = "GameStore"
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "load", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "daily", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)
     ]
     private let queue = DispatchQueue(label: "game-store", qos: .userInitiated)
     private lazy var folder = FileManager.default
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Partidas", isDirectory: true)
-
-    override func load() {
-        NotificationCenter.default.addObserver(self, selector: #selector(opened), name: .capacitorOpenURL, object: nil)
-    }
-
-    /// The widget opens jeroglificos://hoy. Kept until the page is ready to listen.
-    @objc private func opened(_ note: Notification) {
-        guard let url = (note.object as? [String: Any])?["url"] as? URL, url.scheme == "jeroglificos" else { return }
-        notifyListeners("open", data: ["screen": url.host ?? ""], retainUntilConsumed: true)
-    }
 
     @objc func load(_ call: CAPPluginCall) {
         queue.async { [folder] in
@@ -55,18 +43,5 @@ final class GameStorePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject(error.localizedDescription)
             }
         }
-    }
-
-    @objc func daily(_ call: CAPPluginCall) {
-        guard let day = call.getString("day"), let status = call.getString("status") else {
-            return call.reject("Missing day or status")
-        }
-        let state = DailyState(day: day, status: status, tries: call.getInt("tries") ?? 0,
-                               streak: call.getInt("streak") ?? 0, lastWin: call.getString("lastWin"))
-        if state != DailyState.load() {
-            state.save()
-            WidgetCenter.shared.reloadAllTimelines()
-        }
-        call.resolve()
     }
 }

@@ -1,6 +1,6 @@
 // Written with AI for the first five levels only: easy modern puzzles that teach the
 // signs the old ones use later (para, sobre, río, té, sol, half drawings, equals).
-// They never join the daily rotation or the widget. Numbers start at 2001 and saved
+// They never join the daily rotation. Numbers start at 2001 and saved
 // games depend on them, so add new lines at the end and order the levels in ladder.ts.
 export default `
 w1|Baloncesto|BALÓN CESTO|🏀 🧺|¿A qué jugabas en el colegio?|Di lo que ves, de izquierda a derecha, y júntalo.|Un BALÓN y un CESTO. Todo junto, BALONCESTO.

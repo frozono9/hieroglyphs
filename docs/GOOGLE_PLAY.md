@@ -6,7 +6,6 @@ El mismo juego que en el iPhone, empaquetado con **Capacitor** en `android/`. Lo
 
 - **Android 8 o posterior**, solo teléfono en vertical y en modo claro.
 - **Emojis de Google dentro de la app** (`assets/emoji`, licencia OFL): todos los móviles ven los mismos dibujos, también los Samsung y los antiguos.
-- **Widget del reto del día** en dos tamaños. Cambia solo a las 8:34 y enseña el resultado y la racha.
 - **Avisos opcionales** del reto del día y de la racha a punto de acabar. Son alarmas normales: pueden retrasarse unos minutos y no piden el permiso de alarmas exactas.
 - **Teclado sin sugerencias** en las casillas, para que no chive la respuesta (`GameWebView.java`).
 - **Botón y gesto de atrás**, vibración, menú de compartir y partidas en la copia de seguridad de Google.
@@ -101,25 +100,23 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 
 **Descripción breve (80):**
 
-> Acertijos con emojis: míralos, dilo en voz alta y adivina. Uno nuevo cada día.
+> Mira los emojis, junta las ideas y resuelve el jeroglífico. Uno nuevo cada día.
 
 **Descripción completa (4000):**
 
-> Un perro y un dado. ¿Qué le has puesto a la bici? Un can… dado.
->
-> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Mira los dibujos, dilos en voz alta y ahí está la respuesta.
+> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Mira los emojis, junta las ideas y resuelve el jeroglífico.
 >
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> 95 NIVELES, DE FÁCIL A DIFÍCIL
-> Los cinco primeros son para coger el truco. Después te esperan 1008 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1932. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
+> MÁS DE 1000 RETOS EN 100 NIVELES
+> Van de fácil a difícil, y los cinco primeros son para coger el truco. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
+>
+> RETOS DE TIEMPO LIMITADO
+> Cada cierto tiempo, una colección con un tema distinto que luego desaparece. La primera: 180 películas escondidas en emojis.
 >
 > CUANDO NO SALE
 > Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
->
-> EN TU PANTALLA DE INICIO
-> El widget muestra el reto del día y tu racha.
 >
 > HECHO PARA JUGAR TRANQUILO
 > • Sin cuenta ni registro
@@ -128,9 +125,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > • Avisos opcionales
 > • Modo de alto contraste
 >
-> Al resolver un jeroglífico histórico ves cómo se lee, de qué publicación viene y en qué año salió.
->
-> ¿Por qué a las 8:34? Una mañana, a esa hora, un padre mandó por WhatsApp la idea de este juego.
+> ¿Por qué a las 8:34? Una mañana, a esa hora, un padre mandó un mensaje con la idea de este juego.
 
 **Novedades (500):**
 

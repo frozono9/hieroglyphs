@@ -109,7 +109,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
 
 test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) => {
   await page.goto('./#story');
-  await expect(page.locator('.levelList .levelTile')).toHaveCount(95);
+  await expect(page.locator('.levelList .levelTile')).toHaveCount(100);
   await expect(page.locator('.levelTile.locked')).toHaveCount(numberedJourney({}).levels.length - 1);
   expect((await action(page, 'level:0').boundingBox())!.width).toBe(390);
   // Only the level in play is open, with its next puzzle.
@@ -629,7 +629,7 @@ test('La hoja de todos los niveles lleva a la lista y nunca se confunde con el n
   const names = await page.locator('.pile > *').evaluateAll(all => all.map(n => n.className.split(' ')[1] ?? n.className));
   expect(names).toEqual(['today', 'cineSheet', 'allSheet', 'front']);
   const sheet = page.locator('.allSheet'), tone = (name: string) => page.locator(name).evaluate(n => getComputedStyle(n).backgroundColor);
-  await expect(sheet).toContainText('Vas por el 1 de 95');
+  await expect(sheet).toContainText('Vas por el 1 de 100');
   await expect(sheet.locator('.sample > *')).toHaveCount(5);
   const blue = await tone('.allSheet');
   await press(page, 'go:story');
@@ -987,39 +987,34 @@ test('El nivel 2 abre con las partidas antiguas y su progreso es independiente d
   await expect(page.getByRole('dialog')).toContainText('Nivel 30');
 });
 
-test('En la app, la partida vuelve de los archivos del iPhone y el widget recibe el resultado', async ({ page }) => {
+test('En la app, la partida vuelve de los archivos del iPhone', async ({ page }) => {
   const puzzle = getPuzzlesByLang('es')[0];
   // A stand-in for the native side: its files outlive the storage of the page.
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     const files = () => JSON.parse(sessionStorage.getItem('files') || '{}');
     const methods = (names: string[]) => names.map(name => ({ name, rtype: 'promise' }));
-    const calls: unknown[] = w.daily = [] as unknown[];
     Object.defineProperty(window, 'webkit', { configurable: true, value: { messageHandlers: { bridge: { postMessage() {} } } } });
     w.Capacitor = {
-      PluginHeaders: [{ name: 'GameStore', methods: [...methods(['load', 'save', 'daily']), { name: 'addListener', rtype: 'callback' }] }],
+      PluginHeaders: [{ name: 'GameStore', methods: methods(['load', 'save']) }],
       nativePromise: async (_: string, method: string, data: { key: string; value: string }) => {
         if (method === 'save') sessionStorage.setItem('files', JSON.stringify({ ...files(), [data.key]: data.value }));
-        if (method === 'daily') calls.push(data);
         return method === 'load' ? { saves: files() } : {};
       },
-      nativeCallback: (_: string, method: string, __: unknown, callback: unknown) => { if (method === 'addListener') w.openWidget = callback; return '1'; },
     };
   });
-  const daily = () => page.evaluate(() => (window as unknown as { daily: unknown[] }).daily.at(-1));
   await page.goto('./');
   await expect(page.locator('.inbox')).toBeVisible();
-  await expect.poll(daily).toEqual({ day: '2026-12-16', status: 'playing', tries: 0, streak: 0 });
   await press(page, 'go:daily');
   await answer(page, puzzle.answer);
   await expect(page.locator('.result')).toBeVisible();
-  await expect.poll(daily).toEqual({ day: '2026-12-16', status: 'won', tries: 1, streak: 1, lastWin: '2026-12-16' });
   // iOS clears the page's own storage between two launches.
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./#story');
   await page.reload();
   await expect(page.locator('.levelList')).toBeVisible();
-  await page.evaluate(() => (window as unknown as { openWidget: (e: unknown) => void }).openWidget({ screen: 'hoy' }));
+  await page.goto('./#daily');
+  await page.reload();
   await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
   await press(page, 'back');
   await press(page, 'go:settings');

@@ -33,18 +33,6 @@ export function keepSave(key, value) {
   if (isNativeApp()) GameStore.save({ key, value }).catch(() => {})
 }
 
-let lastDaily = ''
-export function updateWidget(daily) {
-  const text = JSON.stringify(daily)
-  if (!isNativeApp() || text === lastDaily) return
-  lastDaily = text
-  GameStore.daily(daily).catch(() => {})
-}
-
-export function onWidgetTap(open) {
-  GameStore.addListener('open', open)
-}
-
 // Android has a back button, or a gesture. While the player is inside, it goes back in
 // the game. On the first screen Android takes over and leaves the app.
 const Phone = registerPlugin('Phone')

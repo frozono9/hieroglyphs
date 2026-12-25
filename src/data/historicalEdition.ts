@@ -24,11 +24,19 @@ const ladderAfter = (published: number) => [
       .map(numbers => ({ numbers, difficulty: i < 8 ? 1 as const : i < 17 ? 2 as const : 3 as const }));
   }),
 ];
-const ladder = ladderAfter(waves.length);
-const levels = ladder.map(({ numbers }, index) => ({
-  title: 'Nivel ' + (index + 1), intro: '', goal: GOAL, threshold: index * GOAL, size: numbers.length,
+const grown = ladderAfter(waves.length);
+/** The levels a player sees, opening ones included. The same puzzles in the same order, dealt evenly. */
+const LEVELS = 100;
+const dealt = grown.slice(starters.length).flatMap(({ numbers, difficulty }) => numbers.map(number => ({ number, difficulty })));
+const share = (k: number) => Math.round(k * dealt.length / (LEVELS - openingLevels.length));
+const ladder = [
+  ...starters.map(numbers => numbers.map(number => ({ number, difficulty: 1 as const }))),
+  ...Array.from({ length: LEVELS - openingLevels.length }, (_, k) => dealt.slice(share(k), share(k + 1))),
+];
+const levels = ladder.map((entries, index) => ({
+  title: 'Nivel ' + (index + 1), intro: '', goal: GOAL, threshold: index * GOAL, size: entries.length,
 }));
-const catalogue = ladder.flatMap(({ numbers, difficulty }, i) => numbers.map((number, j) => {
+const catalogue = ladder.flatMap((entries, i) => entries.map(({ number, difficulty }, j) => {
   const puzzle = levelOnly.get(number) ?? puzzleByNumber('es', number);
   if (!puzzle) throw new Error('No existe el jeroglífico ' + number);
   return { ...puzzle, difficulty, story: { level: i + 1, slot: j + 1 } } as const;
@@ -46,6 +54,11 @@ const growth = waves.map((wave, i) => {
   };
 });
 
+// How far each level reached before the deal, so that no puzzle that was open closes.
+/** The 95 levels there were before that, as puzzle IDs. */
+export const levelsBefore = grown.map(({ numbers }) => numbers.map(idOf));
+const reaches = grown.map(({ numbers }, i) => Math.max(i, ladder.findIndex(entries => entries.some(e => e.number === numbers.at(-1)))));
+
 export function numberedJourney(progress: ProgressMap) {
   const won = (ids: string[]) => ids.filter(id => progress[id]?.status === 'won').length;
   const veteran = won(historicalIds), opening = won(openingIds);
@@ -60,6 +73,7 @@ export function numberedJourney(progress: ProgressMap) {
     const reached = Math.min(Math.floor(earned / GOAL), positions.length - 1);
     earned = Math.max(wins, positions[reached] * GOAL + earned % GOAL);
   }
+  earned = reaches[Math.min(Math.floor(earned / GOAL), reaches.length - 1)] * GOAL + earned % GOAL;
   return journeyFromCatalogue(catalogue, levels, progress, null, earned);
 }
 

@@ -17,7 +17,7 @@ import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {challengeUrl} from '../../../src/lib/challenge'
 import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPile} from './home'
 import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
-import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,updateWidget,onWidgetTap,isAndroid,onBack,keepBack,openKeyboard,askForReview,PUBLIC_WEB_URL} from './native'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,isAndroid,onBack,keepBack,openKeyboard,askForReview,PUBLIC_WEB_URL} from './native'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {hintsOf} from '../../../src/data/hints'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
@@ -57,11 +57,10 @@ function persist(typing=false){
  if(!play||!progress)return
  saveBook(prefs,progress,practiceMap,saveError,typing)
  if(typing||!isNativeApp())return
- const day=progress[today().id],{streak,lastWin}=historyForPlayer()
+ const day=progress[today().id],{streak}=historyForPlayer()
  scheduleNotices(planNotices({now:new Date(),edition,status:day?.status||'playing',streak,
    morning:prefs.alarm?prefs.alarmTime:'',evening:prefs.alarmStreak,
    clueOn:date=>getDailyPuzzle(getPuzzlesByLang(prefs.lang),date).clue}))
- updateWidget({day:getLocalDateKey(edition),status:day?.status||'playing',tries:day?.guesses?.length||0,streak,...(lastWin?{lastWin}:{})})
 }
 const dailyDate=(full=false)=>play?label(edition,prefs.lang,{weekday:'long',day:'numeric',month:'long',...(full?{year:'numeric'}:{})}):full?t('dimecres, 16 de desembre de 2026','miércoles, 16 de diciembre de 2026'):t('dimecres, 16 de desembre','miércoles, 16 de diciembre')
 const shortDate=()=>play?getLocalDateKey(edition).split('-').reverse().slice(0,2).join('/'):'16/12'
@@ -945,7 +944,7 @@ function guideNewcomer(){
  if(seen)return
  startTour(phone,[
    {...startStep(),say:t('Toca aquí per obrir el teu <b>primer jeroglífic</b>.','Toca aquí para abrir tu <b>primer jeroglífico</b>.')},
-   {at:'.rebus.hero',wait:500,then:()=>{resumeDraft($('.answerInput'));waitStuck()},say:t('<b>Digues en veu alta el que veus</b>, ajunta-ho i escriu la resposta.','<b>Di en voz alta lo que ves</b>, júntalo y escribe la respuesta.')},
+   {at:'.rebus.hero',wait:500,then:()=>{resumeDraft($('.answerInput'));waitStuck()},say:t('<b>Mira els emojis</b>, ajunta les idees i escriu la resposta.','<b>Mira los emojis</b>, junta las ideas y escribe la respuesta.')},
  ],tourWords(),skipped=>keepTour(skipped?{seen:2}:{seen:1,helps:false}))
 }
 // Twenty seconds with nothing written, or a miss, and the helps introduce themselves. Once.
@@ -1971,7 +1970,7 @@ function startPlayer(received,linked){
  }else if(first==='install'){view='settings';sheet='install'}
  render()
 }
-// The widget opens today's puzzle over the home screen, wherever the player was.
+// A notice opens today's puzzle over the home screen, wherever the player was.
 function openToday(){
  stopTour();helping=tourWaits=false
  refreshDay()
@@ -2016,7 +2015,6 @@ if(play&&isNativeApp()){
    Object.assign(prefs,localPlayer())
    startPlayer(received,linked)
    watchEdition()
-   onWidgetTap(openToday)
    onNoticeTap(openToday)
    onBack(()=>{
      if(touring())return skipTour()

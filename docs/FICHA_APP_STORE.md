@@ -2,12 +2,12 @@
 
 Textos listos para copiar en App Store Connect. Entre paréntesis, el límite de caracteres de cada campo.
 
-Son los de la **próxima versión**. La 1.0, en revisión desde el 23 de diciembre de 2026, lleva los anteriores (están en el historial de este archivo).
+Son los de la **1.1**, la primera que verá el público. La 1.0 está aprobada, pero no se publica: lleva los textos y el diseño anteriores.
 
 ## Datos generales
 
 - **Nombre (30):** Jeroglíficos: Pasatiempos
-- **Subtítulo (30):** Reto diario, acertijos y cine
+- **Subtítulo (30):** Acertijos con emojis cada día
 - **Idioma principal:** Español (España)
 - **Categorías:** Juegos → Palabras y Puzles
 - **Precio:** gratis, con una compra opcional (*Sin anuncios*)
@@ -16,35 +16,33 @@ Son los de la **próxima versión**. La 1.0, en revisión desde el 23 de diciemb
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
 - **Copyright:** 2026 y el nombre del titular de la cuenta
 
-Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de marzo de 2027 hay que quitar «cine» del subtítulo y de las palabras clave, si no hay otra colección de películas.
+Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de marzo de 2027 hay que quitar «cine» y «películas» de las palabras clave, y cambiar el texto promocional y la captura 6.
 
 ## Texto promocional (170)
 
 Mientras dure el pack de Cine (hasta el 28 de febrero de 2027). Se cambia sin enviar una versión nueva, así que no menciones la fecha en la descripción:
 
-> Por tiempo limitado: 180 películas escondidas en emojis, de los taquillazos a la filmoteca. Hasta el 28 de febrero. Y cada mañana, a las 8:34, un jeroglífico nuevo.
+> Retos de tiempo limitado: 180 películas escondidas en emojis, hasta el 28 de febrero. Y cada mañana, a las 8:34, un jeroglífico nuevo para todos.
 
 Después:
 
-> Un perro y un dado. ¿Qué le has puesto a la bici? Mira los emojis, dilo en voz alta y escribe la respuesta. Cada mañana, a las 8:34, hay un jeroglífico nuevo.
+> Un perro y un dado. ¿Qué le has puesto a la bici? Mira los emojis, junta las ideas y resuelve el jeroglífico. Cada mañana, a las 8:34, hay un jeroglífico nuevo.
 
 ## Descripción (4000)
 
-> Un perro y un dado. ¿Qué le has puesto a la bici? Un can… dado.
->
-> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Mira los dibujos, dilos en voz alta y ahí está la respuesta.
+> Jeroglíficos recupera el pasatiempo de los periódicos de siempre y lo cuenta con emojis. Mira los emojis, junta las ideas y resuelve el jeroglífico.
 >
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> 95 NIVELES, DE FÁCIL A DIFÍCIL
-> Los cinco primeros son para coger el truco. Después te esperan 1008 jeroglíficos adaptados de revistas y periódicos de entre 1845 y 1932. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
+> MÁS DE 1000 RETOS EN 100 NIVELES
+> Van de fácil a difícil, y los cinco primeros son para coger el truco. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
+>
+> RETOS DE TIEMPO LIMITADO
+> Cada cierto tiempo, una colección con un tema distinto que luego desaparece. La primera: 180 películas escondidas en emojis.
 >
 > CUANDO NO SALE
 > Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
->
-> EN TU PANTALLA DE INICIO
-> El widget muestra el reto del día y tu racha. También cabe en la pantalla de bloqueo.
 >
 > EN IPHONE Y EN IPAD
 > En el iPad se juega de pie, tumbado o a media pantalla, también con teclado.
@@ -56,24 +54,19 @@ Después:
 > • Avisos opcionales
 > • Modo de alto contraste
 >
-> Al resolver un jeroglífico histórico ves cómo se lee, de qué publicación viene y en qué año salió.
->
-> ¿Por qué a las 8:34? Una mañana, a esa hora, un padre mandó por WhatsApp la idea de este juego.
+> ¿Por qué a las 8:34? Una mañana, a esa hora, un padre mandó un mensaje con la idea de este juego.
 
 ## Palabras clave (100)
 
 ```
-acertijo,palabras,crucigrama,adivinanzas,enigma,emojis,mente,rebus,ingenio,lógica,puzzle,letras
+palabras,crucigrama,adivinanza,enigma,ingenio,mente,rebus,lógica,puzzle,letras,cine,películas
 ```
 
 No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es una marca: no la uses.
 
 ## Novedades de la versión
 
-> • También en iPad
-> • Portada, niveles y retos nuevos: todo son hojas de color
-> • Más de mil jeroglíficos en 95 niveles
-> • Comodines para cuando no sale: ganas uno con cada reto del día
+La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. Desde la siguiente, sí.
 
 ## Notas para el revisor (en inglés)
 
@@ -84,15 +77,15 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
 > HOW TO TEST
-> 1. Tap "Niveles" on the home screen, open level 1 and choose puzzle 1. The answer is BALONCESTO (🏀 "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
-> 2. Eight correct answers unlock the next level.
-> 3. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns one by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day.
-> 4. "Cine" (the lilac sheet on the home screen) is a film-title pack that is playable until 28 February 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). It is free, all 180 puzzles are open from the start, and the card disappears after that date.
-> 5. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one. It can be seen again in Settings > "El reto de hoy".
-> 6. Dragging the home screen down opens the sheets behind the current level: the list of all levels, then "Cine" and then the daily puzzle. Tapping any of them works too.
+> 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (🏀 "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
+> 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap any of them, or drag the pile down to open them.
+> 3. Eight correct answers unlock the next level.
+> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day.
+> 5. "Cine" is a limited-time collection of film titles, playable until 28 February 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
+> 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
+> 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer. Nothing is offered in return.
 >
 > NATIVE FEATURES
-> - Home Screen (small and medium) and Lock Screen widgets with today's puzzle and the current streak. Tapping one opens that puzzle.
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
 > - iPad: every orientation, Split View and hardware keyboards.
 > - Haptic feedback, the system share sheet and full offline play. All puzzles are bundled in the app.
@@ -101,7 +94,7 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 > CONTENT RIGHTS
 > 1008 puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The 50 puzzles in levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used, and the app is not affiliated with any studio.
 >
-> Emoji are drawn with the system font as text. They are not used in the app icon.
+> Emoji are drawn with the system font as text.
 
 ## Cuestionarios
 
@@ -120,4 +113,4 @@ Siete pantallas de la app, en el orden en que conviene subirlas:
 - [`docs/capturas/`](capturas): iPhone de 6,9", a 1320 × 2868.
 - [`docs/capturas/ipad/`](capturas/ipad): iPad de 13", a 2064 × 2752.
 
-Se han hecho con el juego real en un navegador, dentro de un marco dibujado. No sale el título de ninguna película. La sexta es de Cine: quítala el 1 de marzo de 2027.
+Se han hecho con el juego real en un navegador, dentro de un marco dibujado. No sale el título de ninguna película. La sexta es de Cine: cámbiala el 1 de marzo de 2027.

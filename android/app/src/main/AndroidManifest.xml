@@ -40,21 +40,6 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".DailyWidget"
-            android:exported="false"
-            android:label="@string/widget_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/daily_widget" />
-        </receiver>
-
         <!-- Google's test app unless the build is for Google Play. See docs/ANUNCIOS.md. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

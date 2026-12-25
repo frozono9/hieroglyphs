@@ -39,7 +39,7 @@ Estas son tres parejas de páginas de *La Vanguardia*. En cada caso contrasté l
 
 [Hoy](src/data/historical.ts) y [Niveles](src/data/historicalEdition.ts) comparten 279 jeroglíficos. Niveles añade [729 «comprimidos»](src/data/anthology/comprimidos.ts), y 97 de ellos salen también en Hoy cuando se acaban los primeros (desde septiembre de 2027). Otros 44 siguen en la antología, pero [están retirados](src/data/retired.ts) porque sus frases o palabras ya casi no se usan. El archivo solo muestra los resueltos en Niveles. Se excluyen las 112 adaptaciones de fuentes modernas y los 48 retos de IA de una versión anterior.
 
-Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos con IA](src/data/anthology/primeros.ts) para aprender a jugar. No salen en Hoy, en el widget ni en la edición histórica. La tabla cuenta solo los históricos.
+Los cinco primeros niveles son la única excepción: [50 retos fáciles escritos con IA](src/data/anthology/primeros.ts) para aprender a jugar. No salen en Hoy ni en la edición histórica. La tabla cuenta solo los históricos.
 
 | Publicación | Jeroglíficos | Comprimidos |
 |---|---:|---:|

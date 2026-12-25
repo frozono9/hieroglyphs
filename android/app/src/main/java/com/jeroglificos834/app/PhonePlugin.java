@@ -42,7 +42,7 @@ public class PhonePlugin extends Plugin {
 
     /**
      * Android only opens the keyboard by itself after a tap on the page. Not when the
-     * player comes back from an ad, from the widget or with the back button.
+     * player comes back from an ad or with the back button.
      */
     @PluginMethod
     public void openKeyboard(PluginCall call) {

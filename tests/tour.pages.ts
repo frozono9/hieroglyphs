@@ -55,7 +55,7 @@ for (const [name, width, height, keyboard] of sizes) test('Quien llega por prime
   await page.locator('.cineSheet').click({ position: { x: 60, y: 20 }, force: true });
   await expect(page.locator('.inbox')).toBeVisible();
   await page.locator('.front .goOn').click();
-  await clear(page, 'Di en voz alta', name + '-2');
+  await clear(page, 'junta las ideas', name + '-2');
   // It never gives the answer away.
   await expect(say(page)).not.toContainText(/bal[oó]n|cesto/i);
   await expect(page.locator('.answerInput')).not.toBeFocused();

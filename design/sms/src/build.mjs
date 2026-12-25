@@ -107,7 +107,7 @@ const html=`<!DOCTYPE html>
 ${app?'':`<meta name="apple-itunes-app" content="app-id=${storeId}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jeroglíficos">
-<meta property="og:description" content="Mira los emojis, dilo en voz alta y adivina. Un reto nuevo cada día a las 8:34.">
+<meta property="og:description" content="Mira los emojis, junta las ideas y resuelve el jeroglífico. Un reto nuevo cada día a las 8:34.">
 <meta property="og:url" content="${publicUrl}">
 <meta property="og:image" content="${publicUrl}compartir.png">
 <meta name="twitter:card" content="summary_large_image">

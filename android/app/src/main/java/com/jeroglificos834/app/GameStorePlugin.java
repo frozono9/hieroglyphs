@@ -1,6 +1,5 @@
 package com.jeroglificos834.app;
 
-import android.content.Intent;
 import android.net.Uri;
 import android.util.AtomicFile;
 import com.getcapacitor.JSObject;
@@ -17,7 +16,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Keeps the saved games in the app's own files, which Android's backup includes and
- * clearing the browser data does not touch. It also passes today's result to the widget.
+ * clearing the browser data does not touch.
  */
 @CapacitorPlugin(name = "GameStore")
 public class GameStorePlugin extends Plugin {
@@ -30,27 +29,11 @@ public class GameStorePlugin extends Plugin {
     public void load() {
         // res/xml/backup_rules.xml and extraction_rules.xml name this folder too.
         folder = new File(getContext().getFilesDir(), "Partidas");
-        opened(getActivity().getIntent());
-    }
-
-    @Override
-    protected void handleOnNewIntent(Intent intent) {
-        super.handleOnNewIntent(intent);
-        opened(intent);
     }
 
     @Override
     protected void handleOnDestroy() {
         queue.shutdown();
-    }
-
-    /** The widget opens jeroglificos://hoy. Kept until the page is ready to listen. */
-    private void opened(Intent intent) {
-        Uri url = intent == null ? null : intent.getData();
-        if (url == null || !"jeroglificos".equals(url.getScheme())) return;
-        // Android hands over the same intent again when it rebuilds the screen.
-        intent.setData(null);
-        notifyListeners("open", new JSObject().put("screen", url.getHost()), true);
     }
 
     @PluginMethod
@@ -90,17 +73,5 @@ public class GameStorePlugin extends Plugin {
                 call.reject(error.getMessage());
             }
         });
-    }
-
-    @PluginMethod
-    public void daily(PluginCall call) {
-        String day = call.getString("day"), status = call.getString("status");
-        if (day == null || status == null) {
-            call.reject("Missing day or status");
-            return;
-        }
-        DailyState state = new DailyState(day, status, call.getInt("tries", 0), call.getInt("streak", 0), call.getString("lastWin"));
-        if (state.save(getContext())) DailyWidget.refresh(getContext());
-        call.resolve();
     }
 }
