@@ -1,6 +1,6 @@
 // Each installation owns only its own subdirectory, including its offline cache.
 const prefix = 'jeroglific-sms:' + self.registration.scope + '|'
-const cacheName = prefix + '9493b40b79f3'
+const cacheName = prefix + '98a8ff466611'
 const url = file => new URL(file,self.registration.scope).href
 const files = ['index.html','sms.webmanifest','p-192.png','p-180.png','p-512.png'].map(url)
 // A new worker may arrive while the browser still considers last release's

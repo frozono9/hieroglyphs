@@ -1324,6 +1324,21 @@ function syncViewport(){
 }
 // Another size of screen, or the letters have just arrived: what was measured no longer counts.
 const refit=()=>{fit();if(!drag?.on)layPile(phone.querySelector('.page:not(.ghost)'))}
+// The iPhone says how much its bars take up a moment after the app has opened. The screen keeps
+// its size and only the room for the pile changes, so it is the pile that has to be watched.
+let pileRoom=0
+const pileWatch=new ResizeObserver(([{target}])=>{
+ if(!target.isConnected||target.clientHeight===pileRoom)return
+ pileRoom=target.clientHeight
+ refit()
+})
+function watchPile(){
+ pileWatch.disconnect()
+ const pile=phone.querySelector('.inbox:not(.ghost) .pile')
+ if(!pile)return
+ pileRoom=pile.clientHeight
+ pileWatch.observe(pile)
+}
 let lastFit=''
 function resize(){
  resizeFrame=0
@@ -1474,6 +1489,7 @@ function render(chosen='',returnTo){
  const scroll=phone.querySelector('.scroll')
  fit()
  layPile(phone.querySelector('.page'))
+ watchPile()
  lastFit=phone.clientWidth+'x'+phone.clientHeight
  if(returnTo!=null)scroll.scrollTop=returnTo
  else if(sheet)scroll.scrollTop=savedScroll

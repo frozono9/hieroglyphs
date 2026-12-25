@@ -140,6 +140,20 @@ test('Al tirar de la portada más allá del final no se abre ningún hueco entre
   expect(await gaps(-500, true)).toBeLessThan(-20);
 });
 
+test('La portada deja sitio a las barras del iPhone aunque lleguen después de abrir', async ({ page }) => {
+  await start(page, pick(levels[0].puzzles.slice(0, 2)));
+  await page.goto('./');
+  await expect(page.locator('.deck')).toHaveCount(1);
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--safe-top', '47px');
+    document.documentElement.style.setProperty('--safe-bottom', '34px');
+  });
+  const gap = () => page.evaluate(() => innerHeight - document.querySelector('.front .goOn')!.getBoundingClientRect().bottom);
+  await expect.poll(gap).toBeGreaterThan(50);
+  expect(await gap()).toBeLessThan(62);
+  await shot(page, 'boton');
+});
+
 const solve = async (page: Page, slot: number) => {
   await page.goto('./#story');
   await page.locator('.levelTile').first().click();
