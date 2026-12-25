@@ -28,7 +28,7 @@ const install = (page: Page, { load = true, price = true, denied = false } = {})
       calls.push([name + '.' + method, data]);
       if (method === 'load') return { saves: {} };
       if (method === 'status' || method === 'restore') return { owned: false };
-      if (method === 'price') { if (!price) throw new Error('offline'); return { price: '4,99 €' }; }
+      if (method === 'price') { if (!price) throw new Error('offline'); return { price: '1,99 €' }; }
       if (method === 'requestConsentInfo') return { status: 'OBTAINED', canRequestAds: true, isConsentFormAvailable: true, privacyOptionsRequirementStatus: 'NOT_REQUIRED' };
       if (method.startsWith('prepare') && !load) throw new Error('no fill');
       if (method.endsWith('Permissions')) return { display: denied ? 'denied' : 'granted' };

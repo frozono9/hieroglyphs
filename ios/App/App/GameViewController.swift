@@ -16,6 +16,7 @@ final class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(GameStorePlugin())
         bridge?.registerPluginInstance(AdFreePlugin())
+        bridge?.registerPluginInstance(ReviewPlugin())
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(keyboardWillMove), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         center.addObserver(self, selector: #selector(keyboardWillMove), name: UIResponder.keyboardWillHideNotification, object: nil)

@@ -21,7 +21,7 @@ En Android es igual: `pnpm android:release` lleva anuncios de prueba y `pnpm and
 
 Un solo pago, para siempre. Está en *Ajustes → Anuncios* y en el panel del vídeo. Quien paga tiene las pistas y las letras sin vídeo (siguen siendo tres por reto), no tiene pausas, gana dos comodines en vez de uno con cada reto de Hoy y su app no contacta con Google. Apple o Google guardan la compra: vuelve sola en otro teléfono con la misma cuenta, y hay botón para restaurarla. No pasa de iPhone a Android ni al revés.
 
-El código está en `design/sms/src/adfree.js`, `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `AdFreePlugin.java` (Google Play Billing). El precio no está en el código: se pone y se cambia en cada tienda. Desde el 24 de diciembre de 2026 son 4,99 € (antes, 1,99 €).
+El código está en `design/sms/src/adfree.js`, `ios/App/App/AdFreePlugin.swift` (StoreKit 2) y `AdFreePlugin.java` (Google Play Billing). El precio no está en el código: se pone y se cambia en cada tienda. Desde el 25 de diciembre de 2026 son 1,99 €.
 
 Para Android, sigue [GOOGLE_PLAY.md](GOOGLE_PLAY.md#4-la-compra-sin-anuncios). Para el iPhone:
 

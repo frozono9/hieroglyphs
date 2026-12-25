@@ -154,7 +154,11 @@ test('Los niveles se desbloquean y el progreso se conserva', async ({ page }) =>
   await expect(page.locator('.front')).toContainText('Nivel 2');
   await press(page, 'go:story');
   await press(page, 'level:0');
-  // The one to play is the first in full colour that is still tall.
+  await expect(page.locator('.challenge.solved em .icon')).toHaveCount(8);
+  // Full colour means solved. The one to play next is as pale as the others.
+  const paint = (slot: number) => page.locator(`.challenge[data-do="slot:${slot}"]`).evaluate(n => getComputedStyle(n).backgroundColor);
+  expect(await paint(8)).toContain('color(srgb');
+  expect(await paint(0)).not.toContain('color(srgb');
   await expect(page.locator('.challenge.now')).toHaveAttribute('data-do', 'slot:8');
   await page.locator('.challenge.now').click();
   await expect(page.locator('.puzzle')).toContainText(puzzles[8].clue);

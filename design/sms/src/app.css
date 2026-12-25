@@ -637,6 +637,8 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 /* data-laid is on each sheet, so a copy that travels between screens keeps its looks. */
 .peekSheet{position:relative}
 [data-laid]{position:absolute;top:0;left:0;right:0;width:100%;margin:0}
+/* Dragged up it gives a little, and its colour has to go on underneath. */
+.front[data-laid]{box-shadow:0 60cqh var(--tone)}
 .peekSheet[data-laid]{align-items:flex-start;justify-content:flex-start}
 [data-laid] strong{transform-origin:0 0}
 [data-laid] .sheetText{width:100%}
@@ -663,6 +665,10 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .levelTile b{font-size:33px;font-weight:800;letter-spacing:-.05em;line-height:38px}
 .levelMark{min-height:38px;display:grid;place-items:center;font-size:16px;font-weight:700}
 .locked .levelMark{opacity:.55}
+/* Still closed: a paler colour, as the puzzles to solve inside a level. */
+:is(.levelTile,.sample>span).locked{--shade:color-mix(in srgb,var(--tone) 30%,#fff);background:var(--shade)}
+.sample>span.locked:not(:last-child){box-shadow:0 26px var(--shade)}
+.hc .levelTile.locked{box-shadow:inset 0 0 0 1px #17131f80}
 .levelTile.current{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding-top:22px}
 .openHead{display:flex;align-items:baseline;justify-content:space-between}
 .levelTile .rebus.cover{font-size:84px;max-height:118px;margin-top:6px}
@@ -670,7 +676,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .levelPage .bars,.roomPage .bars{flex:none;margin:2px auto 12px;max-width:none}
 .stack{flex:1 0 auto;display:flex;flex-direction:column;max-width:none!important}
 .challenge{--row:92px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;flex:none;padding:0 24px var(--round);margin-bottom:calc(-1*var(--round));background:color-mix(in srgb,var(--tone) 26%,#fff)}
-.challenge:is(.now,.solved){background:var(--tone)}
+.challenge.solved{background:var(--tone)}
 .challenge.solved{--row:46px}
 .challenge:last-child{flex:1 0 auto;margin-bottom:0;padding-bottom:calc(var(--bottom) + 14px)}
 .challenge>*{min-height:var(--row);display:flex;align-items:center}
@@ -679,7 +685,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .challenge em .icon{flex:none}
 .challengeDrawing{flex:none;justify-content:flex-end;max-width:64cqw}
 .solved .challengeDrawing{max-width:36cqw}
-.hc .challenge:not(.solved,.now){background:#fff;box-shadow:inset 0 0 0 1px #17131f80}
+.hc .challenge:not(.solved){background:#fff;box-shadow:inset 0 0 0 1px #17131f80}
 .goBar{position:sticky;bottom:0;z-index:2;flex:none;max-width:none!important;padding:14px 22px calc(var(--bottom) + 16px);background:var(--bg)}
 .goBar .goOn{max-width:476px;margin-inline:auto}
 
@@ -898,6 +904,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .sample{max-height:440px;border-radius:var(--round)}
  .sample>span{padding-inline:28px;border-radius:var(--round) var(--round) 0 0}
  .sample>span:not(:last-child){box-shadow:0 var(--round) var(--tone)}
+ .sample>span.locked:not(:last-child){box-shadow:0 var(--round) var(--shade)}
  .sample b{font-size:40px}
 
  .levelList{display:flex;flex-wrap:wrap}
@@ -913,6 +920,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
  .challenge.solved{--row:62px}
  .challenge b{font-size:46px}
  .challenge em{font-size:29px;gap:10px}
+ .challenge em .icon{width:32px;height:32px}
  .rebus.storyIcon{font-size:76px;max-height:88px}
  .solved .rebus.storyIcon{font-size:38px;max-height:46px}
  .cineHead{padding-inline:36px;font-size:20px}

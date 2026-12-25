@@ -33,7 +33,7 @@ const install = (page: Page, setup: Setup = {}) => page.addInitScript(({ consent
     nativePromise: async (plugin: string, method: string, data: { adId?: string; npa?: boolean }) => {
       if (plugin === 'AdFree') {
         calls.push('shop:' + method);
-        if (method === 'price') { if (!price) throw new Error('offline'); return { price: '4,99 €' }; }
+        if (method === 'price') { if (!price) throw new Error('offline'); return { price: '1,99 €' }; }
         if (method === 'buy') { if (shop === 'failed') throw new Error('failed'); return { result: shop }; }
         return { owned: method === 'restore' ? shop === 'owned' : owned };
       }
@@ -300,7 +300,7 @@ test('Quitar los anuncios: se compra una vez y la letra ya no pide vídeo', asyn
   await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
   await press(page, 'hint:letter');
   await press(page, 'go:noAds');
-  await expect(action(page, 'buyAdFree')).toHaveText('Comprar por 4,99 €');
+  await expect(action(page, 'buyAdFree')).toHaveText('Comprar por 1,99 €');
   await press(page, 'buyAdFree');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('#toast')).toHaveText('Listo. No verás más anuncios.');

@@ -63,7 +63,7 @@ Es [obligatoria en las cuentas personales nuevas](https://support.google.com/goo
 Se puede crear cuando el primer paquete esté subido.
 
 1. En *Configuración → Perfil de pagos*, pon los datos bancarios y fiscales.
-2. En *Monetizar con Play → Productos → Productos únicos*, crea `com.jeroglificos834.app.sinanuncios`, con el nombre «Sin anuncios», la descripción «Un solo pago, para siempre.» y el precio de 4,99 €. Actívalo.
+2. En *Monetizar con Play → Productos → Productos únicos*, crea `com.jeroglificos834.app.sinanuncios`, con el nombre «Sin anuncios», la descripción «Un solo pago, para siempre.» y el precio de 1,99 €. Actívalo.
 3. En *Configuración → Prueba de licencias*, añade los correos de los testers. Así prueban la compra sin pagar.
 
 ### 5. Anuncios reales

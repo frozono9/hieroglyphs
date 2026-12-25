@@ -62,6 +62,9 @@ export function openKeyboard() {
   if (isAndroid()) Phone.openKeyboard().catch(() => {})
 }
 
+const Review = registerPlugin('Review')
+export const askForReview = () => { Review.ask().catch(() => {}) }
+
 let splashHidden = false
 export function hideSplash() {
   if (!isNativeApp() || splashHidden) return

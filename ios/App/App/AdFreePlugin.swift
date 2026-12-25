@@ -93,3 +93,23 @@ final class AdFreePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+
+/// Apple's own window to rate the app. The system decides whether it is shown, and in
+/// TestFlight it never is.
+@objc(ReviewPlugin)
+final class ReviewPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "ReviewPlugin"
+    let jsName = "Review"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "ask", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func ask(_ call: CAPPluginCall) {
+        Task { @MainActor [weak self] in
+            if let scene = self?.bridge?.viewController?.view.window?.windowScene {
+                AppStore.requestReview(in: scene)
+            }
+            call.resolve()
+        }
+    }
+}

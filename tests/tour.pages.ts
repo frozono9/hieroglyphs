@@ -85,7 +85,7 @@ for (const [name, width, height, keyboard] of sizes) test('Quien llega por prime
   await page.locator('.page:not(.ghost) .bar [data-do="back"]').click();
   await page.waitForTimeout(500);
   if (await page.locator('.inbox').count() === 0) await page.locator('.page:not(.ghost) .bar [data-do="back"]').click();
-  await clear(page, 'Detrás están todos los niveles, Cine y el reto de Hoy', name + '-4');
+  await clear(page, 'Detrás están todos los niveles, los retos de tiempo limitado y el reto de Hoy', name + '-4');
   await drag(page, 260);
   await expect(page.locator('.tour')).toHaveCount(0);
   await expect(page.locator('.allSheet .goOn')).toBeVisible();
