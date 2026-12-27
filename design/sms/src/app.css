@@ -250,6 +250,8 @@ b,strong{font-weight:600}
 .tok.text,.tok.badge,.tok.element{font-family:var(--ui);font-weight:650;font-size:.74em;letter-spacing:-.025em}
 .tok.operator{font-family:var(--ui);font-weight:300;font-size:.6em;color:color-mix(in srgb,currentColor 70%,transparent)}
 .tok.sm{font-size:.38em}.tok.md{font-size:.5em}.tok.lg{font-size:.9em}.tok.xl{font-size:1.12em}.tok.xxl{font-size:1.45em}
+/* Our own drawings (graphics.js), in ink like the letters. */
+.tok.drawing svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 /* Part of an emoji. --from and --to go across the drawing, which is about 1em wide in a 1.2em box. */
 .tok.half .g,.tok.cut .g{--edge:.1em;position:relative;height:1.12em}
 .tok.half .g{width:calc((var(--to) - var(--from))*1em + var(--edge));overflow:hidden}

@@ -32,6 +32,14 @@ if (new Set(puzzles.map(p => p.k)).size !== puzzles.length) throw new Error('Ret
 
 const css = readFileSync(new URL('../design/sms/src/app.css', import.meta.url), 'utf8');
 const rebus = css.slice(css.indexOf('/* ---------- Rebus ---------- */'), css.indexOf('.rebus.hero{'));
+// Notes written before a round have been dealt with: the page shows them as past ones.
+const { rondas } = JSON.parse(readFileSync(new URL('../design/revisar/hechos.json', import.meta.url), 'utf8'));
+for (const { cuando, cambiados, sinCambio } of rondas) {
+  for (const p of puzzles) {
+    if (cambiados.includes(p.k)) p.new = 1;
+    if (cambiados.includes(p.k) || sinCambio.includes(p.k)) p.done = Date.parse(cuando);
+  }
+}
 writeFileSync(new URL('retos.json', out), JSON.stringify(puzzles));
 writeFileSync(new URL('index.html', out),
   readFileSync(new URL('../design/revisar/index.src.html', import.meta.url), 'utf8').replace('%%rebus%%', () => rebus));

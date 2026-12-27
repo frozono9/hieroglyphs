@@ -5,4 +5,4 @@ import more from './hints.json' with { type: 'json' };
 // how to read the drawing, without ever giving the answer. Levels and Hoy share the texts.
 const texts = more as Record<string, string[]>;
 export const hintsOf = (p: Pick<Puzzle, 'id' | 'extraHint'>) =>
-  [p.extraHint, ...(texts[p.id] ?? texts['level-v1-' + p.id] ?? [])];
+  [p.extraHint, ...(texts[p.id] ?? texts['level-v1-' + p.id.replace(/^hoy-/, '')] ?? [])];

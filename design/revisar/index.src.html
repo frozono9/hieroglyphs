@@ -41,6 +41,7 @@ h1{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:800;letter-spacing:
 #art{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);min-height:120px;padding:10px 0}
 #answer{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 #why{margin:4px 0 0;text-align:center}
+#was{margin:12px 0 0;padding:10px 14px;border-radius:18px;background:#17131f14;overflow-wrap:anywhere}
 ol{margin:14px 0 0;padding:12px 14px 12px 34px;border-radius:18px;background:#ffffff8c}
 li+li{margin-top:6px}li::marker{font-weight:800}
 #flags{display:flex;gap:6px;margin-top:14px}
@@ -70,6 +71,7 @@ dialog button{width:100%;height:48px;margin-top:10px;border-radius:24px;backgrou
   <h1 id="clue"></h1>
   <div id="art"></div>
   <div id="answer"></div><p id="why"></p>
+  <p id="was" hidden></p>
   <ol id="hints" aria-label="Pistas"></ol>
   <div id="flags" role="group" aria-label="Qué falla">
    <button type="button" data-flag="quitar" aria-pressed="false">Quitar</button>
@@ -86,7 +88,8 @@ dialog button{width:100%;height:48px;margin-top:10px;border-radius:24px;backgrou
 <script>
 const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a'];
 const $=id=>document.getElementById(id),K='jeroglificos-revision:';
-let list=[],at=0;
+let all=[],list=[],at=0;
+const CHANGED='Cambiados';
 // One entry per puzzle, {f: what is wrong, t: comment, m: when}, so two open tabs never
 // overwrite each other. An entry with nothing wrong means «seen and fine».
 const get=k=>{try{return JSON.parse(localStorage.getItem(K+k))}catch{return null}};
@@ -94,14 +97,17 @@ function set(k,v){
   try{const s=JSON.stringify(v);localStorage.setItem(K+k,s);if(localStorage.getItem(K+k)!==s)throw 0;$('warn').hidden=true;return true}
   catch{$('warn').textContent='No se está guardando. Abre la página fuera del modo privado, o copia tus notas ahora.';$('warn').hidden=false;return false}
 }
+// What is still pending of a puzzle. Older notes were already dealt with: they stay as a reminder.
+const note=p=>{const v=get(p.k);if(!v||!(v.m<p.done))return v;const was=[v.f.join(', '),v.t.trim()].filter(Boolean).join(': ');return {f:[],t:'',m:0,was:was||v.was}};
 const hasNote=v=>!!v&&(v.f.length>0||!!v.t.trim());
 const flags=()=>[...document.querySelectorAll('[data-flag][aria-pressed=true]')].map(b=>b.dataset.flag);
 function count(){
-  const sent=get('copiado')||0,n=list.filter(p=>{const v=get(p.k);return v?.m>sent&&(hasNote(v)||v.had)}).length;
+  const sent=get('copiado')||0,n=all.filter(p=>{const v=note(p);return v?.m>sent&&(hasNote(v)||v.had)}).length;
   $('copy').textContent=n?'Copiar notas · '+n:'Copiar notas';
 }
 function save(){
-  const p=list[at],old=get(p.k),v={f:flags(),t:$('text').value,m:Date.now()};
+  const p=list[at],old=note(p),v={f:flags(),t:$('text').value,m:Date.now()};
+  if(old?.was)v.was=old.was;
   // A note that was deleted still counts as a change to send.
   if(old&&(old.had||hasNote(old)))v.had=1;
   $('saved').textContent=set(p.k,v)?'Guardado':'';count();
@@ -115,12 +121,13 @@ function fit(){
 }
 function show(i){
   at=Math.max(0,Math.min(list.length-1,i));
-  const p=list[at],v=get(p.k)||{f:[],t:''},group=list.filter(q=>q.g===p.g);
+  const p=list[at],v=note(p)||{f:[],t:''},few=list!==all,group=few?list:list.filter(q=>q.g===p.g);
   set('ultimo',p.k);
   document.body.style.setProperty('--tone',SHEETS[at%SHEETS.length]);
   document.querySelector('[name=theme-color]').content=SHEETS[at%SHEETS.length];
-  $('jump').value=p.g;
-  $('where').textContent=(group.indexOf(p)+1)+' de '+group.length+' · #'+p.k;
+  $('jump').value=few?CHANGED:p.g;
+  $('was').textContent=v.was?'Dijiste: '+v.was:'';$('was').hidden=!v.was;
+  $('where').textContent=(group.indexOf(p)+1)+' de '+group.length+' · #'+p.k+(p.new?' · Cambiado':'');
   $('clue').textContent=p.clue;$('clue').hidden=!p.clue;
   $('art').innerHTML=p.art;$('answer').textContent=p.answer;$('why').textContent=p.why;
   $('hints').replaceChildren(...p.hints.map(h=>Object.assign(document.createElement('li'),{textContent:h})));
@@ -131,8 +138,8 @@ function show(i){
 }
 function report(){
   const noted=[],fine=[];
-  for(const p of list){
-    const v=get(p.k);if(!v)continue;
+  for(const p of all){
+    const v=note(p);if(!v)continue;
     if(hasNote(v))noted.push(`#${p.k} ${p.answer}${v.f.length?' ['+v.f.join(', ')+']':''}${v.t.trim()?': '+v.t.trim().replace(/\s*\n\s*/g,' / '):''}`);else fine.push(p.k);
   }
   return `Revisión de retos: ${noted.length} con notas, ${fine.length} bien\n\n${noted.join('\n')}\n\nBien: ${fine.join(' ')}`;
@@ -140,7 +147,7 @@ function report(){
 // The installed app does not share its storage with Safari: this reads back a copied report.
 // It never touches a puzzle that already has something here.
 function bring(text){
-  const m=Date.now(),by=new Map(list.map(p=>[p.k,p]));let n=0;
+  const m=Date.now(),by=new Map(all.map(p=>[p.k,p]));let n=0;
   const add=(k,v)=>{if(by.has(k)&&!get(k)&&set(k,{...v,m}))n++};
   for(const line of text.split(/\r?\n/)){
     const k=line.match(/^#(C?\d+) /)?.[1],p=by.get(k);
@@ -173,15 +180,18 @@ $('text').oninput=save;
 $('back').onclick=()=>show(at-1);
 $('next').onclick=()=>{
   document.activeElement?.blur();
-  if(!get(list[at].k))set(list[at].k,{f:[],t:'',m:Date.now()});
-  if(at===list.length-1)$('copy').click();else show(at+1);
+  // Going on from a changed one without saying anything means it is fine now.
+  const v=note(list[at]);if(!v?.m)set(list[at].k,{f:[],t:'',m:Date.now(),...(v?.was?{was:v.was}:{})});
+  if(at===list.length-1&&list!==all){list=all;show(Math.max(0,all.findIndex(p=>!get(p.k))))}
+  else if(at===list.length-1)$('copy').click();else show(at+1);
 };
-$('jump').onchange=()=>show(list.findIndex(p=>p.g===$('jump').value));
+$('jump').onchange=()=>{const g=$('jump').value,few=g===CHANGED;list=few?all.filter(p=>p.new):all;show(few?0:all.findIndex(p=>p.g===g))};
 addEventListener('resize',fit);document.fonts.ready.then(fit);
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 fetch('retos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
-  list=data;
+  all=list=data;const news=all.filter(p=>p.new);
+  if(news.length)$('jump').append(new Option('Cambiados · '+news.length,CHANGED));
   $('jump').append(...[...new Set(list.map(p=>p.g))].map(g=>new Option(g,g)));
   document.querySelector('main').hidden=document.querySelector('nav').hidden=false;
   show(list.findIndex(p=>p.k===get('ultimo')));count();

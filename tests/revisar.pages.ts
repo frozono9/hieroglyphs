@@ -59,6 +59,26 @@ test('Instalada, trae las notas copiadas en Safari sin pisar las suyas', async (
   await expect(page.locator('#bring')).toBeHidden();
 });
 
+test('Lo ya cambiado se repasa aparte, y su nota vieja no vuelve a salir', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('jeroglificos-revision:2023', localStorage.getItem('jeroglificos-revision:2023')
+    ?? JSON.stringify({ f: ['dibujo'], t: 'El pelo blanco', m: 1000 })));
+  await page.goto('./revisar/');
+  await expect(page.locator('#copy')).toHaveText('Copiar notas');
+  await page.locator('#jump').selectOption('Cambiados');
+  await page.locator('#next').click();
+  await page.locator('#jump').selectOption('Nivel 3');
+  await page.locator('#next').click();
+  await page.locator('#next').click();
+  await expect(page.locator('#where')).toHaveText('3 de 10 · #2023 · Cambiado');
+  await expect(page.locator('#was')).toHaveText('Dijiste: dibujo: El pelo blanco');
+  await expect(page.locator('#text')).toHaveValue('');
+  await page.locator('#text').fill('Ahora sí');
+  await expect(page.locator('#copy')).toHaveText('Copiar notas · 1');
+  await page.reload();
+  await expect(page.locator('#text')).toHaveValue('Ahora sí');
+  await expect(page.locator('#was')).toHaveText('Dijiste: dibujo: El pelo blanco');
+});
+
 test('Todos los retos caben en la página de revisión', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('./revisar/');

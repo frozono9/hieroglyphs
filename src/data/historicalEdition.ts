@@ -1,9 +1,10 @@
 import { historical, puzzleByNumber } from './historical';
-import { ladder as historicalLadder, replaced, starters as openingLevels, waves } from './ladder';
+import { easiest, ladder as historicalLadder, openingNow, ours, replaced, starters as openingLevels, waves } from './ladder';
 import comprimidos from './anthology/comprimidos';
 import primeros from './anthology/primeros';
+import propios from './anthology/propios';
 import { compile } from './anthology/notation';
-import { retired } from './retired';
+import { dropped, retired } from './retired';
 import { journeyFromCatalogue } from '../lib/story';
 import type { ProgressMap } from '../lib/storage';
 
@@ -14,6 +15,7 @@ const GOAL = 8;
 const levelOnly = new Map([
   ...compile('es', primeros, 2000).map(p => ({ ...p, generated: true })),
   ...compile('es', comprimidos, 3000),
+  ...compile('es', propios, 4000),
 ].map(p => [p.number, p] as const));
 // The label follows the ladder, so it never contradicts the level it is in.
 const ladderAfter = (published: number) => [
@@ -27,10 +29,16 @@ const ladderAfter = (published: number) => [
 const grown = ladderAfter(waves.length);
 /** The levels a player sees, opening ones included. The same puzzles in the same order, dealt evenly. */
 const LEVELS = 100;
-const dealt = grown.slice(starters.length).flatMap(({ numbers, difficulty }) => numbers.map(number => ({ number, difficulty })));
+const openers = starters.length ? openingNow : [];
+const gone = new Set([...dropped, ...openers.flat()]);
+const pressed = grown.slice(starters.length).flatMap(({ numbers, difficulty }) => numbers.map(number => ({ number, difficulty })))
+  .filter(({ number }) => !gone.has(number));
+const dealt = [...easiest.map(number => ({ number, difficulty: 1 as const })), ...pressed.filter(({ number }) => !easiest.includes(number))]
+  .flatMap(entry => [entry, ...(starters.length ? ours : []).filter(([after]) => after === entry.number)
+    .map(([, number]) => ({ ...entry, number }))]);
 const share = (k: number) => Math.round(k * dealt.length / (LEVELS - openingLevels.length));
 const ladder = [
-  ...starters.map(numbers => numbers.map(number => ({ number, difficulty: 1 as const }))),
+  ...openers.map(numbers => numbers.map(number => ({ number, difficulty: 1 as const }))),
   ...Array.from({ length: LEVELS - openingLevels.length }, (_, k) => dealt.slice(share(k), share(k + 1))),
 ];
 const levels = ladder.map((entries, index) => ({
@@ -43,7 +51,9 @@ const catalogue = ladder.flatMap((entries, i) => entries.map(({ number, difficul
 })).map((p, index) => ({ ...p, id: 'level-v1-' + p.id, number: index + 1 }));
 const idOf = (number: number) => 'level-v1-es-v2-' + number;
 const withdrawn = [...retired].map(idOf);
-const openingIds = starters.flat().map(idOf);
+// The author's own count as opening ones: a win is a win, but it does not make a veteran.
+const openingIds = [...starters.flat(), ...(starters.length ? ours.map(([, number]) => number) : [])].map(idOf);
+const openersFromPress = openers.flat().map(idOf).filter(id => !openingIds.includes(id));
 const historicalIds = historicalLadder.flat().map(idOf).concat(withdrawn);
 /** For each wave, its puzzles and where it moved every level that was already there. */
 const growth = waves.map((wave, i) => {
@@ -57,11 +67,13 @@ const growth = waves.map((wave, i) => {
 // How far each level reached before the deal, so that no puzzle that was open closes.
 /** The 95 levels there were before that, as puzzle IDs. */
 export const levelsBefore = grown.map(({ numbers }) => numbers.map(idOf));
-const reaches = grown.map(({ numbers }, i) => Math.max(i, ladder.findIndex(entries => entries.some(e => e.number === numbers.at(-1)))));
+const reaches = grown.map(({ numbers }, i) => Math.max(i, ladder.findIndex(entries => entries.some(e => e.number === numbers.filter(n => !gone.has(n) && !easiest.includes(n)).at(-1)))));
 
 export function numberedJourney(progress: ProgressMap) {
   const won = (ids: string[]) => ids.filter(id => progress[id]?.status === 'won').length;
-  const veteran = won(historicalIds), opening = won(openingIds);
+  // Pirata now sits in the opening levels: on its own, it does not make a veteran.
+  const press = won(historicalIds.filter(id => !openersFromPress.includes(id))), lent = won(openersFromPress);
+  const veteran = press && press + lent, opening = won(openingIds) + (press ? 0 : lent);
   // Whoever has solved a historical level puzzle was already past the opening levels.
   // Without this, adding five levels in front would close the ones they had open.
   let earned = Math.max(opening + veteran, veteran && starters.length * GOAL + veteran);

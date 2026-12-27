@@ -181,7 +181,7 @@ test('Los cinco primeros niveles se juegan seguidos y caben en 320 píxeles', as
       await page.keyboard.press('Enter');
       await expect(page.locator('.result.won')).toContainText(puzzle.answer);
       await expect(page.locator('.result')).not.toContainText('creado con');
-      await expect(page.locator('.result [data-do="go:source"]')).toHaveCount(0);
+      await expect(page.locator('.result [data-do="go:source"]')).toHaveCount(puzzle.source ? 1 : 0);
       if (i < level.puzzles.length - 1) await press(page, 'nextSlot');
     }
   }

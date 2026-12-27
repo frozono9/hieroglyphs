@@ -8,6 +8,20 @@ export const starters = [
   [2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040],
   [2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050],
 ];
+// The same levels as they are played today, after the review of December 2026: the easy ones
+// moved forward, and Pirata, which is from the press, took the place of the one taken out.
+// The list above stays as it was, because it says what each win opened.
+export const openingNow = [
+  [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010],
+  [2011, 2049, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020],
+  [2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2050, 2030],
+  [2031, 2032, 357, 2034, 2035, 2036, 2037, 2038, 2039, 2040],
+  [2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2012, 2029],
+];
+/** Easy ones that open the levels of the press. */
+export const easiest = [477, 3414];
+/** The author's own (4001 onwards, in anthology/propios.ts), each right after another number. */
+export const ours: [after: number, number: number][] = [[426, 4001]];
 // The historical levels follow, easiest first, as puzzle numbers. Rated by hand against the
 // current drawings: how directly each sign reads, how many tricks it stacks and
 // how familiar the answer is. The daily calendar keeps its own order.

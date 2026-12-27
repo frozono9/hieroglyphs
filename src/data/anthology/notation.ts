@@ -11,6 +11,8 @@ import { keys } from './press';
 // another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
 // [0-50] keeps only that part of an emoji or a letter, from left to right in percent.
 // & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
+// # is one of our own drawings, for what no emoji says: #DO to #SI mark that note on the
+// scale, #OJO is the eye of Ra and #GARRA the marks of a claw (see graphics.js).
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
 const categories: Record<string, PuzzleCategory> = {
   w: 'word', f: 'phrase', m: 'movie', p: 'person', l: 'place', c: 'culture',
@@ -43,6 +45,11 @@ function piece(spelling: string): RebusToken {
     const atomicNumber = symbols.indexOf(symbol) + 1;
     if (!atomicNumber) throw new Error('Unknown symbol ' + symbol);
     return element(symbol, atomicNumber);
+  }
+  if (content.startsWith('#')) {
+    const name = content.slice(1);
+    if (!/^\^?#/.test(base) || sub || !/^(DO|RE|MI|FA|SOL|LA|SI|OJO|GARRA)$/.test(name)) throw new Error('Unknown drawing: ' + spelling);
+    return { kind: 'drawing', content: name, ...(base !== content && { flipX: true }) };
   }
   const token = type(content);
   if (base.startsWith('&')) token.kind = 'badge';

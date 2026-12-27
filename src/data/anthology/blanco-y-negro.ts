@@ -13,7 +13,7 @@ w2n081568|Vasco|VAS C O|🥛[0-50] C 🥛[50-100]|¿De dónde es tu yerno?|¿Qu�
 f2n08516|Estar en vela|ESTAR EN VELA|🕯️{🧍}|¿Qué llevas peor de tener un bebé?|No está al lado ni encima. ¿Dónde está?|La persona no hace nada, solo ESTAR. Y está EN la VELA. ESTAR EN VELA es pasar la noche sin dormir.
 w2n08234|Robusto|RO BUS TO|💔[0-50] 🚌 💔[50-100]|¿Cómo ha salido el niño?|¿Cómo está ese corazón? El vehículo lo parte por la mitad.|El corazón está ROTO y en medio pasa un BUS: RO-BUS-TO.
 l2n081216|Malta|M ALTA|Ⓜ️ 🦒|¿Qué isla me recomiendas?|La letra del metro. ¿Cómo es la jirafa?|La M del metro y una jirafa muy ALTA.
-w2j96416|Cienfuegos|CIEN FUEGOS|💯 🔥🔥|¿Cómo se apellida el nuevo?|Un número redondo y más de una llama.|El número es CIEN y detrás arden los FUEGOS.
+w2j96416|Cienfuegos|CIEN FUEGOS|💯 🔥🔥|¿Qué ciudad de Cuba visitasteis?|Un número redondo y más de una llama.|El número es CIEN y detrás arden los FUEGOS.
 w2n08576|Pentágono|PENTA GONO|5️⃣ 📐|¿Qué hay que dibujar para mañana?|En griego. ¿Cómo dirían «cinco» y «ángulo»?|En griego, PENTA es cinco y GONO viene de ángulo.
 w2n081598|Requisito|R EQUIS ITO|®️ <❌|¿Qué es eso que piden?|¿Cómo se llama la letra de la derecha si es muy pequeñita?|La R y una EQUIS tan pequeña que es una EQUISITO.
 w2n08672|Hastío|H AS TÍO|H &A♠ 🧔|¿Qué te produce tu trabajo?|La primera letra es muda. Nombra la carta y al hombre.|La H, que no suena, un AS y un TÍO. Es un aburrimiento profundo.
@@ -28,10 +28,10 @@ w3n08548|Remanente|REMAN EN TE|🍵{🚣🚣}|¿Qué han encontrado en el almac�
 w3n08608|Resignación|RE SI G NACIÓN|🔁 ✅ G 🇪🇸|¿Qué me aconseja usted, doctor?|Lo que se repite empieza por esta sílaba. Al final, un sinónimo de país.|RE para repetir, SÍ para la marca verde, la G y una NACIÓN.
 w3n08640|Gaviota|GA VIO TA|🐈[0-50] 👀 🐈[50-100]|¿Qué se oye ahí fuera?|Es hembra y está partida en dos. ¿Qué hicieron ayer los ojos?|Media GATA, lo que hizo el ojo, VIO, y la otra media: GA-VIO-TA.
 w3j08704|Enmascarados|EN MÁSCARA DOS|🎭{2️⃣}|¿Cómo llegaron los invitados?|¿Dónde está metido el número?|EN la MÁSCARA hay un DOS. Todo junto, ENMASCARADOS.
-w3n08736|Remiendos|RE MI EN DOS|RE MI // 2️⃣|¿Qué le ves a ese abrigo?|¿En qué número se apoyan las dos notas?|Las notas RE y MI están apoyadas EN el DOS.
-f3n08800|A la una, a las dos, a las tres|ALA UNA ALAS DOS ALAS TRES|🪽 1️⃣ 🪽🪽 2️⃣ 🪽🪽 3️⃣|¿Cuándo salimos?|Nombra lo que ves, con su número detrás. Después mueve los espacios.|ALA UNA, ALAS DOS, ALAS TRES. Al separar la primera letra tenemos la cuenta para saltar: A LA UNA, A LAS DOS, A LAS TRES.
-f3n08832|La tela de araña|LA TÉ LA DE ARAÑA|LA 🍵 LA 🕷️|¿Qué has visto en el trastero?|Lee las sílabas con la infusión en medio. ¿Quién cuelga del hilo?|LA, TÉ, LA y una ARAÑA.
-w3n08864|Escayola|ES CAYÓ LA|🟰 🍂 LA|¿Qué compraste para la reforma?|El signo es un verbo. ¿Qué le pasó ayer a la hoja?|El signo igual se lee ES y la hoja CAYÓ. Con LA sale ESCAYOLA.
+w3n08736|Remiendos|RE MI EN DOS|#RE #MI // 2️⃣|¿Qué le ves a ese abrigo?|¿En qué número se apoyan las dos notas?|Las notas RE y MI están apoyadas EN el DOS.
+f3n08800|A la una, a las dos, a las tres|ALA UNA ALAS DOS ALAS TRES|🪽 1️⃣ 🪽🪽 2️⃣ 🪽🪽 3️⃣|¿Qué gritáis en la piscina?|Nombra lo que ves, con su número detrás. Después mueve los espacios.|ALA UNA, ALAS DOS, ALAS TRES. Al separar la primera letra tenemos la cuenta para saltar: A LA UNA, A LAS DOS, A LAS TRES.
+f3n08832|Tela de araña|TÉ LA DE ARAÑA|🍵 #LA #GARRA|¿Qué has visto en el trastero?|Una infusión, una nota y lo que hace el gato cuando se enfada.|El TÉ y LA juntos dicen TELA, y la garra ARAÑA: TELA DE ARAÑA.
+w3n08864|Escayola|ES CAYÓ LA|🟰 🍂 #LA|¿Qué compraste para la reforma?|El signo es un verbo. ¿Qué le pasó ayer a la hoja?|El signo igual se lee ES y la hoja CAYÓ. Con LA sale ESCAYOLA.
 w3n08896|Tedioso|TE DI OSO|🍵 🎁 🐻|¿Qué tal el viaje?|La bebida, lo que hice ayer con el regalo y el animal.|El TÉ, el regalo que DI y un OSO.
 w3n08928|Sátira|SAT IRA|🛰️[0-45] 😡|¿Qué escribe tu amigo?|Del aparato del espacio, solo las tres primeras letras. Después, un pecado capital.|SAT es el principio de SATÉLITE y quien está así siente IRA.
 w3n08992|Empalizada|EM PALIZA DA|🥊{🎁}|¿Qué están construyendo los niños?|¿Qué recibe quien pierde el combate? Dentro hay un verbo.|EN la PALIZA hay un regalo que se DA. Ante la P, la N pasa a M.
@@ -55,11 +55,11 @@ w3n95950|Comediante|COME DI ANTE|🍽️ 🗣️ 🧤|¿Qué quiere ser tu hijo?
 f2n09195|La primera serie|LA PRIMERA SE RÍE|😂 😐 😐|¿Cuál has vuelto a ver?|Hay tres caras. ¿Qué hace una que no hacen las otras?|De las tres caras, LA PRIMERA SE RÍE. Si juntas las dos últimas palabras, te quedas con LA PRIMERA SERIE.
 w1n091016|Pasodoble|PASO DOBLE|👣 👣|¿Qué ha pedido el alcalde a la orquesta?|¿Qué se marca al andar? Mira cuántas veces sale.|Un PASO y otro igual, o sea, DOBLE.
 w2n09698|Canasta|CAN ASTA|🐕 🦌|¿A qué juegan las tías los domingos?|El perro, en tres letras. Del ciervo, fíjate en un solo cuerno.|El perro es un CAN y el cuerno del ciervo, un ASTA.
-w2n09558|Pirámide|PIRA MIDE|🪵🔥 📏|¿Qué habéis hecho con los vasos?|Una hoguera, en cuatro letras. ¿Qué hace la regla?|La hoguera es una PIRA y la regla MIDE.
+w2n09558|Pirámide|PI RA MI DE|π #OJO #MI 👆[0-50]|¿Qué habéis hecho con los vasos?|Un número, el ojo de un dios egipcio, una nota y un trozo de dedo.|El número PI, el ojo del dios RA, la nota MI y medio DEDO, que es DE: PIRÁMIDE.
 w3n09678|Entidades|EN TI DA DES|🫵{🎁} DES|¿Qué figura en la lista de socios?|¿A quién señala el dedo? Lo que lleva dentro es una forma del verbo dar.|EN TI está lo que se DA. Con DES salen ENTIDADES.
 f2n09600|Primera etapa|PRIMERA E TAPA|🥇 ➕ 🍤|¿Cuál fue la más dura?|¿Qué posición es? La «y» a veces se cambia por otra vocal. Termina con algo de picar.|La medalla es de la PRIMERA, la E hace de «y», y en la barra ponen una TAPA.
 w1n09816|Pelagatos|PELA GATOS|🪒 🐈🐈|¿Qué es en realidad su novio?|¿Qué hace la cuchilla con el pelo? ¿Y a quiénes?|La cuchilla PELA y los animales son GATOS. Es alguien sin dinero ni importancia.
-w1n09996|Lapicero|LA PI CERO|LA π 0️⃣|¿Qué me prestas un momento?|Después de la sílaba vienen dos números.|LA, el número PI y el CERO forman LAPICERO.
+w1n09996|Lapicero|LA PI CERO|#LA π 0️⃣|¿Qué me prestas un momento?|Después de la nota vienen dos números.|LA, el número PI y el CERO forman LAPICERO.
 w2n0984|Pesaroso|PESAR OSO|⚖️ 🐻|¿Cómo volvió tu padre?|¿Para qué sirve la balanza? Después, el animal.|La balanza sirve para PESAR y el animal es un OSO.
 w2n09175|Mascarada|MÁSCARA DA|🎭 🎁|¿Qué fue aquella reunión?|Lo que tapa la cara y lo que se hace con un regalo.|Una MÁSCARA y un regalo, que se DA.
 w3n09215|Comprometedor|COMPRO METE DOR|🛒 🥅⚽ DOR|¿Cómo es lo que has encontrado?|¿Qué digo al pagar en la tienda? ¿Qué hace el delantero?|Yo COMPRO, el delantero la METE y luego pone DOR.
@@ -74,7 +74,7 @@ w2n09104|Acometida|A COME TI DA|🅰️ 🍽️ 🫵 🎁|¿Qué hay que arregla
 w2n09303|Parapeto|PARA PETO|🛑 🦺|¿Qué levantaron a toda prisa?|Lo que ordena la señal y la prenda sin mangas.|La señal dice PARA y la prenda es un PETO. Es un muro o una barrera para protegerse.
 w2n09481|Pasajero|PASAJE RO|🎫 RO|¿Cómo es este dolor, doctor?|¿Qué otro nombre tiene el billete para viajar?|El billete es un PASAJE. Con RO detrás tenemos al PASAJERO.
 w3n09501|Tratamiento|TRATA MIENTO|🤝 🤥|¿Qué te han cambiado?|¿Qué hace quien cierra un acuerdo? ¿Y qué confesaría Pinocho?|Quien negocia TRATA y Pinocho confiesa: «MIENTO».
-w3n09517|Contaminado|CONTA MINA DO|🧮[0-75] ⛏️ DO|¿Cómo está el pozo?|El ábaco sirve para hacer algo, pero le falta la última letra. Luego, un lugar bajo tierra.|CONTAR sin la R, una MINA y DO.
+w3n09517|Contaminado|CONTA MINA DO|🧮[0-75] ⛏️ #DO|¿Cómo está el río este verano?|El ábaco sirve para hacer algo, pero le falta la última letra. Luego, un lugar bajo tierra.|CONTAR sin la R, una MINA y DO.
 w3n09600|Timorata|TIMO RATA|🎣💳 🐀|No se atreve ni a pedir la palabra. ¿Cómo la describiría alguien de otra época?|Una estafa, en cuatro letras, y un roedor.|Pescar tarjetas es un TIMO y el animal es una RATA. Una mujer excesivamente temerosa es TIMORATA.
 w2n09896|Cabalgata|CABAL GATA|🐎[0-70] 🐈|¿Qué os perdisteis por llegar tarde?|Al primer animal le falta la última sílaba. El segundo es hembra.|El CABALLO pierde LO y detrás va una GATA.
 w2n09976|Mentecata|MENTE CATA|🧠 🍷|¿Qué te llamó la condesa?|Lo que tenemos en la cabeza y lo que se hace con el vino.|La MENTE y una CATA de vino.
@@ -90,9 +90,9 @@ w2n081504|Cortadillo|CORTAD ILLO|☕ ➡️ <☕|¿Qué quieres con el café?|Un
 w3n08992|Intercalar|INTER CALAR|⚽🇮🇹 ☔|¿Qué puedo hacer con estas fotos?|Un equipo de Milán. ¿Qué hace la lluvia cuando atraviesa la ropa?|El INTER de Milán y la lluvia, que puede CALAR hasta los huesos.
 f2n07939|Un entremés|UN ENTRE MES|📅 1️⃣ 📅|¿Qué escribiste para la fiesta del colegio?|¿Cuántas hojas tiene el calendario al año? Mira dónde está el número.|Hay UN uno ENTRE un MES y otro.
 w1n96219|Esclavo|ES CLAVO|🟰 🔨📌|¿Qué te sientes en esa oficina?|El signo es un verbo. ¿Qué golpea el martillo?|El signo igual se lee ES y el martillo golpea un CLAVO.
-l2n09916|Ávila|A VI LA|🅰️ 👀 LA|¿Dónde hizo la mili tu padre?|¿Qué hice yo ayer con los ojos?|La A, lo que VI ayer y LA forman ÁVILA.
+l2n09916|Ávila|A VI LA|🅰️ 👀 #LA|¿Dónde hizo la mili tu padre?|¿Qué hice yo ayer con los ojos?|La A, lo que VI ayer y LA forman ÁVILA.
 w2j98704|Consejo|CON S EJO|🐇[0-50] S 🐇[50-100]|¿Qué me pediste ayer?|¿Qué letra parte en dos al animal?|La S parte en dos al CONEJO: CON-S-EJO.
-f1n09638|Entre la espada y la pared|ENTRE LA ESPADA Y LA PARED|🗡️ 🧍 🧱|¿Cómo te ha dejado tu jefe?|¿Qué tiene a cada lado?|La persona está ENTRE LA ESPADA Y LA PARED. Así se siente quien no tiene una salida buena.
+f1n09638|Entre la espada y la pared|ENTRE LA ESPADA Y LA PARED|🗡️ 🧍 🧱|¿Dónde te ponen cuando discuten tus padres?|¿Qué tiene a cada lado?|La persona está ENTRE LA ESPADA Y LA PARED. Así se siente quien no tiene una salida buena.
 w2n96649|Botarate|BOTA RA TE|👢 RA 🍵|¿Qué opinas de tu futuro yerno?|El calzado y una infusión.|Una BOTA, RA y un TÉ. Es alguien alocado y sin juicio.
 l2n07604|Sumatra|SUMA TRA|🧮➕ TRA|¿De dónde traen este café?|¿Qué operación hace el ábaco?|Una SUMA y TRA.
 w3n081248|Sinónimo|SI NO NIMO|✅ 🚫 NIMO|¿Qué te preguntaron en Lengua?|Dos respuestas opuestas.|SÍ, NO y NIMO.
@@ -109,7 +109,7 @@ w2n081248|Coselete|COSELE TE|🪡 🍵|¿Qué pieza de la armadura cubría el pe
 w2n071080|Azulejos|AZU LEJOS|🟦 🔭|¿Qué quieres cambiar de la cocina?|El color y lo que solo se ve con el telescopio comparten una letra.|AZUL y LEJOS comparten la L.
 p2n96283|Teodomira|TE O DO MIRA|🍵 🅾️ DO 🔭|¿Qué nombre de mujer, parecido a Teodora, esconde el astrónomo?|La infusión, la letra y lo que hace el astrónomo.|TÉ, O, DO y el astrónomo, que MIRA. Ella es TEODOMIRA.
 l3n09916|Cáceres|CACE RES|🏹 🐄|¿Dónde se celebra la boda?|«Que el arquero lo…» y llama a la vaca con tres letras.|«Que lo CACE» y una RES.
-w3n081280|Conveniente|CON VEN I ENTE|CON 🫴 ➕ 👻|¿Cómo ves que me case?|¿Qué le dices a quien quieres que se acerque? Acaba en un ser.|CON, «VEN», Y, y un ENTE.
+w3n081280|Conveniente|CON VEN I ENTE|CON 🫴 ➕ 👻|¿Qué tal te viene ese horario?|¿Qué le dices a quien quieres que se acerque? Acaba en un ser.|CON, «VEN», Y, y un ENTE.
 f3n071150|Letras de cambio|LETRAS DE CAMBIO|🔤 💱|¿Qué apareció en el cajón del abuelo?|Lo que aprendes en el colegio y lo que se hace con la moneda al viajar.|Primero van las LETRAS y después, la oficina DE CAMBIO.
 w2n08992|Grumete|GRU METE|🏗️[0-65] 🥅⚽|¿De qué empezó tu tío?|A la máquina de la obra le falta la última letra. ¿Qué hace el delantero con el balón?|Una GRÚA sin la A y el delantero, que la METE. Es el aprendiz de marinero.
 w2n071176|Enojados|EN OJA DOS|🍃{2️⃣}|¿Cómo salieron de la junta?|¿Dónde está el número? Recuerda que la h no suena.|EN la HOJA hay un DOS. Como la h no suena, están ENOJADOS.
@@ -119,7 +119,7 @@ f3n09104|Un par de guantes de lana|UN PAR DE GUANTES DE LANA|🧤🧤 🐑|¿Qu�
 l1n09580|Módena|MÓDENA|🪙 🔀|¿De dónde ha traído ese coche?|Escribe lo que ves en una pieza de euro. Tiene las mismas letras, pero barajadas.|Si mezclas las letras de MONEDA sale MÓDENA.
 w2n081152|Corresponsales|CORRES PON SALES|🏃 📥 🧂🧂|¿Qué busca ahora el periódico?|¿Qué haces tú en la carrera? Una orden con la caja. Al final, más de una pizca.|Tú CORRES, la orden es «PON» y en los saleros hay SALES.
 w3n96381|Madrépora|MADRE P ORA|🤱 🅿️ 🙏|¿Qué tipo de coral pétreo forma arrecifes?|La del bebé, la letra y lo que hace quien reza, en un verbo más breve.|La MADRE, la P y alguien que ORA. El coral es la MADRÉPORA.
-l2n09916|Oviedo|O VI E DO|🅾️ 👀 ➕ DO|¿Contra quién jugáis el domingo?|La letra, lo que hice ayer con los ojos y una «y» que cambia de vocal.|O, VI, la E que hace de «y», y DO.
+l2n09916|Oviedo|O VI E DO|🅾️ 👀 ➕ #DO|¿Contra quién jugáis el domingo?|La letra, lo que hice ayer con los ojos y una «y» que cambia de vocal.|O, VI, la E que hace de «y», y DO.
 w3n981193|Serpentina|SERPEN TINA|🐍[0-65] 🛁|¿Qué hay tirado por el suelo?|Al reptil le falta un trozo. Después, una bañera más corta.|La SERPIENTE se queda en SERPEN y detrás va una TINA.
 w2n09620|Aliciente|ALÍ CIEN TE|🥊 💯 🍵|¿Qué necesitas para venir?|El boxeador más famoso, un número redondo y la infusión.|Muhammad ALÍ, CIEN y un TÉ. Es lo que da ganas de hacer algo.
 l2n96734|Matanzas|MATAN ZAS|⚔️ 💥|¿Dónde nació tu suegra?|¿Qué hacen las espadas? ¿Y cómo suena un buen golpe?|Las espadas MATAN y el golpe suena ¡ZAS!
@@ -130,7 +130,7 @@ w2n07700|Vocalizar|VOCAL IZAR|🅰️ 🚩⬆️|¿Qué te cuesta tanto?|¿Qué 
 w3n081280|Endiablado|EN DIABLA DO|😈{DO}|¿Cómo estaba el tráfico?|Pon al de los cuernos en femenino. ¿Qué lleva dentro?|EN la DIABLA pone DO.
 l2n09796|Almería|ALME RÍA|ALME 🏞️|¿Dónde se rodó la película?|El agua del paisaje, en femenino.|ALME y una RÍA.
 w3n09936|Petulante|PE TUL ANTE|🅿️ TUL 🧤|¿Cómo es su novio nuevo?|La letra por su nombre y el material del guante.|La letra PE, TUL y el ANTE del guante forman PETULANTE.
-w3n08206|Ensimismado|EN SI MISMA DO|✅{👯‍♀️} DO|¿Cómo lo encontraste?|Dentro de la afirmación, una mujer idéntica a la otra.|EN el SÍ está la MISMA y después viene DO. Está perdido en sus pensamientos.
+w3n08206|Ensimismado|EN SI MISMA DO|✅{👯‍♀️} #DO|¿Cómo lo encontraste?|Dentro de la afirmación, una mujer idéntica a la otra.|EN el SÍ está la MISMA y después viene DO. Está perdido en sus pensamientos.
 l3n96973|Golfo de Gascuña|GOLF O DE GAS CUÑA|⛳ 🅾️ ⛽ 🧀|¿Dónde se hundió el barco?|El deporte y la letra. Luego, el combustible y la forma del trozo de queso, con un «de» delante.|GOLF, O, DE, el GAS y una CUÑA de queso. Es otro nombre del golfo de Vizcaya.
 w3n09774|Ensalivación|EN SALIV ACIÓN|🤤 🎬|¿Qué entra en el examen de Ciencias?|Lo que se le cae de la boca y lo que grita el director de cine.|La boca está EN SALIVA y el director grita «¡ACCIÓN!». Al unirlo sale ENSALIVACIÓN.
 w3n09996|Esquimal|ESQUÍ MAL|🎿 👎|¿Quién sale en la foto?|El deporte de invierno y lo contrario de bien.|El ESQUÍ y el pulgar que dice MAL. Sale ESQUIMAL. Para referirse a un pueblo concreto conviene usar su propio nombre.
@@ -145,7 +145,7 @@ l1n951119|Caravaca|CARA VACA|🐮|¿De qué pueblo es tu mujer?|No está el anim
 w1n081056|Pirata|PI RATA|π 🐀|¿De qué vas a disfrazarte?|El número más famoso de las matemáticas y un roedor.|El número PI y una RATA.
 w2j96255|Solfeo|SOL FEO|☀️ 👹|¿Qué se te da fatal?|El astro y lo contrario de guapo.|El SOL y alguien muy FEO. Juntos forman el SOLFEO.
 w2n08576|Arrechucho|ARRE CHUCHO|🏇 🐶|¿Qué le ha dado al abuelo?|¿Qué le grita el jinete? Luego, un perro sin raza.|Al caballo se le grita ARRE y el perro es un CHUCHO.
-p2n08452|Micaela|MI CAE LA|MI 🍂 LA|¿Quién te ha escrito esa carta?|¿Qué hace la hoja en otoño?|Entre MI y LA, la hoja CAE.
+p2n08452|Micaela|MI CAE LA|#MI 🍂 #LA|¿Quién te ha escrito esa carta?|¿Qué hace la hoja en otoño?|Entre MI y LA, la hoja CAE.
 w2n08640|Fracasado|FRAC ASADO|🤵 🍖|¿Cómo se siente tu cuñado?|¿Qué lleva puesto? ¿Y cómo está hecha la carne?|Un FRAC y un buen ASADO.
 f2n081216|Clavar los ojos|CLAVAR LOS OJOS|🔨 👀|¿Qué hizo al verla entrar?|¿Para qué sirve el martillo? Después di lo que ves.|El martillo sirve para CLAVAR y luego están LOS OJOS. CLAVAR LOS OJOS en alguien es mirarlo con fijeza.
 w2n08928|Mariposa|MAR I POSA|🌊 ➕ 🤳|¿Qué te has tatuado en el hombro?|El signo une dos cosas, como una letra. ¿Qué hace quien sale en la foto?|El MAR, Y, y alguien que POSA para la foto.

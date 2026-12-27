@@ -36,6 +36,17 @@ const card = c=>{
   const suit=c.match(/[♠♣♥♦]/)?.[0]||'', rank=c.replace(suit,'')
   return `<span class="card ${/[♥♦]/.test(suit)?'red':''}"><b>${esc(rank)}</b><i>${suit}</i></span>`
 }
+// What no emoji says. A note is marked on the whole scale, so it can be counted from do.
+const scale=['DO','RE','MI','FA','SOL','LA','SI']
+const drawn = name=>{
+  const n=scale.indexOf(name)
+  if(n>=0)return `<svg viewBox="0 0 100 92" style="width:1.2em">${[8,24,40,56,72].map(y=>`<path d="M2 ${y}H98" stroke-width="2" opacity=".4"/>`).join('')}${scale.map((_,i)=>{
+    const x=13+i*12.3,y=88-i*8-4,on=i===n
+    return on?`<g><ellipse cx="${x}" cy="${y}" rx="11" ry="8.4" transform="rotate(-20 ${x} ${y})" fill="currentColor" stroke="none"/><path d="M${x+(i>4?-9.3:9.3)} ${y+(i>4?3:-3)}V${i>4?y+42:y-40}" stroke-width="4.6"/></g>`
+      :`<circle cx="${x}" cy="${y}" r="4.6" fill="currentColor" stroke="none" opacity=".34"/>`}).join('')}</svg>`
+  if(name==='OJO')return '<svg viewBox="0 0 100 80" style="width:1.16em"><g stroke-width="6.5"><path d="M6 14C30 2 66 2 94 16"/><path d="M4 35C24 17 62 15 92 33 66 52 30 52 4 35Z"/><path d="M41 49C41 60 39 68 35 76"/><path d="M56 48C62 62 76 70 86 66c8-4 5-14-3-12-5 1-5 7-1 8"/></g><circle cx="48" cy="33" r="10.5" fill="currentColor" stroke="none"/></svg>'
+  return '<svg viewBox="0 0 90 90" style="width:1em"><g fill="currentColor" stroke="none"><path d="M30 4C27 34 20 60 4 84 28 64 38 36 30 4Z"/><path d="M57 4C54 36 45 63 27 88 54 66 66 36 57 4Z"/><path d="M84 6C81 36 73 60 56 82 80 63 92 36 84 6Z"/></g></svg>'
+}
 const tok = (o,kid='')=>{
   const kind=o.kind??'emoji', c=esc(o.content)
   if(o.inset)kid=`<span class="rebusInset">${esc(o.inset)}</span>`
@@ -46,7 +57,7 @@ const tok = (o,kid='')=>{
   const upright=o.rotate===90&&kind==='text'&&c.length>1
   const turn=[o.flipX?'scaleX(-1)':'',o.rotate&&!upright?`rotate(${Number(o.rotate)}deg)`:''].filter(Boolean).join(' ')
   const cls=['tok',kind,o.size||'',o.accent?'hot':'',o.tint==='violet'?'violet':'',o.strike?'cross':'',o.flipX?'flip':'',o.sub?'captioned':'',part?(o.ghost?'cut':'half'):''].filter(Boolean).join(' ')
-  const glyph=kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):part?`<i class="part"><i>${c}</i></i>${o.ghost?`<i class="rest">${c}</i>`:''}`:c
+  const glyph=kind==='drawing'?drawn(o.content):kind==='element'?`<small>${esc(o.atomicNumber)}</small>${c}`:kind==='badge'?card(o.content):part?`<i class="part"><i>${c}</i></i>${o.ghost?`<i class="rest">${c}</i>`:''}`:c
   return `<span class="${cls}"${part?` style="${part}"`:''}><span class="g"${turn||upright?` style="${upright?'writing-mode:vertical-rl;':''}${turn?`transform:${turn}`:''}"`:''}>${glyph}</span>${kid}${o.flipX?'<em class="arrow">←</em>':''}${o.sub?`<small class="cap">${esc(o.sub)}</small>`:''}</span>`
 }
 export function art(p, cls=''){

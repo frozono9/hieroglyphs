@@ -36,6 +36,7 @@ export function describeScene(scene: RebusScene, t: Translations, includeLabel =
     let base: string;
     if (kind === 'operator') base = operatorWord(token.content, s);
     else if (kind === 'element') base = s.element(token.content, token.atomicNumber);
+    else if (kind === 'drawing') base = s.drawing(token.content);
     else if (kind === 'text' || kind === 'badge') base = s.letters(token.content.trim());
     else base = token.content;
 

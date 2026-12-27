@@ -1,6 +1,6 @@
 // Blanco y Negro. See investigacion/jeroglificos-855-866.md, jeroglificos-867-890.md and jeroglificos-891-914.md.
 export default `
-w2n99809|Candorosa|CAN DO ROSA|🐕 DO 🌹|¿Cómo era tu tía de joven?|El perro, en tres letras. Luego, la flor.|El CAN, DO y la ROSA forman CANDOROSA.
+w2n99809|Candorosa|CAN DO ROSA|🐕 #DO 🌹|¿Cómo era tu tía de joven?|El perro, en tres letras. Luego, la flor.|El CAN, DO y la ROSA forman CANDOROSA.
 f2n0570|A quemarropa|A QUEMA RROPA|🔥 👔👖|¿Cómo te lo preguntó?|¿Qué hace el fuego? ¿Y con qué?|El fuego QUEMA la ROPA. Al unir las palabras se duplica la erre.
 c3n0570|El final de Norma|EL FINAL DE NORMA|🏁 📜⚖️|¿Qué estás leyendo?|Lo que marca la bandera. Una regla o una ley, en cinco letras.|La bandera marca EL FINAL y el papel es una NORMA.
 w2n0570|Cerote|CERO TE|0️⃣ 🍵|¿Con qué mezcla de cera y pez frota el hilo el zapatero?|Un número y una infusión.|El número CERO y un TÉ forman CEROTE.
@@ -10,15 +10,15 @@ p3n05151|Marconi|MAR CON I|🌊 CON ℹ️|¿A quién le dedicaron la calle?|El 
 l3n05176|Mar de Mármara|MAR DE MAR MAR A|🌊 / 🌊 🌊 🅰️|¿Qué se ve desde el hotel?|Di lo mismo tres veces y lee la letra.|Cada ola es un MAR. Arriba, MAR. Abajo, MAR, MAR y A. Es el MAR DE MÁRMARA.
 f2n05201|De pe a pa|DE PE A PA|🅿️ ➡️ 👨‍🍼|¿Cómo te sabes la lección?|¿De qué letra sale la flecha? Al final, un padre dicho con prisa.|La flecha va DE la PE A PA, que es como llama a su padre un niño con prisa.
 f3n05201|Le traté muchas veces|LE TRA TÉ MUCHAS VECES|🔤 🍵 🔁🔁🔁|¿De qué conoces al doctor?|Una sola de las del abecedario, la infusión y mucha repetición.|LETRA, TÉ y MUCHAS VECES. Al cambiar los espacios se oye LE TRATÉ MUCHAS VECES.
-w3n05560|Asfaltado|AS FALTA DO|&A♠ ⚽🟨 DO|¿Cómo está el camino?|La carta y lo que pita el árbitro.|Un AS, una FALTA y DO.
+w3n05560|Asfaltado|AS FALTA DO|&A♠ ⚽🟨 #DO|¿Cómo está el camino?|La carta y lo que pita el árbitro.|Un AS, una FALTA y DO.
 l2n05620|Estados Unidos|ESTADOS UNIDOS|🧊🔗💧🔗💨|¿Dónde vive tu hijo?|Sólido, líquido y gas. ¿Qué son y cómo están?|Son los ESTADOS de la materia y están UNIDOS por eslabones.
 w2n941123|Pardiez|PAR DIEZ|🔟 🔟|¿Qué gritó el marqués?|¿Cuántos hay? ¿Y qué número es?|Un PAR de números DIEZ. Es una exclamación antigua.
-w1n941147|Pisapapeles|PISA PAPELES|🦶 / 📄📄|¿Qué me has traído de Venecia?|¿Qué hace el de arriba con los de abajo?|El pie PISA PAPELES. Juntas, las dos palabras nombran el objeto que los sujeta.
+w1n941147|Pisapapeles|PISA PAPELES|📄{>🦶}|¿Qué me has traído de Venecia?|¿Qué hace el de arriba con los de abajo?|El pie PISA PAPELES. Juntas, las dos palabras nombran el objeto que los sujeta.
 w2n941196|Meteoro|METE ORO|🥅⚽ 🥇|¿Qué iluminó el cielo?|Lo que hace el delantero y el metal del campeón.|El delantero la METE y la medalla es de ORO.
-w2g99433|Remate|REMA TE|🚣 🍵|¿Qué le falta al tejado?|¿Qué hace el de la barca? Luego, la infusión.|El de la barca REMA y después hay un TÉ. Juntos forman REMATE.
+w2g99433|Remate|REMA TE|🚣 🍵|¿Qué ha hecho el jugador?|¿Qué hace el de la barca? Luego, la infusión.|El de la barca REMA y después hay un TÉ. Juntos forman REMATE.
 w2g99453|Presentada|P RE SENTADA|🅿️ 🔁 🧘‍♀️|¿Cómo va tu solicitud?|La letra, la sílaba de lo que se repite y cómo está ella.|La P, RE para repetir y una mujer SENTADA.
 w2g99927|Borrasca|BORRAS CA|🧽 🏠[0-50]|¿Qué tal están las cosas en tu casa?|¿Qué haces tú con la pizarra? Del edificio, solo la mitad.|Tú BORRAS, y media CASA es CA.
-w2j00320|Oportuno|OPORT UNO|🍷🇵🇹 1️⃣|¿Cómo estuvo el ministro?|El vino portugués pierde la última letra. Luego, el número.|El vino de OPORTO sin la última O y el número UNO.
+w2j00320|Oportuno|OPORT UNO|🍷🇵🇹 1️⃣|¿Cómo fue tu comentario en la cena?|El vino portugués pierde la última letra. Luego, el número.|El vino de OPORTO sin la última O y el número UNO.
 w3g00465|Redoma|RE DOMA|🔁 🤠🐎|¿Qué vasija de vidrio de fondo ancho y cuello estrecho usaba el alquimista?|La sílaba de lo que se repite y lo que hace el vaquero con el potro.|RE para repetir y el vaquero, que DOMA al caballo. La vasija es una REDOMA.
 w2g00564|Convenido|CON VE NIDO|CON 👁️ 🪺|¿Qué hay del precio?|¿Qué hace el ojo? ¿Dónde están los huevos?|CON, el ojo que VE y un NIDO.
 p3n02723|Silvela|SIL VELA|🪑[0-60] 🕯️|¿Qué apellido tenía el político que sucedió a Sagasta en 1899 al frente del Gobierno español?|Al asiento le faltan las dos últimas letras. Luego, lo que da luz.|La SILLA pierde LA y detrás hay una VELA. Es Francisco SILVELA.
@@ -38,7 +38,7 @@ w3n051053|Trasparencia|TRAS PAR EN CIA|TRAS 🕵️{👟👟}|¿Qué le pides a 
 f3n051073|Cuestión pendiente|CUESTIÓN PENDIENTE|❓ 👂💎|¿Qué es lo de la herencia?|Una pregunta, con otra palabra. ¿Qué cuelga de la oreja?|La pregunta es una CUESTIÓN y la joya de la oreja, un PENDIENTE.
 w1n941123|Pardos|PAR DOS|2️⃣ 2️⃣|¿De qué color tiene los ojos?|¿Cuántas cifras hay? ¿Y cuál es?|Las cifras forman un PAR. Cada una es un DOS.
 w2j98477|Condado|CON DADO|CON 🎲|¿Qué heredó el duque?|Lo que tiras al jugar.|CON y un DADO.
-w2j98907|Repatriado|RE PATRIA DO|🔁 🇪🇸 DO|¿Cómo volvió el soldado?|La sílaba de lo que se repite y el país de uno.|RE para repetir, la PATRIA y DO.
+w2j98907|Repatriado|RE PATRIA DO|🔁 🇪🇸 #DO|¿Cómo volvió el soldado?|La sílaba de lo que se repite y el país de uno.|RE para repetir, la PATRIA y DO.
 f3n05540|Dos grandes capitales|DOS GRANDES CAPITALES|💰 🏛️🇮🇹|¿Qué quieres visitar este año?|El dinero y la ciudad tienen el mismo nombre. ¿Cuántos hay?|La fortuna es un gran capital y Roma es una gran capital. En plural son DOS GRANDES CAPITALES.
 `;
 
