@@ -109,7 +109,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> MÁS DE 1000 RETOS EN 100 NIVELES
+> CIENTOS DE RETOS EN 100 NIVELES
 > Van de fácil a difícil, y los cinco primeros son para coger el truco. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
 >
 > RETOS DE TIEMPO LIMITADO

@@ -3,3 +3,5 @@
 export const PUBLIC_WEB_URL = 'https://frozono9.github.io/hieroglyphs/';
 // The number of the iPhone app in the App Store.
 export const APP_STORE_ID = '6850913475';
+// Where players write. Without one, Ajustes does not show «Escríbenos».
+export const SUPPORT_EMAIL: string = '';

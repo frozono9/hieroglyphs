@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { publishContent } from './content.mjs'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 rmSync('dist-pages',{recursive:true,force:true})
@@ -23,4 +24,5 @@ writeFileSync('dist-pages/privacidad.html',readFileSync('public/privacidad.html'
   .replace(new RegExp(`\\s*<!-- (?:${withCounts} datos de uso|fin) -->`,'g'),''))
 copyFileSync('docs/play/grafico-1024x500.png','dist-pages/compartir.png')
 writeFileSync('dist-pages/.nojekyll','')
+await publishContent('dist-pages')
 await import('./revisar.mjs')

@@ -37,9 +37,9 @@ describe('pack de cine', () => {
   });
 
   it('cuenta los días hasta el cierre, el último incluido', () => {
-    expect(cineDaysLeft(new Date(2027, 1, 28, 8, 34))).toBe(1);
-    expect(cineDaysLeft(new Date(2027, 1, 27, 23, 59))).toBe(2);
-    expect(cineDaysLeft(new Date(2027, 2, 1, 8, 34))).toBe(0);
+    expect(cineDaysLeft(new Date(2027, 2, 31, 8, 34))).toBe(1);
+    expect(cineDaysLeft(new Date(2027, 2, 30, 23, 59))).toBe(2);
+    expect(cineDaysLeft(new Date(2027, 3, 1, 8, 34))).toBe(0);
     // The clocks change in between.
     expect(cineDaysLeft(new Date(2027, 2, 27, 8, 34), '2027-03-29')).toBe(3);
   });

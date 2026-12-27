@@ -56,7 +56,7 @@ export const ladder = [
 // historical level with that position. They were published in waves, and a new wave must never
 // close a level somebody already had open: see numberedJourney. So never move a level of a
 // published wave: add another wave at the end. Where two waves meet, the older one goes first.
-type Addition = [after: number, numbers: number[]];
+export type Addition = [after: number, numbers: number[]];
 export const waves: Addition[][] = [
   [
     [1, [3002, 3020, 3050, 3029, 3079, 3001, 3140, 3009, 3042, 3110, 3065, 3141]],

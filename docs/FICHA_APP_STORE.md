@@ -16,13 +16,13 @@ Son los de la **1.1**, la primera que verá el público. La 1.0 está aprobada, 
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
 - **Copyright:** 2026 y el nombre del titular de la cuenta
 
-Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de marzo de 2027 hay que quitar «cine» y «películas» de las palabras clave, y cambiar el texto promocional y la captura 6.
+Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de abril de 2027 hay que quitar «cine» y «películas» de las palabras clave, y cambiar el texto promocional y la captura 6.
 
 ## Texto promocional (170)
 
-Mientras dure el pack de Cine (hasta el 28 de febrero de 2027). Se cambia sin enviar una versión nueva, así que no menciones la fecha en la descripción:
+Mientras dure el pack de Cine (hasta el 31 de marzo de 2027). Se cambia sin enviar una versión nueva, así que no menciones la fecha en la descripción:
 
-> Retos de tiempo limitado: 180 películas escondidas en emojis, hasta el 28 de febrero. Y cada mañana, a las 8:34, un jeroglífico nuevo para todos.
+> Retos de tiempo limitado: 180 películas escondidas en emojis, hasta el 31 de marzo. Y cada mañana, a las 8:34, un jeroglífico nuevo para todos.
 
 Después:
 
@@ -35,7 +35,7 @@ Después:
 > UN RETO CADA MAÑANA
 > A las 8:34 llega un jeroglífico nuevo, el mismo para todos. Tienes seis intentos. Es todo o nada: solo vale la respuesta entera.
 >
-> MÁS DE 1000 RETOS EN 100 NIVELES
+> CIENTOS DE RETOS EN 100 NIVELES
 > Van de fácil a difícil, y los cinco primeros son para coger el truco. Cada acierto pinta su hoja de color, y puedes probar tantas veces como quieras.
 >
 > RETOS DE TIEMPO LIMITADO
@@ -77,22 +77,22 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
 > HOW TO TEST
-> 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (🏀 "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
+> 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap any of them, or drag the pile down to open them.
 > 3. Eight correct answers unlock the next level.
 > 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day.
-> 5. "Cine" is a limited-time collection of film titles, playable until 28 February 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
+> 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
 > 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer. Nothing is offered in return.
 >
 > NATIVE FEATURES
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
 > - iPad: every orientation, Split View and hardware keyboards.
-> - Haptic feedback, the system share sheet and full offline play. All puzzles are bundled in the app.
+> - Haptic feedback, the system share sheet and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code, and it does not add or change features.
 > - Progress is stored in the app's own files and is included in the device backup.
 >
 > CONTENT RIGHTS
-> 1008 puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The 50 puzzles in levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used, and the app is not affiliated with any studio.
+> Apart from the ones listed below, the puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The opening puzzles of levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used, and the app is not affiliated with any studio.
 >
 > Emoji are drawn with the system font as text.
 

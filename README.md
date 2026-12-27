@@ -28,6 +28,15 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 
 Hoy tiene 376, más de un año sin repetir: 272 jeroglíficos de revista y 104 comprimidos. Niveles tiene esos mismos retos, otros 599 comprimidos, los 49 iniciales y uno propio. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
+## Los retos llegan a las apps sin versión nueva
+
+La web siempre está al día. Las apps llevan todos los retos dentro y, al abrirse o volver a ellas, miran si la web tiene otros más nuevos. Si los hay, los descargan y los usan **la siguiente vez que se abren**. Sin conexión juegan con los que tienen.
+
+- **Qué viaja:** preguntas, dibujos, respuestas, pistas, orden de los niveles, calendario de Hoy, dibujos propios (`src/data/drawings.ts`) y el pack de tiempo limitado (`src/data/pack.ts`). Todo son datos, reunidos en `src/data/content.ts`. Nunca viaja código.
+- **Cómo se publica:** solo. Cada compilación calcula si algo ha cambiado (`scripts/content.mjs`), anota la revisión en `src/data/version.json` y deja el archivo en `retos/1/`. Ese `version.json` se sube con el resto del cambio.
+- **Si algo sale mal:** un archivo incompleto o con código no se guarda. Si los retos descargados no llegan a la primera pantalla, la app vuelve a los suyos y no los descarga más.
+- **Qué necesita una versión nueva:** pantallas, funciones y signos que las apps no sepan leer. En ese caso hay que subir `FORMAT` en `content.ts`, para que las apps antiguas no reciban algo que no entienden.
+
 ## La versión en catalán
 
 La aplicación es solo en castellano. La edición catalana se guarda completa en la rama [`catala`](https://github.com/frozono9/hieroglyphs/tree/catala): sus 189 retos con fuente, la historia, las colecciones y el selector de idioma, tal como funcionaban el 22 de diciembre de 2026. En esa rama están los ficheros `ca.ts` y `bonus-ca.ts` de `src/data`. Los textos de la interfaz en catalán siguen en el código de `main`. El progreso de quien jugaba en catalán se conserva en su navegador.

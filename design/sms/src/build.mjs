@@ -7,10 +7,13 @@ import { execFileSync } from 'node:child_process'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as lucide from 'lucide-react'
+import { readContent } from '../../../scripts/content.mjs'
 const require = createRequire(import.meta.url)
 const {build} = createRequire(import.meta.resolve('vite'))('esbuild')
 const base=fileURLToPath(new URL('../',import.meta.url))
 const read=path=>readFileSync(base+path,'utf8')
+// Before anything reads the puzzles: a change in them gets its revision here.
+await readContent()
 // Empty until the Android app exists in AdMob. scripts/android-release.mjs checks it.
 const androidAds=JSON.parse(readFileSync(new URL('../../../android/admob.json',import.meta.url),'utf8'))
 const historical=process.argv.includes('--historical')

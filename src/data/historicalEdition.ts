@@ -1,12 +1,12 @@
 import { historical, puzzleByNumber } from './historical';
-import { easiest, ladder as historicalLadder, openingNow, ours, replaced, starters as openingLevels, waves } from './ladder';
-import comprimidos from './anthology/comprimidos';
-import primeros from './anthology/primeros';
-import propios from './anthology/propios';
 import { compile } from './anthology/notation';
-import { dropped, retired } from './retired';
+import { content } from './content';
 import { journeyFromCatalogue } from '../lib/story';
 import type { ProgressMap } from '../lib/storage';
+
+const { comprimidos, primeros, propios } = content.lines;
+const { easiest, ladder: historicalLadder, openingNow, ours, replaced, starters: openingLevels, waves } = content;
+const dropped = content.dropped, retired = content.retired;
 
 declare const __SEPARATE_ARCHIVE__: boolean | undefined;
 // The standalone historical edition (historicos/) keeps only what the press printed.

@@ -1147,7 +1147,7 @@ test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) 
 test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene su propio progreso', async ({ page }) => {
   await page.goto('./');
   const card = action(page, 'go:cine');
-  await expect(card).toContainText('Hasta el 28 de febrero');
+  await expect(card).toContainText('Hasta el 31 de marzo');
   // Its drawing waits out of sight until the sheet is dragged open.
   await expect(card.locator('.rebus')).toBeHidden();
   await card.click();
@@ -1186,14 +1186,14 @@ test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene 
 });
 
 test('Cine avisa cuando se acaba y desaparece al día siguiente', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-02-24T12:00:00Z'));
+  await page.clock.setFixedTime(new Date('2027-03-27T12:00:00Z'));
   await page.goto('./');
   await expect(action(page, 'go:cine')).toContainText('Quedan 5 días');
-  await page.clock.setFixedTime(new Date('2027-02-28T22:00:00Z'));
+  await page.clock.setFixedTime(new Date('2027-03-31T21:00:00Z'));
   await page.goto('./#cine');
   await page.reload();
   await expect(page.locator('.cineHead')).toContainText('Último día');
-  await page.clock.setFixedTime(new Date('2027-03-01T08:00:00Z'));
+  await page.clock.setFixedTime(new Date('2027-04-01T08:00:00Z'));
   await page.reload();
   await expect(page.locator('.inbox')).toBeVisible();
   await expect(page.locator('.cineSheet')).toHaveCount(0);
@@ -1218,4 +1218,22 @@ test('Una palabra de lado no se sale de su recuadro ni tapa la pregunta', async 
   expect(word.height).toBeGreaterThan(word.width);
   expect(word.y).toBeGreaterThanOrEqual(box.y);
   expect(word.y + word.height).toBeLessThanOrEqual(box.y + box.height);
+});
+
+test('Los dibujos propios salen en la guía, y al acertar nunca asoma su nombre', async ({ page }) => {
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await page.goto('./#help');
+  await press(page, 'signs');
+  await expect(page.locator('.sign .tok.drawing svg')).toHaveCount(2);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/0.png` });
+  await winLevels(page, 100);
+  await page.evaluate(() => localStorage.removeItem('jeroglifics-sms-v1:games:es'));
+  const levels = numberedJourney({}).levels;
+  for (const [i, [name, shows]] of [['Lenguado', '👅'], ['Notario', '🎵'], ['Estar con el agua al cuello', '😰'], ['Entrepiso', 'π']].entries()) {
+    const level = levels.find(l => l.puzzles.some(p => p.answer === name))!;
+    await page.goto(`./?modo=historia&l=es&nivel=${level.number}&j=${level.puzzles.findIndex(p => p.answer === name) + 1}`);
+    await expect(page.locator('.bits').first()).toContainText(shows);
+    await expect(page.locator('.bits').first()).not.toContainText(/AHOGO|PISO|OJO|GARRA|DO/);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${i + 1}.png` });
+  }
 });

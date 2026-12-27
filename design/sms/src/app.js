@@ -3,14 +3,14 @@ import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
 import {tourKept,keepTour,editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
 import {appIcon,boxes} from './appIcon'
-import {icon,status,esc,btn,ib,big,sub,row,photo,art} from './graphics'
+import {icon,status,esc,btn,ib,big,sub,row,photo,art,plain} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
 import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/story'
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
-import {films,rooms,cineDaysLeft,CINE_LAST_DAY} from '../../../src/data/cine'
+import {films,rooms,cineDaysLeft,pack} from '../../../src/data/cine'
 import {givenLetters} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
@@ -18,8 +18,11 @@ import {challengeUrl} from '../../../src/lib/challenge'
 import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPile} from './home'
 import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
 import {isNativeApp,hideSplash,syncStatusBar,haptic,nativeShare,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,isAndroid,onBack,keepBack,openKeyboard,askForReview,PUBLIC_WEB_URL} from './native'
+import {SUPPORT_EMAIL} from '../../../src/lib/site'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {hintsOf} from '../../../src/data/hints'
+import {content,contentWorks} from '../../../src/data/content'
+import {lookForContent,newContent} from './updates'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
 import {startTour,stopTour,skipTour,touring} from './tour'
 import {isAdFree,adFreePrice,checkAdFree,onAdFreeChange,loadAdFreePrice,buyAdFree,restoreAdFree} from './adfree'
@@ -285,8 +288,8 @@ function todaySheet(){
 function cineSheet(){
  if(!cineOpen())return ''
  const next=films.find(p=>progress[p.id]?.status!=='won')
- const more=sheetMore(next?art(next,'cover'):`<b class="allDone">${t('Les tens totes!','¡Las tienes todas!')}</b>`,t('Entra','Entrar'),`${filmsWon()} de ${films.length} ${t('pel·lícules','películas')}`)
- return btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema','Cine')}</strong></span>${more}`,'peekSheet cineSheet','',tint(LILACS[0]))
+ const more=sheetMore(next?art(next,'cover'):`<b class="allDone">${t('Les tens totes!',pack.allDone)}</b>`,t('Entra','Entrar'),`${filmsWon()} de ${films.length} ${t('pel·lícules',pack.many)}`)
+ return btn(go('cine'),`<span class="sheetText"><small>${cineUntil()}</small><strong>${t('Cinema',pack.name)}</strong></span>${more}`,'peekSheet cineSheet','',tint(LILACS[0]))
 }
 // What a level says of itself in one line: here and in its list.
 const levelMark=l=>!l.available?icon('LockKeyhole',21,2.5):l.solved===l.puzzles.length?icon('Check',25,4):`${l.solved} de ${l.puzzles.length}`
@@ -316,7 +319,7 @@ const cineUntil=()=>{
  const left=daysOfCine()
  if(left===1)return t('Últim dia','Último día')
  if(left<=7)return t(`En queden ${left} dies`,`Quedan ${left} días`)
- return t('Fins al ','Hasta el ')+label(new Date(CINE_LAST_DAY+'T12:00:00'),prefs.lang,{day:'numeric',month:'long'})
+ return t('Fins al ','Hasta el ')+label(new Date(pack.lastDay+'T12:00:00'),prefs.lang,{day:'numeric',month:'long'})
 }
 // Six rooms, one sheet each. All of them are open from the start.
 function cine(){
@@ -324,11 +327,11 @@ function cine(){
    const won=r.films.filter(solved).length,next=r.films.find(p=>!solved(p))
    return btn('room:'+i,`<span class="sheetText"><strong>${r.title}</strong><small>${won} de ${r.films.length}</small></span>${next?art(next,'peek'):`<span class="tick" aria-hidden="true">${icon('Check',20,4)}</span>`}`,'roomSheet',`${r.title} · ${won} de ${r.films.length}`,tint(LILACS[i]))
  }).join('')
- return page(bar(t('Cinema','Cine')),`<p class="cineHead"><span>${cineUntil()}</span><span>${filmsWon()} de ${films.length}</span></p><div class="pile rooms">${sheets}</div>`,'','cine')
+ return page(bar(t('Cinema',pack.name)),`<p class="cineHead"><span>${cineUntil()}</span><span>${filmsWon()} de ${films.length}</span></p><div class="pile rooms">${sheets}</div>`,'','cine')
 }
 function roomView(){
  const r=rooms[room],won=r.films.filter(solved).length
- const sheets=stack(r.films,p=>['film:'+(p.number-1),t('Pel·lícula ','Película ')+p.number])
+ const sheets=stack(r.films,p=>['film:'+(p.number-1),t('Pel·lícula ',pack.one+' ')+p.number])
  const foot=won<r.films.length?'':goOn(go('cine'),t('Totes les sales','Todas las salas'))
  return page(bar(r.title),`${bars(r.films)}<p class="sr">${won} de ${r.films.length}</p>${sheets}${foot&&`<div class="goBar">${foot}</div>`}`,'','roomPage')
 }
@@ -361,13 +364,13 @@ const sequence=()=>g.mode==='mission'?[chapter().puzzles,slot]:g.mode==='film'?[
 function arrows(){
  const [list,at]=sequence(),isFilm=g.mode==='film'
  const arrow=(step,ico,label)=>btn('turn:'+step,icon(ico,23,3),'turn',label,list[at+step]?'':'disabled')
- return arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior','Película anterior'):t('Repte anterior','Reto anterior'))+arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent','Película siguiente'):t('Repte següent','Reto siguiente'))
+ return arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior',pack.one+' anterior'):t('Repte anterior','Reto anterior'))+arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent',pack.one+' siguiente'):t('Repte següent','Reto siguiente'))
 }
 function puzzleBlock(){
  const {p}=g
  const drawing=btn(go('puzzleArt'),art(p,'hero'),'rebusButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
  // A film has no question: the emojis say it all.
- const clue=p.clue?`<h2 class="clue${p.clue.length>32?' long':''}">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula','Adivina la película')}</h2>`
+ const clue=p.clue?`<h2 class="clue${p.clue.length>32?' long':''}">${esc(p.clue)}</h2>`:`<h2 class="sr">${t('Endevina la pel·lícula',pack.guess)}</h2>`
  return `<div class="puzzle">${clue}${drawing}</div>`
 }
 // The words that make up the answer stand out. The answer itself is already on screen, in
@@ -390,7 +393,7 @@ const inEms=word=>[...word].reduce((sum,c)=>sum+(/[mw]/i.test(c)?.9:/[A-ZÁÉÍ�
 const oneByOne=text=>Intl.Segmenter?Array.from(new Intl.Segmenter().segment(text),x=>x.segment):[text]
 function scatter(p,k){
  const all=[...p.scene.tokens,...(p.scene.bottomTokens||[])].filter(o=>o.content!=='□')
- const emojis=all.filter(o=>(o.kind??'emoji')==='emoji'),pieces=[...new Set(emojis.length?emojis.flatMap(o=>oneByOne(o.content)):all.map(o=>o.content))]
+ const emojis=all.filter(o=>(o.kind??'emoji')==='emoji'||/\p{Extended_Pictographic}/u.test(o.kind==='drawing'?plain(o):'')),pieces=[...new Set(emojis.length?emojis.flatMap(o=>oneByOne(plain(o))):all.map(plain))]
  return `<div class="bits" aria-hidden="true">${SPOTS[k].map(([x,y,size,turn],i)=>{
    const piece=pieces[(i+k)%pieces.length],text=!emojis.length
    return `<i class="${text?'text':''}" style="left:${x}%;top:${y}%;--size:${Math.round(size/(text?Math.max(1,piece.length*.6):1))};rotate:${turn}deg;--i:${i+k*5}">${esc(piece)}</i>`
@@ -419,7 +422,7 @@ function result(){
 function gameHeader(){
  const {p,mode}=g
  const part=(where,what)=>`<span class="sr">${esc(where)} · </span>${what}`
- const title=mode==='mission'?part(chapter().title,t('Repte ','Reto ')+(slot+1)):mode==='film'?part(rooms[room].title,t('Pel·lícula ','Película ')+p.number)
+ const title=mode==='mission'?part(chapter().title,t('Repte ','Reto ')+(slot+1)):mode==='film'?part(rooms[room].title,t('Pel·lícula ',pack.one+' ')+p.number)
    :mode==='daily'?name(0):mode==='received'?t('Repte rebut','Reto recibido'):t('Jeroglífic','Jeroglífico')
  const progressBars=mode==='mission'?bars(chapter().puzzles,p):mode==='film'?bars(rooms[room].films,p):''
  const right=sequence()?arrows():ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),23)
@@ -602,7 +605,7 @@ function wildcardPanel(){
 }
 function wildcardsPanel(){
  const item=(ico,text)=>`<div class="row"><span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText">${text}</span></div>`
- return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(cineOpen()?t('Un comodí resol un repte dels nivells o de Cinema i t’explica la resposta.','Un comodín resuelve un reto de Niveles o de Cine y te explica la respuesta.'):t('Un comodí resol un repte dels nivells i t’explica la resposta.','Un comodín resuelve un reto de Niveles y te explica la respuesta.'),'center')
+ return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(cineOpen()?t('Un comodí resol un repte dels nivells o de Cinema i t’explica la resposta.',`Un comodín resuelve un reto de Niveles o de ${pack.name} y te explica la respuesta.`):t('Un comodí resol un repte dels nivells i t’explica la resposta.','Un comodín resuelve un reto de Niveles y te explica la respuesta.'),'center')
    +group(item('CalendarDays',t('Cada repte d’avui que resols: ','Cada reto de Hoy que resuelves: ')+dailyPrize())+item('Flame',t('Cada 7 dies seguits: un més','Cada 7 días seguidos: uno más'))+item('Infinity',t('No caduquen','No caducan')))
    +big('close',t('Entesos','Entendido'),'',true)
 }
@@ -992,7 +995,7 @@ function shareText(){
  if(location.protocol!=='file:')link=challengeUrl(p,isNativeApp()?PUBLIC_WEB_URL:location.href)
  const score=g.state.guesses.map(r=>r.isWin?'✅':'❌').join('')
  const intro=name(1)+' · '+shortDate()+' · '+(g.state.status==='won'?g.state.guesses.length:'X')+'/6'
- return [intro,p.clue,p.scene.tokens.map(t=>t.content).join(' '),score,link].filter(Boolean).join('\n')
+ return [intro,p.clue,p.scene.tokens.map(plain).join(' '),score,link].filter(Boolean).join('\n')
 }
 // What other people receive: the question, the drawing and how many tries it took. Never the answer.
 function shareCard(){
@@ -1122,8 +1125,11 @@ function settings(){
  const installRow=native?'':row(go('install'),'Smartphone',t('A la pantalla d’inici','En la pantalla de inicio'))
  // Both stores ask for the policy inside the app, not only in the store listing.
  const privacy=`<a class="row richLink" href="${PUBLIC_WEB_URL}privacidad.html" target="_blank" rel="noopener noreferrer"><span class="rowIcon">${icon('ShieldCheck',20,2)}</span><span class="rowText"><b>${t('Privadesa','Privacidad')}</b></span>${icon('ArrowUpRight',18,2.2)}</a>`
+ // What helps to find a fault: where it is played and with which puzzles.
+ const about=encodeURIComponent(`Jeroglíficos (${native?onPhone('iPhone','Android'):'web'}, retos ${content.revision})`)
+ const contact=SUPPORT_EMAIL?`<a class="row richLink" href="mailto:${SUPPORT_EMAIL}?subject=${about}"><span class="rowIcon">${icon('Mail',20,2)}</span><span class="rowText"><b>${t('Escriu-nos','Escríbenos')}</b><small>${t('Dubtes, errors o idees per a un repte','Dudas, fallos o ideas para un reto')}</small></span>${icon('ArrowUpRight',18,2.2)}</a>`:''
  const seeToday=play&&todayDone()?row(go('daily'),'CalendarCheck',t('El repte d’avui','El reto de hoy'),esc(today().answer)):''
- const items=group(seeToday+row(go('wildcards'),'Wand',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+privacy)
+ const items=group(seeToday+row(go('wildcards'),'Wand',t('Comodins','Comodines'),t('En tens ','Tienes ')+wildcards())+row(go('stats'),'ChartNoAxesColumn',t('Estadístiques','Estadísticas'))+row(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+installRow+contact+privacy)
    +(measuresUsage?group(check('usage',t('Dades d’ús anònimes','Datos de uso anónimos'),prefs.usage,'ChartNoAxesColumn',t('Ens diuen quins reptes costen més. Res sobre tu.','Nos dicen qué retos cuestan más. Nada sobre ti.'))):'')
  const ads=!native?'':`<h2 class="groupTitle">${t('Anuncis','Anuncios')}</h2>`+group((isAdFree()
    ?`<div class="row"><span class="rowIcon">${icon('Check',20,2)}</span><span class="rowText"><b>${t('Sense anuncis','Sin anuncios')}</b><small>${t('Per sempre. Gràcies!','Para siempre. ¡Gracias!')}</small></span></div>`
@@ -1184,7 +1190,7 @@ function overlays(id){
  }else if(id==='signs'){
    title=t('Com es llegeix?','¿Cómo se lee?')
    // The same signs mean the same in every puzzle.
-   content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['DO',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
+   content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['TA',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],[art({scene:{tokens:[{kind:'drawing',content:'MI'}]}},'staff'),t('Una nota musical. Compta des de baix: DO, RE, MI…','Una nota musical. Cuenta desde abajo: DO, RE, MI…')],[art({scene:{tokens:[{kind:'drawing',content:'OJO'}]}},'staff'),t('L’ull de Ra: RA','El ojo de Ra: RA')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
  }else if(id==='video'){
    const isClue=videoFor==='author',left=isClue?hintsLeft():lettersLeft()
    title=isClue?t('Una altra pista','Otra pista'):t('Descobreix una lletra','Descubre una letra')
@@ -2087,7 +2093,10 @@ function watchEdition(){
  window.addEventListener('pageshow',refreshDay)
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){leftAt=Date.now();return persist()}
+   lookForContent()
    if(leftAt&&Date.now()-leftAt>30*60e3){
+     // Nothing is open, so the new puzzles can come in now. Starting again counts the visit.
+     if(newContent()&&view==='inbox'&&!sheet&&!touring())return location.reload()
      opened()
      resetPile()
      if(view==='inbox'&&!sheet)openSheet(0,{still:true})
@@ -2111,6 +2120,8 @@ if(play&&isNativeApp()){
  restoreSaves().catch(()=>{}).then(()=>{
    Object.assign(prefs,localPlayer())
    startPlayer(received,linked)
+   contentWorks()
+   lookForContent()
    watchEdition()
    onNoticeTap(openToday)
    onBack(()=>{
