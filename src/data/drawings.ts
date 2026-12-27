@@ -1,6 +1,13 @@
 // Six crests across the drawing, filled down to its base.
 const wave = (y: number, shift = 0)=>`M${-shift} ${y}${'q6.25 -9 12.5 0t12.5 0'.repeat(7)}V104H${-shift}Z`
 
+const emoji = (size: number, texts: [x: number, y: number, text: string, size?: number][]) =>
+  `<g font-size="${size}" style="font-family:var(--emoji)" text-anchor="middle" fill="currentColor" stroke="none">${texts.map(([x, y, text, own]) => `<text x="${x}" y="${y}"${own ? ` font-size="${own}"` : ''}>${text}</text>`).join('')}</g>`;
+// The scale of graphics.js with DO marked, bolder: it goes inside another drawing.
+const lowDo = [8, 24, 40, 56, 72].map(y => `<path d="M2 ${y}H98" stroke-width="3" opacity=".45"/>`).join('') +
+  [1, 2, 3, 4, 5, 6].map(i => `<circle cx="${13 + i * 12.3}" cy="${84 - i * 8}" r="5" fill="currentColor" stroke="none" opacity=".34"/>`).join('') +
+  '<ellipse cx="13" cy="84" rx="12" ry="9.4" transform="rotate(-20 13 84)" fill="currentColor" stroke="none"/><path d="M23 81V42" stroke-width="5.5"/>';
+
 /**
  * What no emoji says, drawn in ink like the letters (.tok.drawing in app.css). The apps download
  * these with the puzzles, so they can only be plain shapes: `isPlainDrawing` in content.ts checks it.
@@ -19,6 +26,32 @@ export const drawings: Record<string, { es: string; ca: string; plain: string; s
     es: 'la letra griega pi partida por la mitad, con el texto «SO» en medio',
     ca: 'la lletra grega pi partida per la meitat, amb el text «SO» al mig', plain: 'π',
     svg: '<svg viewBox="0 0 190 92" style="width:2.3em"><path d="M62 16H128" stroke-width="3" stroke-dasharray="1 8" opacity=".5"/><g stroke-width="12"><path d="M6 25C10 18 16 16 26 16H50"/><path d="M34 16C34 46 31 66 20 82"/><path d="M140 16H184"/><path d="M156 16V64C156 78 166 84 178 78"/></g><text x="95" y="80" font-size="54" text-anchor="middle" fill="currentColor" stroke="none" style="font-weight:700;letter-spacing:-.03em">SO</text></svg>',
+  },
+  REYES: {
+    es: 'tres reyes en fila, con un círculo alrededor del segundo',
+    ca: 'tres reis en fila, amb un cercle al voltant del segon',
+    plain: '👑',
+    svg: `<svg viewBox="0 0 250 96" style="width:2.6em"><g font-size="62" style="font-family:var(--emoji)" text-anchor="middle" fill="currentColor" stroke="none"><text x="38" y="70">🤴🏻</text><text x="125" y="70">🤴🏽</text><text x="212" y="70">🤴🏿</text></g><ellipse cx="125" cy="48" rx="42" ry="44" stroke="#e5342b" stroke-width="6"/></svg>`,
+  },
+  ESTE: {
+    es: 'una brújula que señala el este', ca: 'una brúixola que assenyala l’est', plain: '🧭',
+    svg: '<svg viewBox="0 0 120 120" style="width:1.3em"><circle cx="60" cy="60" r="55" stroke-width="6"/><g font-size="22" text-anchor="middle" fill="currentColor" stroke="none" style="font-weight:700"><text x="60" y="29">N</text><text x="60" y="107">S</text><text x="20" y="68">O</text><text x="99" y="68">E</text></g><path d="M32 60L58 50V70Z" fill="currentColor" stroke="none" opacity=".35"/><path d="M88 60L58 50V70Z" fill="#e5342b" stroke="none"/></svg>',
+  },
+  CIMA: {
+    es: 'una montaña enorme al lado de unas casas diminutas', ca: 'una muntanya enorme al costat d’unes cases diminutes', plain: '🏔️',
+    svg: `<svg viewBox="0 0 176 124" style="width:1.9em">${emoji(112, [[88, 102, '🏔️'], [16, 112, '🏠', 22], [40, 114, '🌳', 20], [138, 114, '🌳', 20], [161, 112, '🏠', 22]])}</svg>`,
+  },
+  SACO: {
+    es: 'una bolsa con un agujero', ca: 'una bossa amb un forat', plain: '🛍️',
+    svg: '<svg viewBox="0 0 104 120" style="width:1.1em"><path d="M34 36C34 0 70 0 70 36" stroke="#6b4a2b" stroke-width="6"/><path d="M12 32H92L99 114H5Z" fill="#c8935a" stroke="#6b4a2b" stroke-width="5"/><path d="M36 66L48 58 58 65 72 60 74 76 82 86 68 92 60 102 48 94 32 96 36 82 26 74Z" fill="#2b1d12" stroke="#f0d3ae" stroke-width="3"/></svg>',
+  },
+  ANILLO: {
+    es: 'un anillo con la nota do dentro, en un pentagrama', ca: 'un anell amb la nota do a dins, en un pentagrama', plain: '💍',
+    svg: `<svg viewBox="0 0 140 168" style="width:1.35em"><circle cx="70" cy="100" r="62" stroke="#e0a82e" stroke-width="10"/><path d="M50 8H90L104 22 70 48 36 22Z" fill="#9fdcff" stroke="#4aa8dc" stroke-width="4"/><path d="M36 22H104M56 22L70 46 84 22" stroke="#4aa8dc" stroke-width="3"/><g transform="translate(30 66) scale(.8)">${lowDo}</g></svg>`,
+  },
+  RUMOR: {
+    es: 'una boca que habla a una oreja, con una tilde encima', ca: 'una boca que parla a una orella, amb un accent a sobre', plain: '🗣️👂',
+    svg: `<svg viewBox="0 0 150 124" style="width:1.6em">${emoji(66, [[40, 110, '🗣️'], [112, 110, '👂']])}<path d="M68 38L90 10" stroke="#e5342b" stroke-width="13"/></svg>`,
   },
   AHOGO: {
     es: 'una cara que asoma del agua, con las olas por la barbilla',

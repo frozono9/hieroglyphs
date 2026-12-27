@@ -19,7 +19,7 @@ export const openingNow = [
   [2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2012, 2029],
 ];
 /** Easy ones that open the levels of the press. */
-export const easiest = [477, 3414];
+export const easiest = [3421, 477, 3414];
 /** The author's own (4001 onwards, in anthology/propios.ts), each right after another number. */
 export const ours: [after: number, number: number][] = [[426, 4001]];
 // The historical levels follow, easiest first, as puzzle numbers. Rated by hand against the

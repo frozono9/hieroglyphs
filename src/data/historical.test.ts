@@ -34,8 +34,8 @@ describe('calendario de Hoy', () => {
 
 describe('edición histórica', () => {
   it('solo incluye jeroglíficos de prensa y no repite soluciones', () => {
-    expect(historical).toHaveLength(272);
-    expect(library.revista.size).toBe(189);
+    expect(historical).toHaveLength(270);
+    expect(library.revista.size).toBe(187);
     expect(library.diluvio.size).toBe(24);
     expect(library.cuba.size).toBe(1);
     expect(library.gato.size).toBe(2);
@@ -44,8 +44,8 @@ describe('edición histórica', () => {
     expect(library.garbanzo.size).toBe(8);
     expect(library.siglo.size).toBe(2);
     expect(Object.values(library).flatMap(book => [...book.native.values()]).sort((a, b) => a.number - b.number)).toEqual(historical);
-    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(272);
-    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(272);
+    expect(new Set(historical.map(p => normalizeToInputLetters(p.answer))).size).toBe(270);
+    expect(new Set(historical.map(p => JSON.stringify(p.scene))).size).toBe(270);
     for (let n = 498; n <= 854; n++) expect(puzzleByNumber('es', n)).toBeUndefined();
     for (const p of historical) {
       if (p.source?.title.startsWith('El Garbanzo')) {
@@ -98,14 +98,14 @@ describe('edición histórica', () => {
     expect(puzzleByNumber('es', 927)!.scene.tokens[0]).toMatchObject({ content: 'U', size: 'xxl' });
   });
 
-  it('abre con cinco niveles fáciles de IA y sigue con 272 históricos y 703 comprimidos, sin mezclar partidas diarias', () => {
+  it('abre con cinco niveles fáciles de IA y sigue con 270 históricos y 689 comprimidos, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
     expect(levels).toHaveLength(100);
-    expect(numberedJourney({}).totalPuzzles).toBe(1025);
+    expect(numberedJourney({}).totalPuzzles).toBe(1009);
     expect(levels.map(l => l.threshold)).toEqual(levels.map((_, i) => i * 8));
     // The comprimidos come in turns: at most three of the former levels in a row.
     const all = levels.flatMap(l => l.puzzles);
-    expect(new Set(all.filter(comprimido).map(p => p.id)).size).toBe(703);
+    expect(new Set(all.filter(comprimido).map(p => p.id)).size).toBe(689);
     let run = 0;
     expect(Math.max(...all.map(p => run = comprimido(p) ? run + 1 : 0))).toBeLessThanOrEqual(36);
     expect(levels.every(l => [10, 11].includes(l.puzzles.length))).toBe(true);
@@ -136,9 +136,9 @@ describe('edición histórica', () => {
     expect(starters).toHaveLength(50);
     expect(starters.every(p => p.difficulty === 1 && (p.generated ? !p.source : p.answer === 'Pirata'))).toBe(true);
     expect(old.some(p => p.generated)).toBe(false);
-    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(1025);
-    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(1025);
-    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(1025);
+    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(1009);
+    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(1009);
+    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(1009);
     for (const p of starters) {
       expect(key((p as unknown as { reading: string }).reading), p.answer).toBe(key(p.answer));
       expect([...p.scene.tokens, ...(p.scene.bottomTokens ?? [])].length, p.answer).toBeLessThanOrEqual(3);
