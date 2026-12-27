@@ -15,7 +15,7 @@ export interface RebusToken {
   content: string;
   /** Short text printed inside a letter group within a row. */
   inset?: string;
-  /** Visual kind of token ('drawing' is one of our own: a marked note of the scale, the eye of Ra, claw marks) ('element' renders a classic La Vanguardia periodic table box!) */
+  /** Visual kind of token ('drawing' is one of our own: a marked note of the scale, the eye of Ra, claw marks, a face in water, a split π) ('element' renders a classic La Vanguardia periodic table box!) */
   kind?: 'emoji' | 'drawing' | 'text' | 'operator' | 'badge' | 'element';
   /** Optional size scale */
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';

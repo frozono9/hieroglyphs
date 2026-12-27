@@ -12,7 +12,8 @@ import { keys } from './press';
 // [0-50] keeps only that part of an emoji or a letter, from left to right in percent.
 // & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, : adds a caption and _ a space. ¦ divides two columns.
 // # is one of our own drawings, for what no emoji says: #DO to #SI mark that note on the
-// scale, #OJO is the eye of Ra and #GARRA the marks of a claw (see graphics.js).
+// scale, #OJO is the eye of Ra, #GARRA the marks of a claw and #AHOGO a face in water up to
+// the chin, and #PISO a π split in two with SO in between (see graphics.js).
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
 const categories: Record<string, PuzzleCategory> = {
   w: 'word', f: 'phrase', m: 'movie', p: 'person', l: 'place', c: 'culture',
@@ -48,8 +49,9 @@ function piece(spelling: string): RebusToken {
   }
   if (content.startsWith('#')) {
     const name = content.slice(1);
-    if (!/^\^?#/.test(base) || sub || !/^(DO|RE|MI|FA|SOL|LA|SI|OJO|GARRA)$/.test(name)) throw new Error('Unknown drawing: ' + spelling);
-    return { kind: 'drawing', content: name, ...(base !== content && { flipX: true }) };
+    if (!/^[<>^]?#/.test(base) || sub || !/^(DO|RE|MI|FA|SOL|LA|SI|OJO|GARRA|AHOGO|PISO)$/.test(name)) throw new Error('Unknown drawing: ' + spelling);
+    return { kind: 'drawing', content: name, ...(base[0] === '^' && { flipX: true }),
+      ...(base[0] === '>' && { size: 'xxl' as const }), ...(base[0] === '<' && { size: 'sm' as const }) };
   }
   const token = type(content);
   if (base.startsWith('&')) token.kind = 'badge';

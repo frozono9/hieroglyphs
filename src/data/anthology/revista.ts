@@ -1,7 +1,7 @@
 // Blanco y Negro. See investigacion/jeroglificos-855-866.md, jeroglificos-867-890.md and jeroglificos-891-914.md.
 export default `
 w2n99809|Candorosa|CAN DO ROSA|🐕 #DO 🌹|¿Cómo era tu tía de joven?|El perro, en tres letras. Luego, la flor.|El CAN, DO y la ROSA forman CANDOROSA.
-f2n0570|A quemarropa|A QUEMA RROPA|🔥 👔👖|¿Cómo te lo preguntó?|¿Qué hace el fuego? ¿Y con qué?|El fuego QUEMA la ROPA. Al unir las palabras se duplica la erre.
+f2n0570|A quemarropa|A QUEMA RROPA|🔥{👕} 💨|¿Cómo te lo preguntó?|¿Qué hace el fuego? ¿Y con qué?|El fuego QUEMA la ROPA. Al unir las palabras se duplica la erre.
 c3n0570|El final de Norma|EL FINAL DE NORMA|🏁 📜⚖️|¿Qué estás leyendo?|Lo que marca la bandera. Una regla o una ley, en cinco letras.|La bandera marca EL FINAL y el papel es una NORMA.
 w2n0570|Cerote|CERO TE|0️⃣ 🍵|¿Con qué mezcla de cera y pez frota el hilo el zapatero?|Un número y una infusión.|El número CERO y un TÉ forman CEROTE.
 f2n0593|Al pie de la letra|AL PIE DE LA LETRA|🔤 / 🦶|¿Cómo se lo ha tomado?|¿Dónde está el de los cinco dedos? Justo debajo.|Está AL PIE DE LA LETRA, expresión que significa seguir algo con exactitud.

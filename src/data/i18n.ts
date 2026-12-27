@@ -352,7 +352,7 @@ export const I18N: Record<Language, Translations> = {
       onlyEnd: 'solo el final',
       huge: 'enorme',
       emphasised: 'destacado',
-      drawing: (name) => name === 'OJO' ? 'el ojo de Ra' : name === 'GARRA' ? 'tres marcas de garra' : `la nota ${name.toLowerCase()} en un pentagrama`,
+      drawing: (name) => name === 'OJO' ? 'el ojo de Ra' : name === 'GARRA' ? 'tres marcas de garra' : name === 'PISO' ? 'la letra griega pi partida por la mitad, con el texto «SO» en medio' : name === 'AHOGO' ? 'una cara que asoma del agua, con las olas por la barbilla' : `la nota ${name.toLowerCase()} en un pentagrama`,
       letters: (text) => /^\d+$/.test(text) ? `el número ${text}`
         : /^\p{L}$/u.test(text) ? `la letra ${text}` : `el texto «${text}»`,
       element: (symbol, n) => `la casilla del elemento químico ${symbol}${n ? `, número ${n}` : ''}`,
@@ -548,7 +548,7 @@ export const I18N: Record<Language, Translations> = {
       onlyEnd: 'només el final',
       huge: 'enorme',
       emphasised: 'destacat',
-      drawing: (name) => name === 'OJO' ? 'l’ull de Ra' : name === 'GARRA' ? 'tres marques d’urpa' : `la nota ${name.toLowerCase()} en un pentagrama`,
+      drawing: (name) => name === 'OJO' ? 'l’ull de Ra' : name === 'GARRA' ? 'tres marques d’urpa' : name === 'PISO' ? 'la lletra grega pi partida per la meitat, amb el text «SO» al mig' : name === 'AHOGO' ? 'una cara que treu el cap de l’aigua, amb les onades fins a la barbeta' : `la nota ${name.toLowerCase()} en un pentagrama`,
       letters: (text) => /^\d+$/.test(text) ? `el número ${text}`
         : /^\p{L}$/u.test(text) ? `la lletra ${text}` : `el text «${text}»`,
       element: (symbol, n) => `la casella de l’element químic ${symbol}${n ? `, número ${n}` : ''}`,

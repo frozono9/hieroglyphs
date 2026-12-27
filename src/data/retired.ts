@@ -1,7 +1,9 @@
 // Taken out by the author in the review of December 2026. Their places in ladder.ts stay, since
 // they say what each win opened. In Hoy another one takes the day (see historical.ts).
 export const dropped = new Set([2033, 879, 929, 917, 987, 998, 3020, 3398, 3539, 3541, 3564, 3650,
-  434, 3168, 3206, 3215, 3229, 3233, 3348]);
+  434, 3168, 3206, 3215, 3229, 3233, 3348,
+  3004, 3154, 3510, 3537, 3546, 3670, 3680,
+  482, 3167, 3174, 3217, 3232, 3242, 3267, 3324, 3349]);
 
 // Left out of the game on purpose: sayings nobody uses today, and words so rare
 // that reading the drawing well does not tell you the answer. Their lines stay in
