@@ -12,7 +12,7 @@ Son los de la **1.1**, la primera que verá el público. La 1.0 está aprobada, 
 - **Categorías:** Juegos → Palabras y Puzles
 - **Precio:** gratis, con una compra opcional (*Sin anuncios*)
 - **URL de privacidad:** https://frozono9.github.io/hieroglyphs/privacidad.html
-- **URL de asistencia:** https://frozono9.github.io/hieroglyphs/privacidad.html (ahí está el correo, jeroglificos834@gmail.com; cuando la portada sea la página de la app, esa)
+- **URL de asistencia:** https://frozono9.github.io/hieroglyphs/ayuda.html
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
 - **Copyright:** 2026 y el nombre del titular de la cuenta
 
@@ -70,9 +70,9 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 
 ## Notas para el revisor (en inglés)
 
-> Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus printed in Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
+> Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus of Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved or whether a hint was used) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: an optional rewarded video that reveals a letter, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. The choice can be changed in Settings ("Privacidad de los anuncios").
+> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved or whether a hint was used) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: optional rewarded videos for extra help, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. It can be changed in Settings ("Privacidad de los anuncios").
 >
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
@@ -80,15 +80,15 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 > 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap any of them, or drag the pile down to open them.
 > 3. Eight correct answers unlock the next level.
-> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and two wildcards for each daily puzzle instead of one.
+> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad), reveal a letter ("Letra", after an optional video ad) or solve the puzzle with a wildcard ("Resolver"). When no ad is available, hints and letters are free. Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and two wildcards for each daily puzzle instead of one.
 > 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
-> 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer. Nothing is offered in return.
+> 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer.
 >
 > NATIVE FEATURES
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
 > - iPad: every orientation, Split View and hardware keyboards.
-> - Haptic feedback and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code, and it does not add or change features.
+> - Haptic feedback and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code.
 > - Progress is stored in the app's own files and is included in the device backup.
 >
 > CONTENT RIGHTS

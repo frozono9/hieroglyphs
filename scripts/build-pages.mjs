@@ -22,6 +22,7 @@ const [without,withCounts]=counts.appID&&counts.namespace?['sin','con']:['con','
 writeFileSync('dist-pages/privacidad.html',readFileSync('public/privacidad.html','utf8')
   .replace(new RegExp(`\\s*<!-- ${without} datos de uso -->[\\s\\S]*?<!-- fin -->`,'g'),'')
   .replace(new RegExp(`\\s*<!-- (?:${withCounts} datos de uso|fin) -->`,'g'),''))
+copyFileSync('public/ayuda.html','dist-pages/ayuda.html')
 copyFileSync('docs/play/grafico-1024x500.png','dist-pages/compartir.png')
 writeFileSync('dist-pages/.nojekyll','')
 await publishContent('dist-pages')

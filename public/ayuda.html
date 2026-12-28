@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ayuda · Jeroglíficos</title>
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      :root {
+        --bg: #faf7f1;
+        --ink: #25231f;
+        --sub: #615b52;
+        --line: #e4dccf;
+        --tint: #12695e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #191816;
+          --ink: #f7f2e9;
+          --sub: #beb2a3;
+          --line: #3d3730;
+          --tint: #8bd5c3;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.6;
+        padding: max(28px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom));
+      }
+      main { max-width: 640px; margin: 0 auto; }
+      h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+      .meta { color: var(--sub); font-size: 14px; margin: 0 0 28px; }
+      h2 { font-size: 18px; margin: 28px 0 8px; }
+      p, li { color: var(--ink); font-size: 16px; }
+      ul { padding-left: 20px; }
+      a { color: var(--tint); }
+      footer {
+        margin-top: 36px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--sub);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ayuda</h1>
+      <p class="meta">Jeroglíficos, el juego de emojis para iPhone y iPad</p>
+
+      <h2>Escríbenos</h2>
+      <p>
+        Dudas, fallos o ideas para un reto: <a href="mailto:jeroglificos834@gmail.com">jeroglificos834@gmail.com</a>.
+        Si es sobre un reto, dinos cuál es. Debajo de cada solución, «¿Algo raro en este reto?» abre un
+        correo que ya lo lleva escrito.
+      </p>
+
+      <h2>Cómo se juega</h2>
+      <p>
+        Mira los emojis, junta las ideas y escribe la palabra o la frase que esconden. Un perro (can) y un
+        dado son un candado. Dentro de la app, en <strong>Ajustes → Cómo se juega</strong>, hay más ejemplos.
+      </p>
+
+      <h2>He comprado «Sin anuncios» y vuelven a salir</h2>
+      <p>
+        Entra en <strong>Ajustes → Quitar los anuncios</strong> y toca <strong>Ya lo compré: restaurar</strong>,
+        con la misma cuenta de la tienda con la que lo compraste. No se cobra otra vez.
+      </p>
+
+      <h2>He cambiado de teléfono</h2>
+      <p>
+        Las partidas se guardan en el dispositivo y van en su copia de seguridad. Vuelven al restaurar esa copia
+        en el teléfono nuevo.
+      </p>
+
+      <footer>
+        <a href="./privacidad.html">Política de privacidad</a>
+      </footer>
+    </main>
+  </body>
+</html>
