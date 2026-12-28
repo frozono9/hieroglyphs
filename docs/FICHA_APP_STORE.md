@@ -72,7 +72,7 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 
 > Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus of Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved or whether a hint was used) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: optional rewarded videos for extra help, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. It can be changed in Settings ("Privacidad de los anuncios").
+> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: optional rewarded videos for extra help, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. It can be changed in Settings ("Privacidad de los anuncios").
 >
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
@@ -92,7 +92,7 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 > - Progress is stored in the app's own files and is included in the device backup.
 >
 > CONTENT RIGHTS
-> Apart from the ones listed below, the puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The opening puzzles of levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used, and the app is not affiliated with any studio.
+> Apart from the ones listed below, the puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The opening puzzles of levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used.
 >
 > Emoji are drawn with the system font as text.
 
