@@ -53,6 +53,18 @@ export const drawings: Record<string, { es: string; ca: string; plain: string; s
     es: 'una boca que habla a una oreja, con una tilde encima', ca: 'una boca que parla a una orella, amb un accent a sobre', plain: '🗣️👂',
     svg: `<svg viewBox="0 0 150 124" style="width:1.6em">${emoji(66, [[40, 110, '🗣️'], [112, 110, '👂']])}<path d="M68 38L90 10" stroke="#e5342b" stroke-width="13"/></svg>`,
   },
+  SERIA: {
+    es: 'una cara que ni ríe ni llora, con el símbolo femenino debajo', ca: 'una cara que ni riu ni plora, amb el símbol femení a sota', plain: '😐',
+    svg: `<svg viewBox="0 0 92 152" style="width:.98em">${emoji(78, [[46, 72, '😐']])}<circle cx="46" cy="108" r="13" stroke-width="6.5"/><path d="M46 121V148M34 135H58" stroke-width="6.5"/></svg>`,
+  },
+  SERPIENTE: {
+    es: 'una serpiente con forma de zeta', ca: 'una serp amb forma de zeta', plain: '🐍',
+    svg: '<svg viewBox="0 8 134 110" style="width:1.6em"><path d="M26 28L6 22M26 28L7 35" stroke="#e5342b" stroke-width="4"/><path d="M34 28H98L28 100H98Q112 100 116 88" stroke="#3f7d20" stroke-width="22"/><path d="M34 28H98L28 100H98Q112 100 116 88" stroke="#7cc243" stroke-width="14"/><ellipse cx="38" cy="28" rx="18" ry="14.5" fill="#7cc243" stroke="#3f7d20" stroke-width="4"/><circle cx="33" cy="23" r="3.6" fill="#17141f" stroke="none"/></svg>',
+  },
+  ALTO: {
+    es: 'dos personas: debajo de la baja pone «TÚ» y debajo de la alta pone «YO»', ca: 'dues persones: sota la baixa hi posa «TÚ» i sota l’alta hi posa «YO»', plain: '🧍‍♂️🧍‍♂️',
+    svg: `<svg viewBox="0 0 150 156" style="width:1.7em">${emoji(110, [[42, 109, '🧍🏽‍♂️', 58], [106, 104, '🧍🏻‍♂️']])}<g font-size="30" text-anchor="middle" fill="currentColor" stroke="none" style="font-weight:800"><text x="42" y="148">TÚ</text><text x="106" y="148">YO</text></g></svg>`,
+  },
   AHOGO: {
     es: 'una cara que asoma del agua, con las olas por la barbilla',
     ca: 'una cara que treu el cap de l’aigua, amb les onades fins a la barbeta', plain: '😰🌊',

@@ -11,7 +11,7 @@ import { content as catalogue } from '../content';
 // A space separates pieces, / starts a second row, // adds a line, {} encloses
 // another piece. ^ reads backwards, ~ crosses out, ! highlights, @ is an element,
 // [0-50] keeps only that part of an emoji or a letter, from left to right in percent.
-// & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, %%% three quarters, : adds a caption and _ a space. ¦ divides two columns.
+// & is a card, < shrinks, > enlarges, % rotates a quarter turn, %% a half turn, %%% three quarters, %135 those degrees, : adds a caption and _ a space. ¦ divides two columns.
 // # is one of our own drawings, for what no emoji says: #DO to #SI mark that note on the
 // scale (graphics.js) and the others are in drawings.ts.
 // Examples: ^☀️, A{B}, @Fe, DO:♫. A visible gap should use □.
@@ -38,7 +38,7 @@ function piece(spelling: string): RebusToken {
     return { ...token, crop: [from, to] };
   }
   const [base, sub, extra] = spelling.split(':');
-  const content = base.replace(/^[<>~!^&%]+/, '').replaceAll('_', ' ');
+  const content = base.replace(/^%135|^[<>~!^&%]+/, '').replaceAll('_', ' ');
   if (!content.trim() || extra !== undefined || sub === '') throw new Error('Malformed piece: ' + spelling);
   if (content.startsWith('@')) {
     if (base !== content || sub) throw new Error('Unsupported element modifier: ' + spelling);
@@ -60,7 +60,7 @@ function piece(spelling: string): RebusToken {
   else if (content.length > 3) token.size = 'md';
   if (base.startsWith('<')) token.size = 'sm';
   if (base.startsWith('>')) token.size = 'xxl';
-  if (base.startsWith('%')) token.rotate = base.startsWith('%%%') ? 270 : base.startsWith('%%') ? 180 : 90;
+  if (base.startsWith('%')) token.rotate = base.startsWith('%135') ? 135 : base.startsWith('%%%') ? 270 : base.startsWith('%%') ? 180 : 90;
   if (base.includes('^')) token.flipX = true;
   if (base.includes('!')) token.accent = true;
   if (base.includes('~')) token.strike = true;

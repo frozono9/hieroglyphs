@@ -26,7 +26,7 @@ Hay reto nuevo cada día a las **8:34**, hora local. La partida, las letras que 
 - **Flechas.** A los lados del dibujo, para pasar de un reto a otro dentro de un nivel o en Cine, resueltos o no.
 - **Comodines.** Uno resuelve un reto de Niveles o de Cine y explica la respuesta. Se empieza con diez y se gana uno cada día que se resuelve el reto de Hoy, más otro por cada siete días seguidos. No caducan ni tienen tope. El botón «Resolver» está siempre a mano, con los que quedan en un globito; también se ven en Ajustes. En el reto de Hoy no se pueden usar.
 
-Hoy tiene 376, más de un año sin repetir: 270 jeroglíficos de revista y 106 comprimidos. Niveles tiene esos mismos retos, otros 583 comprimidos, los 49 iniciales y uno propio. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
+Hoy tiene 376, más de un año sin repetir: 265 jeroglíficos de revista y 111 comprimidos. Niveles tiene esos mismos retos, otros 567 comprimidos, los 49 iniciales y uno propio. Quien ya jugaba conserva abiertos sus niveles, aunque algunos hayan cambiado de número. El progreso de Niveles se guarda por separado de la racha diaria. Los aciertos históricos se conservan al cambiar de catálogo. Los retos retirados dejan de contar para desbloquear niveles.
 
 ## Los retos llegan a las apps sin versión nueva
 

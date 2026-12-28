@@ -12,4 +12,4 @@ export const longerYear = [
   3042,
 ];
 /** Who takes the day of each one taken out, so that no other day moves. */
-export const standIns: Record<string, number> = { 398: 3684, 434: 3197, 482: 3686, 879: 3625, 887: 3694, 917: 3448, 929: 3562, 987: 3633, 998: 3648 };
+export const standIns: Record<string, number> = { 367: 3693, 398: 3684, 434: 3197, 482: 3686, 879: 3625, 884: 3696, 887: 3694, 917: 3448, 929: 3562, 969: 3702, 987: 3633, 996: 3709, 998: 3648, 1011: 3711 };

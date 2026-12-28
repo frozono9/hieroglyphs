@@ -141,7 +141,7 @@ f3n09235|Diputado reelegido|DIPUTADO RE ELEGIDO|🧑‍💼🏛️ 🔁 🗳️|
 /** Sustituyen, en el mismo orden, doce fichas de los primeros niveles (story/es.ts). */
 export const opening = `
 w1n08832|Rosario|ROSA RÍO|🌹 🏞️|¿Cómo se llama tu abuela?|Nombra la flor y lo que cruza el paisaje.|Una ROSA y un RÍO: ROSARIO.
-l1n951119|Caravaca|CARA VACA|🐮|¿De qué pueblo es tu mujer?|No está el animal entero. ¿Qué parte ves?|Del animal solo se ve la CARA. Es una CARA de VACA, o sea, CARAVACA.
+l1n951119|Caravaca|CARA VACA|😀 🐮|¿De qué pueblo es tu mujer?|Lo primero es solo una parte del cuerpo. ¿Quién es la otra?|Una CARA y una VACA: CARAVACA.
 w1n081056|Pirata|PI RATA|π 🐀|¿De qué vas a disfrazarte?|El número más famoso de las matemáticas y un roedor.|El número PI y una RATA.
 w2j96255|Solfeo|SOL FEO|☀️ 👹|¿Qué se te da fatal?|El astro y lo contrario de guapo.|El SOL y alguien muy FEO. Juntos forman el SOLFEO.
 w2n08576|Arrechucho|ARRE CHUCHO|🏇 🐶|¿Qué le ha dado al abuelo?|¿Qué le grita el jinete? Luego, un perro sin raza.|Al caballo se le grita ARRE y el perro es un CHUCHO.
