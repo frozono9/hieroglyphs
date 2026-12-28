@@ -12,7 +12,7 @@ Son los de la **1.1**, la primera que verá el público. La 1.0 está aprobada, 
 - **Categorías:** Juegos → Palabras y Puzles
 - **Precio:** gratis, con una compra opcional (*Sin anuncios*)
 - **URL de privacidad:** https://frozono9.github.io/hieroglyphs/privacidad.html
-- **URL de asistencia:** https://github.com/frozono9/hieroglyphs/issues
+- **URL de asistencia:** https://frozono9.github.io/hieroglyphs/privacidad.html (ahí está el correo, jeroglificos834@gmail.com; cuando la portada sea la página de la app, esa)
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
 - **Copyright:** 2026 y el nombre del titular de la cuenta
 
@@ -80,7 +80,7 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 > 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap any of them, or drag the pile down to open them.
 > 3. Eight correct answers unlock the next level.
-> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day.
+> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad, or for free when no ad is available), reveal a letter ("Letra", after an optional video ad, or for free when no ad is available) or solve the puzzle with a wildcard ("Resolver"). Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and two wildcards for each daily puzzle instead of one.
 > 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
 > 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer. Nothing is offered in return.
@@ -88,7 +88,7 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 > NATIVE FEATURES
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
 > - iPad: every orientation, Split View and hardware keyboards.
-> - Haptic feedback, the system share sheet and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code, and it does not add or change features.
+> - Haptic feedback and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code, and it does not add or change features.
 > - Progress is stored in the app's own files and is included in the device backup.
 >
 > CONTENT RIGHTS
@@ -113,4 +113,4 @@ Siete pantallas de la app, en el orden en que conviene subirlas:
 - [`docs/capturas/`](capturas): iPhone de 6,9", a 1320 × 2868.
 - [`docs/capturas/ipad/`](capturas/ipad): iPad de 13", a 2064 × 2752.
 
-Se han hecho con el juego real en un navegador, dentro de un marco dibujado. No sale el título de ninguna película. La sexta es de Cine: cámbiala el 1 de marzo de 2027.
+Se han hecho con el juego real en un navegador, dentro de un marco dibujado. No sale el título de ninguna película. La sexta es de Cine: cámbiala el 1 de abril de 2027.

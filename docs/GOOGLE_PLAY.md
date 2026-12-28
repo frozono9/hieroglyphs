@@ -8,7 +8,7 @@ El mismo juego que en el iPhone, empaquetado con **Capacitor** en `android/`. Lo
 - **Emojis de Google dentro de la app** (`assets/emoji`, licencia OFL): todos los móviles ven los mismos dibujos, también los Samsung y los antiguos.
 - **Avisos opcionales** del reto del día y de la racha a punto de acabar. Son alarmas normales: pueden retrasarse unos minutos y no piden el permiso de alarmas exactas.
 - **Teclado sin sugerencias** en las casillas, para que no chive la respuesta (`GameWebView.java`).
-- **Botón y gesto de atrás**, vibración, menú de compartir y partidas en la copia de seguridad de Google.
+- **Botón y gesto de atrás**, vibración y partidas en la copia de seguridad de Google.
 - **Anuncios y compra «Sin anuncios»**, como en el iPhone.
 
 ## Órdenes
@@ -96,7 +96,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 
 - **Nombre (30):** Jeroglíficos: Pasatiempos
 - **Categoría:** Juegos → Palabras
-- **Contacto:** un correo tuyo, que será público, y la web https://frozono9.github.io/hieroglyphs/
+- **Contacto:** jeroglificos834@gmail.com, que será público, y la web https://frozono9.github.io/hieroglyphs/
 
 **Descripción breve (80):**
 
@@ -134,4 +134,4 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 **Imágenes**, en [`docs/play/`](play):
 
 - `icono-512.png` y `grafico-1024x500.png`. Se redibujan con `node scripts/icon.mjs --android`.
-- `capturas/`, siete pantallas de la app a 1440 × 2560, en el orden en que conviene subirlas. La sexta es de Cine: quítala el 1 de marzo de 2027.
+- `capturas/`, siete pantallas de la app a 1440 × 2560, en el orden en que conviene subirlas. La sexta es de Cine: quítala el 1 de abril de 2027.

@@ -47,7 +47,7 @@ const drawn = name=>{
       :`<circle cx="${x}" cy="${y}" r="4.6" fill="currentColor" stroke="none" opacity=".34"/>`}).join('')}</svg>`
   return content.drawings[name]?.svg||''
 }
-// A piece as text, for what is shared and for the bits that fly around the answer.
+// A piece as text, for the bits that fly around the answer.
 export const plain = o=>o.kind!=='drawing'?o.content:scale.includes(o.content)?'🎵':content.drawings[o.content]?.plain||''
 const tok = (o,kid='')=>{
   const kind=o.kind??'emoji', c=esc(o.content)

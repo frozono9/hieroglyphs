@@ -57,6 +57,14 @@ export const drawings: Record<string, { es: string; ca: string; plain: string; s
     es: 'una cara que ni ríe ni llora, con el símbolo femenino debajo', ca: 'una cara que ni riu ni plora, amb el símbol femení a sota', plain: '😐',
     svg: `<svg viewBox="0 0 92 152" style="width:.98em">${emoji(78, [[46, 72, '😐']])}<circle cx="46" cy="108" r="13" stroke-width="6.5"/><path d="M46 121V148M34 135H58" stroke-width="6.5"/></svg>`,
   },
+  LUNA: {
+    es: 'una luna girada, con forma de ce', ca: 'una lluna girada, amb forma de ce', plain: '🌙',
+    svg: `<svg viewBox="0 0 88 100" style="width:1em"><g transform="rotate(135 50 50)">${emoji(84, [[50, 80, '🌙']])}</g></svg>`,
+  },
+  HUMO: {
+    es: 'humo que sube', ca: 'fum que puja', plain: '💨',
+    svg: `<svg viewBox="0 0 100 100" style="width:1.1em"><g transform="rotate(-90 50 50)">${emoji(84, [[50, 80, '💨']])}</g></svg>`,
+  },
   SERPIENTE: {
     es: 'una serpiente con forma de zeta', ca: 'una serp amb forma de zeta', plain: '🐍',
     svg: '<svg viewBox="0 8 134 110" style="width:1.6em"><path d="M26 28L6 22M26 28L7 35" stroke="#e5342b" stroke-width="4"/><path d="M34 28H98L28 100H98Q112 100 116 88" stroke="#3f7d20" stroke-width="22"/><path d="M34 28H98L28 100H98Q112 100 116 88" stroke="#7cc243" stroke-width="14"/><ellipse cx="38" cy="28" rx="18" ry="14.5" fill="#7cc243" stroke="#3f7d20" stroke-width="4"/><circle cx="33" cy="23" r="3.6" fill="#17141f" stroke="none"/></svg>',

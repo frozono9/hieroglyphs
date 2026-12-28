@@ -70,7 +70,7 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.draftPreview')).toHaveText(word.slice(0, 3));
   await expect(page.locator('.answerInput')).toHaveValue(word.slice(1, 3));
   await answer(page, word.slice(3));
-  await expect(action(page, 'go:share')).toBeVisible();
+  await expect(page.locator('.result')).toBeVisible();
   await page.reload();
   await expect(page.locator('.result')).toContainText(puzzle.answer, { ignoreCase: true });
   await expect(page.locator('.result')).toContainText('El siguiente, mañana a las 8:34');
@@ -244,7 +244,7 @@ test('La PWA funciona sin red tras abrirla una vez', async ({ page, context, bro
     expect(response?.fromServiceWorker()).toBe(true);
     await press(page, 'go:daily');
     await answer(page, getPuzzlesByLang('es')[0].answer);
-    await expect(action(page, 'go:share')).toBeVisible();
+    await expect(page.locator('.result')).toBeVisible();
   } finally {
     await context.setOffline(false);
   }
@@ -796,11 +796,11 @@ test('Es todo o nada: un fallo vacía las casillas y no se queda escrito en la p
   // With every box full, checking takes the place of the helps.
   await expect(page.locator('.shortcuts .tool').first()).toBeHidden();
   await page.locator('.composer .send').tap();
-  await expect(action(page, 'go:share')).toBeVisible();
+  await expect(page.locator('.result')).toBeVisible();
   await expect(page.locator('.result .answer')).toHaveText(getPuzzlesByLang('es')[0].answer);
-  await press(page, 'go:share');
-  await expect(page.locator('.tries i')).toHaveCount(2);
-  await expect(page.locator('.tries .hit')).toHaveCount(1);
+  // Playing is all there is: nothing to share, and a way to say that something is wrong.
+  await expect(action(page, 'go:share')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '¿Algo raro en este reto?' })).toHaveAttribute('href', new RegExp('^mailto:.+subject=Reto%20' + getPuzzlesByLang('es')[0].number + '%3A'));
 });
 
 test('El reto usa el teclado nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
@@ -840,7 +840,7 @@ test('El reto usa el teclado nativo, conserva el cursor y permite corregir y env
   expect(await field!.evaluate(el => el === document.activeElement && (el as HTMLInputElement).selectionStart)).toBe(4);
   await input.fill(getPuzzlesByLang('es')[0].answer);
   await input.press('Enter');
-  await expect(action(page, 'go:share')).toBeVisible();
+  await expect(page.locator('.result')).toBeVisible();
   await expect(input).toHaveCount(0);
 });
 
@@ -1070,7 +1070,7 @@ test('La partida y su resultado se desplazan como una sola página', async ({ pa
   // The answer comes first. The rest is a scroll away on a screen this short.
   await expect(scroll.locator('.result .answer')).toBeInViewport({ ratio: 1 });
   await footer.scrollIntoViewIfNeeded();
-  await expect(scroll.locator('.foot [data-do="go:share"]')).toBeInViewport();
+  await expect(scroll.locator('.foot .nextSheet')).toBeInViewport();
 });
 
 test('El nivel 2 abre con las partidas antiguas y su progreso es independiente del diario', async ({ page }) => {

@@ -291,8 +291,7 @@ b,strong{font-weight:600}
 .rebus.read{font-size:84px;max-height:170px}
 .rebus.inked{font-size:62px;max-height:110px;color:var(--paperInk);filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;padding:6px 0}
 .dark .rebus.inked{mix-blend-mode:normal;filter:grayscale(1) invert(.9)}
-.rebus.clip{font-size:42px;max-height:56px}
-.rebus.thumb .tok .cap,.rebus.clip .tok .cap{display:none}
+.rebus.thumb .tok .cap{display:none}
 .rebusQuestion{margin:0 3px 12px;font-size:18px;font-weight:600;text-wrap:pretty}
 .rebusCanvas{border-radius:16px;background:var(--bg);border:1px solid var(--line);padding:20px 10px;overflow:auto}
 .rebusCanvas .fullRebus{font-size:clamp(100px,38cqw,190px);justify-content:safe center;max-height:none;min-height:110px}
@@ -312,16 +311,6 @@ b,strong{font-weight:600}
 .unlockPhoto{aspect-ratio:2/1;border-radius:16px}
 @keyframes rise{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
-.shareCard{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.shareCard header{display:flex;align-items:baseline;gap:8px}
-.shareCard header b{flex:1;font-size:17px;font-weight:700}
-.shareCard header span{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
-.shareCard header strong{font-size:17px;font-weight:750}
-.shareCard p{font-size:16.5px;font-weight:600;line-height:1.3;text-wrap:balance}
-.tries{display:flex;gap:6px}
-.tries i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--bg2);color:var(--red)}
-.tries .hit{background:var(--ok);color:#fff}
-.shareCard footer{font-size:13px;color:var(--sub)}
 .installIcon{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
 .installIcon .appIcon{width:72px;height:72px;border-radius:18px;box-shadow:0 10px 24px -12px #17131f80}
 .installIcon small{font-size:13px;font-weight:600}
@@ -332,7 +321,6 @@ b,strong{font-weight:600}
 .sign .rebus{justify-content:flex-start;font-size:22px}
 .sign .rebus.staff{width:auto;font-size:44px}
 .sign strong{min-width:70px;font-family:var(--display);font-size:20px;font-weight:700}
-.manual{width:100%;height:220px;border:0;border-radius:16px;padding:14px 16px;background:var(--fill);resize:none;font-size:15px;line-height:1.45}
 
 /* ---------- Story ---------- */
 .story .intro,.levelPage .intro{gap:10px}
@@ -768,7 +756,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .credit{min-height:44px;font-size:15px;font-weight:600;line-height:1.25;text-align:center;opacity:.8;text-wrap:balance}
 .game.done .foot{gap:14px;max-width:none!important;padding:8px 0 0}
 .game.done .foot>.nextSheet{max-width:none}
-.game .shareIt{width:auto;align-self:center;padding-inline:28px;min-height:52px}
 .nextSheet{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:calc(var(--bottom) + 92px);padding:20px 26px calc(var(--bottom) + 18px);font-size:27px;font-weight:800;letter-spacing:-.045em}
 .nextSheet .goLabel{white-space:nowrap;line-height:50px}
 .nextSheet>.icon{margin-top:11px}
@@ -795,11 +782,6 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .textLink{font-size:16px;font-weight:700}
 .rebusCanvas{border:0;border-radius:28px;background:var(--soft)}
 .rebusQuestion{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
-.shareCard{border:0;border-radius:28px;background:#ff8f70;padding:20px}
-.shareCard :is(header b,header strong){font-size:20px;font-weight:800}
-.shareCard :is(header span,footer){color:var(--ink);font-weight:600}
-.shareCard p{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
-.tries i{border-radius:50%;background:#ffffff80}
 .choice select{background:#fff;font:700 16px 'Bricolage',var(--ui)}
 .steps{gap:0;padding:4px 0 0}
 .steps>li{gap:16px;padding:20px 22px calc(var(--round) + 20px);margin-bottom:calc(-1*var(--round));border:0;border-radius:var(--round) var(--round) 0 0;background:#ffd21f}

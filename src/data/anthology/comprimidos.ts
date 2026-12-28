@@ -579,7 +579,7 @@ f3F88738|Codo con codo|CODO CON CODO|100 0 500 0 / 100 0 500 0|¿Cómo viajamos 
 w3F88738|Limonada|LI MO NADA|51 1000 0 ⬜|¿Qué le preparo?|Los números, a la romana. ¿Y qué hay dentro del cuadro?|51 es LI y 1000 es M. Después una O, y en el cuadro no hay NADA.
 f3F88738|Hablando en plata|HA BLANDO EN PLATA|HA ^DURO // 🥈|¿Cómo nos entenderíamos mejor?|Una palabra está del revés, así que significa lo contrario. ¿Y de qué es la medalla?|HA y DURO del revés, que es BLANDO, EN una medalla de PLATA. HABLAR EN PLATA es hablar claro.
 w2F89138|Marido|MAR I DO|🌊 ➕ #DO|¿Qué es para ti Juan?|¿Dónde hay olas? El signo se lee con una sola letra.|El MAR, el signo de sumar, que se lee Y, y la nota DO.
-f2F89338|Buen humor|BUEN HUMO R|👍 %%%💨 R|¿De qué te has levantado hoy?|¿Qué dice el pulgar? ¿Y qué sale de la chimenea?|El pulgar dice BUEN, sale HUMO y acaba con la R.
+f2F89338|Buen humor|BUEN HUMO R|👍 #HUMO R|¿De qué te has levantado hoy?|¿Qué dice el pulgar? ¿Y qué sale de la chimenea?|El pulgar dice BUEN, sale HUMO y acaba con la R.
 w2F89438|Mayordomo|MAYOR DO MO|>#DO <MO|¿A quién contrató la duquesa?|¿Cómo es la nota comparada con lo que tiene al lado?|La nota es muy grande, o sea, MAYOR: MAYOR DO, y después MO.
 w3F89438|Evangelio|E V ÁNGEL I O|ESTE 5 👼 1 OESTE|¿Qué tienes en la mesilla?|Los de las puntas, como en la brújula. Los números, a la romana.|El este es la E y el oeste, la O. En romanos, 5 es V y 1 es I. En el centro, un ÁNGEL.
 w3F89638|Esconde|ES CON DE|ES D|¿Qué hace con las facturas?|¿Quién acompaña a la primera parte?|ES va CON la DE.
@@ -624,7 +624,7 @@ w3y16012958370|Adviento|AD VIENTO|AD ESTE|¿Cuándo os casáis?|También los hay
 w3y1605065975|Catecúmenos|CA TE CU MENOS|K T Q −|¿A quiénes esperaba el obispo?|Tres letras por su nombre y un signo.|CA, TE, CU y el signo MENOS. Son los que se preparan para el bautismo.
 f3y16120962816|Los últimos serán los primeros|LOS ÚLTIMOS SERÁN LOS PRIMEROS|SERÁN SERÁN / LOS LOS|¿Por qué no te importa hacer cola?|¿Quiénes van al final? ¿Y quiénes van delante?|LOS van los ÚLTIMOS y SERÁN van LOS PRIMEROS.
 f3y13121347218|Hay grandes que son pequeños y hay pequeños que son grandes|HAY GRANDES QUE SON PEQUEÑOS Y HAY PEQUEÑOS QUE SON GRANDES|>HAY <QUE_SON / <HAY >QUE_SON|¿Qué opinas de los hombres importantes?|Fíjate en el tamaño de cada letrero. Lee uno detrás de otro.|Arriba, HAY en letras GRANDES y QUE SON en letras PEQUEÑAS. Abajo, al revés.
-w1y061222110141|Cereales|CE REALES|%135🌙 👑 👑|¿Qué falta en la despensa?|¿A qué letra se parece la luna? ¿Y de quién son las coronas?|La luna tiene forma de C, que se llama CE, y las coronas son REALES.
+w1y061222110141|Cereales|CE REALES|#LUNA 👑 👑|¿Qué falta en la despensa?|¿A qué letra se parece la luna? ¿Y de quién son las coronas?|La luna tiene forma de C, que se llama CE, y las coronas son REALES.
 w3y081226215144|Cabizbajo|CA BIZ BAJO|K BIZ <🧍|¿Cómo salió tu hermano del despacho?|La letra, por su nombre. ¿Y cómo es ese señor?|La K se llama CA, sigue BIZ y el señor es BAJO.
 w2y090109217144|Repisa|RE PISA|👞 / #RE|¿Dónde has puesto el trofeo?|¿Qué le hace el zapato a la nota?|El zapato está encima de RE, así que RE PISA.
 w3y090724244146|Metafísico|META FÍSICO|🏁 👨‍🔬|¿Cómo es ese poema?|¿Adónde llega el corredor? El de la bata no es químico.|La META y un FÍSICO: METAFÍSICO.

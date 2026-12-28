@@ -1,6 +1,6 @@
 # Estadísticas anónimas
 
-Sirven para responder a cuatro preguntas: cuánta gente vuelve, en qué reto se atascan, qué ayudas usan y si comparten. Están encendidas en el código desde el 25 de diciembre de 2026, con la cuenta de TelemetryDeck `com.alexlatorre`. Las compilaciones de TestFlight y las páginas locales se marcan como prueba y no se mezclan con los jugadores; en el panel se ven con el modo de prueba (*Test Mode*).
+Sirven para responder a tres preguntas: cuánta gente vuelve, en qué reto se atascan y qué ayudas usan. Están encendidas en el código desde el 25 de diciembre de 2026, con la cuenta de TelemetryDeck `com.alexlatorre`. Las compilaciones de TestFlight y las páginas locales se marcan como prueba y no se mezclan con los jugadores; en el panel se ven con el modo de prueba (*Test Mode*).
 
 ## Qué se cuenta
 
@@ -12,7 +12,6 @@ Sirven para responder a cuatro preguntas: cuánta gente vuelve, en qué reto se 
 | `help_used` | Al usar una pista (`number` dice cuál de las tres), una letra o un comodín |
 | `ad_shown` | Al ver un anuncio |
 | `adfree_bought` | Al quitar los anuncios |
-| `share_tapped` | Al compartir |
 
 No se envía nada escrito por la persona, ni nombre, ni identificador del teléfono. El número de visita es al azar y no se guarda. Se apaga en *Ajustes → Datos de uso anónimos*.
 
@@ -51,4 +50,3 @@ Hecho todo menos el punto 4, que se rellena en las tiendas al enviar la versión
 
 - **Vuelven al día siguiente:** por debajo del 20 % hay un problema en los primeros minutos.
 - **Primer reto en que muchos paran:** ahí la dificultad sube demasiado.
-- **Compartir:** si pasa de un 5 % de quienes resuelven Hoy, compensa hacer «crea tu jeroglífico».

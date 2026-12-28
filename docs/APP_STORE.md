@@ -9,7 +9,6 @@ Los textos de la ficha, la nota para el revisor y las capturas están en [FICHA_
 - **Se juega sin conexión:** los retos, las tipografías, los iconos y estilos se empaquetan dentro de la app (`dist-ios/index.html`).
 - **Respuesta háptica** (`@capacitor/haptics`) al enviar intentos, pedir pistas, cometer errores, acertar o desbloquear niveles.
 - **Dos avisos** (`@capacitor/local-notifications`), cada uno con su interruptor en *Ajustes → Avisos*: el reto del día, a las 8:34 o a la hora elegida y con la pregunta, y la racha a punto de acabar, a las 20:30. Se ofrecen al resolver el primer reto de Hoy. El juego los programa para cinco días cada vez que se abre, así que callan solos si se deja de entrar (`src/lib/notices.ts`).
-- **Hoja de compartir nativa de iOS** (`@capacitor/share`) con enlaces públicos a `https://frozono9.github.io/hieroglyphs/`.
 - **Partidas en archivos de la app** (`GameStorePlugin.swift`, en `Application Support/Partidas`), que iOS no borra y que entran en la copia de seguridad del iPhone.
 - **iPhone y iPad, iOS 16 o posterior**, y solo en modo claro. En el iPad gira, se puede usar a media pantalla y funciona con teclado físico. La versión 1.0 era solo para iPhone.
 - **Arranque:** la imagen fija son las dos casillas del icono sobre blanco, y luego suben las hojas de la portada. La dibuja `scripts/icon.mjs` y la repite `.launch` en `app.css`, con el mismo tamaño.

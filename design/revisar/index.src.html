@@ -192,7 +192,8 @@ navigator.storage?.persist?.().catch(()=>{});
 fetch('retos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
   all=list=data;const news=all.filter(p=>p.new);
   if(news.length)$('jump').append(new Option('Cambiados · '+news.length,CHANGED));
-  $('jump').append(...[...new Set(list.map(p=>p.g))].map(g=>new Option(g,g)));
+  const SOON='Próximos en Hoy',groups=[...new Set(list.map(p=>p.g))];
+  $('jump').append(...groups.filter(g=>g===SOON).concat(groups.filter(g=>g!==SOON)).map(g=>new Option(g,g)));
   document.querySelector('main').hidden=document.querySelector('nav').hidden=false;
   show(list.findIndex(p=>p.k===get('ultimo')));count();
   const installed=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;

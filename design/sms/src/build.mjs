@@ -90,6 +90,7 @@ if(android){
   style=face('Game Emoji')+face('Game Emoji UI','unicode-range:U+200D,U+203C,U+2049,U+2139,U+231A-2BFF,U+FE0F,U+1F000-1FAFF')+style
   if(!style.includes('--emoji:"Game Emoji",')||!style.includes('--ui:"Game Emoji UI",'))throw Error('Emoji font not applied')
 }
+if(process.argv.includes("--play"))style=style.replace(/^\.p[03]\{--photo:.*\n/gm,'')
 photos.forEach((p,n)=>{style=style.replace('%%foto'+n+'%%',p)})
 const license = readFileSync('node_modules/lucide-react/LICENSE','utf8')
 const ofl = readFileSync(fontDir+'../LICENSE','utf8')

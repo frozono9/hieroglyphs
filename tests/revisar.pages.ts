@@ -66,6 +66,7 @@ test('Lo ya cambiado se repasa aparte, y su nota vieja no vuelve a salir', async
   await expect(page.locator('#copy')).toHaveText('Copiar notas');
   await page.locator('#jump').selectOption('Cambiados');
   await page.locator('#next').click();
+  await expect(page.locator('#jump option').nth(1)).toHaveText('Próximos en Hoy');
   await page.locator('#jump').selectOption('Nivel 3');
   await page.locator('#next').click();
   await page.locator('#next').click();

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { numberedJourney } from '../src/data/historicalEdition';
-import { films } from '../src/data/cine';
+import { films, rooms } from '../src/data/cine';
 import { getPuzzlesByLang } from '../src/data/historical';
 import { getLocalDateKey, normalizeToInputLetters } from '../src/lib/gameEngine';
 import { givenLetters } from '../src/lib/givenWords';
@@ -275,6 +275,25 @@ test('Sin comodines, un vídeo resuelve el reto, con tres al día', async ({ pag
   await expect(page.getByRole('dialog')).toContainText('Quedan 3 vídeos hoy.');
 });
 
+test('Sin comodines, quien quitó los anuncios resuelve tres al día sin vídeo', async ({ page }) => {
+  await install(page, { owned: true });
+  await purse(page, { left: 0, day: '2026-12-16', videos: 2 });
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await press(page, 'go:wildcard');
+  await expect(page.getByRole('dialog')).toContainText('Es el último de hoy.');
+  await press(page, 'solveFree');
+  await expect(page.locator('.result .answer')).toHaveText(levels[0].puzzles[0].answer);
+  expect(await calls(page, 'showRewardVideoAd')).toBe(0);
+  await press(page, 'nextSlot');
+  await press(page, 'go:wildcard');
+  await expect(action(page, 'solveFree')).toHaveCount(0);
+  await expect(action(page, 'go:daily')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-17T18:35:00Z'));
+  await page.reload();
+  await press(page, 'go:wildcard');
+  await expect(page.getByRole('dialog')).toContainText('Quedan 3 hoy.');
+});
+
 test('Cerrar el vídeo antes de tiempo no resuelve nada ni gasta uno', async ({ page }) => {
   await install(page, { reward: false });
   await purse(page, { left: 0 });
@@ -296,6 +315,32 @@ test('Sin vídeos disponibles no se regala la solución', async ({ page }) => {
   await press(page, 'go:wildcard');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);
   await expect(action(page, 'go:daily')).toBeVisible();
+});
+
+test('En una frase larga, fallar no borra lo escrito y se puede corregir', async ({ page }) => {
+  const film = rooms[0].films.findIndex(p => normalizeToInputLetters(p.answer).length > 15 && !givenLetters(p).length), answer = rooms[0].films[film].answer;
+  const right = normalizeToInputLetters(answer), slip = right.slice(0, -1) + (right.endsWith('Z') ? 'X' : 'Z');
+  await page.goto('./#cine');
+  await press(page, 'room:0');
+  await press(page, 'film:' + film);
+  const input = page.locator('.answerInput');
+  await input.fill(slip);
+  await input.press('Enter');
+  await expect(page.locator('.draftPreview .got')).toHaveCount(right.length);
+  await expect(input).toHaveValue(slip);
+  // Trying the same again says so, and keeps it too.
+  await input.press('Enter');
+  await expect(page.locator('#toast')).toHaveText('Eso ya lo has probado.');
+  await expect(input).toHaveValue(slip);
+  await press(page, 'back');
+  await press(page, 'film:' + film);
+  await expect(input).toHaveValue(slip);
+  await input.focus();
+  await input.press('End');
+  await input.press('Backspace');
+  await page.keyboard.insertText(right.at(-1)!);
+  await input.press('Enter');
+  await expect(page.locator('.result .answer')).toHaveText(answer);
 });
 
 test('En Cine también se puede usar', async ({ page }) => {

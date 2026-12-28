@@ -1,7 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { LocalNotifications } from '@capacitor/local-notifications'
-import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { NOTICE_IDS } from '../../../src/lib/notices'
@@ -91,18 +90,6 @@ export function haptic(kind = 'tap') {
     Haptics.selectionChanged().catch(() => {})
   } else {
     Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
-  }
-}
-
-export async function nativeShare({ title, text }) {
-  if (!isNativeApp()) return false
-  try {
-    await Share.share({ title, text })
-    return true
-  } catch (err) {
-    const msg = String(err?.message || '').toLowerCase()
-    if (err?.name === 'AbortError' || msg.includes('cancel')) return true
-    return false
   }
 }
 
