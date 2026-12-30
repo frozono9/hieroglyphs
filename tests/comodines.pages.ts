@@ -318,8 +318,9 @@ test('Sin vídeos disponibles no se regala la solución', async ({ page }) => {
 });
 
 test('En una frase larga, fallar no borra lo escrito y se puede corregir', async ({ page }) => {
-  const film = rooms[0].films.findIndex(p => normalizeToInputLetters(p.answer).length > 15 && !givenLetters(p).length), answer = rooms[0].films[film].answer;
-  const right = normalizeToInputLetters(answer), slip = right.slice(0, -1) + (right.endsWith('Z') ? 'X' : 'Z');
+  const film = rooms[0].films.findIndex(p => normalizeToInputLetters(p.answer).length > 15), answer = rooms[0].films[film].answer;
+  const given = givenLetters(rooms[0].films[film]);
+  const right = Array.from(normalizeToInputLetters(answer)).filter((_, i) => !given.includes(i)).join(''), slip = right.slice(0, -1) + (right.endsWith('Z') ? 'X' : 'Z');
   await page.goto('./#cine');
   await press(page, 'room:0');
   await press(page, 'film:' + film);

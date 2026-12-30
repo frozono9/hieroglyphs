@@ -18,7 +18,7 @@ m1|Parque Jurásico|PARQUE JURÁSICO|🛝 🦖||¿Dónde no conviene que se vaya
 m1|La edad de hielo|LA EDAD DE HIELO|🎂 🧊||¿En qué película persigue una bellota la ardilla Scrat?|Las velas dicen LA EDAD y el cubito es de HIELO: LA EDAD DE HIELO.
 m1|Piratas del Caribe|PIRATAS DEL CARIBE|🏴‍☠️🏴‍☠️ 🏝️||¿En qué saga navega Jack Sparrow a bordo de la Perla Negra?|La bandera es de PIRATAS y la isla con palmera es DEL CARIBE: PIRATAS DEL CARIBE.
 m1|El señor de los anillos|EL SEÑOR DE LOS ANILLOS|🤵 💍💍💍||¿En qué saga camina Frodo hasta Mordor?|EL SEÑOR va con traje y tiene tres ANILLOS: EL SEÑOR DE LOS ANILLOS.
-m1|Monstruos, S. A.|MONSTRUOS S A|👾👹 S.A.||¿Dónde trabajan Mike y Sulley asustando a los niños?|Dos MONSTRUOS y las letras de una sociedad anónima, S. A.: MONSTRUOS, S. A.
+m1|Monstruos, S. A.|MONSTRUOS SA|👾👹 S.A.||¿Dónde trabajan Mike y Sulley asustando a los niños?|Dos MONSTRUOS y las letras de una sociedad anónima, S. A.: MONSTRUOS, S. A.
 m1|La dama y el vagabundo|LA DAMA Y EL VAGABUNDO|🐩 ➕ 🐕🗑️||¿En qué película comparten dos perros un plato de espaguetis?|La caniche es LA DAMA, el signo une y el perro de la calle es EL VAGABUNDO: LA DAMA Y EL VAGABUNDO.
 m1|La guerra de las galaxias|LA GUERRA DE LAS GALAXIAS|⚔️ 🌌🌌||¿En qué película pilota Han Solo el Halcón Milenario?|Las espadas cruzadas son LA GUERRA y en el cielo hay GALAXIAS: LA GUERRA DE LAS GALAXIAS.
 m1|Regreso al futuro|REGRESO AL FUTURO|🔙 🔮||¿En qué película conduce Marty McFly un DeLorean?|La flecha marca el REGRESO y en la bola se ve EL FUTURO: REGRESO AL FUTURO.
@@ -46,11 +46,11 @@ m1|Arma letal|ARMA LETAL|🔫 ☠️||¿En qué saga son policías y compañeros
 m1|Atracción fatal|ATRACCIÓN FATAL|🧲 ☠️||¿En qué película no acepta Glenn Close que Michael Douglas la deje?|El imán ejerce ATRACCIÓN y la calavera dice que es FATAL: ATRACCIÓN FATAL.
 m1|Cuatro bodas y un funeral|CUATRO BODAS Y UN FUNERAL|4️⃣ 💒 ➕ 1️⃣ ⚰️||¿En qué película se enamora Hugh Grant de ceremonia en ceremonia?|El número CUATRO con las BODAS, el signo que une y UN FUNERAL: CUATRO BODAS Y UN FUNERAL.
 m1|La red social|LA RED SOCIAL|🕸️ 👥||¿Qué película cuenta cómo nació Facebook?|La telaraña es LA RED y la gente la hace SOCIAL: LA RED SOCIAL.
-m1|Cantando bajo la lluvia|CANTANDO BAJO LA LLUVIA|🌧️ / 👩‍🎤||¿En qué película se abraza Gene Kelly a una farola?|La artista está CANTANDO y tiene encima LA LLUVIA: CANTANDO BAJO LA LLUVIA.
+m1|Cantando bajo la lluvia|CANTANDO BAJO LA LLUVIA|🌧️ / 🎤🎶||¿En qué película se abraza Gene Kelly a una farola?|El micrófono y las notas dicen que alguien está CANTANDO, y encima tiene LA LLUVIA: CANTANDO BAJO LA LLUVIA.
 m1|El silencio de los corderos|EL SILENCIO DE LOS CORDEROS|🤫 🐑🐑||¿En qué película pide ayuda la agente Starling a Hannibal Lecter?|El dedo en los labios pide SILENCIO y al lado están LOS CORDEROS: EL SILENCIO DE LOS CORDEROS.
-m1|Memorias de África|MEMORIAS DE ÁFRICA|🧠 🌍||¿En qué película tiene Meryl Streep una granja al pie de las colinas de Ngong?|En el cerebro están las MEMORIAS y el globo enseña ÁFRICA: MEMORIAS DE ÁFRICA.
+m1|Memorias de África|MEMORIAS DE ÁFRICA|#RECUERDO||¿En qué película tiene Meryl Streep una granja al pie de las colinas de Ngong?|La señora recuerda: son sus MEMORIAS. Dentro sale ÁFRICA: MEMORIAS DE ÁFRICA.
 m1|Cadena perpetua|CADENA PERPETUA|⛓️ ♾️||¿En qué película excava Andy Dufresne con un martillo diminuto?|Una CADENA y el signo de lo que no tiene fin, PERPETUA: CADENA PERPETUA.
-m1|El renacido|EL RE NACIDO|🔁 👶||¿En qué película sobrevive Leonardo DiCaprio al ataque de un oso?|Las flechas de repetir se leen RE y el bebé ha NACIDO: EL RE-NACIDO.
+m1|El renacido|EL RE NACIDO|#RE 👶||¿En qué película sobrevive Leonardo DiCaprio al ataque de un oso?|La nota es RE y el bebé ha NACIDO: EL RE-NACIDO.
 m1|Intocable|IN TOCABLE|🚫 👆||¿En qué película cuida Omar Sy a un aristócrata en silla de ruedas?|El dedo quiere tocar y la señal no lo deja: INTOCABLE.
 m1|La jungla de cristal|LA JUNGLA DE CRISTAL|🌴🐍🌴 🪟||¿En qué película pasa Bruce Willis la Nochebuena descalzo en un rascacielos?|Entre palmeras y serpientes está LA JUNGLA y la ventana es DE CRISTAL: LA JUNGLA DE CRISTAL.
 m1|El lobo de Wall Street|EL LOBO DE WALL STREET|🐺 🧱 🛣️||¿En qué película es Leonardo DiCaprio un bróker sin freno?|EL LOBO, el muro, que en inglés es WALL, y la calle, STREET: EL LOBO DE WALL STREET.

@@ -135,7 +135,7 @@ l3n96973|Golfo de Gascuña|GOLF O DE GAS CUÑA|⛳ 🅾️ ⛽ 🧀|¿Dónde se 
 w3n09774|Ensalivación|EN SALIV ACIÓN|🤤 🎬|¿Qué entra en el examen de Ciencias?|Lo que se le cae de la boca y lo que grita el director de cine.|La boca está EN SALIVA y el director grita «¡ACCIÓN!». Al unirlo sale ENSALIVACIÓN.
 w3n09996|Esquimal|ESQUÍ MAL|🎿 👎|¿Quién sale en la foto?|El deporte de invierno y lo contrario de bien.|El ESQUÍ y el pulgar que dice MAL. Sale ESQUIMAL. Para referirse a un pueblo concreto conviene usar su propio nombre.
 w3n09916|Desinfectantes|DES INFECTANTES|~🦠🦠|¿Qué guardas bajo llave?|¿Cómo son los microbios que contagian? Al tacharlos se deshacen.|Los microbios son INFECTANTES. Tachados, se añade DES-. Son DESINFECTANTES.
-f3n09235|Diputado reelegido|DIPUTADO RE ELEGIDO|🧑‍💼🏛️ 🔁 🗳️|¿Quién era el de la corbata verde?|Trabaja en el Congreso. La urna lo ha vuelto a escoger.|En el Congreso trabaja un DIPUTADO. La flecha repite, RE-, y la urna dice que es ELEGIDO.
+f3n09235|Diputado reelegido|DIPUTADO RE ELEGIDO|🧑‍💼🏛️ #RE 🗳️|¿Quién era el de la corbata verde?|Trabaja en el Congreso. Luego, la nota, y la urna lo ha escogido.|En el Congreso trabaja un DIPUTADO. La nota es RE, y la urna dice que es ELEGIDO.
 `;
 
 /** Sustituyen, en el mismo orden, doce fichas de los primeros niveles (story/es.ts). */

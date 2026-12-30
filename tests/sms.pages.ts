@@ -1018,6 +1018,26 @@ test('En una frase larga las palabras pequeñas ya están escritas y solo se tec
   await expect(page.locator('.result.won')).toBeVisible();
 });
 
+test('En una respuesta corta también están, y quien las escribe otra vez no se equivoca', async ({ page }) => {
+  const level = numberedJourney({}).levels.find(l => l.puzzles.some(p => p.answer === 'Pagar el pato'))!;
+  await winLevels(page, level.number - 1);
+  await page.goto('./?modo=historia&l=es&nivel=' + level.number + '&j=' + (level.puzzles.findIndex(p => p.answer === 'Pagar el pato') + 1));
+  const board = page.locator('.draftPreview');
+  await expect(board).toHaveText('EL');
+  await page.locator('.answerInput').tap();
+  await page.keyboard.type('pagar el ');
+  await expect(board).toHaveText('PAGAREL');
+  await expect(page.locator('.answerInput')).toHaveValue('pagar ');
+  await page.keyboard.type('pato');
+  await expect(board).toHaveText('PAGARELPATO');
+  // Without spaces it falls into place as soon as it no longer fits.
+  await page.locator('.answerInput').fill('');
+  await page.keyboard.type('pagarelpato');
+  await expect(board).toHaveText('PAGARELPATO');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.result.won')).toBeVisible();
+});
+
 test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder el borrador', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const levels = numberedJourney({}).levels;
@@ -1042,7 +1062,8 @@ test('El martillo se lee en la partida y el dibujo se puede ampliar sin perder e
     new Set(words.map(word => Math.round(word.getBoundingClientRect().top))).size,
   );
   expect(rows).toBe(2);
-  await expect(page.locator('.draftPreview .blank')).toHaveCount(13);
+  await expect(page.locator('.draftPreview .given')).toHaveText(['L', 'O', 'S']);
+  await expect(page.locator('.draftPreview .blank')).toHaveCount(10);
   await expect(page.locator('.game')).not.toContainText('6 + 3 + 4 letras');
 
   const glyphs = attachment.locator('.emoji .g');

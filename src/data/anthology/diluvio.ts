@@ -11,7 +11,7 @@ f3d050704413|Sobre cero y bajo cero|SOBRE CERO Y BAJO CERO|✉️ 0️⃣ / ➕ 
 w2d050704413|Dividendos|DIVIDEN DOS|➗ 2️⃣|¿Qué repartisteis en la reunión?|¿Qué hacen los que usan ese signo? ¿Y entre qué número?|El signo indica que DIVIDEN y el número es el DOS.
 w2d050704513|Mirones|MIRO NES|👀 🎮|¿Qué sobra en esta playa?|Lo que hago yo con los ojos y la primera consola de Nintendo, en tres letras.|Yo MIRO y la consola es una NES.
 c3d050804813|Ave María|AVE MAR Í A|🐦 🌊 ➕ 🅰️|¿Qué canta el coro?|El animal con plumas, el agua salada, el signo que une y la letra.|Un AVE, el MAR, Y, y la A.
-w2d050804813|Revuelta|RE VUELTA|🔁 🚴🇪🇸|¿Cómo tienes la tripa?|La sílaba de lo que se repite y la gran carrera ciclista española.|RE para repetir y la VUELTA ciclista a España.
+w2d050804813|Revuelta|RE VUELTA|#RE 🚴🇪🇸|¿Cómo tienes la tripa?|La nota y la gran carrera ciclista española.|La nota RE y la VUELTA ciclista a España.
 w3d050905012|Prendedor|PRENDE DOR|🔥 DOR|¿Qué has perdido en el baile?|¿Qué hace la llama en la leña seca?|El fuego PRENDE y luego pone DOR. Es un broche.
 f2d051206312|Poner mala cara a uno|PONER MALA CARA A UNO|😠 ➡️ 1️⃣|¿Qué no se hace con una visita?|¿Qué gesto es ese? ¿Y a quién va dirigido?|El gesto de enfado es una MALA CARA. Va dirigido al 1. La expresión es PONER MALA CARA A UNO.
 w2d060207414|Sobrehumano|SOBRE HUMANO|✉️ 🧍|¿Cómo fue el trabajo de los bomberos?|Lo que hay que franquear y a qué especie pertenecemos.|Un SOBRE y un HUMANO.

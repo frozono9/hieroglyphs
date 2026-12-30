@@ -11,7 +11,7 @@ import {journeyFor,storyAward,applyGuess,nextInLevel} from '../../../src/lib/sto
 import {numberedJourney} from '../../../src/lib/numberedStory'
 import {normalizeToInputLetters as letters, buildGuessRecord} from '../../../src/lib/gameEngine'
 import {films,rooms,cineDaysLeft,pack} from '../../../src/data/cine'
-import {givenLetters} from '../../../src/lib/givenWords'
+import {givenLetters,withoutGiven} from '../../../src/lib/givenWords'
 import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPile} from './home'
@@ -864,7 +864,9 @@ function editMessage(input){
  if(swapped!=null){input.value=swapped;input.setSelectionRange(swapped.length,swapped.length)}
  const {p,state:s}=g
  const len=letters(p.answer).length, fixed=known().length
- const typed=input.value.normalize('NFC'),text=onlyMissing(typed)
+ const typed=input.value.normalize('NFC')
+ const atEnd=input.selectionStart===input.value.length&&typed.length>s.draft.length
+ const whole=onlyMissing(typed),text=atEnd?withoutGiven(p,whole,s.revealedIndices):whole
  if(text!==typed)input.value=text
  if(typedRevealed(text)){input.value=s.draft;haptic('key');return}
  const count=fixed+letters(text).length

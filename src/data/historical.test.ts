@@ -221,16 +221,21 @@ describe('edición histórica', () => {
     expect(journey.totalSolved).toBe(0);
   });
 
-  it('da escritas las palabras pequeñas de las frases largas, no las que juegan en el dibujo', () => {
+  it('da escritas las palabras pequeñas, no las que juegan en el dibujo', () => {
     const shown = (number: number) => {
       const p = puzzleByNumber('es', number)!, given = givenLetters(p);
       return Array.from(normalizeToInputLetters(p.answer), (c, i) => given.includes(i) ? c : '·').join('');
     };
     expect(shown(980)).toBe('ENLA······YENLA····SE·······LOS······');
     expect(shown(454)).toBe('·····LA······YLA·····');
-    // ALA UNA, ALAS DOS, ALAS TRES. And short answers are never touched.
+    const byAnswer = (answer: string) => {
+      const p = numberedJourney({}).levels.flatMap(l => l.puzzles).find(p => p.answer === answer)!, given = givenLetters(p);
+      return Array.from(normalizeToInputLetters(p.answer), (c, i) => given.includes(i) ? c : '·').join('');
+    };
+    expect(byAnswer('Pagar el pato')).toBe('·····EL····');
+    // ALA UNA, ALAS DOS, ALAS TRES. And half of a stocking is not «de».
     expect(givenLetters(puzzleByNumber('es', 391)!)).toEqual([]);
-    expect(givenLetters(puzzleByNumber('es', 392)!)).toEqual([]);
+    for (const answer of ['Media de seda', 'No hay tu tía', 'Tener a menos', 'Dado de alta']) expect(byAnswer(answer)).toMatch(/^·+$/);
     for (const p of historical) expect(givenLetters(p).length).toBeLessThan(normalizeToInputLetters(p.answer).length / 2);
   });
 });
