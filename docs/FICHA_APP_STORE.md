@@ -66,7 +66,17 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 
 ## Novedades de la versión
 
-La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. Desde la siguiente, sí.
+La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. Desde la siguiente, sí.
+
+### 1.1.1
+
+> Reta a alguien: manda el dibujo de un reto por mensaje, sin la respuesta, a ver si lo saca.
+>
+> Las palabras pequeñas de la respuesta (el, de, los…) ya están escritas, menos cuando forman parte del juego.
+>
+> Si fallas una respuesta larga, se queda lo que habías escrito y puedes corregirlo.
+>
+> Y hay muchos dibujos y pistas más claros.
 
 ## Notas para el revisor (en inglés)
 
@@ -78,18 +88,19 @@ La 1.1 es la primera que se publica, y Apple no pide novedades en la primera. De
 >
 > HOW TO TEST
 > 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
-> 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap any of them, or drag the pile down to open them.
+> 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap one to open it.
 > 3. Eight correct answers unlock the next level.
 > 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad), reveal a letter ("Letra", after an optional video ad) or solve the puzzle with a wildcard ("Resolver"). When no ad is available, hints and letters are free. Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and two wildcards for each daily puzzle instead of one.
 > 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
-> 7. The App Store rating prompt is the system one (StoreKit), requested only after a correct answer.
+> 7. The rating prompt is the system one (StoreKit), only after a correct answer.
 >
 > NATIVE FEATURES
 > - Two optional local notifications, for the daily puzzle and for a streak about to end (Settings > "Avisos"). Permission is requested only when the player turns one on.
 > - iPad: every orientation, Split View and hardware keyboards.
+> - "Retar a alguien" opens the system share sheet with a picture of the puzzle, without its answer, and the App Store link.
 > - Haptic feedback and full offline play. All puzzles are bundled in the app. When it is online, the app also checks our website for corrected puzzle texts and emoji drawings. It downloads data only (JSON), never code.
-> - Progress is stored in the app's own files and is included in the device backup.
+> - Progress is kept in the app's own files and in the device backup.
 >
 > CONTENT RIGHTS
 > Apart from the ones listed below, the puzzles are our own emoji adaptations of puzzles printed in Spanish-language periodicals between 1845 and 1932, which we understand to be in the public domain. No original artwork or scans are reproduced, and each one credits its source after it is solved. The opening puzzles of levels 1 to 5 were made for this app with the help of AI, and so were the emoji drawings and hints of the 180 puzzles in the "Cine" pack. Film titles appear only as answers: no posters, stills, logos or music are used.
