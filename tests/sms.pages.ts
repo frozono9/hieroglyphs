@@ -1208,9 +1208,9 @@ test('La edición histórica no tiene Cine', async ({ page }) => {
 test('Una palabra de lado no se sale de su recuadro ni tapa la pregunta', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const levels = numberedJourney({}).levels;
-  const level = levels.find(l => l.puzzles.some(p => p.answer === 'Dolores de costado'))!;
+  const level = levels.find(l => l.puzzles.some(p => p.answer === 'Alicaído'))!;
   await winLevels(page, level.number - 1);
-  const at = level.puzzles.findIndex(p => p.answer === 'Dolores de costado');
+  const at = level.puzzles.findIndex(p => p.answer === 'Alicaído');
   await page.goto('./?modo=historia&l=es&nivel=' + level.number + '&j=' + (at + 1));
   await expect(page.locator('.puzzle')).toContainText(level.puzzles[at].clue);
   const box = (await page.locator('.puzzle .rebusButton').boundingBox())!;

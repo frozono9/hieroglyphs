@@ -63,7 +63,7 @@ w1n09996|Lapicero|LA PI CERO|#LA π 0️⃣|¿Qué me prestas un momento?|Despu�
 w2n0984|Pesaroso|PESAR OSO|⚖️ 🐻|¿Cómo volvió tu padre?|¿Para qué sirve la balanza? Después, el animal.|La balanza sirve para PESAR y el animal es un OSO.
 w2n09175|Mascarada|MÁSCARA DA|🎭 🎁|¿Qué fue aquella reunión?|Lo que tapa la cara y lo que se hace con un regalo.|Una MÁSCARA y un regalo, que se DA.
 w3n09215|Comprometedor|COMPRO METE DOR|🛒 🥅⚽ DOR|¿Cómo es lo que has encontrado?|¿Qué digo al pagar en la tienda? ¿Qué hace el delantero?|Yo COMPRO, el delantero la METE y luego pone DOR.
-p2n09425|Alejandro|ALEJAN DRO|🚶🚶💨 DRO|¿Quién te ha llamado?|¿Qué hacen de las tres letras los que se marchan?|Los que se van se ALEJAN de las letras DRO.
+p2n09425|Alejandro|ALEJAN DRO|🚶🚶💨 #DRON −N|¿Quién te ha llamado?|¿Qué hacen los que se marchan? ¿Y qué es lo que vuela? Le sobra una letra.|Los que se van se ALEJAN, y el DRON sin la N es DRO.
 p2n09876|Casimiro|CASI MIRO|🫣|¿Cómo se llama el portero?|Se tapa la cara, pero deja un hueco entre los dedos. ¿Qué diría?|Con la mano en la cara y un ojo entre los dedos: CASI MIRO.
 w3n09916|Envenenada|EN VE NENA DA|👁️{👧} 🎁|¿Cómo murió la marquesa?|¿Qué hace el ojo? Dentro hay una niña. Al final, lo que se hace con un regalo.|EN el ojo, que VE, hay una NENA que DA algo.
 w2n09638|Portada|PORTA DA|🚶🧳 🎁|¿Qué estás diseñando?|Llevar algo, en un verbo más culto. Y lo que se hace con un regalo.|El viajero PORTA la maleta y el regalo se DA.
@@ -128,7 +128,7 @@ w2n09956|Escabechado|ES CAB ECHADO|🟰 🚕 🛌|¿Cómo quieres el pollo?|El s
 l2n09916|Cuenca|CUENCA|🥣 ♀️|¿Dónde está tu hermana de profesora?|Nombra el recipiente, pero en femenino.|El recipiente es un CUENCO. En femenino da CUENCA.
 w2n07700|Vocalizar|VOCAL IZAR|🅰️ 🚩⬆️|¿Qué te cuesta tanto?|¿Qué tipo de letra es? ¿Qué se hace con la bandera por la mañana?|La A es una VOCAL y a la bandera la van a IZAR.
 w3n081280|Endiablado|EN DIABLA DO|😈{DO}|¿Cómo estaba el tráfico?|Pon al de los cuernos en femenino. ¿Qué lleva dentro?|EN la DIABLA pone DO.
-l2n09796|Almería|ALME RÍA|ALME 🏞️|¿Dónde se rodó la película?|El agua del paisaje, en femenino.|ALME y una RÍA.
+l2n09796|Almería|ALME RÍA|🦪 − 🤣 / 🏞️|¿Dónde se rodó la película?|Al marisco quítale la risa. El agua del paisaje, en femenino.|La ALMEJA sin la risa, JA, es ALME. Y el agua del paisaje es una RÍA.
 w3n09936|Petulante|PE TUL ANTE|🅿️ TUL 🧤|¿Cómo es su novio nuevo?|La letra por su nombre y el material del guante.|La letra PE, TUL y el ANTE del guante forman PETULANTE.
 w3n08206|Ensimismado|EN SI MISMA DO|✅{👯‍♀️} #DO|¿Cómo lo encontraste?|Dentro de la afirmación, una mujer idéntica a la otra.|EN el SÍ está la MISMA y después viene DO. Está perdido en sus pensamientos.
 l3n96973|Golfo de Gascuña|GOLF O DE GAS CUÑA|⛳ 🅾️ ⛽ 🧀|¿Dónde se hundió el barco?|El deporte y la letra. Luego, el combustible y la forma del trozo de queso, con un «de» delante.|GOLF, O, DE, el GAS y una CUÑA de queso. Es otro nombre del golfo de Vizcaya.

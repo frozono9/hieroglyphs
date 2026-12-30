@@ -44,12 +44,12 @@ w2p24569|Asesores|ASES O RES|&A♠ &A♥ &A♦ &A♣ O 🐄|¿A quiénes ha desp
 w2p25667|Operario|ÓPERA RÍO|TOSCA 🏞️|¿A quién esperas?|¿Qué es «Tosca»? La escribió Puccini.|«Tosca» es una ÓPERA y después viene un RÍO.
 f3p25667|Nombre de pila|NOMBRE DE PILA|VOLTA|¿Qué hay que poner en esta casilla?|¿Qué inventó este señor? Su invento se llama como él.|Alessandro Volta inventó la pila eléctrica, y VOLTA es un NOMBRE DE PILA.
 w2p25765|Cetáceo|CETA CEO|#SERPIENTE 🧑🏻‍💼|¿Qué ha aparecido en la playa?|¿Qué letra hace la serpiente? ¿Y cómo llaman en inglés al jefe de una empresa?|La serpiente hace una Z, que antes también se escribía CETA. El jefe de la empresa es el CEO.
-f2p26067|En una palabra|EN UNA PALA BRA|🏓{BRA}|¿Cómo me lo describirías?|¿Dónde está escrito?|EN UNA PALA pone BRA. Quien resume al máximo lo dice EN UNA PALABRA.
+f2p26067|En una palabra|EN UNA PALA BRA|#PALA|¿Cómo me lo describirías?|¿Dónde está la prenda? Dila en el idioma de la bandera.|El sujetador, en inglés, es BRA, y está EN UNA PALA. Quien resume al máximo lo dice EN UNA PALABRA.
 p1p27066|Camila|CA MIL A|K 1000 A|¿A quién has invitado?|Di en voz alta la letra y el número.|La K se llama CA, el número es MIL y queda la A.
 w3p27566|Abnegación|AB NEGACIÓN|AB NO|¿Qué admiras de tu madre?|La segunda palabra no se lee: ¿qué es, frente a una afirmación?|AB y un NO, que es una NEGACIÓN. Quien se sacrifica por otros demuestra ABNEGACIÓN.
 w1p28166|Granja|GRAN JA|>🤪|¿Dónde pasas los veranos?|¿Cómo suena su risa? ¿Y qué tamaño tiene?|Se ríe, JA, y es muy grande: un GRAN JA.
-w2p28466|Catástrofe|CA T ASTRO FE|K T ☀️ FE|¿Qué fue la cena de empresa?|El sol, como la luna, es un cuerpo celeste. ¿Qué otra palabra hay?|La CA, la T, un ASTRO y FE.
-w2p28566|Atraso|A TRAS O|O A|¿Qué te parece la nueva ley?|¿Dónde está la segunda letra respecto a la primera?|La A va TRAS la O: ATRASO.
+w2p28466|Catástrofe|CAT ASTRO FE|🐈 🇺🇸 ☀️ 🙏|¿Qué fue la cena de empresa?|Al animal, llámalo en el idioma de la bandera. El sol, como la luna, es un… ¿Y qué tiene quien reza?|Gato en inglés es CAT, el sol es un ASTRO y quien reza tiene FE.
+w2p28566|Atraso|A TRAS O|🅾️ 🅰️|¿Qué te parece la nueva ley?|¿Dónde está la segunda letra respecto a la primera?|La A va TRAS la O: ATRASO.
 w2p28667|Trastorno|TRAS TOR NO|TOR NO|¿Qué te supone cambiar la cita?|Lee las dos partes, pero di también cuál va detrás de cuál.|TRAS TOR viene NO.
 w2p17261|Traslado|TRAS LA DO|#LA #DO|¿Qué has pedido en el trabajo?|Dos notas. ¿Qué viene después de la primera?|TRAS LA viene DO.
 w2p20763|Traspaso|TRAS PA SO|PA SO|¿Qué pone en el cartel del bar?|Una sílaba va detrás de la otra. Dilo.|TRAS PA viene SO.
@@ -58,7 +58,7 @@ w1p28867|Cámara|CAMA RA|🛏️ #OJO|¿Qué te han robado?|Un mueble y el ojo d
 f3p29066|Estaba escrito|ESTÁ BA ESCRITO|BA ✍️|¿Cómo explicas que acabaran juntos?|¿Qué le han hecho a esa sílaba con el boli? Dilo con un verbo delante.|ESTÁ BA ESCRITO. Quien cree en el destino dice que ESTABA ESCRITO.
 f3p29167|Un hombre entrometido|UN HOMBRE EN TRO METIDO|TRO{👨}|¿Quién te ha contado eso?|¿Quién es y dónde está? Falta decir que alguien lo ha puesto ahí dentro.|Se ve a UN HOMBRE EN TRO METIDO.
 w3p29667|Galanteos|GAL ANTE OS|GAL OS|¿Qué aburría a la princesa?|¿Delante de qué está la primera parte?|GAL está ANTE OS. Son halagos para enamorar.
-w2p30769|Doblegado|DOBLE GADO|GADO GADO|¿Cómo acabó el rebelde?|No lo leas dos veces. Di que hay dos.|Es un GADO DOBLE, o sea, DOBLE GADO.
+w2p30769|Doblegado|DOBLE GADO|🐈 🐈 / T → D|¿Cómo acabó el rebelde?|Al animal cámbiale una letra. Y no lo digas dos veces: di que hay dos.|El GATO, con una D en lugar de la T, es GADO. Y hay dos: DOBLE GADO.
 -1
 w2p14959|Doblete|DOBLE TE|T T|¿Qué hizo el delantero?|La letra tiene nombre. ¿Y cómo es, si hay dos?|Es una DOBLE TE.
 w3p14959|Mandoble|MAN DOBLE|MAN MAN|¿Qué le soltó el caballero al dragón?|Aquí la palabra «dos» no sirve. Busca otra.|Es un MAN DOBLE. Es un golpe de espada dado con las dos manos.
@@ -87,14 +87,14 @@ w3p40913|Diezmar|DIEZ MAR|X 🌊|¿Qué consiguió la peste?|La X no es una letr
 f2p40913|Sobre la marcha|SOBRE LA MAR CHA|CHA / 🌊|¿Cuándo lo decidimos?|Los marineros la llaman en femenino. ¿Qué flota encima?|SOBRE LA MAR está CHA. Quien no hace planes decide SOBRE LA MARCHA.
 w2p41016|Entregado|ENTRE G A DO|G #DO A|¿Cómo estaba el público?|La nota no va sola: di en medio de qué letras está.|ENTRE la G y la A está DO.
 f2p41016|Un millonario|UN MILLONARIO|💰 💰 👨🏻‍💼 💰 💰|¿Quién ha comprado la isla?|¿Cómo llamas a alguien rodeado de tanto dinero?|Un hombre con tanto dinero es UN MILLONARIO.
-w2p41016|Solapa|SOLA PA|PA|¿Dónde tienes la mancha?|¿Ves a alguien más por aquí?|Está SOLA la sílaba PA.
+w2p41016|Solapa|SOL A PA|☀️ 🅰️ 🥖 −N|¿Dónde tienes la mancha?|Di las tres cosas seguidas. A la última le sobra una letra.|El SOL, la A y el PAN, que sin la N es PA.
 f3p4119|Sin sonido|SIN SO NI DO|SA SE SI SU / DA DE DI DU|¿Cómo se ve la tele?|En cada fila falta una vocal. Di qué se echa de menos.|La primera fila va SIN SO y a la segunda le falta DO: SIN SO NI DO.
 w1p4127|Aromas|ARO MÁS|⭕ +|¿Qué te trae el viento?|Lo que salta el león en el circo y un signo.|Un ARO y el signo MÁS.
 w1p4127|Picaflor|PICA FLOR|♠️ 🌸|¿Qué es tu hermano con las chicas?|¿De qué palo de la baraja es el primero? Dilo en singular.|El palo es una PICA y al lado hay una FLOR: PICAFLOR.
 f3p41311|No hay enemigo pequeño|NO HAY ENE MIGO PEQUEÑO|ABCDEFGHIJKLM / ÑOPQRSTUVWXYZ <MIGO|¿Por qué temes a un equipo de tercera?|Recita el abecedario despacio. Luego mira el tamaño de la última palabra.|En el abecedario NO HAY ENE, y detrás viene un MIGO PEQUEÑO. Goliat aprendió que NO HAY ENEMIGO PEQUEÑO.
 p2p29871|Allende|ALL EN DE|D[ALL]|¿Quién firma la novela?|Lee lo pequeño y di dónde está.|Pone ALL EN la letra DE. Es el apellido de la escritora Isabel Allende.
 w3p41311|Comunidad|C O M UNIDAD|100 O 1000 1|¿Quién paga el ascensor?|Los números grandes, como los escribían los romanos. El último, no.|Cien es C, después la O, mil es M y el uno es la UNIDAD.
-w2p41311|Retrasar|RE TRAS AR|AR #RE|¿Qué hacemos con la boda?|¿Dónde está la nota? Dila la primera.|RE va TRAS AR: RETRASAR.
+w2p41311|Retrasar|RETR ASAR|🚽 −ETE 🍖 🔥|¿Qué hacemos con la boda?|Lo primero está en el baño y tiene varios nombres. ¿Qué se hace con la carne en la barbacoa?|El RETRETE sin ETE es RETR, y la carne se va a ASAR.
 w2p41614|Remedios|RE MEDIOS|#RE ½ ½|¿Cómo se llama tu tía la de Burgos?|Son dos fracciones. Dilas a la vez, sin contarlas.|La nota RE y dos MEDIOS.
 w3p41714|Adoración|AD ORACIÓN|^DA 🙏|¿Qué siente por su nieta?|La primera pieza va al revés. ¿Qué dice quien junta las manos?|DA al revés es AD, y lo que se reza es una ORACIÓN.
 f3p41714|Encerrada y sola|ENCERRADA Y SOLA|⬜{Y}|¿Cómo pasó la tarde?|¿Dónde han metido esa letra? ¿Con quién está?|La letra está ENCERRADA en un cuadro. Es una Y, y está SOLA.
@@ -119,10 +119,10 @@ w2p22669|Entretenido|ENTRE T E NIDO|T 🪺 E|¿Cómo estás con el puzle?|¿En m
 w3p20463|Aparecidos|A PAR E CI DOS|A ✌️ E CI 2|¿Quiénes viven en esa casa abandonada?|Los dos números no se leen igual. Uno de ellos es una pareja.|La A, un PAR, la E, CI y un DOS.
 w3p30477|Manirroto|MANI RROTO|🥜[0-50] □ 🥜[50-100]|¿Cómo salió el heredero?|En Canarias y en América no lo llaman cacahuete. ¿Qué le ha pasado?|Allí es un MANÍ, y está ROTO. A quien gasta sin medida lo llaman MANIRROTO.
 f2p27967|Hombre prevenido vale por dos|HOMBRE PREVE NIDO VALE POR DOS|👨 PREVE 🪺 / 👌 × 2|¿Por qué viajas con tantas maletas?|Los dedos dan permiso. El signo, como en las tablas.|Un HOMBRE, PREVE y un NIDO. Debajo, VALE, POR y DOS.
-f2n95294|Sin par|SIN PAR|21 23 25 27 29|¿Cómo está este calcetín?|¿Qué tienen en común los números? Fíjate en los que se saltan.|Son todos impares: no hay ninguno PAR.
+f2n95294|Sin par|SIN PAR|👟 👟 🥾 👠 👠|¿Cómo baila tu abuela?|¿A cuál le falta algo que las otras tienen?|Las demás van de dos en dos. La bota está SIN PAR.
 w2n95294|Romancero|ROMAN CERO|ROMAN 0|¿Qué estáis leyendo en Literatura?|Letras y un número, sin trampa.|ROMAN y un CERO. Es una colección de romances, como el de Lorca.
 w3n95368|Cónclave|CON CLAVE|🧑{🎼}|¿Qué habéis montado en la cocina?|¿Qué lleva encima? Es lo primero que se dibuja en un pentagrama.|Va CON una CLAVE, la de sol. Es la reunión que elige al papa y, por extensión, cualquiera muy reservada.
-w2n95589|Catres|CA TRES|K 3|¿Qué hay en el refugio?|Di el nombre de la letra.|La letra CA y un TRES. Son camas ligeras y sencillas.
+w2n95589|Catres|CAT RES|🐈 🇺🇸 🐄|¿Qué hay en el refugio?|Al primero, llámalo en el idioma de la bandera. Al otro, como lo llama el ganadero.|Gato en inglés es CAT y la vaca es una RES. Son camas ligeras y sencillas.
 w3n95589|Cánones|CA NONES|K 1 3 5 7|¿Qué se saltó el pintor?|Impares, pero dicho como en el juego de adivinar monedas.|La letra CA y unos cuantos NONES.
 w2n95709|Entendido|ENTENDIDO|👍|¿Qué contestó el piloto?|Es lo que dices con el pulgar cuando te explican algo.|Con el pulgar arriba se dice que sí, que ENTENDIDO.
 l2n951237|Granada|GRAN ADA|>HADA|¿Qué encontraron en la trinchera?|¿Qué tamaño tiene? Y la letra muda se pierde.|Es una GRAN HADA, y sin la hache suena GRANADA.
@@ -138,16 +138,16 @@ f3n96626|Diez entremeses|DIEZ ENTRE MESES|ENERO X DICIEMBRE|¿Qué encargaste pa
 w1n96682|Cacerola|CA CER OLA|K 0️⃣ 🌊|¿Dónde has metido la pasta?|Una letra por su nombre, un número y lo que rompe en la playa.|La K se llama CA, y siguen un CERO y una OLA que comparten la O: CACEROLA.
 f2n96710|Soy más alto que tú|SOY MÁS ALTO QUE TÚ|#ALTO|¿Por qué quieres que me ponga delante?|Habla el que lleva escrito «yo». ¿Qué diferencia hay entre los dos?|YO mido más: SOY MÁS ALTO QUE TÚ.
 f3n96766|No hay un cuarto|NO HAY UN CUARTO|½ ⅓ ⅕ ⅙|¿Nos quedamos a dormir aquí?|Sigue la serie. ¿Cuál se han saltado?|Hay un medio, un tercio, un quinto y un sexto, pero NO HAY UN CUARTO.
-w2n96769|Astronomía|ASTRO NO MÍA|🪐 TUYA|¿Qué te apasiona?|Es tuya. ¿Y entonces de quién no es?|Un ASTRO que es tuyo, NO MÍA.
+w2n96769|Astronomía|ASTRO NOMIA|🪐 👰 / V → M|¿Qué te apasiona?|¿Qué es Saturno? A la que se casa, cámbiale una letra.|Saturno es un ASTRO, y la NOVIA, con M en lugar de V, es NOMIA.
 l3y070209117142|Ensenada|EN SE NADA|SE{0️⃣}|¿Dónde echaron el ancla?|¿Qué hay ahí dentro? Di primero dónde.|EN SE hay un cero, o sea, NADA. Es una bahía pequeña.
 w3y070504129142|Clientela|CLI EN TELA|🧣{151}|¿Qué ha ganado el bar?|El número, como lo escribiría un romano. ¿De qué está hecha la bufanda?|En números romanos, 151 es CLI, y está EN la TELA.
 w2y070615135142|Entrevista|ENTRE VI S TA|VI TA S|¿Qué tienes mañana?|Lee primero lo de fuera. ¿Dónde queda lo del medio?|ENTRE VI y S está TA.
-f2y070824145141|Tomar partido|TOMAR PARTIDO|TO ¦ MAR|¿Qué no debe hacer un juez?|Junta la palabra. ¿Qué le ha pasado?|Pone TOMAR y está PARTIDO en dos.
+f2y070824145141|Tomar partido|TO MAR PARTIDO|TO 🌊 💔|¿Qué no debe hacer un juez?|¿Dónde hay olas? ¿Y cómo está el corazón?|TO, el MAR y un corazón PARTIDO.
 w2y070914148142|Entretiene|ENTRE T I ENE|T N I|¿Qué tal es la serie nueva?|La del medio, por su nombre. ¿Entre cuáles está?|ENTRE la T y la I está la ENE.
 f2y080307173142|Un Bonaparte|UN BON APARTE|UN □ □ □ BON|¿Quién durmió en este palacio?|¿Dónde han puesto la última palabra respecto a la otra?|UN y BON, que está APARTE.
 l2y080808195142|Carmona|CA R MONA|K R 🐒|¿De dónde viene este aceite?|La primera se lee por su nombre. Lo del final es hembra.|La letra CA, la R y una MONA.
 w2y100409281144|Sobreasada|SOBRE AS ADA|🧚 / &A♠|¿Qué te ha manchado la camisa?|Antes de decir quién es, di dónde está. La letra muda no cuenta.|SOBRE el AS hay un HADA, que sin la hache suena ADA. En Mallorca se unta SOBREASADA, o sobrasada, que se dice de las dos maneras.
-w2y100611289106|Barreno|BARRE NO|🧹 NO|¿Qué falló en la mina?|¿Qué hace la escoba?|La escoba BARRE y al lado pone NO. Es una carga explosiva metida en un agujero.
+w2y100611289106|Barreno|BARRE NO|🧹 🚫|¿Qué falló en la mina?|¿Qué hace la escoba? ¿Y qué dice la señal?|La escoba BARRE y la señal dice NO. Es una carga explosiva metida en un agujero.
 w2y100611289106|Doseles|DOS ELES|L L|¿Qué están limpiando en el museo?|Cuéntalas y di cómo se llaman.|Son DOS ELES. Son los techos de tela de camas y tronos.
 w2y110114320143|Sorbete|SORBE TE|👄🥤 T|¿Qué has hecho con los limones?|¿Qué hace la boca con la pajita?|La boca SORBE y al lado está la letra TE.
 w1y110527339177|Descontento|DES CONTENTO|^🥵 😀|¿Cómo está el personal?|¿De qué tiene ganas el primero? Dilo del revés, como está él.|El primero tiene SED y está del revés: DES. El otro está CONTENTO.
@@ -207,7 +207,7 @@ f2u26223|En el riesgo está la ganancia|EN EL RIESGO ESTÁ LA GANANCIA|⚠️{�
 w2u26523|Almoneda|AL MONEDA|AL 🪙|¿Dónde compraste esa lámpara?|No es plata ni oro: di qué objeto es, sin mirar de qué está hecho.|AL y una MONEDA. Es una tienda de muebles y objetos usados.
 f3u26723|El mundo al revés|EL MUNDO AL REVÉS|EBRO|¿Qué es esto, el jefe sirviendo el café?|No es un río. Empieza por la última letra y piensa en «urbi et…».|EBRO, de atrás adelante, es ORBE, que es el MUNDO. Está AL REVÉS.
 w2u27123|Filamento|FI LAMENTO|FI ¡AY!|¿Qué se ha fundido?|¿Qué es «¡ay!»? No es un grito, es algo más triste.|FI y un ¡ay!, que es un LAMENTO.
-f3u27323|Un tornillo sin fin|UN TORNILLO SIN FIN|TORNILL|¿Qué dibujó el ingeniero?|La palabra se ha quedado a medias. ¿Qué le falta?|A TORNILLO le falta el final.
+f3u27323|Un tornillo sin fin|UN TORNILLO SIN FIN|🔩[0-55]|¿Qué dibujó el ingeniero?|¿Qué pieza es? ¿Y qué le falta?|Es UN TORNILLO y le falta el final: está SIN FIN.
 w2u27423|Espulgar|ES PULGAR|🇪🇸 👍|¿Qué hacemos con el perro?|El país, con sus dos letras. Después olvida lo que significa el gesto: ¿qué dedo es?|España es ES y el dedo levantado es el PULGAR. Es quitar las pulgas.
 p2u27423|Leocadia|LEO CA DÍA|📖 K 📅|¿Quién te cuida a los niños?|Con el libro delante, ¿qué hago? La letra se pronuncia.|LEO, CA y DÍA.
 w1u27423|Contacto|CON TACTO|CON 🖐️|¿Qué necesitas en esa empresa?|Cada sentido tiene su sitio en el cuerpo. ¿Cuál está en los dedos?|CON y el sentido de la mano, el TACTO.
@@ -215,7 +215,7 @@ w2u27623|Español|ES PAÑO L|FRANELA L|¿Qué enseña usted?|La franela es una c
 w2u27723|Reformado|RE FORMA DO|#RE 🔺 #DO|¿Cómo salió de prisión?|Dos notas y, en medio, un triángulo. ¿Qué es un triángulo, o un cuadrado, o un círculo?|La nota RE, una FORMA y la nota DO: RE FORMA DO.
 f3u28223|Verse apartado de todo|VER SE APARTADO DE TODO|SE □ □ □ TODO|¿Qué le duele más al viejo ministro?|Mira la primera sílaba y di a qué distancia queda del resto.|Se puede VER SE muy lejos de TODO: APARTADO DE TODO.
 w3u28823|Saqueo|SAQUÉ O|🐺 LOB|¿Qué fue el primer día de rebajas?|Al nombre del animal le falta una letra. ¿Quién se la llevó? Habla en primera persona.|Si donde ponía LOBO ahora pone LOB, es que SAQUÉ la O.
-w3u29327|Parsimonia|PAR SI MONIA|#SI #SI MONIA|¿Qué te desespera de él?|No leas dos veces lo mismo: di cuántos hay.|Dos SI son un PAR de SI, y detrás MONIA. Es una calma excesiva.
+w3u29327|Parsimonia|PAR SI MON IA|2️⃣ #SI 🐵 −O 🤖|¿Qué te desespera de él?|El número, como en los zapatos. Al animal le sobra una letra. El último piensa, pero no es una persona.|Dos son un PAR, la nota es SI, el MONO sin O es MON y el robot es la IA. Es una calma excesiva.
 p2u29327|Calderón|CAL DE RON|🧂 D 🥃 / S → C|¿Quién era «de la Barca»?|El salero, una letra y lo que beben los piratas. Después, cambia la primera letra.|SAL, DE y RON. Con una C en lugar de la S: CALDERÓN.
 w2u29327|Ensortijado|EN SORTIJA DO|#ANILLO|¿Cómo lo tiene tu hijo?|Hay otra palabra para el anillo. ¿Dónde está la nota?|La nota está metida en el anillo: EN SORTIJA, DO.
 f3u29629|Entre comillas|ENTRE C O MILLAS|C 1.609_m 1.609_m O|¿Cómo dices que es «amigo» tuyo?|Esa distancia tiene nombre en Inglaterra. ¿Qué la encierra por los lados?|Cada 1.609 metros son una milla: ENTRE C y O, MILLAS. Lo que dijo otro va ENTRE COMILLAS.
@@ -238,12 +238,12 @@ l3f072026322|Buen Retiro|BU EN RE TIRO|RE{BU} 🔫|¿Qué le desearon al jubilar
 w1f072826382|Avellana|AVE LLA NA|🦅 YA @Na|¿De qué es el turrón?|No digas águila: di qué clase de animal es.|El águila es un AVE, sigue YA y acaba con el sodio, que es NA: AVE YA NA, AVELLANA.
 w3f080126412|Comandante|COMA ND ANTE|ND ,|¿Quién habla por el altavoz?|El signo de puntuación también se lee. ¿Qué tiene delante?|Hay una COMA con ND delante: COMA, ND ANTE.
 w3f080326432|Confidente|CON FI D EN TE|FI T{D}|¿Quién es ella para ti?|Empieza por «con». Después mira qué letra está metida en otra.|CON FI, D EN TE.
-w3f080426442|Teniente|TE NI EN TE|T T{NI}|¿Cómo estás de ese oído?|Las letras grandes se leen por su nombre. ¿Dónde está la sílaba?|TE y NI EN TE.
+w3f080426442|Teniente|TE NI EN TE|🍵 🍵{NI}|¿Cómo estás de ese oído?|¿Qué hay en la taza? En la segunda, di también dónde está la sílaba.|En la taza hay TE. En la otra está NI EN TE.
 l1f080426442|Manzanares|MAN ZANA RES|🇺🇸 👨 / 🥕 −HORIA 🐄|¿De qué pueblo es el queso?|Al señor llámalo en inglés. A la verdura quítale lo que dice el dibujo.|Un hombre en inglés es MAN, la ZANAHORIA sin HORIA es ZANA y la vaca es una RES.
 w1f082226582|Delantera|DEL ANTE RA|DEL RA|¿Qué nos han tomado los rivales?|¿Qué hace la primera sílaba respecto a la segunda?|DEL va delante de RA: DEL ANTE RA.
 w3f090526702|Elefantes|ELE F ANTES|F L|¿Qué habéis visto en Kenia?|Llama a la última letra por su nombre y di cuándo llega la otra.|La ELE tiene la F antes: ELE, F ANTES.
 w2f091826802|Ceniciento|CE NI CIENTO|C NI 100|¿Cómo tienes el cutis?|La letra se pronuncia. La cifra, como en «ciento uno».|CE, NI y CIENTO.
-w2f100926982|Pantera|P ANTE RA|P RA|¿Qué llevas estampado en la camiseta?|Hay algo entre las dos partes que no se dibuja: su orden.|La P va delante de RA: P ANTE RA.
+w2f100926982|Pantera|PAN TERA|🥖 #TERA|¿Qué llevas estampado en la camiseta?|Es lo que cabe en el disco. ¿Cómo se dice en corto?|El PAN y un TERA, que es como se llama en corto al terabyte.
 w3f101227012|Antevíspera|ANTE VIS PERA|🍐 VIS|¿Cuándo hicisteis las maletas?|Primero di qué hay delante de la fruta, y por último la fruta.|ANTE la PERA debería ir VIS: ANTE VIS, PERA.
 f2f101627042|Un cuarto de luna|UN CUARTO DE LUNA|¼ 🪞|¿Qué nos alumbraba?|El objeto también puede llamarse así si es grande y de armario.|La fracción es UN CUARTO y el espejo, una LUNA.
 w2f102027082|Altares|ALTA RES|<🐄 >🐄 <🐄|¿Qué hay en esa cueva?|Una destaca entre las tres. Di cómo es y luego qué es para el ganadero.|La del medio es una ALTA RES.
@@ -251,7 +251,7 @@ w1f112527383|Lenguado|LENGUA DO|👅 #DO|¿Qué va a tomar la señora?|Primero l
 f3f121327522|De pelo en pecho|DE PELO EN PECHO|D TÓRAX{CABELLO}|¿Qué clase de hombre era tu abuelo?|Busca otras palabras, más de andar por casa, para las dos partes del cuerpo.|D, y el cabello metido en el tórax: DE PELO EN PECHO. Así se llamaba a los hombres muy valientes.
 f2p81391|Cinco grados sobre cero|CINCO GRADOS SOBRE CERO|🎓 🎓 🎓 🎓 🎓 / 0️⃣|¿Por qué llevas dos jerséis?|¿Qué consigues al acabar la universidad? Cuéntalos y mira qué tienen debajo.|Son CINCO GRADOS de la universidad encima de un 0.
 w3p82186|Silabario|SÍLABA RÍO|SA PO|¿Qué libro es ese tan viejo?|La primera no es más que una parte de palabra. Lo segundo pasa por Turín.|SA es una SÍLABA y el Po es un RÍO. Es un libro para aprender a leer por sílabas.
-w3p83273|Partidarios|PAR TI DA RÍOS|TI TI DA 🏞️ 🏞️|¿Qué tiene esa idea?|Si algo sale dos veces, no lo repitas: cuéntalo.|Un PAR de TI, DA y dos RÍOS.
+w3p83273|Partidarios|PARTIDA RÍOS|🎯 🎯 🏞️ 🏞️|¿Qué tiene esa idea?|¿Qué echan los amigos con los dardos en el bar?|A los dardos se echa una PARTIDA, y después hay dos RÍOS.
 w1p848100|Diámetro|DÍA METRO|📅 📏|¿Qué hay que medir?|Una hoja del calendario y la cinta de la costurera.|DÍA y METRO.
 f3p85258|Arribada forzosa|ARRIBA DA FORZOSA|DA / FORZOSA|¿Por qué acabasteis en ese puerto?|Di primero en qué sitio está la sílaba corta.|ARRIBA está DA, y debajo, FORZOSA.
 f1p86167|Cuesta arriba y cuesta abajo|CUESTA ARRIBA Y CUESTA ABAJO|CUESTA / CUESTA|¿Cómo va tu negocio?|Es la misma palabra dos veces. ¿Qué cambia?|Una CUESTA está ARRIBA y la otra, ABAJO.
@@ -276,7 +276,7 @@ f2p89374|Los extremos se tocan|LOS EXTREMOS SE TOCAN|🔥 ❤️ ❄️|¿Por qu
 w3p89479|Interlineado|INTER LINEA DO|— #DO —|¿Qué ha corregido el maquetador?|¿Qué hay a cada lado de la nota? «Entre», en latín, es «inter».|El DO está entre dos rayas: INTER LÍNEA, DO.
 w3p89480|Antepecho|ANTE PE CHO|CHO P|¿Dónde te apoyaste?|Di primero qué letra se ve al final y qué tiene delante.|ANTE la PE va CHO: ANTE PE, CHO. Es la barandilla o el borde de una ventana.
 w1p89690|Retraso|RE TRAS O|O #RE|¿Qué lleva el proyecto?|La nota va detrás de la vocal. Usa una palabra corta para «detrás».|RE va detrás de la O: RE TRAS O.
-w3p89889|Lanudo|LA NU DO|#LA NU #DO|¿Cómo es su perro?|Las dos notas son distintas: la sexta y la primera de la escala.|LA, NU y DO.
+w3p89889|Lanudo|LA NUDO|#LA 🪢|¿Cómo es su perro?|¿Qué nota es? ¿Y qué hay en la cuerda?|La nota es LA, y en la cuerda hay un NUDO.
 w2p89890|Redondo|RE DO N DO|#RE #DO N #DO|¿Cómo te salió el negocio?|La segunda nota y la última son la misma, la primera de la escala.|RE, DO, N y DO.
 w1p90067|Tercero|T ER CERO|T ^#RE 0️⃣|¿A qué piso va?|La nota marcada va del revés, y el final no es una letra.|La T, la nota RE del revés, que es ER, y un CERO.
 f2p90372|Del más grande al más chico|DEL MÁS GRANDE AL MÁS CHICO|>🐘 → <🐁|¿Cómo os vais a duchar?|Compara los tamaños. La flecha dice desde quién y hasta quién.|El elefante es EL MÁS GRANDE y el ratón, EL MÁS CHICO. La flecha va de uno a otro.
@@ -296,7 +296,7 @@ w1p91182|Malogrado|MAL O GRADO|MAL O CAPITÁN|¿Cómo quedó el plan?|¿Qué es 
 f3p91377|Testa coronada|T ESTÁ CORONADA|👑 / T|¿Qué aparece en la moneda?|Hay una letra vestida de reina. Di qué le pasa.|La T lleva una corona: T ESTÁ CORONADA. Es un rey o una reina.
 w3p91573|Estudiante|ES TU DI ANTE|DI TU|¿A quién le alquilas la habitación?|Empieza por la segunda sílaba y luego di qué tiene delante.|ES TU, con DI delante: ES TU, DI ANTE.
 f3p91674|Estar uno sobre aviso|ESTAR UNO SOBRE AVISO|1 / 🚭|¿Qué es media victoria?|El cartel no importa por lo que prohíbe. ¿Qué cifra hay encima?|El UNO está encima de un aviso: ESTAR UNO SOBRE AVISO.
-w3p91763|Paracaídas|PAR A CAÍDAS|%A %A|¿Qué revisas tanto?|Son dos iguales, y ninguna se ha quedado de pie.|Un PAR de A, las dos CAÍDAS.
+w3p91763|Paracaídas|PAR A CAÍDAS|%🅰️ %🅰️|¿Qué revisas tanto?|Son dos iguales, y ninguna se ha quedado de pie.|Un PAR de A, las dos CAÍDAS.
 w3p92269|Pormenores|POR MENOR ES|PAR:50_años PER:40_años POR:15_años PIR:45_años|¿Qué quieres saber de la boda?|Compara las edades. ¿Quién es el benjamín?|El de quince años es POR: POR MENOR ES.
 w2p92269|Estantería|EST ANTE RÍA|#ESTE −E / ANTE 🤣|¿Qué has montado tú solo?|¿Hacia dónde apunta la brújula? Quítale una letra. ¿Y qué quieres que haga el último? Que se…|La brújula mira al ESTE, que sin la última E es EST. Sigue ANTE, y el último, que se RÍA.
 w1l1020112010002|Encías|EN CI AS|CI{&A♠}|¿Qué te duele?|No leas de izquierda a derecha: di qué hay, pero empieza por dónde está.|EN CI hay un AS: EN CI, AS.
@@ -308,7 +308,7 @@ w2l1020212010492|Párpados|PAR PA DOS|2 PA 2|¿Qué te has pintado?|El mismo nú
 f3l1020219010562|Puente de Vallecas|PU EN TE DE VALLE CA S|T{PU} D ANDORRA K S|¿En qué parada te bajas?|La primera letra lleva algo dentro. El país está entre montañas: ¿qué es, geográficamente?|PU EN la TE, la letra DE, Andorra, que es un VALLE, la K y la S.
 f3l1020223010602|Tres pájaros de cuenta|TRES PÁJAROS DE CU EN TA|🐦 🐦 🐦 D TA{Q}|¿Quiénes eran los del banco?|¿Qué vuela y en qué número? Al final, una letra se ha metido dentro de una sílaba.|TRES PÁJAROS, la letra DE y CU EN TA.
 f3l1020305010702|Cuarto menguante|CUARTO MEN GU ANTE|4º GU MEN|¿Cuándo se poda, según el jardinero?|No es una habitación. Lo último se dice antes, y luego qué tiene delante.|Es el CUARTO, y después MEN, con GU ANTE: delante. Es la fase que sigue a la luna llena.
-w2l1020311010762|Trasera|TRAS E RA|E RA|¿Qué puerta está abierta?|¿Dónde está la segunda parte respecto a la vocal?|TRAS la E está RA: TRASERA.
+w2l1020311010762|Trasera|TRASERA|🍑 / O → A|¿Qué puerta está abierta?|¿Cómo se llama eso con lo que te sientas? Cámbiale la última letra.|Es un TRASERO, y la O se cambia por una A: TRASERA.
 w1l1020313010782|Redactor|RED ACTOR|🟥 🇺🇸 🎭|¿Qué cargo tiene en la editorial?|El color, en el idioma de la bandera. Luego, quien se pone las máscaras.|Rojo en inglés es RED y en el teatro trabaja un ACTOR.
 w1l1020403010982|Numerosos|NÚMEROS OS|1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ / 🐻 −O|¿Cómo son los errores del informe?|Arriba, no los leas uno a uno: ¿qué son todos juntos? Abajo, al animal le sobra una letra.|Arriba hay NÚMEROS. Abajo, un OSO sin una O: OS.
 w3l1020409011042|Antecámara|ANTE CA MAR A|BÁLTICO A K|¿Hasta dónde pudiste llegar?|Empieza por la letra del final: primero, qué tiene delante.|ANTE la CA hay un MAR, el Báltico, y la A. Es la sala que hay antes de la principal.
@@ -328,18 +328,18 @@ w2l1021005012792|Escarabajo|ES CAR ABAJO|🇪🇸 🚗 🇺🇸 ⬇️|¿Qué co
 w2l1021013012872|Resfriados|RES FRÍA DOS|🐄 ❄️ 2️⃣|¿Cómo habéis vuelto de la montaña?|Llama al animal con tres letras. ¿Qué le pasa con tanta nieve?|Una RES, FRÍA y el DOS.
 w2l1021014012882|Tintorero|TIN TORERO|TIN 🐂 🚩|¿Quién tiene mi vestido?|¿Quién se pone delante de ese animal con un trapo rojo?|TIN y quien torea, el TORERO.
 w3l1021015012892|Cautela|CA U TELA|K U LINO|¿Qué aconsejan los médicos?|La primera letra se lee por su nombre. ¿Qué es el lino, en una tienda de costura?|La K se dice CA, sigue la U y el lino es una TELA.
-f2l1021018012922|La mejor entre las mejores|LA MEJOR ENTRE LAS MEJORES|MEJORES MEJOR MEJORES|¿Qué es para ti tu madre?|Está muy bien acompañada. ¿En qué sitio está?|LA MEJOR está ENTRE LAS MEJORES.
-f2l1021020012942|Una obra de arte|UNA OBRA DE ARTE|1 QUIJOTE D PINTURA|¿Qué te parece mi tortilla?|El libro de Cervantes, dicho en general. Y lo último, ¿qué es?|UNA OBRA, el Quijote, la letra DE y la pintura, que es un ARTE.
+f2l1021018012922|La mejor entre las mejores|LA MEJOR ENTRE LAS MEJORES|👩🏻 👩🏽 👩🏿 / 🥇 🏆 🥇|¿Qué es para ti tu madre?|La del trofeo está muy bien acompañada. ¿En qué sitio está?|Las de los lados son LAS MEJORES, y la del trofeo, que está en medio, es LA MEJOR.
+f2l1021020012942|Una obra de arte|UNA OBRA DE ARTE|1️⃣ 🏗️ DE 🖼️|¿Qué te parece mi tortilla?|El número, en femenino. ¿Qué están haciendo donde la grúa? ¿Y qué hay en los museos?|UNA, la OBRA de la grúa, DE y lo que hay en los museos, que es ARTE.
 w3l1021028013012|Comerciantes|COMER CI ANTES|CI COMER|¿Quiénes se quejan de las obras?|Empieza por la acción. ¿Cuándo aparece lo otro?|COMER, y CI va ANTES.
 f1l1021029013022|Fuera de broma|FUERA DE BROMA|D &BROMA|¿Hablas en serio?|Hay una letra que no ha entrado en el marco.|La DE está FUERA, y dentro pone BROMA. Cuando la cosa va en serio se dice FUERA DE BROMA.
-w2l1021107013092|Cuartel|CU ARTE L|Q POESÍA L|¿Dónde os conocisteis?|La primera letra tiene nombre. Lo del medio, como la música o la pintura, ¿qué es?|La Q se dice CU, la poesía es un ARTE y queda la L.
+w2l1021107013092|Cuartel|CU ARTE L|🪣 −BO 🎨 L|¿Dónde os conocisteis?|Al recipiente le sobra un trozo. Lo del pintor, como la música, ¿qué es?|El CUBO sin BO es CU, lo del pintor es ARTE y queda la L.
 w1l1021111013132|Químico|QUI MICO|QUI 🐒|¿Cómo es ese olor?|El animal tiene más de un nombre. Usa el corto.|QUI y un MICO.
 w2l1021113013152|Renombre|RE NOMBRE|#RE SOFÍA|¿Qué ha ganado la ciudad?|No digas quién es. ¿Qué es «Sofía»?|RE y un NOMBRE: RENOMBRE.
 f3l1021114013162|Aspirantes a políticos|AS PIR ANTES A POLÍTICOS|PIR &A♠ A / CHURCHILL MERKEL OBAMA|¿Quiénes van a esa academia?|La carta se dice primero, y luego qué ha salido delante. Los de abajo tuvieron el mismo oficio.|Un AS, con PIR ANTES, la A y tres POLÍTICOS.
 w2l1021120013222|Entubado|EN TU BADO|TU{BADO}|¿Cómo va el cable?|Di primero dónde está escrito.|EN TU pone BADO: ENTUBADO.
 w1l1021123013251|Colorete|COLOR ETE|🟩 👽|¿Qué llevas con el pintalabios?|No digas cuál es el verde, di qué es. El otro es de película y quiere llamar a su casa.|El verde es un COLOR y el extraterrestre es E.T.: COLOR E.T.
-w2l1021126013282|Maravilla|MAR A VILLA|ROJO A 🏡|¿Qué es ese pueblo?|Moisés lo cruzó sin mojarse. Lo último es una casa con jardín.|El Rojo es un MAR, sigue la A y una VILLA.
-w2l1021127013292|Astronómico|ASTRO NO MICO|🌙 NO 🐒|¿Cómo ha sido el recibo de la luz?|¿Qué son la luna y el sol? El que trepa, en cuatro letras.|Un ASTRO, NO y un MICO.
+w2l1021126013282|Maravilla|MAR A VILLA|🌊 🅰️ 🦹‍♀️ −NA|¿Qué es ese pueblo?|¿Dónde hay olas? La última es la mala del cuento, y le sobra un trozo.|Las olas son del MAR, sigue la A y la VILLANA sin NA es VILLA.
+w2l1021127013292|Astronómico|ASTRO NO MICO|🌙 🙅 🐒|¿Cómo ha sido el recibo de la luz?|¿Qué son la luna y el sol? ¿Qué dice la del medio? El que trepa, en cuatro letras.|La luna es un ASTRO, la del medio dice que NO y el mono es un MICO.
 w3l1021211013422|Energúmenos|EN ERGU MENOS|ERGU{&−}|¿Quiénes gritan ahí fuera?|Primero, dónde está. Después, cómo se llama el signo.|EN ERGU hay un MENOS. Son personas furiosas.
 w3l1021218013492|Maritornes|MAR I TORNES|NEGRO Y VUELVAS|¿A quién interpretas?|El primero baña Turquía. El verbo tiene un sinónimo más antiguo.|El Negro es un MAR, la Y suena I y vuelvas es TORNES. La moza de la venta es MARITORNES.
 w2l1021230013602|Monasterio|MONAS TE RÍO|🐒 🐒 T 🏞️|¿Dónde se retiró el emperador?|Las dos son hembras. Después, una letra y agua que corre.|Dos MONAS, la letra TE y un RÍO.
@@ -360,7 +360,7 @@ f1l1991009001882|Sin sitio para nada|SIN SI TÍO PARA NADA|~✅ 👨🏻 / 🛑 
 w1l1991023002023|Odiosa|O DIOSA|🅾️ 🔱 👩|¿Cómo es esa canción?|No es una mujer cualquiera: el tridente es cosa de los que viven en el Olimpo.|La O y una DIOSA.
 w3l1991201002402|Anteceder|ANTE CE DE R|D R C|¿Qué hace el artículo con el nombre?|Empieza por la última letra: ¿qué tiene delante? Di las letras por su nombre.|ANTE la CE están la DE y la R.
 w2l1991208002473|Enlazar|EN LA ZAR|LA{NICOLÁS_II}|¿Qué hacemos con estas dos ideas?|Reinó en Rusia, y no era rey. ¿Dónde está?|EN LA hay un ZAR, Nicolás II.
-w2l1991211002503|Anteanoche|ANTE A NOCHE|🌃 A|¿Cuándo llegaste?|Di primero qué hay delante de la vocal. No es de día.|ANTE la A está la NOCHE.
+w2l1991211002503|Anteanoche|ANTE A NOCHE|🌃 🅰️|¿Cuándo llegaste?|Di primero qué hay delante de la vocal. No es de día.|ANTE la A está la NOCHE.
 f1l1050215021042|Punto en boca|PUNTO EN BOCA|👄{•}|¿Qué te dijo el dentista después de coserte?|Alguien se ha tragado un signo de puntuación.|Hay un PUNTO EN la BOCA. Para que no cuentes el secreto te pido PUNTO EN BOCA.
 w3l1050228021142|Sobrevivir|SOBRE VI VI R|VI R / VI|¿Qué intentas este mes con tu sueldo?|Los dos son iguales. Di quién está encima de quién, y no olvides la última letra.|SOBRE VI hay otro VI, y al lado la R.
 w2l1050304021172|Paraguay|PAR AGUA Y|🛑 🌊 Y|¿De dónde has traído este tapete?|¿Qué te manda hacer la señal? ¿De qué es la ola? Dilo todo seguido.|La señal dice PARA, la ola es de AGUA y queda la Y. Las dos aes se juntan: PARAGUAY.
@@ -368,16 +368,16 @@ w2l1050306021182|Grandioso|GRAN DIOS O|>ZEUS O|¿Qué tal el estreno?|Fíjate en
 w2l1050307021192|Trabajo|TRA BAJO|□ / TRA|¿Qué te trae por aquí?|Arriba no hay nada. ¿Cómo está la sílaba?|TRA está BAJO.
 w1l1050309021212|Nadar|NADA R|□ R|¿Qué te da miedo?|¿Qué hay delante de la letra?|Delante no hay NADA y después está la R.
 w1l1050314021252|Notable|NOTA BLE|#DO BLE|¿Cómo es la diferencia?|No lo leas todo seguido. La primera parte suena en la escala.|DO es una NOTA, y queda BLE.
-w2l3970211005622|Casino|CA SIN O|K A E I U|¿Dónde se reúnen los señores del pueblo?|La primera se lee por su nombre. Repasa las demás: ¿están todas?|La K se dice CA, y las vocales están SIN la O.
+w2l3970211005622|Casino|CA SI NO|🏠 −SA ✅ ❌|¿Dónde se reúnen los señores del pueblo?|Al edificio le sobra la mitad. ¿Qué responde cada señal?|La CASA sin SA es CA. Una señal dice SÍ y la otra, NO.
 w3l3970317005902|Aterciopelado|A TERCIO PE LADO|A ⅓ P LADO|¿Cómo es ese vino?|La fracción tiene nombre, y la letra que sigue también.|La A, un TERCIO, la letra PE y LADO.
 w3l4980402015262|Singular|SIN GULA R|SOBERBIA AVARICIA LUJURIA / IRA ENVIDIA PEREZA R|¿Cómo te pareció la casa?|Deberían ser siete. ¿Quién se ha ido a comer?|Los pecados capitales están SIN GULA, y al final la R.
-w2y05041503085|Engaño|EN G AÑO|G{1905}|¿Qué has descubierto?|¿Qué son esas cuatro cifras? Di antes dónde están.|EN la G hay un AÑO: ENGAÑO.
+w2y05041503085|Engaño|EN G AÑO|#ORBITA|¿Qué has descubierto?|¿Cuánto tarda la Tierra en dar esa vuelta? Di antes dónde está metida.|La Tierra tarda un AÑO en dar la vuelta al Sol, y lo hace EN la G: EN-G-AÑO.
 w3y060407081102|Encuadernación|EN CU ADER NACIÓN|Q{ADER} PERÚ|¿Qué es lo más valioso de ese libro?|Di primero dónde está escrito. El Perú, ¿qué es?|EN la CU pone ADER, y el Perú es una NACIÓN.
 w1y060714095106|Cuento|CU EN TO|TO{Q}|¿Qué tiene tu hermano?|¿Qué letra es y dónde se ha metido?|La letra CU está EN TO.
 w1y080208169142|Granero|GRAN E RO|>E RO|¿Dónde dormisteis aquella noche?|Una de las letras ha crecido mucho.|Es una GRAN E, y después RO.
 w2y080926202142|Entero|EN TE RO|T{RO}|¿Cómo llegó el jarrón?|Di primero dónde está escrito, con el nombre de la letra.|EN la TE pone RO: ENTERO.
 w1y111111363140|Sumandos|SUMAN DOS|1️⃣ ➕ 1️⃣ 🟰 ❓|¿Qué hay en esa cuenta?|Lee la cuenta con palabras: ¿qué hacen los dos unos?|Uno y uno SUMAN DOS.
-w2y120127374142|Leopardos|LEO PAR DOS|PAR 2|¿Qué se ve en esos grabados?|¿Qué estás haciendo ahora mismo con lo que hay escrito? Empieza por ahí.|LEO «PAR» y «DOS».
+w2y120127374142|Leopardos|LEO PAR DOS|♌ 2️⃣ 2️⃣|¿Qué se ve en esos grabados?|Es un signo del zodiaco. El número sale dos veces: dilo de dos maneras.|El signo es LEO. El primer dos es un PAR y el otro, un DOS.
 w2y121012411145|Solomillo|SOLO MILLO|1000 🅾️|¿Qué le pongo, señora?|Lee la cifra y la letra. No hay nada más: dilo también.|Hay SOLO MIL y una O: SOLO MIL O. Con una ele más, SOLOMILLO.
 w3y130607445151|Pordioseros|POR DIOS EROS|× CUPIDO|¿Qué parecemos con esta ropa?|El signo se lee. ¿Qué era él, y cómo lo llamaban los griegos?|El signo se lee POR, Cupido es un DIOS y en Grecia se llama EROS. Son los que piden limosna.
 w2y14061349817|Engalanada|EN GALA NADA|GALA{0}|¿Cómo está la calle?|Lo de dentro es un número, y vale muy poco.|EN GALA hay un cero, que es NADA.
@@ -399,7 +399,7 @@ w3l3980205008642|Panteón|P ANTE ON|P ON|¿Qué se hizo construir el banquero?|�
 f3l3980212008702|Conflicto entre dos deberes|CONFLICTO ENTRE DOS DEBERES|HONRADEZ GUERRA TRABAJO|¿Qué te quita el sueño?|Lo de los lados es lo que toda persona ha de cumplir. Lo del centro, dicho más suave.|La guerra es un CONFLICTO, y está ENTRE DOS DEBERES: la honradez y el trabajo.
 w3l3980305008882|Restante|RES T ANTE|TRES|¿Qué parte me toca pagar?|No es un número. Quita la primera letra, lee lo demás y di dónde estaba la que has quitado.|RES, con la T ANTE, o sea, delante.
 w3l3980311008932|Jadeante|JA DE ANTE|DEJA|¿Cómo subió tu padre?|Parte la palabra en dos. Empieza por la risa.|JA, y DE va ANTE, o sea, delante.
-w3l3980312008942|Encina|EN CIN A|CIN{A}|¿Bajo qué árbol comisteis?|Primero dónde está; al final, quién.|EN CIN está la A.
+w3l3980312008942|Encina|ENCINA|#ENCIMA / M → N|¿Bajo qué árbol comisteis?|¿Dónde está el gato? Cámbiale una letra.|El gato está ENCIMA, y la M se cambia por una N: ENCINA.
 w3l3980313008952|Cantera|C ANTE RA|C RA|¿Qué hay detrás de ese monte?|¿Qué hay delante de la sílaba? Dilo con todas las letras.|La C está ANTE RA.
 f1l3980421009272|Cinco doble|CINCO DOBLE|V V|¿Con qué cerraste la partida?|No son letras. Piensa en los romanos.|La V es el CINCO de los romanos, y está DOBLE.
 w3l3980422009282|Conato|CON A TO|TO A|¿En qué quedó la pelea?|La sílaba no está sola. ¿En compañía de quién?|CON la A está TO: CONATO.
@@ -414,7 +414,7 @@ f3l2030502005632|Gran derrota|GRAN DE RROTA|>D[0-50] >D[50-100]|¿Qué fue la fi
 w2l2030603005942|Elisa|E LISA|E SUAVE|¿Para quién es este paquete?|¿Cómo es una superficie suave, sin arrugas ni bultos?|La E y LISA, que es suave.
 w2l2030606005972|Alabastro|ALA B ASTRO|🪽 B ☀️|¿De qué es esa lámpara?|Con una no se vuela. ¿Qué son el sol y la luna?|Un ALA, la B y un ASTRO. Es una piedra blanca que deja pasar la luz.
 w2l2030609006002|Solana|SOLA NA|□ NA □|¿Dónde tiendes la ropa?|¿Quién acompaña a la sílaba?|NA está SOLA: SOLA, NA. Es el sitio de la casa donde da el sol.
-f2l2030617006072|Buena vista|BU EN A VISTA|A{BU} 👁️|¿Qué tiene tu habitación?|Algo está metido en una vocal. Lo otro no es el órgano, sino el sentido.|BU EN la A, y la VISTA.
+f2l2030617006072|Buenas vistas|BUENAS VISTAS|👍 👀|¿Qué habéis pedido esta vez?|¿Cómo están las cosas cuando levantas el pulgar? Di los dos en plural.|El pulgar dice que son BUENAS, y los ojos dan las VISTAS.
 f2l2030618006082|Cuenta corriente|CUENTA CORRIENTE|🧮 🌊|¿Qué compartes con tu mujer?|¿Para qué sirve lo de las bolitas? ¿Y qué lleva el mar, que te arrastra?|El ábaco CUENTA y el mar lleva CORRIENTE.
 f2l2030623006132|Un volcán en erupción|UN VOLCÁN EN ERUPCIÓN|SARAMPIÓN{>ETNA}|¿Qué parece el jefe cuando se enfada?|Lo de dentro está en Sicilia. Lo de fuera te llena la piel de granos: ¿qué es?|El Etna es UN VOLCÁN y el sarampión, una ERUPCIÓN.
 f1l1050114020782|Llover sobre mojado|LLOVER SOBRE MOJADO|☔ // 💦|¿Qué es otra subida del alquiler?|¿Qué pasa arriba? ¿Y cómo está lo de abajo?|Arriba llueve y abajo ya está mojado: LLOVER SOBRE MOJADO. Es lo que se dice cuando a un mal se le suma otro.
@@ -428,7 +428,7 @@ w2z100310|Gaspar|GASPAR|#REYES|¿Quién es tu favorito?|Son tres y vienen de Ori
 w2z100610|Maceta|MA CETA|MA Z|¿Qué se cayó del balcón?|La última letra tiene nombre. Dilo entero.|MA y la letra CETA: MACETA.
 f3z100610|Quien da primero da dos veces|QUI EN DA PRIMERO DA DOS VECES|DA{QUI} DA|¿Por qué tanta prisa en presentar la oferta?|Mira qué hay dentro y dónde, si al principio o al final. Luego cuenta lo que se repite.|QUI está EN el DA del PRIMERO, y DA sale DOS VECES. El refrán aconseja adelantarse.
 f3z10094|Después de la muerte todos los hombres son iguales|DESPUÉS DE LA MUERTE TODOS LOS HOMBRES SON IGUALES|LA_MUERTE / 👨 👨 👨|¿Qué piensa el enterrador?|Lee lo de arriba y di cuándo vienen los de abajo. ¿Los distingues?|DESPUÉS DE LA MUERTE vienen TODOS LOS HOMBRES, y SON IGUALES. En el cementerio no hay ricos ni pobres.
-w2z10126|Cuna|C UNA|C|¿Qué os prestaron los vecinos?|¿Cuántas letras hay? Dilo después de leerla.|Es una C, y hay UNA.
+w2z10126|Cuna|C UNA|C 1️⃣|¿Qué os prestaron los vecinos?|Una letra y un número. El número, en femenino.|La C y el uno, que en femenino es UNA.
 w3z101332|Elegible|E LEGIBLE|E|¿Cómo es el candidato?|Está muy bien escrita: no como la letra de los médicos.|Es una E, y se lee muy bien: es LEGIBLE.
 w2z10146|Estela|ES TELA|= PAÑO|¿Quién te ha dejado ese mensaje?|El signo se lee. ¿De qué está hecho un trapo?|El signo se lee ES, y el paño es una TELA.
 p3z10186|Cervantes|CE R V ANTES|V C R|¿De quién es la estatua?|Las dos últimas se leen primero, y una por su nombre. ¿Cuándo sale la otra?|CE, R, y la V sale ANTES.
@@ -450,7 +450,7 @@ w2z306522|Aida|A ID A|🅰️ 🆔 🅰️|¿Qué ópera vais a ver?|Léelo tal 
 f3z306522|Entre col y col, lechuga|ENTRE COL Y COL LECHUGA|100_0_50 🥬 100_0_50|¿Por qué metes un chiste en cada capítulo?|Los romanos escribirían el primero y el último con letras. El del medio es redondo. ¿Qué verdura queda dentro?|Cien es C, el cero parece una O y cincuenta es L: COL. ENTRE COL Y COL hay LECHUGA. El refrán pide variar.
 w2z309726|Odio|O DIO|🅾️ 🙇 🙏 −S|¿Qué sientes por él?|¿A quién le están rezando? Le sobra la última letra.|La O y DIOS sin la S: O DIO.
 f3z200736|Calamares en su tinta|CA LA MARES EN SU TINTA|TINTA{K_LA_CARIBE_ARAL}|¿Qué tenéis de tapa?|La primera se lee por su nombre. ¿Qué son el Caribe y el Aral?|CA, LA y dos MARES, metidos EN SU TINTA.
-w2w1123116|Sotavento|SOTA V EN T O|SOTA T{V} O|¿Hacia dónde viramos?|Un naipe, y después lo de dentro antes que lo de fuera.|La SOTA, una V EN la T y la O. Es el lado contrario al que da el viento.
+w2w1123116|Sotavento|SOTA VENTO|#SOTA 🌬️ −I|¿Hacia dónde viramos?|El diez de la baraja española. A lo que sopla, quítale una letra.|El diez de la baraja es la SOTA, y el VIENTO sin la I es VENTO. Es el lado contrario al que da el viento.
 f3w112466|Mal precedente|M AL PRECEDE N TE|M ^#LA □ N T|¿Qué es dejarle llegar tarde hoy?|La nota está del revés. ¿Qué hace lo primero respecto a lo segundo, si va delante?|La M y LA del revés, AL. Ese MAL va delante: PRECEDE a la N y la TE.
 w3w112466|Equiláteros|E QUILATE ROS|A 200_mg MOR|¿Cómo son las baldosas?|Las letras grandes forman una palabra. Dila como el dios griego. En medio, lo que pesa la unidad de los diamantes.|El amor es EROS, y doscientos miligramos son un QUILATE. Metido en medio: E-QUILATE-ROS. Son los triángulos de lados iguales.
 w3w112466|Merodeando|M E RODEANDO|⭕{M_E}|¿Cómo lo pilló la policía?|Lee las letras. ¿Y qué está haciendo ese círculo?|La M y la E, y un círculo que las está RODEANDO.
@@ -507,7 +507,7 @@ f3G15031026|Tómese en pequeñas dosis|TÓ M ESE EN PEQUEÑAS DOS IS|TÓ M S EN 
 w3G15042825|Espolones|ES POLO N ES|S POLO_ÁRTICO S|¿Qué protege el puerto?|Las de fuera se leen por su nombre. El Ártico es el del...|La S, el POLO Norte, que es el N, y otra S: ES-POLO-N-ES. Son muros que frenan el mar.
 f2G17082922|Estar con cien ojos|ESTÁ R CON CIEN OJOS|R 100 👁️|¿Qué hace falta con esos niños?|¿Quién es y qué tiene? Dilo todo seguido y empieza por un verbo.|ESTÁ la R CON CIEN OJOS.
 w3G18021330|Parodia|PAR O DÍA|20 LUNES|¿Qué hicisteis en la función?|No lo leas como un número: la primera cifra no es impar. La otra es redonda. ¿Y qué es el lunes?|El 2 es PAR, el cero parece una O y el lunes es un DÍA.
-w2F80438|Sinfonía|SIN FO NI A|FA FE FI FU / E I O U|¿Qué está componiendo?|En cada fila falta alguien. ¿Quién?|La primera fila está SIN FO y la segunda no tiene la A: SIN FO NI A.
+w2F80438|Sinfonía|SIN FO NI A|🦭 → C|¿Qué está componiendo?|Solo le ha quedado una letra. ¿Cuáles ha perdido?|De la FOCA solo queda la C: está SIN FO NI A.
 f2F80438|Nada entre los dos|NADA ENTRE LOS DOS|2️⃣ 🏊🏻‍♂️ 2️⃣|¿Qué pasa contigo y con Marta?|¿Qué hace el del agua? ¿Y dónde está?|El del agua NADA, y está ENTRE LOS DOS.
 f3F80438|Me aburro a más no poder|ME A BURRO A M ASNO PO DER|M E A PLATERO / A M PLATERO RÍO DER|¿Qué tal la jubilación?|¿Qué era Platero? Dilo primero de una manera y luego de otra. El río es italiano y muy corto.|M, E, A, Platero, que era un BURRO, A, M, Platero otra vez, que era un ASNO, el río PO y DER.
 p2F80739|Félix|FELIX|😊 / Z → X|¿Quién te arregla el coche?|¿Cómo está el de arriba? Después, cámbiale una letra.|Está FELIZ, y la Z se cambia por una X: FÉLIX.
@@ -524,7 +524,7 @@ w3F81838|Granizada|GRA N IZADA|GRA 🚩{N}|¿Cómo quieres la horchata?|¿Qué s
 f3F81941|Dado de alta|DADO DE ALTA|🎲 >D|¿Cómo estás en la Seguridad Social?|La letra se dice por su nombre. ¿Y qué le pasa? No digas «grande».|Un DADO y una DE que es ALTA.
 f3F82038|Un gran tipo|UN GRAN TIPO|1 >A|¿Qué te envidian en la playa?|¿Cómo llama el impresor a cada letra de la imprenta?|Hay UN y una letra muy grande: en la imprenta, un GRAN TIPO.
 w2F82038|Monada|MONA DA|🐵 👩🏻 DA|¿Qué te parece mi bolso?|No es él, es ella.|La de la cara de MONA, que es ella, y DA.
-f3F82138|Dolores de costado|DOLORES DE COSTADO|%LOLA|¿Qué le entró al corredor?|Lola es como la llaman los amigos. ¿Qué pone en su carné? ¿Y cómo está colocada?|Lola se llama DOLORES y está DE COSTADO.
+f3F82138|Dolores de costado|DOLORES DE COSTADO|%🤕 %🤕|¿Qué le entró al corredor?|¿Qué sienten los dos? ¿Y cómo están colocados?|Los dos tienen DOLORES y están tumbados DE COSTADO.
 f3F82138|Más vale maña que fuerza|MÁS VALE MAÑA QUE FUERZA|🦊 📈 / 🐘 📉|¿Cómo has abierto el tarro?|¿Por qué es famoso cada animal? Mira luego cuál sube y cuál baja.|El zorro es la MAÑA y el elefante, la FUERZA. Como el zorro sube y el elefante baja, MÁS VALE MAÑA QUE FUERZA.
 w3F82238|Entretela|ENTRE TE LA|T #LA E|¿Qué necesita el sastre?|Hay una nota metida en medio de una sílaba.|ENTRE las dos letras de TE está LA. Es la tela que se cose por dentro para dar cuerpo.
 w3F82238|Milanesas|MIL AN ESAS|M AN / ESA ESA|¿De dónde son esas modelos?|Lo primero es un número romano. Y una «esa» y otra «esa» son...|La M, en romanos, es MIL. Después AN y dos veces «esa», que son ESAS.
@@ -533,7 +533,7 @@ w1F82438|Bebedor|BEBÉ DO R|👶 #DO R|¿Qué era su primer marido?|Un recién n
 f3F82838|Obra rectamente|OBRA RECTA MENTE|🏗️ ➖ 🧠|¿Qué hace ese albañil?|¿Cómo es la línea del centro? Lo último está en la cabeza.|Una OBRA, una línea RECTA y una MENTE. OBRAR RECTAMENTE es portarse con honradez.
 f3F82838|Cantó Tosca|CANTO TOSCA|🪨 ORDINARIA|¿Qué hizo aquella noche la soprano?|A la piedra lisa del río se le da otro nombre. Y a lo ordinario también.|La piedra es un CANTO, y ordinaria es TOSCA.
 w2F82838|Emperador|EM PERA DO R|🍐{DO R}|¿Qué pescado hay hoy?|¿Dónde están la nota y la letra?|EN la PERA pone DO R, y suena a EMPERADOR.
-w3F82838|Estómago|ESTO MAGO|LO_QUE_VES / GASPAR|¿Qué hace falta para ver esa película?|Lo que tienes delante, sin decir qué es, se llama... Y Gaspar, además de rey, era...|Lo que ves es ESTO, y Gaspar era un MAGO.
+w3F82838|Estómago|ESTO MAGO|👉 🧙‍♂️|¿Qué hace falta para ver esa película?|¿Qué dices cuando señalas algo sin nombrarlo? ¿Y quién hace hechizos?|Lo que se señala es ESTO, y quien hace hechizos es un MAGO.
 w2F82938|Ovíparo|O VI PAR O|0 6 6 0|¿Cómo es ese animal?|Los de las puntas parecen letras. Los del centro, a la romana, y di cuántos hay sin decir «dos».|Una O, un VI que hace PAR con otro y otra O. Es el que nace de un huevo.
 p2F83138|Brígida|B RÍGIDA|B INFLEXIBLE|¿Quién te hace las trenzas?|Busca otra palabra para lo que no se dobla.|La B e inflexible, que es RÍGIDA.
 f3F83238|Te cita Ramón o no|TE CÍTARA MONO NO|T E 🪕 / 🐒 NO|¿Qué quieres saber?|El instrumento es antiguo, de cuerda, y lo tocaban los poetas griegos. Únelo todo y vuelve a cortarlo.|TE, una CÍTARA, un MONO y NO. Cortado de otra manera se lee: ¿TE CITA RAMÓN O NO?
@@ -547,7 +547,7 @@ w3F83638|Odalisca|ODA LIS CA|POEMA ⚜️ K|¿Qué cuelga encima del sofá?|El p
 f3F83839|Está en su mano|ESTÁ EN SUMA NO|2 + 3 = 5 NO|¿Dónde tiene la dama el abanico?|No la repases. Di qué cuenta es y sigue leyendo.|La cuenta ESTÁ EN SUMA y al lado hay un NO.
 w2F84138|Furioso|FU RÍ OSO|^😅 🏞️ 🐻|¿Cómo se ha puesto el jefe?|¿Qué dices cuando pasas un apuro? Dilo del revés, como está la cara.|¡UF! del revés es FU. Después, un RÍO y un OSO, que comparten la O.
 p1F84238|Teresa|TE RESA|🍵 🙏|¿Quién es la de las gafas?|Una infusión y lo que hace él. Dilo con acento andaluz.|Un TÉ y él REZA. Con seseo suena TE RESA: TERESA.
-w3F84338|Granate|GRAN A TE|>A T|¿De qué color es el sofá?|Una se dice con su tamaño y la otra, con su nombre.|Una GRAN A y la letra TE.
+w3F84338|Granate|GRAN A TE|>🅰️ <T|¿De qué color es el sofá?|Una se dice con su tamaño y la otra, con su nombre.|Una GRAN A y la letra TE.
 w3F84338|Diademas|DÍA DE MÁS|MARTES D ➕|¿Qué venden en esa tienda?|El martes, como el jueves, es un... Di también cómo se llaman la letra y el signo.|El martes es un DÍA, la letra es la DE y el signo, MÁS.
 f3F84438|Tirantes de acero|TIR ANTES DE A CERO|TIR A 0|¿Qué aguanta todo ese peso?|¿Dónde está la primera parte respecto a la vocal? Al final hay un número.|TIR está ANTES DE la A y al final hay un CERO.
 f3F84538|Unos pequeños granujas|UNOS PEQUEÑOS GRAN U JAS|<1 <1 <1 / >U JA JA JA|¿Qué son tus alumnos?|Los tamaños cuentan. Arriba y abajo hay varios de lo mismo.|Arriba, UNOS PEQUEÑOS. Abajo, una GRAN U y varios JAS.
@@ -555,7 +555,7 @@ w3F84650|Sindicados|SIN DI CA DOS|DA DE DO DU / K 2|¿Cómo están los de la fá
 w1F84742|Fácil|FA C I L|#FA 100 1 50|¿Qué tal el ejercicio?|Hoy se cuenta a la romana.|FA y, en números romanos, C, I y L.
 w3F85238|Epidemia|E PIDE MI A|E 🤲 #MI A|¿Qué es eso de hacerse selfis?|¿Qué está haciendo la primera letra con las manos?|La E PIDE, y siguen MI y A.
 f2F85542|Partidos unidos|PARTIDOS UNIDOS|💔 🔗 💔 🔗 💔|¿Qué necesita el país?|¿Cómo están los corazones? ¿Y qué hacen las cadenas con ellos?|Los corazones están PARTIDOS, y las cadenas los tienen UNIDOS.
-p3F85642|Federico|FE DE RICO|VIRTUD_DE ROCKEFELLER|¿Quién se ha quedado dormido?|¿Qué virtud mueve montañas? ¿Y por qué era famoso ese señor?|La virtud es la FE y Rockefeller era RICO: FE DE RICO.
+p3F85642|Federico|FE DE RICO|⛪ DE 🤑|¿Quién se ha quedado dormido?|¿Qué tienen los que van a ese edificio? ¿Y cómo es quien nada en dinero?|A la iglesia se va porque se tiene FE. Quien nada en dinero es RICO: FE DE RICO.
 f3F85738|A río revuelto|A RÍO RE VUELTO|A EBRO ^#RE|¿Cuándo te aprovechas?|¿Qué es el Ebro? ¿Y qué le han hecho a la nota?|A, un RÍO y un RE VUELTO. La ganancia de pescadores llega A RÍO REVUELTO.
 w3F85738|Rapsodia|RAP SO DÍA|^2 SO DOMINGO|¿Qué tocó el pianista?|Dos forman un... Dilo al revés, igual que está el número. Y el domingo es un...|Dos es un PAR, y al revés se lee RAP. Después va SO y el domingo es un DÍA. Es una pieza musical de forma libre.
 f3F85738|Las novelas cortas|L ASNO VELAS CORTAS|L PLATERO <🕯️ <🕯️|¿Qué te gusta leer en el tren?|¿Qué era Platero? No digas «burro». ¿Y qué les pasa a las dos del final?|La L, Platero, que era un ASNO, y dos VELAS CORTAS.
@@ -608,12 +608,12 @@ w2y090918252145|Ajusticiado|A JUSTICIA DO|A ⚖️ #DO|¿Cómo acabó el bandole
 w2y100312277144|Pecadores|PE CA DO RE S|P K / #DO #RE S|¿Quiénes llenan esa iglesia?|Las dos primeras se dicen por su nombre.|La P es PE y la K es CA. Siguen DO, RE y la S.
 f3y100507285100|Anteojos ahumados|ANTE O JOS AHU MA DOS|JOS O / AHU MA MA|¿Qué llevaba el desconocido?|Arriba, ¿delante de quién va el primero? Abajo hay algo repetido.|ANTE la O va JOS. Abajo, AHU y luego MA, que son DOS.
 w2y120108372142|Anteponer|ANTE PON ER|ER PON|¿Qué hay que saber hacer con la salud?|No lo leas seguido. ¿Delante de quién está ER?|ANTE PON está ER: ANTEPONER.
-w2y121228422205|Disparate|DISPARA TE|🔫 T|¿Qué te parece mi idea?|¿Qué hace la pistola? ¿Y contra quién?|La pistola DISPARA a la letra TE.
+w2y121228422205|Disparate|DISPARA TE|🔫 🍵|¿Qué te parece mi idea?|¿Qué hace la pistola? ¿Y qué hay en la taza?|La pistola DISPARA y en la taza hay TE.
 f3y13101146318|Es ingenioso|E SIN GE NI O SO|E ABCDEFHIJKLM / NÑPQRSTUVWXYZ SO|¿Cómo es su último libro?|Repasa el abecedario. Faltan dos.|La E y un abecedario SIN GE NI O. Al final, SO.
 w3y14011747718|Marismas|MAR IS MÁS|ARAL IS ➕|¿Qué se ve desde el tren?|El primero está en Asia y casi se ha secado.|El Aral es un MAR. Siguen IS y el signo MÁS.
 w2y14071850322|Vivienda|VI VI EN DA|D 6 6 A|¿De qué habló la alcaldesa?|Escribe los números a la romana. ¿Dónde están?|Cada seis es un VI. Hay VI y VI EN DA.
 f2y15020653217|En dos palabras|EN DOS PALABRAS|2{SOL_PAN}|¿Cómo te despidieron?|Cuenta qué hay ahí dentro, y di dónde está.|SOL y PAN son PALABRAS, y están EN el DOS.
-w2y15032753918|Literata|LI TER ATA|LI TER 🪢|¿Qué era la marquesa?|¿Qué hace quien hace un nudo?|LI, TER y alguien que ATA.
+w2y15032753918|Literata|LITERA TA|#LITERA 🐀 −RA|¿Qué era la marquesa?|¿Cómo se llama la cama de dos pisos? Al animal le sobra un trozo.|La cama de dos pisos es una LITERA, y la RATA sin RA es TA.
 w2y120706397180|Novena|NO VE NA|🧑‍🦯 NA|¿Cómo quedó tu hermana en la carrera?|¿Qué le pasa a quien lleva ese bastón?|La persona del bastón blanco NO VE. Detrás va NA.
 f1y090925253146|Sobre todo el mundo|SOBRE TODO EL MUNDO|🌍 // TODO|¿Dónde llueve hoy?|¿Qué hay arriba y qué hay abajo?|SOBRE la palabra TODO está EL MUNDO.
 w2y111209367146|Florencia|FLOR EN CI A|CIA{🌸}|¿Dónde se conocieron tus padres?|¿Dónde ha crecido?|Hay una FLOR EN CIA: FLORENCIA.
@@ -633,7 +633,7 @@ w2P1109|Encontraste|EN CON TRAS TE|TE EN CON|¿Dónde las…?|La primera va dela
 f1P1121|Viaje de novios|VÍA JE DE NOVIOS|🛤️ JE DE 👰🤵|¿Qué es lo que mejor recuerdas?|¿Por dónde va el tren? Los del final aún no han dado el sí.|La VÍA, JE, DE y los NOVIOS.
 w3P1425|Jerusalén|JE RU SALEN|JE RU 🚪🚶🚶|¿Dónde te hicieron esa foto?|¿Qué hacen esos dos por la puerta?|JE y RU SALEN por la puerta.
 w2P1437|Ayudante|A Y U DAN TE|A U 🫴 T|¿Qué buscas para el taller?|Son dos letras muy generosas. ¿Qué hacen con la última?|La A Y la U DAN una TE.
-w2P1509|Miramar|MI RA MAR|#MI RA NEGRO|¿Cómo se llama vuestro hotel?|Hay uno Rojo, otro Muerto y otro Caspio.|MI, RA y el Negro, que es un MAR.
+w2P1509|Miramar|MIRA MAR|👀 🌊|¿Cómo se llama vuestro hotel?|¿Qué hacen los ojos? ¿Y dónde hay olas?|Alguien MIRA, y las olas son del MAR.
 f1P173|Tener monos en la cara|TENER MONOS EN LA CARA|🙂{🐒🐒}|¿Qué siente quien entra tarde a clase?|¿Qué le han salido, y dónde?|Le ves TENER MONOS EN LA CARA. Lo dice quien nota que todos lo miran.
 w3P215|Clarinete|C LA RIN ETE|C #LA / 🇩🇪 🏞️ 👽|¿Qué estudia tu hija?|Arriba, una letra y la nota marcada. Abajo, el río que pasa por Colonia y uno que quiere llamar a su casa.|La C, la nota LA, el río RIN y E.T.: C LA RIN E.T.
 w1P275|Milagrosa|MI LA G ROSA|#MI #LA G 🌹|¿Cómo es esa crema?|Dos notas, una letra y una flor.|MI, LA, la G y una ROSA.
@@ -645,7 +645,7 @@ l2n0570|Oropesa|ORO PESA|@Au 🏋️|¿Dónde veranea tu suegra?|Es un metal car
 w3n05176|Cortapisas|CORTA PISA S|✂️ 👞 S|¿Qué puso el jefe a tu idea?|¿Para qué sirven? Di lo que hace cada uno.|La tijera CORTA, el zapato PISA y queda la S.
 w2n05113|Asterisco|AS TE RISCO|&A♠ 🍵 ⛰️|¿Qué hay al lado del precio?|Una carta, una bebida y un peñasco.|Un AS, un TÉ y un RISCO.
 w2n05151|Apéndice|A PEN DICE|🅰️ 🖋️ 🇺🇸 🗣️|¿Qué le quitaron a tu hermano?|Lo de escribir, en el idioma de la bandera. ¿Y qué hace el del final?|La A, la pluma, que en inglés es PEN, y uno que DICE.
-w2n05151|Asqueroso|AS QUER OSO|&A♠ QUER 🐻|¿Cómo estaba el baño del bar?|Una carta al principio y un animal al final.|El AS, QUER y un OSO.
+w2n05151|Asqueroso|ASQUER OSO|🤮 🐻|¿Cómo estaba el baño del bar?|¿Qué te da lo que te hace poner esa cara?|La cara es de ASCO y el OSO termina la palabra: ASQUER OSO.
 w3n05151|Entomología|EN TOMO LOGÍA|📕{LOGIA}|¿Qué estudia tu sobrino?|No lo llames libro. ¿Dónde están las letras?|El libro es un TOMO. EN TOMO está LOGÍA: es la ciencia de los insectos.
 w1n05312|Guisante|GUISAN TE|👨‍🍳👩‍🍳 🍖 🍵|¿Qué llevas pegado en la camisa?|Son dos y están trabajando. ¿Qué hacen?|Los cocineros GUISAN la carne y al lado hay un TÉ: GUISANTE.
 w1n05422|Correo|CORRE O|🏃 🅾️|¿Qué estás esperando?|Ese no pasea. ¿Qué hace?|Uno que CORRE y la O.
@@ -653,23 +653,23 @@ f2n05422|Picar muy alto|PICAR MUY ALTO|⛏️ #CIMA|¿Qué le reprochan al nuevo
 f1n05442|Echar margaritas a los cerdos|ECHAR MARGARITAS A LOS CERDOS|🌼 🌼 ➡️ 🐷 🐷|¿Qué es recitarle poemas a tu cuadrilla?|¿Qué flores son? ¿Y quién se las come?|Es ECHAR MARGARITAS A LOS CERDOS: dar algo fino a quien no lo aprecia.
 f2n05462|Ver el mundo por un agujero|VER EL MUNDO POR UN AGUJERO|🕳️{🌍} 👀|¿Qué es viajar por la tele?|¿Qué hacen los ojos? ¿Qué ven? ¿Y por dónde?|Los ojos quieren VER EL MUNDO, y lo ven POR UN AGUJERO.
 w3n05462|Paréntesis|PAR EN TESIS|TESIS{2}|¿Qué abristeis en mitad de la reunión?|¿Dónde está el número? Y no lo llames dos.|El 2 es un PAR, y está EN TESIS.
-w2n05462|Molestia|MOLES TÍA|🏔️ 🏔️ TÍA|¿Qué notas en la rodilla?|Montañas, no: algo aún más pesado.|Dos MOLES y una TÍA.
-w2n05462|Misterioso|MISTER I OSO|🤵 I 🐻|¿Cómo es tu vecino de arriba?|Al de la pajarita, llámalo señor en inglés.|Un MISTER, la I y un OSO.
+w2n05462|Molestia|MOLES TÍA|🏔️ 🏔️ #TIA|¿Qué notas en la rodilla?|Montañas, no: algo aún más pesado. Y en la familia, ¿quién levanta la mano?|Dos MOLES, y la hermana de la madre, que es la TÍA.
+w2n05462|Misterioso|MISTER I OSO|👨 🇺🇸 + 🐻|¿Cómo es tu vecino de arriba?|Al señor, llámalo en el idioma de la bandera. El signo también se lee.|Un señor en inglés es MISTER, el signo se lee «y» y al final hay un OSO.
 w1n05462|Salada|SALADA|🧂 👱‍♀️|¿Cómo es tu prima de Cádiz?|¿Cómo es una mujer que tiene mucho de lo primero?|Una mujer con mucha SAL es SALADA, que es como se llama a quien tiene gracia.
-f2n05394|Un diablo se parece a otro|UN DIABLO SE PARECE A OTRO|😈 😈|¿Qué dijo la maestra de los dos hermanos?|Compáralos bien.|Son iguales: UN DIABLO SE PARECE A OTRO.
+f2n05394|Un diablo se parece a otro|UN DIABLO SE PARECE A OTRO|😈 🪞 😈|¿Qué dijo la maestra de los dos hermanos?|¿A quién ve en el espejo?|UN DIABLO se mira en el espejo y ve que SE PARECE A OTRO.
 w2n05482|Avechucho|AVE CHUCHO|🦅 🐕|¿Qué se ha colado en el patio?|No digas qué pájaro es. Y al otro, sin cariño.|Un AVE y un CHUCHO.
 f1n05520|Pedir la luna|PEDIR LA LUNA|🙏 🌙|¿Qué es querer ese sueldo?|¿Qué hacen las manos? ¿Y qué quieren?|Es PEDIR LA LUNA.
 f2n05520|Metido en un puño|METIDO EN UN PUÑO|✊{🧍}|¿Cómo lo tiene su mujer?|¿Dónde está el pobre?|Está METIDO EN UN PUÑO.
 f2n05540|Sacar los pies del plato|SACAR LOS PIES DEL PLATO|🍽️ ➡️ 🦶 🦶|¿Qué no debes hacer el primer día?|¿Dónde estaban antes? ¿Y ahora?|Es SACAR LOS PIES DEL PLATO: pasarse de la raya.
 f2n05540|Calentarse los cascos|CALENTARSE LOS CASCOS|🪖 🪖 // 🔥 🔥|¿Qué haces tú con los problemas?|No son sombreros. ¿Y qué tienen debajo?|Con el fuego debajo, empiezan a CALENTARSE LOS CASCOS.
-p2n05560|Unamuno|UNA M UNO|1 M 1|¿A quién citó el alcalde?|Los números no se leen igual: primero ella y luego él.|UNA, la M y UNO.
-w2n05638|Portamonedas|POR TA MONEDAS|× TA 🪙 🪙|¿Qué te dejaste en el taxi?|Lo primero no es una letra. Es de hacer cuentas.|El signo es POR. Siguen TA y las MONEDAS.
+p2n05560|Unamuno|UNA MUNO|1️⃣ 👩 🌏 −D|¿A quién citó el alcalde?|El número habla de ella. Al planeta, llámalo de otra forma y quítale una letra.|El número, en femenino, es UNA, y el MUNDO sin la D es MUNO.
+w2n05638|Portamonedas|POR TA MONEDAS|× @Ta 🪙 🪙|¿Qué te dejaste en el taxi?|El primer signo es de hacer cuentas. El segundo sale en la tabla periódica.|El signo es POR, el símbolo del tántalo es TA y lo demás son MONEDAS.
 w2n05638|Trasplantado|TRAS PLANTA DO|🪴 #DO|¿Cómo está el olivo del jardín?|¿Detrás de qué va la nota?|TRAS la PLANTA va DO.
-w2n05658|Solares|SOLA RES|□ 🐄 □|¿Qué compró tu abuelo en las afueras?|¿Cuántas hay en el prado? ¿Y qué es una vaca?|Es una RES y está SOLA. Se lee SOLA RES.
+w2n05658|Solares|SOL A RES|☀️ 🅰️ 🐄|¿Qué compró tu abuelo en las afueras?|Di las tres cosas seguidas. A la última, como la llama el ganadero.|El SOL, la A y la vaca, que es una RES.
 c3n05658|La Eneida|LA ENE IDA|BARCELO_A|¿Qué te han mandado leer?|¿Quién se ha marchado de la ciudad?|De BARCELONA falta una letra: LA ENE, IDA. Es el poema de Virgilio.
 w2n05678|Casetas|CA SETAS|K 🍄 🍄|¿Qué montan en la plaza?|La letra, por su nombre. Lo otro sale en otoño.|La K es CA y al lado hay SETAS.
 l1n05678|Cárpatos|CAR PATOS|🚙 🇺🇸 🦆 🦆|¿Dónde está ese castillo?|El primero, en el idioma de la bandera. ¿Y qué aves son?|Coche en inglés es CAR, y las aves son dos PATOS.
-w2n05716|Zalamero|ZA LAME RO|ZA 👅 RO|¿Cómo se pone tu gato a la hora de cenar?|¿Qué hace la lengua?|La lengua LAME entre ZA y RO.
+w2n05716|Zalamero|ZA LAMER O|ZA 👅 🅾️|¿Cómo se pone tu gato a la hora de cenar?|¿Para qué sirve la lengua, además de para hablar?|ZA, lo que hace la lengua, que es LAMER, y la O.
 w2n05716|Porcelana|POR CE LANA|× C 🧶|¿De qué es ese jarrón?|El primer signo es de multiplicar.|El signo POR, la letra CE y un ovillo de LANA.
 f1n05736|Montar en cólera|MONTAR EN CÓLERA|🏇 // 😡|¿Qué hizo al ver la multa?|¿Qué hace el jinete? ¿Y encima de qué?|El jinete ha ido a MONTAR, y debajo está la CÓLERA: MONTAR EN CÓLERA.
 f2n05736|Al freír será el reír|AL FREÍR SERÁ EL REÍR|🍳 ➡️ 😂|¿Qué le contestaste al que se burlaba?|¿Qué se hace en la sartén? ¿Y qué viene después?|Primero la sartén y luego la risa: AL FREÍR SERÁ EL REÍR.
@@ -678,7 +678,7 @@ w1n05736|Mesón|MES ON|📆 🔛|¿Dónde cenasteis anoche?|¿Qué enseña una h
 f1n05756|Hacer castillos en el aire|HACER CASTILLOS EN EL AIRE|☁️ 🏰 ☁️|¿En qué se te van las tardes?|¿Dónde lo han construido?|Entre las nubes: es HACER CASTILLOS EN EL AIRE.
 f1n05796|Tener la mosca detrás de la oreja|TENER LA MOSCA DETRÁS DE LA OREJA|👂 🪰|¿Qué es no fiarse de esa oferta?|¿Dónde se ha escondido el bicho?|Es TENER LA MOSCA DETRÁS DE LA OREJA.
 f2n05816|Comerse los niños crudos|COMERSE LOS NIÑOS CRUDOS|👹 🍴 👦 👧|¿Qué dicen que hace ese profesor?|¿Qué hay de menú? Pues ni los ha cocinado.|Parece dispuesto a COMERSE LOS NIÑOS CRUDOS.
-w2n05816|Cúspide|CÚS PIDE|CUS 🤲|¿Adónde llegaron por fin?|Esas manos no rezan. Quieren una moneda.|CÚS y alguien que PIDE.
+w2n05816|Cúspide|CUS PIDE|🚌 🤲 / B → C|¿Adónde llegaron por fin?|Al transporte, cámbiale una letra. ¿Qué hace quien pone así las manos?|El BUS con C en lugar de B es CUS, y quien pone así las manos PIDE.
 w1n05816|Candado|CAN DADO|🐕 🎲|¿Qué le has puesto a la bici?|Al animal, llámalo de otra manera.|Un CAN y un DADO.
 w2n05876|Inopia|I NO PÍA|I ~🐤|¿Dónde vive tu hermano?|¿Qué hace un pollito? Pues este, al revés.|La I y un pollito tachado, que NO PÍA.
 f1n05876|La gallina ciega|LA GALLINA CIEGA|🐔 🦯|¿A qué jugabais en el patio?|¿De quién es ese bastón?|El bastón blanco es de LA GALLINA CIEGA.
@@ -701,7 +701,7 @@ w2n071104|Anchoas|ANCHO AS|↔️ &A♠|¿Qué le pides a la pizza?|¿Qué forma
 f2n071176|Un loco hace ciento|UN LOCO HACE CIENTO|🤪 🔨 100|¿Por qué está bailando toda la oficina?|¿Qué está fabricando ese?|UN LOCO HACE CIENTO: la locura se contagia.
 f2n09104|Caer del burro|CAER DEL BURRO|🫏 // 🤕|¿Qué le costó tanto a tu jefe?|¿Dónde iba subido el herido?|Acaba de CAER DEL BURRO: por fin reconoce que no tenía razón.
 f1n09124|Dejarle con la palabra en la boca|DEJARLE CON LA PALABRA EN LA BOCA|👄{PALABRA}|¿Qué hiciste cuando empezó con sus batallitas?|¿Qué no ha llegado a salir?|Es DEJARLE CON LA PALABRA EN LA BOCA.
-f2n09124|Tirar a dar|TIRAR A DAR|🏹 ➡️ DAR|¿Qué hacen en ese programa con los políticos?|¿Contra qué apunta la flecha?|Alguien va a TIRAR A la palabra DAR.
+f2n09124|Tirar a dar|TIRAR A DAR|🏹 ➡️ 👏|¿Qué hacen en ese programa con los políticos?|¿Qué se hace con una flecha? ¿Y qué se hace con las palmas?|La flecha se va a TIRAR, la otra flecha dice A, y las palmas se suelen DAR.
 w2n09159|Emisario|E MISA RÍO|E ⛪ 🏞️|¿A quién mandó el rey?|¿A qué se va ahí los domingos?|La E, la MISA y un RÍO.
 w2n09159|Entereza|EN TE REZA|T{🙏}|¿Qué valoras más en una jefa?|¿Qué hacen esas manos? ¿Y dónde?|Alguien EN TE REZA.
 w2n09215|Cansancio|CAN SAN CIO|🐕 😇 CIO|¿Qué se te nota en la cara?|Al animal, llámalo de otra manera. Al del halo, en corto.|Un CAN, un SAN y CIO.
