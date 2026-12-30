@@ -77,6 +77,14 @@ export const drawings: Record<string, { es: string; ca: string; plain: string; s
     es: 'un árbol de familia: una mujer que levanta la mano, su hermana con su marido y, debajo, el hijo de los dos', ca: 'un arbre de família: una dona que aixeca la mà, la seva germana amb el marit i, a sota, el fill de tots dos', plain: '🙋🏽‍♀️👩🏽👨🏻🧒🏽',
     svg: `<svg viewBox="0 0 216 156" style="width:2.2em"><path d="M34 18V8H108V18M134 44H156M145 44V96" stroke-width="5"/>${emoji(52, [[34, 68, '🙋🏽‍♀️'], [108, 68, '👩🏽'], [182, 68, '👨🏻'], [145, 146, '🧒🏽']])}</svg>`,
   },
+  TIO: {
+    es: 'un árbol de familia: un hombre que levanta la mano, su hermana con su marido y, debajo, el hijo de los dos', ca: 'un arbre de família: un home que aixeca la mà, la seva germana amb el marit i, a sota, el fill de tots dos', plain: '🙋🏻‍♂️👩🏻👨🏽🧒🏽',
+    svg: `<svg viewBox="0 0 216 156" style="width:2.2em"><path d="M34 18V8H108V18M134 44H156M145 44V96" stroke-width="5"/>${emoji(52, [[34, 68, '🙋🏻‍♂️'], [108, 68, '👩🏻'], [182, 68, '👨🏽'], [145, 146, '🧒🏽']])}</svg>`,
+  },
+  SELLO: {
+    es: 'un sello de goma que deja una marca de tinta en un sobre', ca: 'un segell de goma que deixa una marca de tinta en un sobre', plain: '✉️',
+    svg: '<svg viewBox="0 0 176 160" style="width:1.8em"><path d="M8 72H168V152H8Z" fill="#fffdf6" stroke="#6b4a2b" stroke-width="5"/><path d="M10 74L88 122 166 74" stroke="#6b4a2b" stroke-width="4" opacity=".45"/><g stroke="#e5342b" stroke-width="5"><circle cx="46" cy="116" r="24"/><circle cx="46" cy="116" r="14"/></g><g stroke="#17141f" stroke-width="4"><path d="M118 34H134L140 74H112Z" fill="#c8935a"/><circle cx="126" cy="22" r="17" fill="#c8935a"/><path d="M96 74H156V92H96Z" fill="#5b6b85"/><path d="M100 92H152V101H100Z" fill="#e5342b"/></g><path d="M84 48V66M168 40V58" stroke="#17141f" stroke-width="4" opacity=".5"/></svg>',
+  },
   DRON: {
     es: 'un dron', ca: 'un dron', plain: '🚁',
     svg: '<svg viewBox="0 0 160 104" style="width:1.7em"><g stroke="#3b4252" stroke-width="7"><path d="M30 26L62 48M130 26L98 48M30 26V16M130 26V16M52 66L42 92M108 66L118 92M32 93H52M108 93H128"/></g><g fill="#9fdcff" stroke="#4aa8dc" stroke-width="3"><ellipse cx="30" cy="14" rx="27" ry="6"/><ellipse cx="130" cy="14" rx="27" ry="6"/></g><path d="M50 40H110L122 54 108 70H52L38 54Z" fill="#5b6b85" stroke="#3b4252" stroke-width="5"/><circle cx="80" cy="72" r="13" fill="#17141f" stroke="#3b4252" stroke-width="5"/><circle cx="84" cy="68" r="4" fill="#9fdcff" stroke="none"/><circle cx="56" cy="54" r="4" fill="#e5342b" stroke="none"/><circle cx="104" cy="54" r="4" fill="#7cc243" stroke="none"/></svg>',

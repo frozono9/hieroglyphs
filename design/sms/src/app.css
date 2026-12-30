@@ -717,7 +717,7 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 .game .foot{flex:none;padding:6px 14px calc(var(--bottom) + 14px);background:none}
 .withKeyboard .game:not(.done) .foot{background:var(--bg);padding-bottom:4px}
 .withKeyboard .game:not(.done) .puzzle{margin-block:0;flex:1 0 auto}
-/* Three helps, one word each. With every box full, checking takes their place. */
+/* Three helps, one word each. With every box full, checking takes their place, unless that was just tried. */
 .shortcuts{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;min-height:60px;margin-top:8px}
 .tool,.attempts{min-height:56px;gap:3px;color:var(--ink);border-radius:20px}
 .tool small,.attempts small{font-size:16px;font-weight:700;letter-spacing:-.03em;line-height:1.1}

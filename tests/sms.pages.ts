@@ -803,6 +803,41 @@ test('Es todo o nada: un fallo vacía las casillas y no se queda escrito en la p
   await expect(page.getByRole('link', { name: '¿Algo raro en este reto?' })).toHaveAttribute('href', new RegExp('^mailto:.+subject=Reto%20' + getPuzzlesByLang('es')[0].number + '%3A'));
 });
 
+test('En una respuesta larga, un fallo deja lo escrito y devuelve las ayudas', async ({ page }) => {
+  const levels = numberedJourney({}).levels;
+  const long = (p: { answer: string }) => normalizeToInputLetters(p.answer).length > 15;
+  const level = levels.find(l => l.puzzles.some(long))!;
+  await winLevels(page, level.number - 1);
+  await page.goto('./?modo=historia&l=es&nivel=' + level.number + '&j=' + (level.puzzles.findIndex(long) + 1));
+  const input = page.getByRole('textbox', { name: /Respuesta/ }), send = page.locator('.composer .send'), help = page.locator('.shortcuts .tool');
+  await input.fill(level.puzzles.find(long)!.answer);
+  await input.press('Backspace');
+  await page.keyboard.insertText('X');
+  await expect(send).toBeVisible();
+  const wrong = await input.inputValue();
+  await send.tap();
+  await expect(page.locator('.composer')).toHaveClass(/shake/);
+  await expect(input).toHaveValue(wrong);
+  // Checking the same again leads nowhere: the helps are what is of use now.
+  await expect(send).toBeHidden();
+  await expect(help).toHaveCount(3);
+  for (const one of await help.all()) await expect(one).toBeVisible();
+  // One letter changed and it can be checked again. Back to the one that failed, and it cannot.
+  await input.press('Backspace');
+  await page.keyboard.insertText('W');
+  await expect(send).toBeVisible();
+  await input.press('Backspace');
+  await page.keyboard.insertText('X');
+  await expect(send).toBeHidden();
+  await page.reload();
+  await expect(input).toHaveValue(wrong);
+  await expect(send).toBeHidden();
+  // A letter uncovered with every box full takes its place, and the rest stay where they were.
+  await page.locator('[data-do="hint:letter"]').tap();
+  await expect(page.locator('.draftPreview .known:not(.given)')).toHaveCount(1);
+  await expect(page.locator('.draftPreview .blank')).toHaveCount(0);
+});
+
 test('El reto usa el teclado nativo, conserva el cursor y permite corregir y enviar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');

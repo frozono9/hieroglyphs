@@ -16,7 +16,7 @@ l2n081216|Malta|M ALTA|Ⓜ️ 🦒|¿Qué isla me recomiendas?|La letra del metr
 w2j96416|Cienfuegos|CIEN FUEGOS|💯 🔥🔥|¿Qué ciudad de Cuba visitasteis?|Un número redondo y más de una llama.|El número es CIEN y detrás arden los FUEGOS.
 w2n08576|Pentágono|PENTA GONO|5️⃣ 📐|¿Qué hay que dibujar para mañana?|En griego. ¿Cómo dirían «cinco» y «ángulo»?|En griego, PENTA es cinco y GONO viene de ángulo.
 w2n081598|Requisito|R EQUIS ITO|®️ <❌|¿Qué es eso que piden?|¿Cómo se llama la letra de la derecha si es muy pequeñita?|La R y una EQUIS tan pequeña que es una EQUISITO.
-w2n08672|Hastío|H AS TÍO|H &A♠ 🧔|¿Qué te produce tu trabajo?|La primera letra es muda. Nombra la carta y al hombre.|La H, que no suena, un AS y un TÍO. Es un aburrimiento profundo.
+w2n08672|Hastío|H AS TÍO|H &A♠ #TIO|¿Qué te produce tu trabajo?|La primera letra es muda. Nombra la carta. Y en la familia, ¿quién levanta la mano?|La H, que no suena, un AS y el hermano de la madre, que es el TÍO. Es un aburrimiento profundo.
 f3n08928|Tres grados bajo cero|TRES GRADOS BAJO CERO|0️⃣ // 🎓 🎓 🎓|¿Qué tal habéis amanecido en la sierra?|¿Qué título te da la universidad? Cuenta cuántos hay y mira dónde están.|Hay TRES GRADOS universitarios y están BAJO el CERO.
 w2n961143|Sandía|SAN DÍA|😇 📅|¿Qué has traído de la frutería?|Lo que va delante de Pedro o de Juan. Luego, veinticuatro horas.|El de la aureola es SAN y la hoja del calendario, un DÍA.
 w2n08206|Resguardada|RES GUARDADA|🐄 🔐|¿Cómo está la moto?|Llama a la vaca con tres letras. ¿Cómo está lo que metes en una caja fuerte?|La vaca es una RES y está GUARDADA bajo llave.
@@ -25,7 +25,7 @@ w3n08262|Noriega|NO RIEGA|🚫 🚿🪴|¿Cómo se apellida tu dentista?|¿Qué 
 c3n08292|Estopa|ES TOPA|🟰 🐏💥|¿Qué suena en la radio?|El signo es un verbo. ¿Qué hace el carnero con la cabeza?|El signo igual se lee ES. El carnero embiste, o sea, TOPA.
 w3n08516|Esencia|ES EN CIA|🕵️{🟰}|¿Qué se ha perdido con los años?|¿Para qué agencia trabaja el espía? Mira lo que lleva dentro.|El signo igual se lee ES y está EN la CIA, la agencia de espías.
 w3n08548|Remanente|REMAN EN TE|🍵{🚣🚣}|¿Qué han encontrado en el almacén?|¿Qué hacen los de las barcas? ¿Y dónde?|Los de las barcas REMAN EN TÉ. Es lo que sobra.
-w3n08608|Resignación|RE SI G NACIÓN|🔁 ✅ G 🇪🇸|¿Qué me aconseja usted, doctor?|Lo que se repite empieza por esta sílaba. Al final, un sinónimo de país.|RE para repetir, SÍ para la marca verde, la G y una NACIÓN.
+w3n08608|Resignación|RE SI G NACIÓN|🐄 −S ✅ G 🇪🇸|¿Qué me aconseja usted, doctor?|A la vaca, como la llama el ganadero, le sobra una letra. Al final, un sinónimo de país.|La RES sin la S es RE. Después, SÍ para la marca verde, la G y una NACIÓN.
 w3n08640|Gaviota|GA VIO TA|🐈[0-50] 👀 🐈[50-100]|¿Qué se oye ahí fuera?|Es hembra y está partida en dos. ¿Qué hicieron ayer los ojos?|Media GATA, lo que hizo el ojo, VIO, y la otra media: GA-VIO-TA.
 w3j08704|Enmascarados|EN MÁSCARA DOS|🎭{2️⃣}|¿Cómo llegaron los invitados?|¿Dónde está metido el número?|EN la MÁSCARA hay un DOS. Todo junto, ENMASCARADOS.
 w3n08736|Remiendos|RE MI EN DOS|#RE #MI // 2️⃣|¿Qué le ves a ese abrigo?|¿En qué número se apoyan las dos notas?|Las notas RE y MI están apoyadas EN el DOS.
@@ -39,13 +39,13 @@ w3n081024|Destreza|DEST REZA|DEST 🙏|¿Qué le falta al cocinero nuevo?|¿Qué
 w3n081024|Protesta|PRO TESTA|PRO 🗣️|¿Qué hace la clase entera?|Otra forma culta de decir cabeza.|PRO y la cabeza, que también es la TESTA.
 w3n081088|Prolegómenos|PRO LEGO MENOS|PRO 🧱 ➖|¿Qué parte te saltaste?|El juguete de piezas y el signo.|PRO, las piezas de LEGO y el signo MENOS.
 f2n081280|Cargar con el muerto|CARGAR CON EL MUERTO|⚰️ / 🏋️|¿Qué te pidió tu socio?|¿Qué está levantando? ¿Y quién va dentro?|Alguien levanta un ataúd: le toca CARGAR CON EL MUERTO.
-w3n081312|Grosella|GRO SELLA|GRO 📮|¿De qué has pedido el helado?|Lee las tres letras. ¿Qué se hace con la carta antes de echarla?|Antes de echar una carta, uno la SELLA. GRO y SELLA dan GROSELLA.
+w3n081312|Grosella|GRO SELLA|⚫ −NE #SELLO|¿De qué has pedido el helado?|¿De qué color es el círculo? Le sobra un trozo. ¿Y qué hace el aparato en la carta?|El NEGRO sin NE es GRO, y el aparato SELLA la carta.
 w3n081344|Tocata|TOC ATA|🚪✊ 🪢|¿Qué vais a interpretar?|¿Cómo suena la puerta? ¿Qué hace quien termina el nudo?|La puerta hace TOC y la cuerda ATA.
 w3n081504|Amotinada|AMO TI NADA|❤️ 🫵 🏊‍♀️|¿Cómo está hoy la clase?|Primero, lo que siento yo. Luego, a quién señalo y qué hace ella.|El corazón dice AMO, el dedo te señala a TI y ella NADA.
 w3n081598|Ensalada|EN SAL ADA|🧂{🧚}|¿Qué cenamos?|¿Dónde se ha metido el personaje? Recuerda que la h no suena.|EN la SAL hay un HADA. Sin la h, que no suena, queda ENSALADA.
 w3j96568|Solitaria|SOLITA RÍA|🧍‍♀️ 🏞️|¿Cómo es tu calle?|Ella no tiene a nadie al lado. Y el río, en femenino.|Ella está SOLITA y el agua es una RÍA.
 w3j96708|Asalto|AS ALTO|&A♠ ✋|¿Qué salió anoche en las noticias?|Nombra la carta. ¿Qué grita el guardia con la mano abierta?|Un AS y la mano que da el ALTO.
-w3j96766|Desiguales|DES IGUALES|DES 👯|¿Cómo te han quedado las cortinas?|¿Cómo son las gemelas?|DES y dos gemelas IGUALES.
+w3j96766|Desiguales|DES IGUALES|^🥵 👯|¿Cómo te han quedado las cortinas?|¿De qué tiene ganas el primero? Dilo del revés, como está él. ¿Y cómo son las gemelas?|El primero tiene SED y está del revés: DES. Las gemelas son IGUALES.
 w3j96791|Comedia|COME DIA|🍽️ 📅|¿Qué echan hoy en la tele?|¿Qué hace quien se sienta a la mesa? Después, veinticuatro horas.|Quien se sienta a la mesa COME y la hoja del calendario es un DÍA.
 w3n96846|Enderezar|END E REZAR|🔚 ➕ 🙏|¿Qué es lo que mejor haces en el taller?|Lee lo que pone bajo la flecha. La «y» cambia de vocal. ¿Qué se hace con las manos juntas?|Bajo la flecha pone END. Sigue la E que hace de «y», y las manos juntas son para REZAR.
 w3n08356|Pecaminoso|PE CAMIN OSO|🅿️ 🛣️ 🐻|¿Cómo era el libro que escondías?|La letra, por su nombre. La vía y el animal comparten una vocal.|La PE, el CAMINO y el OSO, que comparten una O.

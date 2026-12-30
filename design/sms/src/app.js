@@ -723,6 +723,12 @@ function settleWin(prev){
 }
 // In a long sentence a miss may be one slip: what was written stays, to be corrected.
 const keepsMiss=p=>letters(p.answer).length>15
+// Every box is full. The answer that just failed, still written there, is not worth checking again:
+// the helps stay in sight until a letter changes.
+function canCheck(){
+ const guess=combined()
+ return guess.length===letters(g.p.answer).length&&!(keepsMiss(g.p)&&g.state.guesses.some(old=>old.letters===guess))
+}
 function submit(quiet=false){
  if(g.state.status!=='playing')return
  const {state:s,p,mode,store}=g
@@ -827,7 +833,6 @@ function givenLabel(p){
 const tool=(code,ico,text,label,off=false,count='')=>btn(code,`<span class="toolIcon">${icon(ico,26)}${count!==''?`<i>${count}</i>`:''}</span><small>${text}</small>`,'tool',label,off?'disabled':'')
 function composer(){
  const {p,mode,state}=g
- const used=known().length+letters(state.draft).length, len=letters(p.answer).length
  const left=lettersLeft(),video=left>0&&offersVideo()&&!touring()
  const clues=hintsLeft(),clueVideo=hintNeedsVideo()
  // One tap each, with no panel in between.
@@ -839,7 +844,7 @@ function composer(){
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
- const send=`<button type="submit" class="send${used===len?' ready':''}">${t('Comprova','Comprobar')}</button>`
+ const send=`<button type="submit" class="send${canCheck()?' ready':''}">${t('Comprova','Comprobar')}</button>`
  return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
 }
 // A box with a letter has been touched: the next letter typed takes its place, and deleting
@@ -873,7 +878,7 @@ function editMessage(input){
  passedAt=null
  paintSlots()
  paintAnswerSelection(input)
- $('.composer .send')?.classList.toggle('ready',count===len)
+ $('.composer .send')?.classList.toggle('ready',canCheck())
  persist(true)
  paintStudio()
 }
