@@ -27,6 +27,7 @@ const install = (page: Page, setup: Setup = {}) => page.addInitScript(({ consent
   w.Capacitor = {
     PluginHeaders: [
       { name: 'GameStore', methods: [...promises(['load', 'save', 'daily']), ...events] },
+      { name: 'Invite', methods: promises(['send']) },
       { name: 'AdFree', methods: [...promises(['status', 'price', 'buy', 'restore']), ...events] },
       { name: 'AdMob', methods: [...promises(['requestConsentInfo', 'showConsentForm', 'showPrivacyOptionsForm', 'initialize', 'prepareRewardVideoAd', 'showRewardVideoAd', 'prepareInterstitial', 'showInterstitial']), ...events] },
     ],
@@ -37,6 +38,7 @@ const install = (page: Page, setup: Setup = {}) => page.addInitScript(({ consent
         if (method === 'buy') { if (shop === 'failed') throw new Error('failed'); return { result: shop }; }
         return { owned: method === 'restore' ? shop === 'owned' : owned };
       }
+      if (plugin === 'Invite') { w.invited = data; calls.push('invite'); return { sent: true }; }
       if (plugin !== 'AdMob') return method === 'load' ? { saves: {} } : {};
       calls.push(method);
       if (method === 'requestConsentInfo') {
@@ -361,4 +363,68 @@ test('Sin compra que recuperar o sin App Store, la app lo dice', async ({ page }
   await expect(action(page, 'noAdsPrice')).toHaveText('Volver a intentarlo');
   await press(page, 'restoreAdFree');
   await expect(page.locator('#toast')).toHaveText('No hay ninguna compra en esta cuenta de Apple.');
+});
+
+const invited = (page: Page) => page.evaluate(() => (window as any).invited);
+test('Un reto se puede mandar a alguien: va el dibujo sin la respuesta y el enlace a la App Store', async ({ page }) => {
+  await install(page, { owned: true });
+  await page.goto('./#daily');
+  const puzzle = getPuzzlesByLang('es')[0], word = normalizeToInputLetters(puzzle.answer);
+  // What this player already knows stays at home.
+  await press(page, 'hint:letter');
+  await page.keyboard.type(word.slice(0, 2));
+  const draft = await page.locator('.answerInput').inputValue();
+  await press(page, 'go:invite');
+  const card = page.locator('.inviteCard');
+  await expect(card).toContainText(puzzle.clue);
+  await expect(card).toContainText('Gratis en la App Store');
+  await expect(card.locator('.slotWord > span')).toHaveCount(word.length);
+  await expect(card.locator('.blank')).toHaveCount(word.length - givenLetters(puzzle).length);
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/tarjeta-hoy.png' });
+  const box = (await card.boundingBox())!;
+  expect(box.y + box.height).toBeLessThan(page.viewportSize()!.height);
+  await press(page, 'sendInvite');
+  await expect.poll(() => calls(page, 'invite')).toBe(1);
+  const sent = await invited(page);
+  expect(sent.text).toBe('¿Lo sacas? https://apps.apple.com/app/id6850913475');
+  expect(sent.x).toBeCloseTo(box.x, 0);
+  expect(sent.width).toBeCloseTo(box.width, 0);
+  expect(sent.height).toBeCloseTo(box.height, 0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Nothing written is lost, and it can be sent once solved too.
+  await expect(page.locator('.answerInput')).toHaveValue(draft);
+  await page.locator('.answerInput').fill(puzzle.answer);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.result.won')).toBeVisible();
+  // After the first win the app offers its morning notice.
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await press(page, 'close');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  if (process.env.SHOTS) { await page.waitForTimeout(2000); await page.screenshot({ path: process.env.SHOTS + '/acierto.png' }); }
+  await expect(page.locator('.inviteBtn')).toHaveText('Retar a alguien');
+  await press(page, 'go:invite');
+  await expect(card).not.toContainText(puzzle.answer, { ignoreCase: true });
+});
+
+test('La tarjeta de cualquier reto cabe en un iPhone pequeño, y la web no la ofrece', async ({ page, context }) => {
+  await install(page, { owned: true });
+  await winLevels(page, 24, 24 * 12 + 1);
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const [level, slot] of [[2, 1], [9, 4], [17, 2], [25, 6]]) {
+    await page.goto('./?modo=historia&l=es&nivel=' + level + '&j=' + slot);
+    await expect(page.locator('.barTitle')).toBeVisible();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cab-${level}.png` });
+    await press(page, 'go:invite');
+    const card = page.locator('.inviteCard'), fits = await card.evaluate(el => {
+      const r = el.getBoundingClientRect(), inside = [...el.querySelectorAll('.g, .slotWord > span')].every(x => { const b = x.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1; });
+      return inside && r.bottom < innerHeight && r.top > 0;
+    });
+    expect(fits, level + '.' + slot).toBe(true);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tarjeta-${level}.png` });
+  }
+  const web = await context.newPage();
+  await web.addInitScript(() => localStorage.setItem('jeroglifics-sms-v1:tour', '{"seen":2}'));
+  await web.goto('./#daily');
+  await expect(web.locator('.answerInput')).toBeVisible();
+  await expect(web.locator('[data-do="go:invite"]')).toHaveCount(0);
 });

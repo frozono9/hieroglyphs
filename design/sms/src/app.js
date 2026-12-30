@@ -16,8 +16,8 @@ import {creditOf} from '../../../src/lib/credit'
 import {planNotices,nextIsToday,NOTICE_TIMES} from '../../../src/lib/notices'
 import {layPile,isPile,frontIsDown,openSheet,holdPile,stepPile,hintPile,resetPile} from './home'
 import {sheetOf,sheetName,moveSheet,sendAway,comeUp,settle,placesOf,backTo,SHEET_TIME} from './sheets'
-import {isNativeApp,hideSplash,syncStatusBar,haptic,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,isAndroid,onBack,keepBack,openKeyboard,askForReview,PUBLIC_WEB_URL} from './native'
-import {SUPPORT_EMAIL} from '../../../src/lib/site'
+import {isNativeApp,hideSplash,syncStatusBar,haptic,allowNotices,scheduleNotices,onNoticeTap,restoreSaves,isAndroid,onBack,keepBack,openKeyboard,askForReview,canInvite,sendInvite,PUBLIC_WEB_URL} from './native'
+import {SUPPORT_EMAIL,APP_STORE_URL} from '../../../src/lib/site'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {hintsOf} from '../../../src/data/hints'
 import {content,contentWorks} from '../../../src/data/content'
@@ -75,7 +75,7 @@ const cineOpen=()=>daysOfCine()>0
 const filmsWon=()=>films.filter(solved).length
 const roomOf=i=>rooms.findIndex(r=>r.films.includes(films[i]))
 const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
-const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind'].includes(id)
+const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind','invite'].includes(id)
 const games=['daily','mission','backissue','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -416,7 +416,33 @@ function result(){
  more+=SUPPORT_EMAIL?`<a class="credit" href="${mailTo(`Reto ${mode==='film'?'C'+p.number:p.id.split('-').at(-1)}: ${p.answer}`)}">${t('Alguna cosa estranya en aquest repte?','¿Algo raro en este reto?')}</a>`:''
  const long=Math.max(...p.answer.split(/\s+/).map(inEms)).toFixed(2),size=p.answer.length>30?46:p.answer.length>18?56:92
  const drawing=won&&isPlain(p.scene)?'':btn(go('puzzleArt'),art(p,'recap'),'recapButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
- return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><div class="said"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}">${esc(p.answer)}</p></div><div class="why"><p class="explanation">${explanation(p)}</p>${more}</div></div>${won?scatter(p,1):''}</section>`
+ return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><div class="said"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}">${esc(p.answer)}</p></div><div class="why"><p class="explanation">${explanation(p)}</p>${canInvite()?btn(go('invite'),icon('Share',21,2.5)+`<span>${t('Repta algú','Retar a alguien')}</span>`,'inviteBtn'):''}${more}</div></div>${won?scatter(p,1):''}</section>`
+}
+// What the other person gets: the question, the drawing and the empty boxes. Never the answer,
+// nor the letters this player has uncovered.
+function inviteCard(){
+ const {p}=g,given=givenIn(p)
+ let i=0
+ const lengths=p.answer.trim().split(/\s+/).map(w=>letters(w)).filter(Boolean)
+ const boxes=lengths.map(word=>`<span class="slotWord">${[...word].map(c=>given.includes(i++)?`<span class="known given">${c}</span>`:'<span class="blank"></span>').join('')}</span>`).join('')
+ return `<div class="inviteCard" ${tint(toneOf(p))}><h3${p.clue.length>32?' class="long"':''}>${esc(p.clue||t('Endevina la pel·lícula',pack.guess))}</h3>${art(p,'inviteArt')}<div class="cardSlots"><span class="slots" style="--longest:${Math.max(...lengths.map(w=>w.length))}">${boxes}</span></div><p><b>${name(1)}</b> · ${t('Gratis a l’App Store','Gratis en la App Store')}</p></div>`
+}
+let sending=false
+async function invite(){
+ const card=phone.querySelector('.inviteCard')
+ if(!card||sending)return
+ sending=true
+ count('share_tapped',where())
+ // Square corners for the picture: the phone and the chats round them on their own.
+ card.classList.add('plain')
+ await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+ try{
+   const answer=sendInvite(card.getBoundingClientRect(),t('El treus?','¿Lo sacas?')+' '+APP_STORE_URL)
+   setTimeout(()=>card.classList.remove('plain'),600)
+   if((await answer).sent&&sheet==='invite')clearSheet()
+ }catch{notify(t('Ara no es pot compartir.','Ahora no se puede compartir.'))}
+ card.classList.remove('plain')
+ sending=false
 }
 function gameHeader(){
  const {p,mode}=g
@@ -425,7 +451,9 @@ function gameHeader(){
    :mode==='daily'?name(0):mode==='received'?t('Repte rebut','Reto recibido'):t('Jeroglífic','Jeroglífico')
  const progressBars=mode==='mission'?bars(chapter().puzzles,p):mode==='film'?bars(rooms[room].films,p):''
  const right=sequence()?arrows():ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),23)
- return bar(title,right,backBtn(),'gameBar',progressBars)
+ // Stuck, or just amused: the drawing can go to somebody else at any time.
+ const ask=canInvite()&&g.state.status==='playing'&&!touring()?ib(go('invite'),'Share',t('Repta algú','Retar a alguien'),23):''
+ return bar(title,ask+right,backBtn(),'gameBar',progressBars)
 }
 function gamePage(){
  const done=g.state.status!=='playing',tone=g.state.status==='lost'?GREY:toneOf(g.p)
@@ -1183,6 +1211,9 @@ function overlays(id){
  }else if(id==='puzzleArt'){
    title=t('Jeroglífic','Jeroglífico')
    content=`${g.p.clue?`<p class="rebusQuestion">${esc(g.p.clue)}</p>`:''}<div class="rebusCanvas">${art(g.p,'fullRebus')}</div>`
+ }else if(id==='invite'){
+   title=t('Repta algú','Retar a alguien')
+   content=inviteCard()+btn('sendInvite',icon('Share',20,2.4)+`<span>${t('Envia','Enviar')}</span>`,'big solid')
  }else if(id==='signs'){
    title=t('Com es llegeix?','¿Cómo se lee?')
    // The same signs mean the same in every puzzle.
@@ -1618,6 +1649,7 @@ function dispatch(cmd){
     videoFor=v
     return showPanel('video')
   case 'tour':return repeatTour()
+  case 'sendInvite':return invite()
   case 'video':return helpForVideo()
   case 'solveFree':return solveFree()
   case 'noAdsPrice':return askPrice()

@@ -3,7 +3,7 @@
 // is never stored. Without an app ID (design/sms/telemetry.json) nothing is ever sent.
 export type UsageEvent =
   | 'app_open' | 'puzzle_solved' | 'puzzle_skipped' | 'help_used'
-  | 'ad_shown' | 'adfree_bought';
+  | 'ad_shown' | 'adfree_bought' | 'share_tapped';
 export interface UsageConfig { appID: string; namespace: string }
 export type UsageDetail = Record<string, string | number>;
 

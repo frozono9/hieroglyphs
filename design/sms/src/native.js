@@ -50,6 +50,11 @@ export function openKeyboard() {
 }
 
 const Review = registerPlugin('Review')
+const Invite = registerPlugin('Invite')
+// Only the iPhone app: the link leads to the App Store, and there is no Android app yet.
+export const canInvite = () => isNativeApp() && !isAndroid()
+export const sendInvite = (card, text) => Invite.send({ x: card.left, y: card.top, width: card.width, height: card.height, text })
+
 export const askForReview = () => { Review.ask().catch(() => {}) }
 
 let splashHidden = false

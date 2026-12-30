@@ -10,6 +10,7 @@ Sirven para responder a tres preguntas: cuánta gente vuelve, en qué reto se at
 | `puzzle_solved` | Al acertar, con el reto y los intentos |
 | `puzzle_skipped` | Al pasar al siguiente sin acertar |
 | `help_used` | Al usar una pista (`number` dice cuál de las tres), una letra o un comodín |
+| `share_tapped` | Al enviar un reto a alguien |
 | `ad_shown` | Al ver un anuncio |
 | `adfree_bought` | Al quitar los anuncios |
 
