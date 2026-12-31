@@ -148,7 +148,7 @@ test('Quien ya jugaba no la ve, y se puede repetir desde «Cómo se juega» sin 
   await page.locator('[data-do="tour"]').click();
   await expect(say(page)).toContainText('tu nivel');
   await page.locator('.front .goOn').click();
-  for (const text of ['Esto es el jeroglífico', 'Pista', 'Letra', 'Resolver', 'Solo vale entera']) {
+  for (const text of ['Esto es el jeroglífico', 'Pista', 'Letra', 'Resolver', 'Solo vale entera', 'Desliza hacia arriba']) {
     await expect(say(page)).toContainText(text);
     await next(page);
   }
@@ -156,7 +156,7 @@ test('Quien ya jugaba no la ve, y se puede repetir desde «Cómo se juega» sin 
   await expect(say(page)).toContainText('vuelves a la portada');
   await page.locator('.bar [data-do="back"]').click();
   await expect(say(page)).toContainText('Todos los niveles');
-  await expect(page.locator('.tourSkip')).toContainText('8 de 11');
+  await expect(page.locator('.tourSkip')).toContainText('9 de 12');
   await page.keyboard.press('Escape');
   await expect(page.locator('.tour')).toHaveCount(0);
 });

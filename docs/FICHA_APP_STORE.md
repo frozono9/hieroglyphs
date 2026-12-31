@@ -16,7 +16,7 @@ Son los de la **1.1**, la primera que verá el público. La 1.0 está aprobada, 
 - **URL de marketing (opcional):** https://frozono9.github.io/hieroglyphs/
 - **Copyright:** 2026 y el nombre del titular de la cuenta
 
-Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de abril de 2027 hay que quitar «cine» y «películas» de las palabras clave, y cambiar el texto promocional y la captura 6.
+Con el [dominio propio](DOMINIO.md) cambian las tres direcciones. El 1 de abril de 2027 hay que quitar «cine» de las palabras clave, y cambiar el texto promocional y la captura 6.
 
 ## Texto promocional (170)
 
@@ -42,7 +42,7 @@ Después:
 > Cada cierto tiempo, una colección con un tema distinto que luego desaparece. La primera: 180 películas escondidas en emojis.
 >
 > CUANDO NO SALE
-> Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con diez comodines y ganas otro cada vez que aciertas el reto del día.
+> Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con unos pocos comodines y ganas más jugando: con el reto del día, acertando a la primera y manteniendo la racha.
 >
 > EN IPHONE Y EN IPAD
 > En el iPad se juega de pie, tumbado o a media pantalla, también con teclado.
@@ -59,7 +59,7 @@ Después:
 ## Palabras clave (100)
 
 ```
-palabras,crucigrama,adivinanza,enigma,ingenio,mente,rebus,lógica,puzzle,letras,cine,películas
+jeroglífico,palabras,crucigrama,adivinanza,enigma,ingenio,mente,rebus,lógica,puzzle,letras,cine
 ```
 
 No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es una marca: no la uses.
@@ -67,6 +67,18 @@ No repiten las del nombre y el subtítulo, que Apple ya cuenta. «Wordle» es un
 ## Novedades de la versión
 
 La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. Desde la siguiente, sí.
+
+### 1.2 (sin enviar)
+
+> Ahora, al acertar, te contamos por qué esa era la respuesta.
+>
+> Reto dorado: el siguiente reto sale dorado cuando menos te lo esperas. Un solo intento y un premio sorpresa.
+>
+> Tu racha: un calendario con premios a los 3, 7, 15 y 30 días. Si te saltas uno, puedes salvarla con un comodín.
+>
+> Acertar a la primera y sin pistas da un comodín.
+>
+> Y para pasar de reto, desliza hacia arriba o hacia abajo.
 
 ### 1.1.1
 
@@ -87,10 +99,10 @@ La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. 
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
 > HOW TO TEST
-> 1. On first launch a short guide points at the button that opens the first puzzle. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
+> 1. A short guide opens first. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap one to open it.
 > 3. Eight correct answers unlock the next level.
-> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad), reveal a letter ("Letra", after an optional video ad) or solve the puzzle with a wildcard ("Resolver"). When no ad is available, hints and letters are free. Every player starts with ten wildcards and earns more by solving the daily puzzle. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and two wildcards for each daily puzzle instead of one.
+> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad), reveal a letter ("Letra", after an optional video ad) or solve the puzzle with a wildcard ("Resolver"). With no ad available, hints and letters are free. New players start with two wildcards and earn more by solving puzzles, keeping a streak and winning the "Reto dorado", a free bonus puzzle that appears at random. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and one more wildcard for each daily puzzle.
 > 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
 > 7. The rating prompt is the system one (StoreKit), only after a correct answer.

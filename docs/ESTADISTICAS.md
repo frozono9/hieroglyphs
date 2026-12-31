@@ -13,10 +13,23 @@ Sirven para responder a tres preguntas: cuánta gente vuelve, en qué reto se at
 | `share_tapped` | Al enviar un reto a alguien |
 | `ad_shown` | Al ver un anuncio |
 | `adfree_bought` | Al quitar los anuncios |
+| `golden` | Reto dorado: `step` dice si ha salido, se ha ganado o se ha perdido |
+| `streak_saved` | Al salvar la racha con comodines, con los días que faltaban |
 
 No se envía nada escrito por la persona, ni nombre, ni identificador del teléfono. El número de visita es al azar y no se guarda. Se apaga en *Ajustes → Datos de uso anónimos*.
 
 El código está en `src/lib/usage.ts` y `design/sms/src/usage.js`.
+
+## «Solo el 12 % lo ha sacado a la primera»
+
+La API de TelemetryDeck es de pago, así que esto va aparte: un contador propio en Cloudflare, dentro del plan gratuito (`servidor/porcentajes`). Guarda dos números por reto: cuántas personas han dado una primera respuesta y cuántas acertaron. Nada más. Un reto no enseña su porcentaje hasta que tiene 100 respuestas. Con *Datos de uso anónimos* apagado no se envía nada.
+
+Está **apagado** hasta que `design/sms/rates.json` tenga la dirección. Para encenderlo:
+
+1. Crea una cuenta gratuita en [Cloudflare](https://dash.cloudflare.com/sign-up) y entra desde el terminal con `npx wrangler login`.
+2. En `servidor/porcentajes`: `npx wrangler d1 create jeroglificos-porcentajes`, y copia el `database_id` en `wrangler.toml`.
+3. `npx wrangler d1 execute jeroglificos-porcentajes --remote --file tabla.sql` y `npx wrangler deploy`.
+4. Copia la dirección que salga en `design/sms/rates.json`. El apartado de la política de privacidad aparece solo.
 
 ## Encenderlas
 

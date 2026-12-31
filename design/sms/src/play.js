@@ -1,5 +1,5 @@
 import { getLocalDateKey } from '../../../src/lib/gameEngine'
-import { dailyStreak } from '../../../src/lib/storage'
+import { bestStreak, calendarPrize, firstGolden, goldenComes, goldenPrize, streakOf, toSave } from '../../../src/lib/rewards'
 import { NOTICE_TIMES } from '../../../src/lib/notices'
 import { keepSave } from './native'
 
@@ -106,37 +106,96 @@ export function recordEdition(date,lang,game,failed){
 }
 export function historyStats(date,lang){
   const log=read('daily'),distribution=[0,0,0,0,0,0]
-  const wins=new Set()
-  for(const [k,n] of Object.entries(log)){
-    if(n>=1&&n<=6){distribution[n-1]++;wins.add(k.split(':')[0])}
-  }
-  const dailyWins=[...wins].sort()
-  const streak=dailyStreak({dailyWins},getLocalDateKey(date))
-  let best=0,run=0,prev=''
-  for(const key of dailyWins){
-    const before=new Date(key+'T12:00:00')
-    before.setDate(before.getDate()-1)
-    run=prev===getLocalDateKey(before)?run+1:1
-    best=Math.max(run,best)
-    prev=key
-  }
+  for(const n of Object.values(log))if(n>=1&&n<=6)distribution[n-1]++
+  const days=daysKept(),key=getLocalDateKey(date)
   const week=Array.from({length:7},(_,i)=>{
     const day=new Date(date)
     day.setDate(date.getDate()-6+i)
     const word=label(day,lang,{weekday:'short'}).replace(/\.$/,'')
-    return [word,word,wins.has(getLocalDateKey(day))?1:i===6?2:0]
+    return [word,word,getLocalDateKey(day) in days.won?1:i===6?2:0]
   })
-  return {distribution,week,streak,best,total:Object.keys(log).length,lastWin:dailyWins.at(-1)}
+  return {distribution,week,streak:streakOf(days,key),best:bestStreak(days),played:key in days.won,total:Object.keys(log).length}
 }
 
+/* ---------- Days in a row ---------- */
+// Any puzzle solved counts for its day, which begins at 8:34 like the one of the day.
+function daysKept(){
+  const saved=read('racha')
+  return {...saved,won:saved.won||{},saved:saved.saved||{}}
+}
+const keepDays=(more,failed=()=>{})=>{
+  try{write('racha',{...daysKept(),...more})}catch{failed();return false}
+  return true
+}
+// Before there was a calendar only the daily puzzle counted. The levels remember when they were solved.
+export function startDays(progress){
+  if(read('racha').won)return
+  const won={}
+  for(const [k,n] of Object.entries(read('daily')))if(n>=1&&n<=6)won[k.split(':')[0]]=1
+  for(const {status,wildcard,completedAt} of Object.values(progress)){
+    const at=new Date(completedAt)
+    if(status==='won'&&!wildcard&&at>0)won[getLocalDateKey(editionDate(at))]=1
+  }
+  keepDays({won})
+}
+/** The first puzzle solved each day: how many days in a row, and the wildcards for it. */
+export function countDay(date){
+  const key=getLocalDateKey(date),{won}=daysKept()
+  if(key in won||!keepDays({won:{...won,[key]:1}}))return null
+  const streak=streakOf(daysKept(),key)
+  return {streak,prize:calendarPrize(streak)}
+}
+export const brokenStreak=date=>toSave(daysKept(),getLocalDateKey(date))
+/** Pays for the days missed. If today was solved already, the day it comes to may have a prize. */
+export function saveStreak(date,failed){
+  const broken=brokenStreak(date),{saved,won}=daysKept(),key=getLocalDateKey(date)
+  if(!broken||!addWildcards(-broken.missed.length,failed))return null
+  if(!keepDays({saved:{...saved,...Object.fromEntries(broken.missed.map(day=>[day,1]))}},failed)){addWildcards(broken.missed.length,failed);return null}
+  const streak=streakOf(daysKept(),key),prize=key in won?calendarPrize(streak):0
+  if(prize)addWildcards(prize,failed)
+  return {streak,prize}
+}
+// The calendar comes up once a day, for whoever has played on another one.
+export const calendarDue=date=>{
+  const key=getLocalDateKey(date),{won,seen}=daysKept()
+  return seen!==key&&Object.keys(won).some(day=>day<key)
+}
+export const calendarSeen=date=>keepDays({seen:getLocalDateKey(date)})
+
+/* ---------- The golden puzzle ---------- */
+// It is decided when a puzzle is solved, never when the game opens.
+export function golden(){
+  const saved=read('dorada')
+  return {since:0,first:0,shown:0,waiting:false,fever:0,...saved}
+}
+export function keepGolden(more){
+  try{write('dorada',{...golden(),...more})}catch{}
+}
+export function goldenAfterWin(){
+  const now=golden(),first=now.shown?0:now.first||firstGolden(),since=now.since+1
+  if(now.waiting)return
+  const waiting=goldenComes(since,first)
+  keepGolden({first,since:waiting?0:since,waiting,shown:now.shown+Number(waiting)})
+}
+export const drawPrize=()=>goldenPrize()
+
 /* ---------- Wildcards ---------- */
-// One solves a whole puzzle. They come from the daily puzzle, pile up and never expire.
-const FIRST_WILDCARDS=10, VIDEOS_A_DAY=3
+// One solves a whole puzzle. They come from playing, pile up and never expire.
+const FIRST_WILDCARDS=2, FIRST_BEFORE=10, VIDEOS_A_DAY=3
+// Hints and letters behind a video: after these, a wildcard or the next day.
+export const HELPS_A_DAY=6
 function purse(){
   const saved=read('comodines')
-  return {left:Number.isInteger(saved.left)&&saved.left>=0?saved.left:FIRST_WILDCARDS,day:saved.day||'',videos:saved.videos||0}
+  return {...saved,left:Number.isInteger(saved.left)&&saved.left>=0?saved.left:FIRST_WILDCARDS,day:saved.day||'',videos:saved.videos||0}
 }
 export const wildcards=()=>purse().left
+// Up to version 1.1 everybody began with ten, and nothing was written until one was won or
+// spent. Whoever had played by then keeps them.
+export function startWildcards(progress){
+  if(Number.isInteger(read('comodines').left))return
+  const played=Object.keys(progress).length||Object.keys(read('daily')).length
+  try{write('comodines',{...purse(),left:played?FIRST_BEFORE:FIRST_WILDCARDS})}catch{}
+}
 export function addWildcards(count,failed){
   const now=purse()
   if(now.left+count<0)return false
@@ -151,4 +210,11 @@ export function videosLeft(date){
 export function countVideo(date){
   const day=getLocalDateKey(date)
   try{write('comodines',{...purse(),day,videos:VIDEOS_A_DAY-videosLeft(date)+1})}catch{}
+}
+export function helpsLeft(date){
+  const now=purse()
+  return Math.max(0,HELPS_A_DAY-(now.helpDay===getLocalDateKey(date)?now.helps||0:0))
+}
+export function countHelp(date){
+  try{write('comodines',{...purse(),helpDay:getLocalDateKey(date),helps:HELPS_A_DAY-helpsLeft(date)+1})}catch{}
 }

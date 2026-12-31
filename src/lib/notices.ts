@@ -14,12 +14,14 @@ export const NOTICE_IDS = [834, STREAK, ...Array.from({ length: NOTICE_DAYS + 1 
  * The phone does not run the game in the background, so every notice is planned while
  * it is open. Each visit throws the old plan away and writes a new one.
  */
-export function planNotices({ now, edition, status, streak, morning, evening, clueOn }: {
+export function planNotices({ now, edition, status, streak, played, morning, evening, clueOn }: {
   now: Date;
   /** The day of the puzzle in play, which starts at 8:34. */
   edition: Date;
   status: 'playing' | 'won' | 'lost';
   streak: number;
+  /** Whether a puzzle has been solved today, so the streak is safe until tomorrow. */
+  played: boolean;
   /** 'H:MM', or empty when the player does not want it. */
   morning: string;
   evening: boolean;
@@ -35,11 +37,11 @@ export function planNotices({ now, edition, status, streak, morning, evening, cl
     const at = on(i, morning);
     add({ id: FIRST + i, channelId: 'reto', title: 'El jeroglífico de hoy', body: clueOn(at) + ' Resuélvelo y gana un comodín.', at });
   }
-  // A lost day already broke the streak. After a win, it is at stake again tomorrow.
-  if (evening && streak >= 2 && status !== 'lost') {
+  // Any puzzle keeps it. Once there is one, it is at stake again tomorrow.
+  if (evening && streak >= 2) {
     add({
-      id: STREAK, channelId: 'racha', at: on(status === 'won' ? 1 : 0, '20:30'),
-      title: `Tu racha de ${streak} días acaba hoy`, body: 'Resuelve el jeroglífico de hoy para no perderla.',
+      id: STREAK, channelId: 'racha', at: on(played ? 1 : 0, '20:30'),
+      title: `Tu racha de ${streak} días acaba hoy`, body: 'Resuelve un jeroglífico para no perderla.',
     });
   }
   return notices;

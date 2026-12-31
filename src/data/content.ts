@@ -15,7 +15,9 @@ import { drawings } from './drawings';
 import hints from './hints.json' with { type: 'json' };
 import { easiest, ladder, openingNow, ours, replaced, starters, waves } from './ladder';
 import { pack } from './pack';
+import pieces from './pieces.json' with { type: 'json' };
 import { dropped, retired } from './retired';
+import why from './why.json' with { type: 'json' };
 
 /**
  * Everything the puzzles are made of, as plain data. The web is always up to date, but the apps
@@ -36,6 +38,8 @@ export const bundled = {
   longerYear, standIns,
   starters, openingNow, easiest, ours, ladder, waves, replaced,
   hints: hints as Record<string, string[]>,
+  why: why as Record<string, string>,
+  pieces: pieces as Record<string, string>,
   drawings,
   pack,
 };
@@ -68,6 +72,7 @@ export function isContent(value: unknown): value is Content {
     Object.keys(bundled.lines).every(key => typeof it.lines[key as keyof Content['lines']] === 'string') &&
     Object.entries(pack).every(([key, part]) => like(part, it.pack[key as keyof typeof pack])) &&
     Object.values(it.hints).every(list => Array.isArray(list) && list.every(hint => typeof hint === 'string')) &&
+    [it.why, it.pieces].every(texts => Object.values(texts).every(text => typeof text === 'string')) &&
     Object.values(it.drawings).every(d => d && typeof d.es === 'string' && typeof d.plain === 'string' && isPlainDrawing(d.svg));
 }
 

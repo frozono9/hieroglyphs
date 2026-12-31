@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { nextIsToday, NOTICE_IDS, NOTICE_TIMES, planNotices } from './notices';
 
 const day = (d: number, h = 8, m = 34) => new Date(2026, 11, d, h, m);
-const base = { now: day(16, 19, 0), edition: day(16), status: 'playing' as const, streak: 0, morning: '8:34', evening: true, clueOn: (d: Date) => `¿Día ${d.getDate()}?` };
+const base = { now: day(16, 19, 0), edition: day(16), status: 'playing' as const, streak: 0, played: false, morning: '8:34', evening: true, clueOn: (d: Date) => `¿Día ${d.getDate()}?` };
 const when = (list: ReturnType<typeof planNotices>) => list.map(n => [n.channelId, n.at.getDate(), n.at.getHours() + ':' + n.at.getMinutes()]);
 
 describe('avisos', () => {
@@ -19,8 +19,8 @@ describe('avisos', () => {
     const evening = (over: object) => when(planNotices({ ...base, morning: '', ...over }));
     expect(evening({ streak: 1 })).toEqual([]);
     expect(evening({ streak: 2 })).toEqual([['racha', 16, '20:30']]);
-    expect(evening({ streak: 2, status: 'won' })).toEqual([['racha', 17, '20:30']]);
-    expect(evening({ streak: 2, status: 'lost' })).toEqual([]);
+    expect(evening({ streak: 2, played: true })).toEqual([['racha', 17, '20:30']]);
+    expect(evening({ streak: 2, status: 'lost' })).toEqual([['racha', 16, '20:30']]);
     expect(evening({ streak: 2, now: day(16, 21) })).toEqual([]);
     expect(evening({ streak: 2, evening: false })).toEqual([]);
   });

@@ -70,3 +70,8 @@ export function art(p, cls=''){
   const second=layout!=='inside'&&inner?`<div class="pieceRow ${divider?'ruled':''}">${inner}</div>`:''
   return `<div class="rebus ${cls}" role="img" aria-label="${alt}"><div class="piecesArt layout-${layout}"><div class="pieceRow">${upper}</div>${second}</div></div>`
 }
+// The same drawing with the word of each piece under it. What a word leaves out is struck through.
+export function labelled(p,words,cls=''){
+  const cells=p.scene.tokens.map((t,i)=>`<span class="piece">${tok(t)}<b>${esc(words[i]).replace(/\((.*?)\)/g,'<s>$1</s>')}</b></span>`).join('')
+  return `<div class="rebus words ${cls}" role="img" aria-label="${esc(words.join(', ').replace(/[()]/g,''))}"><div class="piecesArt layout-row"><div class="pieceRow">${cells}</div></div></div>`
+}

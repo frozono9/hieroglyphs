@@ -88,6 +88,12 @@ const solve = async (page: Page, puzzle: (typeof levels)[number]['puzzles'][numb
 test.beforeEach(async ({ baseURL, context, page }) => {
   // The guide of the first visit has its own tests.
   await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
+  // The golden puzzle comes by chance, and the calendar over the home screen: both have their own tests.
+  await page.addInitScript(() => {
+    localStorage['jeroglifics-sms-v1:dorada'] ??= '{"shown":1,"since":-999}';
+    localStorage['jeroglifics-sms-v1:racha'] ??= '{"seen":"2026-12-16"}';
+    localStorage['jeroglifics-sms-v1:comodines'] ??= '{"left":10}';
+  });
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
       const file = new URL(route.request().url()).pathname.slice(new URL(baseURL!).pathname.length);
@@ -100,7 +106,9 @@ test.beforeEach(async ({ baseURL, context, page }) => {
 });
 
 const purse = (page: Page, saved: object) => page.addInitScript(value => {
-  if (!localStorage.getItem('jeroglifics-sms-v1:comodines')) localStorage.setItem('jeroglifics-sms-v1:comodines', JSON.stringify(value));
+  if (sessionStorage.getItem('purse')) return;
+  sessionStorage.setItem('purse', '1');
+  localStorage.setItem('jeroglifics-sms-v1:comodines', JSON.stringify(value));
 }, saved);
 const streakOf = (page: Page, days: number) => page.addInitScript(log => {
   if (!localStorage.getItem('jeroglifics-sms-v1:daily')) localStorage.setItem('jeroglifics-sms-v1:daily', JSON.stringify(log));
@@ -123,7 +131,9 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await press(page, 'useWildcard');
   await expect(page.locator('.result .verdict')).toHaveText('Resuelto con comodín');
   await expect(page.locator('.result .answer')).toHaveText(first.answer);
-  await expect(page.locator('.result .explanation')).not.toBeEmpty();
+  await expect(page.locator('.result .because')).not.toBeEmpty();
+  // A wildcard is no clean win.
+  await expect(page.locator('.result')).not.toContainText('Has ganado');
   await press(page, 'nextSlot');
   await expect(left(page)).toHaveText('9');
   await expect(page.locator('.puzzle')).toContainText(second.clue);
@@ -157,38 +167,70 @@ test('Los comodines que quedan se ven en Resolver y en Ajustes, también a 320 p
   await expect(page.getByRole('dialog')).toContainText('Tus comodines');
 });
 
-test('Las flechas pasan de un reto a otro, resueltos o no, sin perder el teclado', async ({ page }) => {
+test('El siguiente reto siempre asoma, resuelto o no, y se llega sin perder el teclado', async ({ page }) => {
   const [first, second, third] = levels[0].puzzles;
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
-  const previous = page.getByRole('button', { name: 'Reto anterior' }), next = page.getByRole('button', { name: 'Reto siguiente' });
-  await expect(previous).toBeDisabled();
+  const sheet = page.locator('.page:not(.ghost) .nextSheet'), previous = page.getByRole('button', { name: 'Reto anterior' });
+  await expect(page.locator('.turn')).toHaveCount(0);
+  await expect(previous).toHaveCount(0);
+  await expect(sheet).toBeInViewport();
   await solve(page, first);
-  await next.click();
+  await sheet.click();
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   await page.locator('.answerInput').tap();
-  await next.tap();
+  await sheet.tap();
   await expect(page.locator('.puzzle')).toContainText(third.clue);
   await expect(page.locator('.answerInput')).toBeFocused();
-  const [back, forth] = [(await previous.boundingBox())!, (await next.boundingBox())!];
-  expect(back.x + back.width).toBeLessThanOrEqual(forth.x + 1);
-  expect(forth.x + forth.width).toBeLessThanOrEqual(390);
-  for (const box of [back, forth]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(42);
-  await previous.click();
-  await previous.click();
-  await expect(page.locator('.result .answer')).toHaveText(first.answer);
+  // Whoever cannot swipe still has the way back, and so does a keyboard.
+  await previous.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.puzzle')).toContainText(second.clue);
   // One step back is the level, however many puzzles have gone by.
   await press(page, 'back');
   await expect(page.locator('.levelPage')).toBeVisible();
+  // The last of a level has nothing under it until the next one opens.
   await press(page, 'slot:' + (levels[0].puzzles.length - 1));
-  await expect(next).toBeDisabled();
+  await expect(page.locator('.puzzle')).toContainText(levels[0].puzzles.at(-1)!.clue);
   await page.goto('./#cine');
   await press(page, 'room:0');
   await press(page, 'film:0');
-  await expect(page.getByRole('button', { name: 'Película anterior' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Película siguiente' }).click();
+  await expect(page.getByRole('button', { name: 'Película anterior' })).toHaveCount(0);
+  await sheet.click();
   await expect(page.locator('.gameBar h1')).toContainText('Película 2');
+  // The one of the day has no neighbours.
   await page.goto('./#daily');
-  await expect(page.locator('.turn')).toHaveCount(0);
+  await expect(page.locator('.puzzle')).toContainText(daily.clue);
+  await expect(page.locator('.nextSheet')).toHaveCount(0);
+});
+
+test('En los niveles, a la primera y sin pistas se gana un comodín; con ayuda o con fallos, no', async ({ page }) => {
+  const [first, second, third] = levels[0].puzzles;
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await solve(page, first);
+  await expect(action(page, 'go:wildcards')).toContainText('Has ganado un comodín');
+  await expect(action(page, 'go:wildcards')).toContainText('A la primera y sin pistas · Tienes 11');
+  // Only once for each puzzle.
+  await page.reload();
+  await expect(page.locator('.result')).toContainText('Tienes 11');
+  await page.locator('.page:not(.ghost) .nextSheet').click();
+  await expect(left(page)).toHaveText('11');
+  await press(page, 'hint:author');
+  await solve(page, second);
+  await expect(page.locator('.result')).not.toContainText('Has ganado');
+  await press(page, 'nextSlot');
+  await page.locator('.answerInput').fill('z'.repeat(normalizeToInputLetters(third.answer).length));
+  await page.locator('.answerInput').press('Enter');
+  await solve(page, third);
+  await expect(page.locator('.result')).not.toContainText('Has ganado');
+  await press(page, 'nextSlot');
+  await expect(left(page)).toHaveText('11');
+});
+
+test('El reto de Hoy da dos comodines a la primera y sin pistas', async ({ page }) => {
+  await page.goto('./#daily');
+  await solve(page, daily);
+  await expect(action(page, 'go:wildcards')).toContainText('Has ganado 2 comodines');
+  await expect(action(page, 'go:wildcards')).toContainText('A la primera y sin pistas · Tienes 12');
 });
 
 test('El reto de Hoy no admite comodines, pero da uno al resolverlo, y solo una vez', async ({ page }) => {
@@ -211,15 +253,15 @@ test('El reto de Hoy no admite comodines, pero da uno al resolverlo, y solo una 
   await expect(action(page, 'alarm')).toHaveCount(0);
 });
 
-test('A los siete días seguidos hay uno más, y quien quitó los anuncios gana dos', async ({ page }) => {
+test('A los siete días seguidos hay dos más, quien quitó los anuncios gana dos y a la primera, otro', async ({ page }) => {
   await install(page, { owned: true });
   await streakOf(page, 6);
   await page.goto('./');
   await expect(page.locator('.today')).toContainText('gana 2 comodines');
   await press(page, 'go:daily');
   await solve(page, daily);
-  await expect(action(page, 'go:wildcards')).toContainText('Has ganado 3 comodines');
-  await expect(action(page, 'go:wildcards')).toContainText('Uno, por 7 días seguidos · Tienes 13');
+  await expect(action(page, 'go:wildcards')).toContainText('Has ganado 5 comodines');
+  await expect(action(page, 'go:wildcards')).toContainText('A la primera: 1 · 7 días seguidos: 2 · Tienes 15');
 });
 
 test('Si se falla el de Hoy, su hoja también se va y no hay comodín', async ({ page }) => {
@@ -366,7 +408,7 @@ test('Los avisos se ofrecen al ganar el de Hoy, y el permiso del teléfono viene
   const list = await planned(page);
   const tomorrow = getPuzzlesByLang('es')[1];
   expect(list[0]).toEqual(['reto', '2026-12-17T07:34:00.000Z', 'El jeroglífico de hoy', tomorrow.clue + ' Resuélvelo y gana un comodín.']);
-  expect(list.at(-1)).toEqual(['racha', '2026-12-17T19:30:00.000Z', 'Tu racha de 4 días acaba hoy', 'Resuelve el jeroglífico de hoy para no perderla.']);
+  expect(list.at(-1)).toEqual(['racha', '2026-12-17T19:30:00.000Z', 'Tu racha de 4 días acaba hoy', 'Resuelve un jeroglífico para no perderla.']);
   // Each one has its own switch, and the hour can change.
   await page.goto('./#settings');
   await press(page, 'alarmStreak');

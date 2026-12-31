@@ -41,6 +41,8 @@ h1{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:800;letter-spacing:
 #art{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);min-height:120px;padding:10px 0}
 #answer{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 #why{margin:4px 0 0;text-align:center}
+#because{margin:10px 0 0;text-align:center;font-weight:700;text-wrap:balance}
+#because:empty{display:none}
 #was{margin:12px 0 0;padding:10px 14px;border-radius:18px;background:#17131f14;overflow-wrap:anywhere}
 ol{margin:14px 0 0;padding:12px 14px 12px 34px;border-radius:18px;background:#ffffff8c}
 li+li{margin-top:6px}li::marker{font-weight:800}
@@ -70,7 +72,7 @@ dialog button{width:100%;height:48px;margin-top:10px;border-radius:24px;backgrou
   <div id="where"></div>
   <h1 id="clue"></h1>
   <div id="art"></div>
-  <div id="answer"></div><p id="why"></p>
+  <div id="answer"></div><p id="because"></p><p id="why"></p>
   <p id="was" hidden></p>
   <ol id="hints" aria-label="Pistas"></ol>
   <div id="flags" role="group" aria-label="Qué falla">
@@ -129,7 +131,7 @@ function show(i){
   $('was').textContent=v.was?'Dijiste: '+v.was:'';$('was').hidden=!v.was;
   $('where').textContent=(group.indexOf(p)+1)+' de '+group.length+' · #'+p.k+(p.new?' · Cambiado':'');
   $('clue').textContent=p.clue;$('clue').hidden=!p.clue;
-  $('art').innerHTML=p.art;$('answer').textContent=p.answer;$('why').textContent=p.why;
+  $('art').innerHTML=p.art;$('answer').textContent=p.answer;$('because').textContent=p.because||'';$('why').textContent=p.why;
   $('hints').replaceChildren(...p.hints.map(h=>Object.assign(document.createElement('li'),{textContent:h})));
   for(const b of document.querySelectorAll('[data-flag]'))b.setAttribute('aria-pressed',String(v.f.includes(b.dataset.flag)));
   $('text').value=v.t;$('saved').textContent=hasNote(v)?'Guardado':'';

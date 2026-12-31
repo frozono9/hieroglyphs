@@ -12,9 +12,10 @@ const { outputFiles } = await build({
     import { calendar } from './src/data/historical';
     import { rooms } from './src/data/cine';
     import { hintsOf } from './src/data/hints';
+    import { whyOf } from './src/data/why';
     import { art } from './design/sms/src/graphics.js';
     const number = p => p.id.match(/(\\d+)$/)[1];
-    const row = (p, k, g) => ({ k, g, clue: p.clue, answer: p.answer, why: p.explanation, hints: hintsOf(p).filter(Boolean), art: art(p) });
+    const row = (p, k, g) => ({ k, g, clue: p.clue, answer: p.answer, why: p.explanation, because: whyOf(p), hints: hintsOf(p).filter(Boolean), art: art(p) });
     const levels = numberedJourney({}).levels.flatMap((l, i) => l.puzzles.map(p => row(p, number(p), 'Nivel ' + (i + 1))));
     const seen = new Set(levels.map(p => p.k));
     export const smallest = Math.min(...numberedJourney({}).levels.map(l => l.puzzles.length));

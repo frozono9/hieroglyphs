@@ -1,9 +1,12 @@
 import spreads from './guion.json'
 import {getDailyPuzzle,getLocalDateKey} from '../../../src/lib/gameEngine'
 import {progressForDay} from '../../../src/lib/rotation'
-import {tourKept,keepTour,editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo} from './play'
+import {tourKept,keepTour,editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo,helpsLeft,countHelp,HELPS_A_DAY,startWildcards,startDays,countDay,brokenStreak,saveStreak,calendarDue,calendarSeen,golden,keepGolden,goldenAfterWin,drawPrize} from './play'
+import {tellFirst,rateOf,lookForRates} from './rates'
+import {rateLine} from '../../../src/lib/rates'
+import {CALENDAR_DAYS,calendarPrize,nextCalendarPrize,FEVER} from '../../../src/lib/rewards'
 import {appIcon,boxes} from './appIcon'
-import {icon,status,esc,btn,ib,big,sub,row,photo,art,plain} from './graphics'
+import {icon,status,esc,btn,ib,big,sub,row,photo,art,labelled,plain} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
 import {storyPuzzles,chapters} from '../../../src/data/story'
 import {SOLVES_PER_PAGE} from '../../../src/data/story/collection'
@@ -20,6 +23,7 @@ import {isNativeApp,hideSplash,syncStatusBar,haptic,allowNotices,scheduleNotices
 import {SUPPORT_EMAIL,APP_STORE_URL} from '../../../src/lib/site'
 import {count,countOpen,letUsage,measuresUsage} from './usage'
 import {hintsOf} from '../../../src/data/hints'
+import {whyOf,piecesOf} from '../../../src/data/why'
 import {content,contentWorks} from '../../../src/data/content'
 import {lookForContent,newContent} from './updates'
 import {startAds,offersVideo,watchForLetter,watchVideo,countWin,pauseDue,takePause,hasAdChoices,openAdChoices,QUIET_WINS} from './ads'
@@ -59,8 +63,8 @@ function persist(typing=false){
  if(!play||!progress)return
  saveBook(prefs,progress,practiceMap,saveError,typing)
  if(typing||!isNativeApp())return
- const day=progress[today().id],{streak}=historyForPlayer()
- scheduleNotices(planNotices({now:new Date(),edition,status:day?.status||'playing',streak,
+ const day=progress[today().id],{streak,played}=historyForPlayer()
+ scheduleNotices(planNotices({now:new Date(),edition,status:day?.status||'playing',streak,played,
    morning:prefs.alarm?prefs.alarmTime:'',evening:prefs.alarmStreak,
    clueOn:date=>getDailyPuzzle(getPuzzlesByLang(prefs.lang),date).clue}))
 }
@@ -75,7 +79,7 @@ const cineOpen=()=>daysOfCine()>0
 const filmsWon=()=>films.filter(solved).length
 const roomOf=i=>rooms.findIndex(r=>r.films.includes(films[i]))
 const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
-const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind','invite'].includes(id)
+const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','helpsOver','noAds','wildcard','wildcards','remind','invite','racha'].includes(id)
 const games=['daily','mission','backissue','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -96,10 +100,12 @@ const solved=(p)=>progress[p.id]?.status==='won'
 const SHEETS=['#ffd21f','#86d8ff','#ffa9d8','#a9e34b','#5fe3c5','#ffc078','#9cc2ff','#f4e04d','#ff9fc0','#7fe08a']
 const LILACS=['#cdb4ff','#bda0fb','#d9c6ff','#c4aafd','#b596f7','#d2bcff']
 const CORAL='#ff8f70',GREY='#e4e0ea'
+// A golden puzzle keeps its colour once it is won. No other sheet is as deep.
+const GOLD='#f2b816'
 // Deeper than any level. It belongs to the sheet of the home screen that leads to them all.
 const SKY='#5fc0ff'
 const levelTone=i=>SHEETS[i%SHEETS.length]
-const toneOf=p=>!p.story?CORAL:p.story.level?levelTone(p.story.level+p.story.slot-2):LILACS[(p.number-1)%LILACS.length]
+const toneOf=p=>progress[p.id]?.golden||progress[p.id]?.goldenWon?GOLD:!p.story?CORAL:p.story.level?levelTone(p.story.level+p.story.slot-2):LILACS[(p.number-1)%LILACS.length]
 // The level in play wears the colour of its next puzzle. A level nearby in that colour, or in one
 // too close to it, takes the colour the level in play has left free.
 const KIN=[0,1,2,3,4,5,1,0,2,4]
@@ -126,6 +132,7 @@ function fresh(){
     const saved=loadBook(prefs.lang)
     progress=progressForDay(saved.progress,today(),edition)
     practiceMap=saved.practice
+    startWildcards(progress);startDays(progress)
     level=journey().currentLevel-1
     locked=journey().nextLevel?.number-1||0
     statsDemo=historyForPlayer().distribution
@@ -150,8 +157,9 @@ function sync(label,body,how='push',dir='push'){
   const won=games.includes(from)&&g?.state.status!=='playing'
   sheet='';currentHint='';indexOpen=false
   body()
+  if(games.includes(view)&&g.state.golden)haptic('unlock')
   // The next puzzle rises from the sheet that was already in sight.
-  motion=dir==='push'&&games.includes(from)&&games.includes(view)?won?'rise':'swap':dir==='push'&&touched?'open':dir
+  motion=dir==='push'&&games.includes(from)&&games.includes(view)?turned<0?'sink':won||turned>0?'rise':'swap':dir==='push'&&touched?'open':dir
   render(label,0)
 }
 function clearSheet(){
@@ -303,11 +311,18 @@ function levelSheet(){
  const head=btn('level:'+(l.number-1),`<strong>${esc(l.title)}</strong><small>${l.solved} de ${l.puzzles.length}</small>${bars(l.puzzles)}`,'frontHead')
  const body=p?btn('suggest',art(p,'cover'),'frontArt',t('Juga al repte ','Jugar al reto ')+p.story.slot)+goOn('suggest',l.solved||j.totalSolved?t('Continua','Continuar'):t('Comença','Empezar'))
    :`<p class="frontArt allDone">${t('Els tens tots!','¡Los tienes todos!')}</p>`
- return `<section class="front" ${tint(p?toneOf(p):levelTone(l.number-1))}>${head}${body}</section>`
+ return `<section class="front${p&&isGolden(p)?' gold':''}" ${tint(p?toneOf(p):levelTone(l.number-1))}>${head}${body}</section>`
 }
+// The days in a row, always in sight. Pale until today has its puzzle.
+function flame(){
+ if(!play)return ''
+ const {streak,played,best}=historyForPlayer()
+ return best?btn(go('racha'),icon('Flame',22,2.4)+`<b>${streak}</b>`,'flame'+(played?' lit':''),t('Ratxa: ','Racha: ')+inARow(streak)):''
+}
+const inARow=n=>n===1?t('1 dia','1 día'):n+t(' dies seguits',' días seguidos')
 const goOn=(action,text)=>btn(action,`<span class="goLabel">${text}</span>${icon('ArrowRight',24,2.8)}`,'goOn')
 function inbox(){
- return page(bar(name(1),ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${allSheet()}${levelSheet()}</div>`,'','inbox')
+ return page(bar(name(1),flame()+ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${allSheet()}${levelSheet()}</div>`,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -355,12 +370,12 @@ function board(){
    :`<li class="hintNote">${icon('Bulb',22)}<span>${esc(e.text)}</span></li>`).join('')
  return `<ol class="board${justAdded?' added':''}" aria-label="${t('Intents i pistes','Intentos y pistas')}">${items}</ol>`
 }
-// The arrows of the header go through the level or the films, solved or not.
+// The puzzles of a level, or the films, one after another: up for the next, down for the last one.
 const sequence=()=>g.mode==='mission'?[chapter().puzzles,slot]:g.mode==='film'?[films,film]:null
-function arrows(){
- const [list,at]=sequence(),isFilm=g.mode==='film'
- const arrow=(step,ico,label)=>btn('turn:'+step,icon(ico,23,3),'turn',label,list[at+step]?'':'disabled')
- return arrow(-1,'ChevronLeft',isFilm?t('Pel·lícula anterior',pack.one+' anterior'):t('Repte anterior','Reto anterior'))+arrow(1,'ChevronRight',isFilm?t('Pel·lícula següent',pack.one+' siguiente'):t('Repte següent','Reto siguiente'))
+// Only a swipe down shows the way back. This is the same for a keyboard or a screen reader.
+function turnBack(){
+ const [list,at]=sequence()||[]
+ return list?.[at-1]?btn('turn:-1',g.mode==='film'?t('Pel·lícula anterior',pack.one+' anterior'):t('Repte anterior','Reto anterior'),'sr'):''
 }
 function puzzleBlock(){
  const {p}=g
@@ -379,8 +394,8 @@ function explanation(p){
    // GA-VIO-TA stays on one line.
    .replace(/<mark>[^<]{1,5}<\/mark>(?:-<mark>[^<]{1,5}<\/mark>){1,2}/g,'<span class="whole">$&</span>')
 }
-function reward(action,ico,title,mini){
- return btn(action,`<span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText"><b>${esc(title)}</b><small>${mini}</small></span>${icon('ChevronRight',18,2.2)}`,'row reward')
+function reward(action,ico,title,mini,cls=''){
+ return btn(action,`<span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText"><b>${esc(title)}</b><small>${mini}</small></span>${icon('ChevronRight',18,2.2)}`,'row reward '+cls)
 }
 // The pieces of the puzzle fly around the answer: where from left and from top, size and turn.
 const SPOTS=[[[3,8,84,-16],[70,5,90,14],[42,5,56,24],[25,54,44,-28],[57,52,42,-10]],[[4,30,60,20],[72,18,84,-14],[37,40,70,10],[22,4,40,-24],[57,2,42,26]]]
@@ -395,28 +410,47 @@ function scatter(p,k){
    return `<i class="${text?'text':''}" style="left:${x}%;top:${y}%;--size:${Math.round(size/(text?Math.max(1,piece.length*.6):1))};rotate:${turn}deg;--i:${i+k*5}">${esc(piece)}</i>`
  }).join('')}</div>`
 }
-// Pieces cut, turned or inside one another only make sense in their place.
-const isPlain=({tokens,layout='row',bottomTokens})=>layout==='row'&&!bottomTokens?.length&&!tokens.some(o=>o.crop||o.rotate||o.flipX||o.strike||o.inset||o.sub||o.size)
 // The subject says what helps to find a fault: which puzzle, where it is played and with which revision.
 const mailTo=what=>`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${what} (${isNativeApp()?onPhone('iPhone','Android'):'web'}, retos ${content.revision})`)}`
+// The number of a puzzle. The films have their own.
+const keyOf=p=>p.story?.level===0?'C'+p.number:p.id.split('-').at(-1)
+// At the first try and with no help at all.
+const cleanWin=s=>s.status==='won'&&!s.wildcard&&s.guesses.length===1&&!s.extraHintUsed&&!s.revealedIndices.length
+// Where the wildcards of a win come from. The plain one of the daily puzzle needs no words.
+function whyGained(state){
+ const names={clean:t('A la primera i sense pistes','A la primera y sin pistas'),golden:t('Repte daurat','Reto dorado'),fever:t('Febre daurada','Fiebre dorada'),streak:inARow(state.day)}
+ const list=(state.gains||(state.clean?[['clean',1]]:[])).filter(([kind])=>names[kind])
+ if(list.length>1)names.clean=t('A la primera','A la primera')
+ return list.map(([kind,n])=>`<span>${names[kind]}${list.length>1?': '+n:''} ·</span> `).join('')
+}
 function result(){
  const {p,state,mode}=g
- const won=state.status==='won',n=state.guesses.length
+ const won=state.status==='won',n=state.guesses.length,clean=mode==='mission'&&cleanWin(state)
  const verdict=!won?t('S’han acabat els intents. Era…','Se acabaron los intentos. Era…')
    :state.wildcard?t('Resolt amb un comodí','Resuelto con comodín')
-   :mode==='daily'?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
+   :mode==='daily'||clean?(n===1?t('A la primera!','¡A la primera!'):t(`Encertat en ${n} intents`,`Acertado en ${n} intentos`))
    :t('Encertat!','¡Acertado!')
  let more=''
- if(state.gained)more+=reward(go('wildcards'),'Wand',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),(state.streakGift?t(`Un, per ${state.streakGift} dies seguits`,`Uno, por ${state.streakGift} días seguidos`)+' · ':'')+t('En tens ','Tienes ')+wildcards())
+ if(state.gained)more+=reward(go('wildcards'),'Wand',t('Has guanyat ','Has ganado ')+countWildcards(state.gained),whyGained(state)+`<span>${t('En tens ','Tienes ')+wildcards()}</span>`,state.goldenWon?'golden':'')
+ if(state.goldenWon==='fever')more+=reward(go('wildcards'),'Flame',t('Febre daurada','Fiebre dorada'),t(`Un comodí més per cada un dels ${FEVER} pròxims encerts`,`Un comodín más por cada uno de tus ${FEVER} próximos aciertos`),'golden')
+ if(state.day){
+   const next=nextCalendarPrize(state.day)
+   more+=reward(go('racha'),'Flame',state.day===1?t('Primer dia de ratxa','Primer día de racha'):inARow(state.day),(next.left===1?t('Demà en guanyes ','Mañana ganas '):t(`En ${next.left} dies guanyes `,`En ${next.left} días ganas `))+countWildcards(next.wildcards))
+ }
  if(mode==='mission'&&priorAward?.unlocked)more+=reward('go:unlocked','ArrowRight',journey().levels[priorAward.unlocked.number-1].title,t('Nivell desbloquejat','Nivel desbloqueado'))
  if(mode==='daily')more+=`<p class="nextOne">${nextOne()}</p>`
  const from=creditOf(p.source)
- if(from)more+=btn(go('source'),`${t('Publicat el ','Publicado en ')+from.year} · ${esc(from.name)}, ${from.what}`,'credit')
+ if(from)more+=btn(go('source'),icon('Newspaper',19,2.2)+`<span>${esc(from.name)}, ${from.year}<br>${from.what}</span>`,'credit from')
  else if(p.source)more+=btn(go('source'),t('La lectura i la font','La lectura y la fuente'),'credit')
- more+=SUPPORT_EMAIL?`<a class="credit" href="${mailTo(`Reto ${mode==='film'?'C'+p.number:p.id.split('-').at(-1)}: ${p.answer}`)}">${t('Alguna cosa estranya en aquest repte?','¿Algo raro en este reto?')}</a>`:''
+ more+=SUPPORT_EMAIL?`<a class="credit" href="${mailTo(`Reto ${keyOf(p)}: ${p.answer}`)}">${t('Alguna cosa estranya en aquest repte?','¿Algo raro en este reto?')}</a>`:''
  const long=Math.max(...p.answer.split(/\s+/).map(inEms)).toFixed(2),size=p.answer.length>30?46:p.answer.length>18?56:92
- const drawing=won&&isPlain(p.scene)?'':btn(go('puzzleArt'),art(p,'recap'),'recapButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
- return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><div class="said"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${drawing}<p class="answer" style="--long:${long};--most:${size}">${esc(p.answer)}</p></div><div class="why"><p class="explanation">${explanation(p)}</p>${canInvite()?btn(go('invite'),icon('Share',21,2.5)+`<span>${t('Repta algú','Retar a alguien')}</span>`,'inviteBtn'):''}${more}</div></div>${won?scatter(p,1):''}</section>`
+ // The question comes back with its answer, so that one can see why it was that one: how each
+ // drawing is read goes under it, and one line says what the answer has to do with the question.
+ const words=piecesOf(p),why=whyOf(p),how=explanation(p)
+ const rare=rateLine(rateOf(keyOf(p)))
+ const drawing=btn(go('puzzleArt'),words?labelled(p,words,'recap'):art(p,'recap'),'recapButton',t('Amplia el jeroglífic','Amplía el jeroglífico'))
+ const reading=why&&(words||!how.includes('<mark>'))?'':`<p class="explanation${why?' minor':''}">${how}</p>`
+ return `<section class="result ${won?'won':'lost'}${state.wildcard?' wild':''}" tabindex="-1">${won?scatter(p,0):''}<div class="reveal"><div class="said"><p class="verdict${mode!=='daily'&&!state.wildcard?' sr':''}">${verdict}</p>${p.clue?`<p class="asked">${esc(p.clue)}</p>`:''}${drawing}<p class="answer" style="--long:${long};--most:${size}">${esc(p.answer)}</p>${rare?`<p class="rare">${rare}</p>`:''}</div><div class="why">${why?`<p class="because">${esc(why)}</p>`:''}${reading}${canInvite()?btn(go('invite'),icon('Share',21,2.5)+`<span>${t('Repta algú','Retar a alguien')}</span>`,'inviteBtn'):''}${more}</div></div>${won?scatter(p,1):''}</section>`
 }
 // What the other person gets: the question, the drawing and the empty boxes. Never the answer,
 // nor the letters this player has uncovered.
@@ -437,7 +471,7 @@ async function invite(){
  card.classList.add('plain')
  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
  try{
-   const answer=sendInvite(card.getBoundingClientRect(),t('El treus?','¿Lo sacas?')+' '+APP_STORE_URL)
+   const answer=sendInvite(card.getBoundingClientRect(),(rateOf(keyOf(g.p))<=40?rateLine(rateOf(keyOf(g.p)))+'. ':'')+t('El treus?','¿Lo sacas?')+' '+APP_STORE_URL)
    setTimeout(()=>card.classList.remove('plain'),600)
    if((await answer).sent&&sheet==='invite')clearSheet()
  }catch{notify(t('Ara no es pot compartir.','Ahora no se puede compartir.'))}
@@ -447,36 +481,39 @@ async function invite(){
 function gameHeader(){
  const {p,mode}=g
  const part=(where,what)=>`<span class="sr">${esc(where)} · </span>${what}`
- const title=mode==='mission'?part(chapter().title,t('Repte ','Reto ')+(slot+1)):mode==='film'?part(rooms[room].title,t('Pel·lícula ',pack.one+' ')+p.number)
+ const title=g.state.golden?part(mode==='mission'?chapter().title+' · '+t('Repte ','Reto ')+(slot+1):rooms[room].title,t('Repte daurat','Reto dorado')):mode==='mission'?part(chapter().title,t('Repte ','Reto ')+(slot+1)):mode==='film'?part(rooms[room].title,t('Pel·lícula ',pack.one+' ')+p.number)
    :mode==='daily'?name(0):mode==='received'?t('Repte rebut','Reto recibido'):t('Jeroglífic','Jeroglífico')
  const progressBars=mode==='mission'?bars(chapter().puzzles,p):mode==='film'?bars(rooms[room].films,p):''
- const right=sequence()?arrows():ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),23)
+ const right=sequence()?turnBack():ib(go('help'),'CircleHelp',t('Com s’hi juga','Cómo se juega'),23)
  // Stuck, or just amused: the drawing can go to somebody else at any time.
  const ask=canInvite()&&g.state.status==='playing'&&!touring()?ib(go('invite'),'Share',t('Repta algú','Retar a alguien'),23):''
  return bar(title,ask+right,backBtn(),'gameBar',progressBars)
 }
 function gamePage(){
  const done=g.state.status!=='playing',tone=g.state.status==='lost'?GREY:toneOf(g.p)
- if(done)return page(gameHeader(),result(),resultNav(tone),'game done '+g.mode,tone)
- return page(gameHeader(),puzzleBlock()+board(),composer(),'game '+g.mode+(g.state.events.some(e=>e.kind==='hint')?' later':''),tone)
+ if(done)return page(gameHeader(),result(),resultNav(tone),'game done '+g.mode+(tone===GOLD?' gold':''),tone)
+ return page(gameHeader(),puzzleBlock()+board()+(g.state.golden?glints():''),composer()+(sequence()?ahead(tone,'slim'):''),'game '+g.mode+(tone===GOLD?' gold':'')+(g.state.events.some(e=>e.kind==='hint')?' later':''),tone)
 }
 // What comes next is already in sight: the edge of its sheet, with its drawing.
-function nextSheet(action,label,p,tone,under){
- return btn(action,`<span class="goLabel">${label}</span>${p?art(p,'peek'):icon('ArrowRight',28,2.8)}`,'nextSheet',label,tint(tone===under?'#fff':tone))
+function nextSheet(action,label,p,tone,under,cls=''){
+ const gold=p&&isGolden(p)
+ if(gold)label=t('Repte daurat','Reto dorado')
+ return btn(action,`<span class="goLabel">${label}</span>${p?art(p,'peek'):icon('ArrowRight',28,2.8)}`,'nextSheet '+(gold?'gold ':'')+cls,label,tint(tone===under&&!gold?'#fff':tone))
+}
+// It is there from the start, solved or not: that is how one knows that the puzzles go up and
+// down. Right after solving one comes the next to solve; otherwise, simply the one after it.
+function ahead(under,cls=''){
+ const film=g.mode==='film',[list,at]=sequence()
+ const follows=g.solvedNow?null:list[at+1]
+ const p=follows||(film?cineOpen()&&nextFilm():nextInLevel(chapter(),g.p,progress))
+ if(p&&p!==g.p)return nextSheet(follows?'turn:1':film?'nextFilm':'nextSlot',t('Següent','Siguiente'),p,toneOf(p),under,cls)
+ if(film)return nextSheet(cineOpen()?go('cine'):go('inbox'),cineOpen()?t('Totes les sales','Todas las salas'):name(1),null,'#fff',under,cls)
+ const next=chapter(level+1)
+ if(next?.available)return nextSheet('level:'+(level+1),next.title,null,levelTone(level+1),under,cls)
+ return nextSheet(go('story'),name(3),null,'#fff',under,cls)
 }
 function resultNav(under){
- const {mode}=g
- if(mode==='mission'){
-   const p=nextInLevel(chapter(),g.p,progress),next=chapter(level+1)
-   if(p)return nextSheet('nextSlot',t('Següent','Siguiente'),p,toneOf(p),under)
-   if(next?.available)return nextSheet('level:'+(level+1),next.title,null,levelTone(level+1),under)
-   return nextSheet(go('story'),name(3),null,'#fff',under)
- }
- if(mode==='film'){
-   const p=cineOpen()&&nextFilm()
-   if(p)return nextSheet('nextFilm',t('Següent','Siguiente'),p,toneOf(p),under)
-   return nextSheet(cineOpen()?go('cine'):go('inbox'),cineOpen()?t('Totes les sales','Todas las salas'):name(1),null,'#fff',under)
- }
+ if(sequence())return ahead(under)
  const p=journey().suggested
  return (p?nextSheet('suggest',t('Segueix al ','Seguir en ')+chapter(p.story.level-1).title,p,toneOf(p),under):nextSheet(go('story'),name(3),null,'#fff',under))
 }
@@ -533,6 +570,7 @@ function combined(draft=g.state.draft,showAll=false){
 }
 function hint(kind,quiet=false){
  const {p,state:s}=g
+ if(s.golden)return
  if(kind==='letter'){
     const target=letters(p.answer),width=target.length
     if(s.revealedIndices.length>=Math.min(3,width))return
@@ -577,6 +615,7 @@ async function helpForVideo(){
  videoWait=true;render(sheet)
  const outcome=await watchForLetter(wanted)
  videoWait=false
+ if(outcome==='letter'&&wanted())countHelp(edition)
  if(!wanted())return
  if(outcome==='letter')return hint(kind)
  clearSheet()
@@ -598,12 +637,13 @@ function solveIt(){
  g.state=store[p.id]={...s,status:'won',wildcard:true,draft:'',completedAt:new Date().toISOString()}
  count('help_used',{kind:'wildcard',...where()})
  settleWin(prev)
+ g.solvedNow=true
  sheet='';justAdded=true
  haptic(priorAward?.unlocked?'unlock':'win')
  render(menuActive())
  phone.querySelector('.result')?.focus({preventScroll:true})
 }
-const canSolve=()=>takesWildcard()&&g.state.status==='playing'
+const canSolve=()=>takesWildcard()&&g.state.status==='playing'&&!g.state.golden
 function useWildcard(){
  if(sheet==='wildcard'&&canSolve()&&wildcards()&&addWildcards(-1,saveError))solveIt()
 }
@@ -618,6 +658,14 @@ async function solveForVideo(){
  if(outcome==='seen'&&canSolve())return solveIt()
  if(outcome==='none')notify(t('Ara no hi ha cap vídeo. Torna-ho a provar d’aquí a una estona.','Ahora no hay ningún vídeo. Prueba dentro de un rato.'))
  render(sheet)
+}
+// Enough videos for one day. The puzzle can wait, or be solved with what one has earned.
+function helpsOverPanel(){
+ const n=takesWildcard()?wildcards():0
+ return paragraph(t(`Ja has vist els ${HELPS_A_DAY} vídeos d’ajuda d’avui. Demà en tindràs ${HELPS_A_DAY} més.`,`Ya has visto los ${HELPS_A_DAY} vídeos de ayuda de hoy. Mañana tendrás otros ${HELPS_A_DAY}.`))
+   +btn('close',t('Continua pensant','Seguir pensando'),'big solid')
+   +(n?btn(go('wildcard'),icon('Wand',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big soft'):'')
+   +btn(go('noAds'),t('Ajudes sense vídeos ni límit','Ayudas sin vídeos ni límite'),'textLink adFreeLink')
 }
 function wildcardPanel(){
  const n=wildcards()
@@ -645,9 +693,75 @@ function wildcardPanel(){
 function wildcardsPanel(){
  const item=(ico,text)=>`<div class="row"><span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText">${text}</span></div>`
  return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(cineOpen()?t('Un comodí resol un repte dels nivells o de Cinema i t’explica la resposta.',`Un comodín resuelve un reto de Niveles o de ${pack.name} y te explica la respuesta.`):t('Un comodí resol un repte dels nivells i t’explica la resposta.','Un comodín resuelve un reto de Niveles y te explica la respuesta.'),'center')
-   +group(item('CalendarDays',t('Cada repte d’avui que resols: ','Cada reto de Hoy que resuelves: ')+dailyPrize())+item('Flame',t('Cada 7 dies seguits: un més','Cada 7 días seguidos: uno más'))+item('Infinity',t('No caduquen','No caducan')))
+   +group(item('CalendarDays',t('Cada repte d’avui que resols: ','Cada reto de Hoy que resuelves: ')+dailyPrize())+item('Check',t('A la primera i sense pistes, a Avui o als nivells: un més','A la primera y sin pistas, en Hoy o en Niveles: uno más'))+item('Flame',t('Als 3, 7, 15 i 30 dies seguits: 1, 2, 3 i 5','A los 3, 7, 15 y 30 días seguidos: 1, 2, 3 y 5'))+item('Sparkles',t('El repte daurat, que surt per sorpresa','El reto dorado, que sale por sorpresa'))+item('Infinity',t('No caduquen','No caducan')))
    +big('close',t('Entesos','Entendido'),'',true)
 }
+/* ---------- Days in a row ---------- */
+// One page of the calendar: thirty days, in the colours of the sheets. The black ones are the
+// prizes to come. Today opens by solving any puzzle, never by just being here.
+function calendarPanel(){
+ const broken=brokenStreak(edition),{streak:run,played}=historyForPlayer()
+ const count=broken?broken.streak:run,lost=broken?.missed.length||0,now=broken||!played?count+1:count
+ const from=Math.floor((now-1)/CALENDAR_DAYS)*CALENDAR_DAYS
+ const cells=Array.from({length:CALENDAR_DAYS},(_,i)=>{
+   const n=from+i+1,prize=calendarPrize(n),done=n<=count,missed=!done&&n<=count+lost
+   const inside=missed?icon('X',20,3.4):prize&&(!done||n===now)?`${icon('Wand',18)}+${prize}`:prize?icon('Wand',18):done?icon('Check',20,4):n
+   return `<li class="${[done?'done':missed?'missed':prize?'gift':'',n===now&&!missed?'now':''].join(' ')}" ${done?tint(levelTone(i)):''}>${inside}</li>`
+ }).join('')
+ const next=nextCalendarPrize(count),wild=countWildcards(next.wildcards)
+ const says=lost===1?t('dies, i ahir no vas jugar','días, y ayer no jugaste'):lost?t('dies, i en fa dos que no jugues','días, y llevas dos sin jugar'):count===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')
+ const enough=wildcards()>=lost,prize=played&&calendarPrize(count)
+ const goal=broken&&!enough?t(`Salvar-la costa ${countWildcards(lost)}. Guanya’n avui i encara hi seràs a temps.`,`Salvarla cuesta ${countWildcards(lost)}. Gana ${lost-wildcards()===1?'uno':'dos'} hoy y aún estarás a tiempo.`)
+   :broken?t(`Salva la ratxa i segueix cap al premi del dia ${next.day}.`,`Salva la racha y sigue hacia ${next.wildcards===1?'el comodín':`los ${wild}`} del día ${next.day}.`)
+   :prize?t('Has guanyat ','Has ganado ')+countWildcards(prize)+'. '+t('El pròxim premi, el dia ','El próximo premio, el día ')+next.day+'.'
+   :!played&&next.left===1?t('Encerta un repte avui i guanyes ','Acierta un reto hoy y ganas ')+wild+'.'
+   :!played?t('Encerta un repte avui. El pròxim premi, el dia ','Acierta un reto hoy. El próximo premio, el día ')+next.day+'.'
+   :next.left===1?t('Demà guanyes ','Mañana ganas ')+wild+'.'
+   :t(`Et falten ${next.left} dies per guanyar `,`Te faltan ${next.left} días para ganar `)+wild+'.'
+ const save=broken&&enough
+ return `<div class="runTop"><b>${count}</b><strong>${says}</strong><p>${goal}</p></div><ol class="calendar" aria-label="${t('Ratxa: ','Racha: ')+inARow(count)}">${cells}</ol>`
+   +(save?btn('saveStreak',icon('Wand',22)+`<span>${t('Salva-la amb ','Salvarla con ')+(lost===1?t('1 comodí','1 comodín'):countWildcards(lost))}</span>`,'big solid')+btn('close',played?t('Ara no','Ahora no'):t('Comença de zero','Empezar de cero'),'big soft'):playNow())
+}
+const playNow=()=>view==='inbox'?btn(todayDone()?'suggest':go('daily'),`<span>${historyForPlayer().played?t('Continua jugant','Seguir jugando'):t('Juga','Jugar')}</span>`,'big solid'):btn('close',t('Continua jugant','Seguir jugando'),'big solid')
+// The day that has a prize opens by itself, once the answer has been seen.
+function openDay(){
+ const won=g
+ setTimeout(()=>{if(g===won&&!sheet&&!indexOpen&&games.includes(view)&&!touring()&&!document.hidden)showPanel('racha')},calm.matches?400:2200)
+}
+function rescue(){
+ const days=brokenStreak(edition)?.missed.length,done=days&&saveStreak(edition,saveError)
+ if(!done)return
+ count('streak_saved',{days})
+ haptic('win')
+ render(sheet)
+ notify(t('Ratxa salvada.','Racha salvada.')+(done.prize?t(' I guanyes ',' Y ganas ')+countWildcards(done.prize)+'.':''))
+}
+// Once a day, over the home screen, and never on the first one.
+function greet(){
+ if(!play||view!=='inbox'||sheet||indexOpen||touring()||tourWaits||drag||document.hidden||!calendarDue(edition))return
+ calendarSeen(edition)
+ showPanel('racha')
+}
+
+/* ---------- The golden puzzle ---------- */
+// By chance, the next puzzle is golden: its sheet is already shining under the answer. Inside
+// there is one go, no helps and a prize nobody knows until it is won.
+const untouched=p=>{const s=progress[p.id];return !s||s.status==='playing'&&!s.golden&&!s.guesses.length&&!s.extraHintUsed&&!s.revealedIndices.length}
+const isGolden=p=>!!progress[p.id]?.golden
+function placeGolden(){
+ goldenAfterWin()
+ if(!golden().waiting)return
+ const p=g.mode==='film'?cineOpen()&&nextFilm():g.mode==='mission'?nextInLevel(chapter(),g.p,progress):journey().suggested
+ // The last one of a level opens the next level, not a puzzle, and one already begun has no
+ // first go left. The next win will find another.
+ if(!p||!untouched(p))return
+ // What is inside is decided now: leaving and coming back does not change it.
+ progress[p.id]={...(progress[p.id]||empty(p)),golden:drawPrize()}
+ keepGolden({waiting:false})
+ count('golden',{step:'came'})
+}
+const glints=()=>`<span class="glints" aria-hidden="true">${icon('Sparkles',30,2.2).repeat(6)}</span>`
+
 /* ---------- Notices ---------- */
 // Our question first, once and after a win: the phone only lets its own appear one time.
 function offerNotices(){
@@ -782,18 +896,36 @@ function submit(quiet=false){
  }
  const label=record.isWin?p.answer:capText(known().length?guess:s.draft.trim())
  const ev={kind:'attempt',label,record}
+ if(play&&prefs.usage&&!s.guesses.length&&mode!=='received')tellFirst(keyOf(p),record.isWin)
  const next=applyGuess(p,s,guess)
+ // One go at the prize. The puzzle goes on without it.
+ if(s.golden){
+   delete next.golden
+   if(record.isWin)next.goldenWon=s.golden
+   count('golden',{step:record.isWin?'won':'lost'})
+ }
  next.events=[...s.events,ev];next.draft=next.status==='playing'&&keepsMiss(p)?s.draft:''
  g.state=store[p.id]=next
  currentHint=''
  priorAward=null
- if(record.isWin)settleWin(prev)
+ if(record.isWin){settleWin(prev);g.solvedNow=true}
+ const clean=cleanWin(next)
  if(play){
-    if(p.id===today().id&&recordEdition(edition,prefs.lang,next,saveError)&&record.isWin){
-      const {streak}=historyForPlayer(),gift=streak%7===0
-      const gained=dailyPrize()+Number(gift)
-      if(addWildcards(gained,saveError))Object.assign(next,{gained},gift?{streakGift:streak}:{})
-      if(mode==='daily'&&!quiet)offerNotices()
+    const daily=p.id===today().id&&recordEdition(edition,prefs.lang,next,saveError)
+    if(record.isWin){
+      const gains=[],fever=golden().fever
+      if(daily)gains.push(['daily',dailyPrize()])
+      if(clean&&(daily||mode==='mission'))gains.push(['clean',1])
+      if(next.goldenWon>0)gains.push(['golden',next.goldenWon])
+      if(fever)gains.push(['fever',1])
+      if(fever||next.goldenWon==='fever')keepGolden({fever:Math.max(0,fever-1)+(next.goldenWon==='fever'?FEVER:0)})
+      const day=countDay(edition)
+      if(day)next.day=day.streak
+      if(day?.prize){gains.push(['streak',day.prize]);if(!quiet)openDay()}
+      const gained=gains.reduce((sum,[,n])=>sum+n,0)
+      if(gained&&addWildcards(gained,saveError))Object.assign(next,{gained,gains})
+      if(['daily','mission','film'].includes(mode))placeGolden()
+      if(daily&&mode==='daily'&&!quiet)offerNotices()
     }
  }else if(record.isWin&&mode!=='mission')statsDemo[next.guesses.length-1]++
  if(!quiet){
@@ -806,7 +938,8 @@ function submit(quiet=false){
    if(g.state.status==='playing'){
      shake()
      // Without the movement, words have to say it.
-     if(calm.matches)notify(t('No és aquesta.','No es esa.'))
+     if(s.golden)notify(t('S’ha escapat el premi. El repte continua.','Se escapó el premio. El reto sigue.'))
+     else if(calm.matches)notify(t('No és aquesta.','No es esa.'))
      setTimeout(explainHelps,700)
    }
    // The field is gone once the puzzle ends. Keep the focus on the outcome.
@@ -873,7 +1006,8 @@ function composer(){
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
  const input=`<input id="puzzleAnswer" class="answerInput" lang="${p.lang==='ca'?'ca':'es'}" type="text" inputmode="text" enterkeyhint="send" aria-label="${label}" value="${esc(state.draft)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="sentences">`
  const send=`<button type="submit" class="send${canCheck()?' ready':''}">${t('Comprova','Comprobar')}</button>`
- return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts">${tools}${right}${send}</div></form>`
+ const rule=state.golden&&`<p class="goldRule"><b>${t('Un sol intent','Un solo intento')}</b><span>${t('Premi sorpresa','Premio sorpresa')}</span></p>`+btn('dropGold',t('Prefereixo ajudes','Prefiero ayudas'),'dropGold')
+ return `<form class="composer"><div class="field">${slots}${input}</div><div class="shortcuts${rule?' golden':''}">${rule||tools+right}${send}</div></form>`
 }
 // A box with a letter has been touched: the next letter typed takes its place, and deleting
 // only empties that box. The cursor waits right behind it. A real selection would bring up the
@@ -1028,6 +1162,7 @@ function repeatTour(){
    {at:'[data-do="hint:letter"]',say:t('<b>Lletra</b> destapa una casella.','<b>Letra</b> destapa una casilla.')},
    {at:'[data-do="go:wildcard"]',say:t('<b>Resol</b> gasta un comodí i et dona la resposta.','<b>Resolver</b> gasta un comodín y te da la respuesta.')+(n>1?t(` En tens ${n}.`,` Tienes ${n}.`):'')},
    {at:'.field',say:t('Escriu aquí la resposta i toca <b>Comprova</b>. Només val sencera.','Escribe aquí la respuesta y toca <b>Comprobar</b>. Solo vale entera.')},
+   {at:'.nextSheet.slim',say:t('<b>Llisca cap amunt</b> per passar al següent i cap avall per tornar a l’anterior.','<b>Desliza hacia arriba</b> para pasar al siguiente y hacia abajo para volver al anterior.')},
    {at:'.bar [data-do="back"]',tap:true,leaves:true,say:t('Amb aquesta fletxa <b>tornes a la portada</b>. Toca-la.','Con esta flecha <b>vuelves a la portada</b>. Tócala.')},
  ]
  startTour(phone,[...puzzle,
@@ -1175,10 +1310,10 @@ function statistics(){
  const run=history?.streak??6
  const nums=[[total,t('Jugades','Jugadas')],[Math.round(wins*100/Math.max(1,total))+'%',t('Encerts','Aciertos')],[history?.best??12,t('Millor ratxa','Mejor racha')]]
  const week=history?.week??[['dj','jue',1],['dv','vie',1],['ds','sáb',1],['dg','dom',1],['dl','lun',1],['dt','mar',1],['dc','mié',2]]
- const streak=`<div class="streak"><div class="streakTop"><b class="streakCount">${run}</b><span>${run===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')}<small>${t('al repte diari','en el reto diario')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'now':v===1?'on':''}"><i>${v===2?'8:34':v===1?icon('Check',12,3.2):''}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
+ const streak=`<div class="streak"><div class="streakTop"><b class="streakCount">${run}</b><span>${run===1?t('dia seguit','día seguido'):t('dies seguits','días seguidos')}<small>${t('encertant algun repte','acertando algún reto')}</small></span></div><div class="week">${week.map(([ca,es,v])=>`<span class="${v===2?'now':v===1?'on':''}"><i>${v===2?'8:34':v===1?icon('Check',12,3.2):''}</i><small>${t(ca,es)}</small></span>`).join('')}</div></div>`
  const strip=`<div class="statsStrip">${nums.map(([n,w])=>`<span><b>${n}</b>${w}</span>`).join('')}</div>`
  const max=Math.max(1,...scores)
- const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta el repte del dia per començar una ratxa.','Acierta el reto del día para empezar una racha.')):t('Sis dies seguits. Un encert més i en tindràs set.','Seis días seguidos. Un acierto más y completas la semana.')
+ const response=play?(run?t('Un altre demà?','¿Otro mañana?'):t('Encerta un repte per començar una ratxa.','Acierta un reto para empezar una racha.')):t('Sis dies seguits. Un encert més i en tindràs set.','Seis días seguidos. Un acierto más y completas la semana.')
  const chart=scores.map((val,i)=>`<div class="dist${val===max?' best':''}"><span>${i+1}</span><div><i style="width:${Math.max(9,val/max*100)}%"><b>${val}</b></i></div></div>`).join('')
  const j=journey()
  return page(bar(t('Estadístiques','Estadísticas')),`${streak}${paragraph(response,'center')}${strip}${sub(t('Encerts per intent','Aciertos por intento'))}<div class="distribution">${chart}</div>${sub(name(3))}${group(row(go('story'),'List',name(3),`${j.totalSolved}/${j.totalPuzzles}`))}`,'','stats')
@@ -1221,14 +1356,19 @@ function overlays(id){
  }else if(id==='video'){
    const isClue=videoFor==='author',left=isClue?hintsLeft():lettersLeft()
    title=isClue?t('Una altra pista','Otra pista'):t('Descobreix una lletra','Descubre una letra')
-   content=paragraph((isClue?t('Mira un anunci en vídeo fins al final i et donem una pista més clara.','Mira un anuncio en vídeo hasta el final y te damos una pista más clara.'):t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.'))+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`)))
+   content=paragraph((isClue?t('Mira un anunci en vídeo fins al final i et donem una pista més clara.','Mira un anuncio en vídeo hasta el final y te damos una pista más clara.'):t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.'))+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`))
+     +(helpsLeft(edition)<3?' '+(helpsLeft(edition)===1?t('I és l’últim vídeo d’avui.','Y es el último vídeo de hoy.'):t('I avui et queden 2 vídeos.','Y hoy te quedan 2 vídeos.')):''))
      +btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
      +btn('close',t('Ara no','Ahora no'),'big soft')
      +btn(go('noAds'),t('Treu els anuncis per sempre','Quitar los anuncios para siempre'),'textLink adFreeLink')
+ }else if(id==='helpsOver'){
+   title=t('Prou vídeos per avui','Ya basta de vídeos por hoy');content=helpsOverPanel()
  }else if(id==='wildcard'){
    title=t('Resol amb un comodí','Resolver con comodín');content=wildcardPanel()
  }else if(id==='wildcards'){
    title=t('Els teus comodins','Tus comodines');content=wildcardsPanel()
+ }else if(id==='racha'){
+   title=t('La teva ratxa','Tu racha');content=calendarPanel()
  }else if(id==='remind'){
    title=t('T’aviso demà?','¿Te aviso mañana?')
    content=paragraph(t('Quan surti el següent, a les 8:34. Si el resols, guanyes ','Cuando salga el siguiente, a las 8:34. Si lo resuelves, ganas ')+(dailyPrize()===1?t('un altre comodí','otro comodín'):countWildcards(dailyPrize()))+'. '+t('També et recordem la ratxa si està a punt d’acabar.','También te recordamos la racha si está a punto de acabar.'))
@@ -1239,7 +1379,7 @@ function overlays(id){
    const label=shopping==='price'?t('Consultant el preu…','Consultando el precio…')
      :shopping?t('Un moment…','Un momento…')
      :price?t(`Compra per ${esc(price)}`,`Comprar por ${esc(price)}`):t('Torna-ho a provar','Volver a intentarlo')
-   content=paragraph(t('Un sol pagament i no en veuràs cap més. Les pistes i les lletres surten sense vídeo, no hi ha pauses entre reptes i cada repte d’avui et dona dos comodins en lloc d’un.','Un solo pago y no verás ninguno más. Las pistas y las letras salen sin vídeo, no hay pausas entre retos y cada reto de Hoy te da dos comodines en vez de uno.'))
+   content=paragraph(t('Un sol pagament i no en veuràs cap més. Les pistes i les lletres surten sense vídeo, no hi ha pauses entre reptes i cada repte d’avui et dona un comodí més.','Un solo pago y no verás ninguno más. Las pistas y las letras salen sin vídeo, no hay pausas entre retos y cada reto de Hoy te da un comodín más.'))
      +(price||shopping?'':paragraph(t('Ara no es pot connectar amb ','Ahora no se puede conectar con ')+onPhone(t('l’App Store.','la App Store.'),'Google Play.')))
      +btn(price?'buyAdFree':'noAdsPrice',`<span>${label}</span>`,'big solid','',shopping?'disabled':'')
      +btn('restoreAdFree',t('Ja l’havia comprat: restaura-la','Ya lo compré: restaurar'),'big soft','',shopping?'disabled':'')
@@ -1366,11 +1506,14 @@ function reachDown(page,old,full){
    Object.assign(old.style,{bottom:'auto',height:full+'px',containerType:'size'})
    old.style.setProperty('--bottom','var(--safe-bottom)')
  }
+ // What the keyboard has not covered yet goes on in the colour of the strip above it.
+ const strip=page.querySelector('.nextSheet.slim')
+ if(strip)page.style.background=`linear-gradient(${getComputedStyle(strip).backgroundColor} 0 0) bottom/100% ${covered}px no-repeat var(--bg)`
  document.body.classList.add('reaching')
  clearTimeout(reaching)
  reaching=setTimeout(()=>{
    document.body.classList.remove('reaching')
-   Object.assign(page.style,{flex:'',boxSizing:'',height:'',paddingBottom:''})
+   Object.assign(page.style,{flex:'',boxSizing:'',height:'',paddingBottom:'',background:''})
  },620)
  return covered
 }
@@ -1473,7 +1616,7 @@ let touched=null,closing='',todayShown=false
 function leave(node,scroller,top,cls,time){
  node.querySelectorAll('.answerInput').forEach(n=>n.remove())
  node.inert=true;node.setAttribute('aria-hidden','true')
- node.classList.remove('in-push','in-pop','in-swap','in-rise','in-fade','stagger','fresh','still')
+ node.classList.remove('in-push','in-pop','in-swap','in-rise','in-sink','in-fade','stagger','fresh','still')
  node.classList.add('ghost',cls)
  phone.append(node)
  const el=node.querySelector(scroller)
@@ -1519,6 +1662,7 @@ function bring(el){
 let mountedGame
 function render(chosen='',returnTo){
  if(raised&&motion)motion='rise'
+ if(lowered)motion=''
  const dir=motion,move=calm.matches||shot?'':motion
  motion=''
  const full=phone.clientHeight,old=move&&move!=='first'?phone.querySelector('.page'):null,oldTop=old?.querySelector('.scroll').scrollTop
@@ -1549,6 +1693,7 @@ function render(chosen='',returnTo){
    template.innerHTML=content
    const next=template.content
    $('.page').className=next.querySelector('.page').className
+   $('.page').style.setProperty('--tone',next.querySelector('.page').style.getPropertyValue('--tone'))
    for(const selector of ['.board','.shortcuts','.draftPreview']){
      phone.querySelector(selector).replaceWith(next.querySelector(selector))
    }
@@ -1606,6 +1751,7 @@ function render(chosen='',returnTo){
    persist()
    updateLocation()
    if(!tourWaits)setTimeout(guideNewcomer)
+   if(view==='inbox')setTimeout(greet,calm.matches?0:900)
    return
  }
  const id=list.some(x=>x.id===active)?active:view
@@ -1631,6 +1777,8 @@ function typeIn(before,wait=0){
  if(wait&&!awaited&&isNativeApp()&&!calm.matches)setTimeout(()=>{if(after.isConnected&&!sheet)resumeDraft(after)},wait)
  else resumeDraft(after)
 }
+// Which way the puzzles are turning: 1 for the next one, -1 for the last one.
+let turned=0
 function dispatch(cmd){
  const [id,v]=cmd.split(':')
  const num=Number(v)
@@ -1647,8 +1795,10 @@ function dispatch(cmd){
   case 'hint':
     if(touring()||(v==='letter'?!offersVideo():!hintNeedsVideo()))return hint(v)
     videoFor=v
-    return showPanel('video')
+    return showPanel(helpsLeft(edition)?'video':'helpsOver')
   case 'tour':return repeatTour()
+  case 'dropGold':delete g.state.golden;return render(menuActive())
+  case 'saveStreak':return rescue()
   case 'sendInvite':return invite()
   case 'video':return helpForVideo()
   case 'solveFree':return solveFree()
@@ -1667,9 +1817,12 @@ function dispatch(cmd){
     const [list,at]=sequence()||[]
     if(!list?.[at+num])return
     if(num>0&&g.state.status==='playing')count('puzzle_skipped',where())
-    if(g.mode==='mission')return changeSlot(level,at+num)
-    film=at+num
-    return navigate('film','replace','push')
+    turned=num
+    try{
+      if(g.mode==='mission')return changeSlot(level,at+num)
+      film=at+num
+      return navigate('film','replace','push')
+    }finally{turned=0}
   }
   case 'nextSlot':{
     const p=nextInLevel(chapter(),g.p,progress)
@@ -1700,14 +1853,25 @@ function dispatch(cmd){
  }
  render()
 }
-let pausing=false
+// Where the page that comes up starts from: the place of its own sheet.
+let risen=0
+function riseFrom(y){
+ clearTimeout(risen)
+ phone.style.setProperty('--rise-from',y+'px')
+ risen=setTimeout(()=>phone.style.removeProperty('--rise-from'),420)
+}
+let pausing=false,lastKey=-Infinity
 document.addEventListener('click',e=>{
  if(e.target.matches('.answerInput')&&e.detail===1)positionAnswerCursor(e.target,e.clientX,e.clientY)
  // Down at the edge, the sheet of the level only comes back up.
  if(!sheet&&frontIsDown()&&e.target.closest('.front')){haptic('select');return openSheet(0,{still:calm.matches})}
  const hit=e.target.closest('[data-do]')
  if(!hit||hit.disabled)return
+ // The strip of the next puzzle is right above the keyboard: a key that is missed is not a tap on it.
+ if(hit.matches('.slim')&&!raised&&performance.now()-lastKey<500)return
+ if(hit.matches('.nextSheet'))lastKey=-Infinity
  const before=$('.answerInput')
+ if(hit.matches('.nextSheet')&&!raised)riseFrom(hit.getBoundingClientRect().top-hit.closest('.page').getBoundingClientRect().top)
  const go=()=>{
    touched=sheet?null:sheetOf(hit)
    const opens=!!touched
@@ -1731,10 +1895,10 @@ document.addEventListener('click',e=>{
 })
 // The controls beside the answer never take the focus, so the keyboard stays up.
 for(const kind of ['pointerdown','mousedown'])document.addEventListener(kind,e=>{
- if(e.target.closest('.composer .send,.shortcuts .tool,.turn')&&$('.answerInput:focus'))e.preventDefault()
+ if(e.target.closest('.composer .send,.shortcuts .tool,.nextSheet.slim')&&$('.answerInput:focus'))e.preventDefault()
 })
 document.addEventListener('input',e=>{
- if(e.target.matches('.answerInput'))return !e.isComposing&&editMessage(e.target)
+ if(e.target.matches('.answerInput')){lastKey=performance.now();return !e.isComposing&&editMessage(e.target)}
 })
 // The caret moves without an input event when the player taps or uses the arrows.
 document.addEventListener('selectionchange',()=>{
@@ -1757,10 +1921,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();return touring()?skipTour():back()}
  if(e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  // With a keyboard, the arrows go through the puzzles while there is nothing written to move in.
- const step={ArrowLeft:'turn:-1',ArrowRight:'turn:1'}[e.key]
+ const step={ArrowLeft:'[data-do="turn:-1"]',ArrowUp:'[data-do="turn:-1"]',ArrowRight:'.nextSheet',ArrowDown:'.nextSheet'}[e.key]
  if(play&&step&&!sheet&&!indexOpen&&games.includes(view)&&!(g.state.status==='playing'&&g.state.draft)&&!e.target.matches('textarea,select')){
    e.preventDefault()
-   phone.querySelector(`.page:not(.ghost) [data-do="${step}"]:not(:disabled)`)?.click()
+   lastKey=-Infinity
+   phone.querySelector(`.page:not(.ghost) ${step}:not(:disabled)`)?.click()
    return
  }
  if(e.target.matches('input,textarea,select'))return
@@ -1790,10 +1955,11 @@ phone.addEventListener('touchend',e=>{
 /* ---------- Swiping ---------- */
 // Drag a screen to the right to go back, or a sheet down to close it. Both follow
 // the finger, can be cancelled halfway and settle at the speed of the gesture.
-// On an answer, dragging up lifts the sheet that is coming up, the same as tapping it.
+// In a puzzle, dragging up lifts the sheet of the next one, the same as tapping it, and
+// dragging down lowers the page and uncovers the one before.
 const PARALLAX=.26, SETTLE='cubic-bezier(.22,.8,.3,1)'
 const installed=isNativeApp()||matchMedia('(display-mode:standalone)').matches
-let drag=null,raised=false
+let drag=null,raised=false,lowered=false
 function peek(){
  const id=defaults[view]
  if(historyPath.length)return historyPath.at(-1)
@@ -1844,9 +2010,10 @@ function grab(e){
    const goesBack=view!=='article'&&peek()&&(installed||x>=24)&&!(x>28&&scrollsSideways(e.target))
    // A long answer scrolls to its end first.
    const scroll=node?.querySelector('.scroll'),atEnd=scroll&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<2
-   const next=atEnd&&!pausing&&node.matches('.game.done')&&node.querySelector('.nextSheet:not(:disabled)')
-   if(!goesBack&&!next)return
-   drag={...start,kind:'page',node,goesBack,next}
+   const next=atEnd&&!pausing&&node.matches('.game')&&node.querySelector('.nextSheet:not(:disabled)')
+   const last=scroll?.scrollTop<=0&&!pausing&&node.matches('.game')&&!!node.querySelector('[data-do="turn:-1"]')
+   if(!goesBack&&!next&&!last)return
+   drag={...start,kind:'page',node,goesBack,next,last}
  }
 }
 function follow(e){
@@ -1870,6 +2037,7 @@ function follow(e){
    return
  }
  if(drag.kind==='next'||!drag.on&&drag.next&&across>6&&clientY<drag.y&&across>Math.abs(along)*1.2)return raise(e,drag.y-clientY)
+ if(drag.kind==='last'||!drag.on&&drag.last&&across>6&&clientY>drag.y&&across>Math.abs(along)*1.2)return lower(e,clientY-drag.y)
  if(!drag.on){
    if(across>8&&across>=along||along<-8||sideways&&!drag.goesBack&&along>8){drag=null;return}
    if(along<=(sideways?8:5)||along<across*1.2)return
@@ -1904,31 +2072,52 @@ function raise(e,up){
  while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>90)drag.trail.shift()
  next.style.setProperty('--lift',drag.at+'px')
 }
+// The puzzle before this one, as it was left, under the page that goes down.
+function lower(e,down){
+ const {node}=drag
+ if(!drag.on){
+   if(!e.cancelable){drag=null;return}
+   const [list,at]=sequence(),p=list[at-1],isFilm=g.mode==='film'
+   const before={mode:g.mode,p,state:progress[p.id]||empty(p),store:progress,...(isFilm?{film:at-1}:{level,slot:at-1})}
+   still(node)
+   Object.assign(drag,{on:true,kind:'last',offset:down,at:0,size:phone.clientHeight,under:placeUnder({view:g.mode,g:before,scroll:0,level,room:isFilm?roomOf(at-1):room,articleNo})})
+   node.classList.add('dragging','lowering')
+ }
+ e.preventDefault()
+ drag.at=Math.max(0,Math.min(drag.size,down-drag.offset))
+ drag.trail.push([e.timeStamp,drag.at])
+ while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>90)drag.trail.shift()
+ node.style.transform=`translateY(${drag.at}px)`
+ Object.assign(drag.under.style,behindAt(drag.at/drag.size))
+}
+const behindAt=p=>({transform:`scale(${.94+.06*p})`,opacity:.6+.4*p})
 // The next screen goes on rising from where the finger left its sheet. It is a tap for all
 // the rest: the ad between two puzzles, the keyboard and where it leads.
 function letGo({next,at,size},speed,cancelled){
  if(!cancelled&&at>0&&(speed>.35||speed>-.2&&at>size*.22)){
-   phone.style.setProperty('--rise-from',size-at+'px')
+   riseFrom(size-at)
    raised=true
    haptic('tap');next.click()
    raised=false
-   setTimeout(()=>phone.style.removeProperty('--rise-from'),420)
    if(next.closest('.ghost')||!next.isConnected)return
  }
  const rest=()=>{next.classList.remove('lifted');next.style.removeProperty('--lift')}
  if(calm.matches||!at)return rest()
  next.animate([{translate:`0 ${-at}px`},{translate:'0 0'}],{duration:240,easing:SETTLE}).finished.then(rest,()=>{})
 }
+// A new gesture completes whatever was still moving.
+function still(node){
+ settle()
+ phone.querySelectorAll('.ghost').forEach(n=>n.remove())
+ node.classList.remove('in-push','in-pop','in-swap','in-rise','in-sink','in-fade','stagger')
+ node.getAnimations().forEach(a=>a.cancel())
+}
 const underAt=p=>({transform:`translateX(${-PARALLAX*100*(1-p)}%)`,opacity:.5+p/2})
 function lift(along){
  const {node,kind}=drag
  Object.assign(drag,{on:true,offset:along,at:0})
  if(kind==='page'){
-   // A new gesture completes whatever was still moving.
-   settle()
-   phone.querySelectorAll('.ghost').forEach(n=>n.remove())
-   node.classList.remove('in-push','in-pop','in-swap','in-rise','in-fade','stagger')
-   node.getAnimations().forEach(a=>a.cancel())
+   still(node)
    drag.size=phone.clientWidth
    drag.under=placeUnder(peek())
  }else{
@@ -1949,7 +2138,7 @@ function release(cancelled=false,time=0){
  const speed=t1>t0&&time-t1<80?(p1-p0)/(t1-t0):0
  if(kind==='pile'){if(d.hold?.drop(cancelled?0:speed,calm.matches))haptic('select');return}
  if(kind==='next')return letGo(d,speed,cancelled)
- const go=!cancelled&&(speed>.35||speed>-.2&&at>size*(kind==='page'?.42:.3))
+ const go=!cancelled&&(speed>.35||speed>-.2&&at>size*(kind==='page'?.42:kind==='last'?.22:.3))
  const left=go?size-at:at
  const duration=calm.matches?0:Math.round(Math.max(140,Math.min(320,left/Math.max(.9,Math.abs(speed))*1.4)))
  const timing={duration,easing:SETTLE}
@@ -1965,23 +2154,27 @@ function release(cancelled=false,time=0){
    d.veil.animate([{opacity:veiled},{opacity:1}],timing);d.veil.style.opacity=''
    return
  }
- const under=underAt(at/size),from=`translateX(${at}px)`
+ const last=kind==='last',place=last?behindAt:underAt,move=last?'translateY':'translateX'
+ const under=place(at/size),from=`${move}(${at}px)`
  node.style.transform=''
  if(!go){
-   if(!duration){d.under.remove();return}
+   if(!duration){d.under.remove();node.classList.remove('lowering');return}
    node.classList.add('dragging')
    node.animate([{transform:from},{transform:'none'}],timing)
-   d.under.animate([under,underAt(0)],timing)
-   setTimeout(()=>{d.under.remove();node.classList.remove('dragging')},duration-10)
+   d.under.animate([under,place(0)],timing)
+   setTimeout(()=>{d.under.remove();node.classList.remove('dragging','lowering')},duration-10)
    return
  }
  const top=node.querySelector('.scroll').scrollTop
  haptic('tap')
  d.under.remove()
- back('')
+ if(last){
+   lowered=typing=true
+   try{dispatch('turn:-1')}finally{lowered=typing=false}
+ }else back('')
  if(duration){
    leave(node,'.scroll',top,'dragging',duration)
-   node.animate([{transform:from},{transform:'translateX(100%)'}],{...timing,fill:'both'})
+   node.animate([{transform:from},{transform:`${move}(100%)`}],{...timing,fill:'both'})
    phone.querySelector('.page').animate([under,{transform:'none',opacity:1}],timing)
  }
  typeIn(before)
@@ -2104,7 +2297,7 @@ function watchEdition(){
  window.addEventListener('pageshow',refreshDay)
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){leftAt=Date.now();return persist()}
-   lookForContent()
+   lookForContent();lookForRates()
    if(leftAt&&Date.now()-leftAt>30*60e3){
      // Nothing is open, so the new puzzles can come in now. Starting again counts the visit.
      if(newContent()&&view==='inbox'&&!sheet&&!touring())return location.reload()
@@ -2115,6 +2308,7 @@ function watchEdition(){
    refreshDay()
  })
  setInterval(refreshDay,30000)
+ lookForRates()
 }
 
 const hash=()=>location.hash.replace('#','')

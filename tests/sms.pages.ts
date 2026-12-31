@@ -5,6 +5,7 @@ import { storyPuzzles } from '../src/data/story';
 import { getPuzzlesByLang } from '../src/data/historical';
 import { hintsOf } from '../src/data/hints';
 import { numberedJourney } from '../src/data/historicalEdition';
+import { piecesOf, whyOf } from '../src/data/why';
 import { buildGuessRecord, encodeCustomPuzzle, normalizeToInputLetters } from '../src/lib/gameEngine';
 import { givenLetters } from '../src/lib/givenWords';
 import { creditOf } from '../src/lib/credit';
@@ -41,6 +42,11 @@ const answer = async (page: Page, value: string) => {
 test.beforeEach(async ({ baseURL, context, page }) => {
   // The guide of the first visit has its own tests.
   await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
+  // The golden puzzle comes by chance, and the calendar over the home screen: both have their own tests.
+  await page.addInitScript(() => {
+    localStorage['jeroglifics-sms-v1:dorada'] ??= '{"shown":1,"since":-999}';
+    localStorage['jeroglifics-sms-v1:racha'] ??= '{"seen":"2026-12-16"}';
+  });
   // When no deployment is supplied, use the same subpath against the build on disk.
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
@@ -102,6 +108,9 @@ test('El reto del día recuerda letras y victorias, sin datos ficticios', async 
   await expect(page.locator('.puzzle')).toContainText(getPuzzlesByLang('es')[1].clue);
   await expect(page.locator('.answerInput')).toBeVisible();
   await press(page, 'back');
+  // Another day: the calendar comes up over the home screen.
+  await expect(page.getByRole('dialog')).toContainText('1día seguido');
+  await page.keyboard.press('Escape');
   await expect(page.locator('.today')).toContainText(getPuzzlesByLang('es')[1].clue);
   await press(page, 'go:settings');
   await expect(action(page, 'go:daily')).toHaveCount(0);
@@ -461,7 +470,8 @@ test('Pista, letra y resolver están a un toque, sin paneles ni perder el teclad
   await action(page, 'hint:letter').tap();
   await action(page, 'hint:letter').tap();
   await expect(action(page, 'hint:letter')).toBeDisabled();
-  await action(page, 'turn:1').tap();
+  await page.waitForTimeout(600);
+  await page.locator('.page:not(.ghost) .nextSheet').tap();
   await expect(page.locator('.gameBar h1')).toContainText('Reto 4');
   await expect(input).toBeFocused();
 });
@@ -680,7 +690,7 @@ test('Un reto se abre ya en su sitio, con el teclado subiendo a la vez', async (
   await check('nextSlot');
 });
 
-test('En un reto resuelto, deslizar hacia arriba pasa al siguiente igual que tocar su hoja', async ({ page }) => {
+test('Deslizar hacia arriba pasa al siguiente y hacia abajo vuelve al anterior, resuelto o no', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const [first, second] = numberedJourney({}).levels[0].puzzles;
   await page.goto('./');
@@ -693,17 +703,30 @@ test('En un reto resuelto, deslizar hacia arriba pasa al siguiente igual que toc
       const touch = { identifier: 1, target, clientX: x, clientY: y };
       target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }));
     };
-    send('touchstart', 60, 500);
-    for (let i = 1; i <= 8; i++) { send('touchmove', 60 + dx * i / 8, 500 + dy * i / 8); await new Promise(r => setTimeout(r, 16)); }
+    send('touchstart', 60, 300);
+    for (let i = 1; i <= 8; i++) { send('touchmove', 60 + dx * i / 8, 300 + dy * i / 8); await new Promise(r => setTimeout(r, 16)); }
     // A finger that has stopped: only the distance counts.
     await new Promise(r => setTimeout(r, 120));
-    if (lift) send('touchend', 60 + dx, 500 + dy);
+    if (lift) send('touchend', 60 + dx, 300 + dy);
   }, { dx, dy, lift });
   const clue = page.locator('.page:not(.ghost) .clue');
   await expect(clue).toContainText(first.clue);
-  // Nothing to lift until it is solved.
-  await pull(0, -300);
+  // Before it is solved too, both ways. The first one has nothing before it.
+  await page.waitForTimeout(700);
+  await pull(0, 280);
+  await page.waitForTimeout(700);
   await expect(clue).toContainText(first.clue);
+  await pull(0, -300);
+  await expect(clue).toContainText(second.clue);
+  await expect(page.locator('.page')).toHaveCount(1);
+  // A short pull down comes back.
+  await pull(0, 50);
+  await page.waitForTimeout(700);
+  await expect(clue).toContainText(second.clue);
+  await pull(0, 280);
+  await expect(clue).toContainText(first.clue);
+  await expect(page.locator('.page')).toHaveCount(1);
+  await page.waitForTimeout(700);
   await answer(page, first.answer);
   const sheet = page.locator('.page:not(.ghost) .nextSheet');
   await expect(sheet).toBeVisible();
@@ -1192,12 +1215,22 @@ test('El resultado explica de dónde viene cada jeroglífico', async ({ page }) 
   await page.goto('./#daily');
   await answer(page, puzzle.answer);
   const row = action(page, 'go:source');
-  await expect(row).toContainText('Publicado en ' + credit.year);
-  await expect(row).toContainText(credit.name + ', ' + credit.what);
+  await expect(row).toContainText(credit.name + ', ' + credit.year);
+  await expect(row).toContainText(credit.what);
   await row.click();
   await expect(page.locator('.origin')).toContainText(`salió en ${credit.year} en ${credit.name}, ${credit.what}.`);
   await expect(page.locator('.sourcePage .richLink')).toContainText('Ver la página original');
   await expect(page.locator('.sourcePage .richLink')).toHaveAttribute('href', puzzle.source!.url);
+});
+
+test('Al acertar se ve por qué es esa la respuesta: la pregunta, los dibujos con su palabra y una frase', async ({ page }) => {
+  const [first] = numberedJourney({}).levels[0].puzzles;
+  await page.goto('./?modo=historia&l=es&nivel=1&j=1');
+  await answer(page, first.answer);
+  const result = page.locator('.result');
+  await expect(result.locator('.asked')).toHaveText(first.clue);
+  await expect(result.locator('.recap .piece')).toHaveCount(piecesOf(first)!.length);
+  await expect(result.locator('.because')).toHaveText(whyOf(first)!);
 });
 
 test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene su propio progreso', async ({ page }) => {
@@ -1228,7 +1261,7 @@ test('Cine asoma detrás del nivel, por tiempo limitado, en seis salas, y tiene 
   await expect(page.locator('.result .answer')).toHaveText('Cazafantasmas');
   await press(page, 'nextFilm');
   await expect(page.locator('.gameBar h1')).toContainText('Película 2');
-  await press(page, 'turn:1');
+  await page.locator('.page:not(.ghost) .nextSheet').click();
   await expect(page.locator('.gameBar h1')).toContainText('Película 3');
   // One step back is the room, then the six rooms and the home screen.
   await press(page, 'back');

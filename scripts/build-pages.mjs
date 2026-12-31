@@ -19,7 +19,9 @@ for(const dir of ['design/sms','dist-pages/propuesta','dist-pages/clasico']){
 // The policy only speaks of usage counts once they exist (design/sms/telemetry.json).
 const counts=JSON.parse(readFileSync('design/sms/telemetry.json','utf8'))
 const [without,withCounts]=counts.appID&&counts.namespace?['sin','con']:['con','sin']
+const rates=JSON.parse(readFileSync('design/sms/rates.json','utf8')).url
 writeFileSync('dist-pages/privacidad.html',readFileSync('public/privacidad.html','utf8')
+  .replace(rates?/\s*<!-- (?:con|fin) porcentajes -->/g:/\s*<!-- con porcentajes -->[\s\S]*?<!-- fin porcentajes -->/g,'')
   .replace(new RegExp(`\\s*<!-- ${without} datos de uso -->[\\s\\S]*?<!-- fin -->`,'g'),'')
   .replace(new RegExp(`\\s*<!-- (?:${withCounts} datos de uso|fin) -->`,'g'),''))
 copyFileSync('public/ayuda.html','dist-pages/ayuda.html')

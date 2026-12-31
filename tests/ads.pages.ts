@@ -91,6 +91,11 @@ const solve = async (page: Page, puzzle: (typeof levels)[number]['puzzles'][numb
 test.beforeEach(async ({ baseURL, context, page }) => {
   // The guide of the first visit has its own tests.
   await page.addInitScript(() => { for (const v of ['jeroglifics-sms-v1:', 'jeroglifics-1880-v1:']) localStorage.setItem(v + 'tour', '{"seen":2}'); });
+  // The golden puzzle comes by chance, and the calendar over the home screen: both have their own tests.
+  await page.addInitScript(() => {
+    localStorage['jeroglifics-sms-v1:dorada'] ??= '{"shown":1,"since":-999}';
+    localStorage['jeroglifics-sms-v1:racha'] ??= '{"seen":"2026-12-16"}';
+  });
   if (!process.env.PAGES_URL) {
     await context.route(baseURL + '**', async route => {
       const file = new URL(route.request().url()).pathname.slice(new URL(baseURL!).pathname.length);
@@ -158,6 +163,33 @@ test('La primera pista es gratis; la segunda y la tercera, con un anuncio', asyn
   await expect(page.getByRole('dialog')).toContainText('te damos una letra');
 });
 
+test('Seis vídeos de ayuda al día: después, un comodín o esperar a mañana', async ({ page }) => {
+  await install(page);
+  await page.addInitScript(() => localStorage.getItem('jeroglifics-sms-v1:comodines')
+    ?? localStorage.setItem('jeroglifics-sms-v1:comodines', JSON.stringify({ left: 4, helpDay: '2026-12-16', helps: 5 })));
+  await page.goto('./?modo=historia&l=es&nivel=1&j=2');
+  await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
+  await press(page, 'hint:letter');
+  await press(page, 'video');
+  await expect.poll(() => calls(page, 'showRewardVideoAd')).toBe(1);
+  await closeAd(page);
+  await expect(letters(page)).toHaveCount(1);
+  // That was the sixth. The first written hint is still free, and the wildcards are untouched.
+  await press(page, 'hint:letter');
+  await expect(page.getByRole('dialog')).toContainText('Ya basta de vídeos por hoy');
+  await expect(action(page, 'video')).toHaveCount(0);
+  await press(page, 'close');
+  await press(page, 'hint:author');
+  await expect(page.locator('.hintNote')).toHaveCount(1);
+  await expect(page.locator('.page:not(.ghost) [data-do="go:wildcard"] .toolIcon i')).toHaveText('4');
+  // Tomorrow there are six again.
+  await page.clock.setFixedTime(new Date('2026-12-17T18:35:00Z'));
+  await page.reload();
+  await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
+  await press(page, 'hint:letter');
+  await expect(action(page, 'video')).toBeVisible();
+});
+
 test('El permiso se pide justo antes del primer anuncio y se puede cambiar en Ajustes', async ({ page }) => {
   await install(page, { consent: 'ask' });
   await page.goto('./#daily');
@@ -205,8 +237,7 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   expect(await calls(page, 'showInterstitial')).toBe(0);
   await solve(page, second);
-  // The arrow leads to the next puzzle as well as the big button.
-  await press(page, 'turn:1');
+  await press(page, 'nextSlot');
   await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
   await expect(page.locator('.result .answer')).toHaveText(second.answer);
   await closeAd(page);
