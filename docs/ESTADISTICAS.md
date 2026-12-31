@@ -9,7 +9,7 @@ Sirven para responder a tres preguntas: cuánta gente vuelve, en qué reto se at
 | `app_open` | Al abrir, con los días que hace que se juega |
 | `puzzle_solved` | Al acertar, con el reto y los intentos |
 | `puzzle_skipped` | Al pasar al siguiente sin acertar |
-| `help_used` | Al usar una pista (`number` dice cuál de las tres), una letra o un comodín |
+| `help_used` | Al usar una pista o una letra (`number` dice cuál de las tres, y `paid`, 1 si se pagó con comodines) o al resolver con comodines |
 | `share_tapped` | Al enviar un reto a alguien |
 | `ad_shown` | Al ver un anuncio |
 | `adfree_bought` | Al quitar los anuncios |

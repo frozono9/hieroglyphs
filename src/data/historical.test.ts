@@ -3,14 +3,14 @@ import { normalizeToInputLetters } from '../lib/gameEngine';
 import { films } from './cine';
 import { getPuzzlesByLang, historical, puzzleByNumber } from './historical';
 import { levelsBefore, library, numberedJourney } from './historicalEdition';
-import { easiest, openingNow, ours, waves } from './ladder';
+import { firstPress, openingMix, ours, starters as openers, waves } from './ladder';
 import { dropped, retired } from './retired';
 import { givenLetters } from '../lib/givenWords';
 
 const comprimido = (p: { id: string }) => /-v2-3\d{3}$/.test(p.id);
-// What is still played of a level as it was before the review, but for the two of the opening
-// levels that made room for easier ones.
-const kept = (ids: string[]) => ids.filter(id => ![...dropped, 2012, 2029].includes(Number(id.split('-').at(-1))));
+// What is still played of a level as it was before the review. The opening ones are apart: half of
+// them made room for the press, and the rest moved from one opening level to another.
+const kept = (ids: string[]) => ids.filter(id => ![...dropped, ...openers.flat()].includes(Number(id.split('-').at(-1))));
 
 describe('calendario de Hoy', () => {
   const days = getPuzzlesByLang('es');
@@ -101,7 +101,7 @@ describe('edición histórica', () => {
   it('abre con cinco niveles fáciles de IA y sigue con 263 históricos y 658 comprimidos, sin mezclar partidas diarias', () => {
     const levels = numberedJourney({}).levels;
     expect(levels).toHaveLength(100);
-    expect(numberedJourney({}).totalPuzzles).toBe(971);
+    expect(numberedJourney({}).totalPuzzles).toBe(947);
     expect(levels.map(l => l.threshold)).toEqual(levels.map((_, i) => i * 8));
     // The comprimidos come in turns: at most three of the former levels in a row.
     const all = levels.flatMap(l => l.puzzles);
@@ -110,7 +110,7 @@ describe('edición histórica', () => {
     expect(Math.max(...all.map(p => run = comprimido(p) ? run + 1 : 0))).toBeLessThanOrEqual(36);
     expect(levels.every(l => [9, 10, 11].includes(l.puzzles.length))).toBe(true);
     // Dealing them again in a hundred levels has not changed their order.
-    const moved = new Set([...openingNow.flat(), ...easiest, ...ours.map(([, n]) => n)].map(n => 'level-v1-es-v2-' + n));
+    const moved = new Set([...openingMix.flat(), ...firstPress, ...ours.map(([, n]) => n)].map(n => 'level-v1-es-v2-' + n));
     const rest = (ids: string[]) => kept(ids).filter(id => !moved.has(id));
     expect(rest(all.map(p => p.id))).toEqual(rest(levelsBefore.flat()));
     expect(all.some(p => dropped.has(Number(p.id.split('-').at(-1))))).toBe(false);
@@ -129,19 +129,23 @@ describe('edición histórica', () => {
     }
   });
 
-  it('los cinco primeros niveles se leen tal cual, sin repetir nada de los históricos', () => {
+  it('los cinco primeros niveles mezclan retos fáciles con los de la prensa, cada vez más, sin repetir ninguno', () => {
     const levels = numberedJourney({}).levels;
     const starters = levels.slice(0, 5).flatMap(l => l.puzzles), old = levels.slice(5).flatMap(l => l.puzzles);
     const key = (s: string) => normalizeToInputLetters(s);
     expect(starters).toHaveLength(50);
-    expect(starters.every(p => p.difficulty === 1 && (p.generated ? !p.source : p.answer === 'Pirata'))).toBe(true);
+    expect(starters.every(p => p.difficulty === 1 && Boolean(p.source) !== Boolean(p.generated))).toBe(true);
+    expect(levels.slice(0, 5).map(l => l.puzzles.filter(p => p.source).length)).toEqual([3, 4, 5, 6, 7]);
+    // The staff is another thing to learn: not before the fifth level.
+    const staff = (p: (typeof starters)[number]) => p.scene.tokens.some(t => /^(DO|RE|MI|FA|SOL|LA|SI)$/.test(t.content) && t.kind === 'drawing');
+    expect(starters.filter(staff).map(p => p.answer)).toEqual(['Lenguado']);
     expect(old.some(p => p.generated)).toBe(false);
-    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(971);
-    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(971);
-    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(971);
+    expect(new Set([...starters, ...old].map(p => p.id)).size).toBe(947);
+    expect(new Set([...starters, ...old].map(p => key(p.answer))).size).toBe(947);
+    expect(new Set([...starters, ...old].map(p => JSON.stringify(p.scene))).size).toBe(947);
     for (const p of starters) {
       expect(key((p as unknown as { reading: string }).reading), p.answer).toBe(key(p.answer));
-      expect([...p.scene.tokens, ...(p.scene.bottomTokens ?? [])].length, p.answer).toBeLessThanOrEqual(3);
+      expect([...p.scene.tokens, ...(p.scene.bottomTokens ?? [])].length, p.answer).toBeLessThanOrEqual(5);
       // The solution must not slip out in the question or in the hint.
       for (const word of p.answer.split(' ').filter(w => key(w).length > 3)) {
         expect(key(p.clue), p.answer).not.toContain(key(word));
@@ -189,7 +193,7 @@ describe('edición histórica', () => {
     expect(open(numberedJourney({}))).toBe(1);
     for (let n = 0; n < ids.length; n++) {
       const natural = Math.floor(n / 8) + 1, now = open(numberedJourney(win(ids.slice(0, n))));
-      expect(now >= natural && now <= natural + 9, n + ': ' + now).toBe(true);
+      expect(now >= natural && now <= natural + 10, n + ': ' + now).toBe(true);
       if (n < 47) expect(now, String(n)).toBe(natural);
     }
     expect(open(numberedJourney(win(ids)))).toBe(100);

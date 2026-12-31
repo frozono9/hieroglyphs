@@ -785,7 +785,9 @@ body.flat,body.flat #layout,body.flat #stage,body.flat #phone{background:var(--s
 /* ---------- Days in a row ---------- */
 .flame{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 9px;border-radius:22px;font-size:20px;letter-spacing:-.04em;opacity:.5}
 .flame.lit{opacity:1}
-.flame.lit .icon{fill:#ff8f70}
+.flame.lit:not(.purseChip) .icon{fill:#ff8f70}
+.flame+.flame{padding-left:3px}
+@media(max-width:350px){.brandBar h1{font-size:21px}.flame{padding:0 5px;gap:3px;font-size:17px}.flame .icon{width:18px}}
 .sheet.racha header{position:absolute;inset:0 0 auto;height:44px;min-height:0;z-index:1}
 .sheet.racha header h2,.sheet.racha .close:not(:focus-visible){position:absolute;width:1px;height:1px;min-width:0;min-height:0;overflow:hidden;clip-path:inset(50%)}
 .sheet.racha .close{margin-left:auto}

@@ -8,7 +8,7 @@ export const starters = [
   [2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040],
   [2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050],
 ];
-// The same levels as they are played today, after the review of December 2026: the easy ones
+// The same levels after the review of December 2026, as versions 1.1 and 1.1.1 play them: the easy ones
 // moved forward, and Pirata, which is from the press, took the place of the one taken out.
 // The list above stays as it was, because it says what each win opened.
 export const openingNow = [
@@ -18,8 +18,23 @@ export const openingNow = [
   [2031, 2032, 357, 2034, 2035, 2036, 2037, 2038, 2039, 2040],
   [2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2012, 2029],
 ];
-/** Easy ones that open the levels of the press. */
+/** Easy ones that opened the levels of the press. */
 export const easiest = [477, 3414, 3099, 3620];
+// The opening levels as they are played today. Players found them far too easy, so half of them now
+// come from the press, more in each level: three, four, five, six and seven out of ten. What only
+// had to be named out loud is gone. First, two words together; then, words split elsewhere; and
+// in the last one, a sign that has to be thought about. The first staff waits until there.
+// They have a name of their own because the apps before 1.2 also download these lists, and they
+// count the wins in another way: with the press in here, they would jump ten levels.
+export const openingMix = [
+  [2001, 2002, 3001, 2004, 2009, 3414, 2021, 868, 2024, 2017],
+  [2022, 368, 2026, 3558, 2015, 3141, 2045, 366, 2031, 2037],
+  [2034, 3065, 2028, 3165, 2038, 3517, 2019, 3050, 2044, 454],
+  [357, 2032, 3623, 870, 2029, 866, 3185, 2042, 3667, 2047],
+  [2041, 3521, 3351, 859, 2048, 3222, 3002, 3357, 2036, 3260],
+];
+/** Easy ones that open the levels of the press. */
+export const firstPress = [477, 3099, 3620];
 /** The author's own (4001 onwards, in anthology/propios.ts), each right after another number. */
 export const ours: [after: number, number: number][] = [[426, 4001]];
 // The historical levels follow, easiest first, as puzzle numbers. Rated by hand against the

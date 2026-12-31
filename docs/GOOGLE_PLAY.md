@@ -116,7 +116,7 @@ Falta crear la app de Android en AdMob. Los pasos están en [ANUNCIOS.md](ANUNCI
 > Cada cierto tiempo, una colección con un tema distinto que luego desaparece. La primera: 180 películas escondidas en emojis.
 >
 > CUANDO NO SALE
-> Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con unos pocos comodines y ganas más jugando: con el reto del día, acertando a la primera y manteniendo la racha.
+> Pide hasta tres pistas, cada una más clara, destapa una letra o resuélvelo: con comodines o viendo un anuncio corto. Empiezas con unos pocos comodines y ganas más jugando: con el reto del día, acertando a la primera y manteniendo la racha.
 >
 > HECHO PARA JUGAR TRANQUILO
 > • Sin cuenta ni registro

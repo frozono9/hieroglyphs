@@ -49,6 +49,13 @@ export function nextCalendarPrize(count: number) {
   return { day, left: day - count, wildcards: calendarPrize(day) };
 }
 
+/* ---------- What wildcards pay for ---------- */
+
+/** A whole puzzle, solved and explained. */
+export const SOLVE_PRICE = 5;
+/** What the next help of a puzzle costs, after `used` of that kind. The first hint is free. */
+export const helpPrice = (kind: 'letter' | 'hint', used: number) => used + (kind === 'letter' ? 1 : 0);
+
 /* ---------- The golden puzzle ---------- */
 
 /** Each puzzle solved since the last one adds this much to the chance: one in 15 on average. */

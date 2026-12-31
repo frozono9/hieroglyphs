@@ -2,6 +2,7 @@ import { registerPlugin } from '@capacitor/core'
 import { isAndroid, isNativeApp, keepSave } from './native'
 import { isAdFree } from './adfree'
 import { count } from './usage'
+import { pauseGap } from '../../../src/lib/pauses'
 
 // AdMob units, one set per store. The app ID lives in Info.plist (iPhone) and in
 // scripts/android-release.mjs (Android). Every build uses Google's test ads, which are
@@ -15,13 +16,12 @@ const FORMATS = {
   pause: { ids: { ios: ['4332218863', '4411468910'], android: [__ANDROID_ADS__.pause, '1033173712'] }, prepare: 'prepareInterstitial', show: 'showInterstitial', closed: 'interstitialAdDismissed', failed: 'interstitialAdFailedToShow' },
 }
 
-const WINS_PER_PAUSE = 3
 // A new player solves this many puzzles, of any kind, before the first pause can come.
 export const QUIET_WINS = 10
 // Never two ads almost in a row, whichever kind they are.
 const REST = 60e3
 let lastAd = -Infinity
-const WINS_KEY = 'jeroglifics-ads-v1:wins'
+const WINS_KEY = 'jeroglifics-ads-v1:wins', GAP_KEY = 'jeroglifics-ads-v1:gap'
 // Google discards a loaded ad after an hour.
 const SHELF_LIFE = 55 * 60e3
 const PATIENCE = 8000
@@ -42,7 +42,7 @@ async function open() {
   if (state !== 'ready') await AdMob.initialize({ maxAdContentRating: 'General' })
   state = 'ready'
   load('reward')
-  if (wins() >= WINS_PER_PAUSE - 1) load('pause')
+  if (wins() >= gap() - 1) load('pause')
 }
 // Google wants this question on every launch. Nothing appears on screen here:
 // the form waits until the first ad is about to be shown.
@@ -133,21 +133,25 @@ export async function watchForLetter(stillWanted) {
 }
 
 /* ---------- A pause between two puzzles ---------- */
-function wins() {
-  return Number(localStorage.getItem(WINS_KEY)) || 0
+const saved = key => Number(localStorage.getItem(key)) || 0
+function keep(key, count) {
+  keepSave(key, String(count))
+  try { localStorage.setItem(key, count) } catch {}
 }
-function setWins(count) {
-  keepSave(WINS_KEY, String(count))
-  try { localStorage.setItem(WINS_KEY, count) } catch {}
+const wins = () => saved(WINS_KEY)
+// How many puzzles this time. It is drawn once and kept, or closing the app would change it.
+function gap() {
+  if (!saved(GAP_KEY)) keep(GAP_KEY, pauseGap())
+  return saved(GAP_KEY)
 }
 export function countWin() {
   if (!isNativeApp() || isAdFree()) return
-  setWins(wins() + 1)
-  if (state === 'ready' && wins() >= WINS_PER_PAUSE - 1) load('pause')
+  keep(WINS_KEY, wins() + 1)
+  if (state === 'ready' && wins() >= gap() - 1) load('pause')
 }
 // Only when the ad is already there. The player never waits for one.
 export function pauseDue() {
-  if (!isNativeApp() || isAdFree() || !online() || wins() < WINS_PER_PAUSE || Date.now() - lastAd < REST) return false
+  if (!isNativeApp() || isAdFree() || !online() || wins() < gap() || Date.now() - lastAd < REST) return false
   if (state === 'ask') return true
   if (state !== 'ready') return false
   const slot = shelf.pause
@@ -157,5 +161,7 @@ export function pauseDue() {
 }
 export async function takePause() {
   if (state === 'ask') return askConsent()
-  if (await present('pause') === 'seen') setWins(0)
+  if (await present('pause') !== 'seen') return
+  keep(WINS_KEY, 0)
+  keep(GAP_KEY, pauseGap())
 }

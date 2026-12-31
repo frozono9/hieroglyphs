@@ -41,7 +41,7 @@ test('Instalada, trae las notas copiadas en Safari sin pisar las suyas', async (
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', { value: true });
     Object.defineProperty(navigator, 'clipboard', { value: { readText: async () =>
-      '#2001 Baloncesto: del portapapeles\n#2002 Camaleón [pregunta, pistas]: Muy fácil: cámbiala\n\nBien: 2003 9999' } });
+      '#2001 Baloncesto: del portapapeles\n#2002 Camaleón [pregunta, pistas]: Muy fácil: cámbiala\n\nBien: 3001 9999' } });
   });
   await page.goto('./revisar/');
   await page.locator('#text').fill('mía');
@@ -60,7 +60,7 @@ test('Instalada, trae las notas copiadas en Safari sin pisar las suyas', async (
 });
 
 test('Lo ya cambiado se repasa aparte, y su nota vieja no vuelve a salir', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('jeroglificos-revision:2023', localStorage.getItem('jeroglificos-revision:2023')
+  await page.addInitScript(() => localStorage.setItem('jeroglificos-revision:2028', localStorage.getItem('jeroglificos-revision:2028')
     ?? JSON.stringify({ f: ['dibujo'], t: 'El pelo blanco', m: 1000 })));
   await page.goto('./revisar/');
   await expect(page.locator('#copy')).toHaveText('Copiar notas');
@@ -70,7 +70,7 @@ test('Lo ya cambiado se repasa aparte, y su nota vieja no vuelve a salir', async
   await page.locator('#jump').selectOption('Nivel 3');
   await page.locator('#next').click();
   await page.locator('#next').click();
-  await expect(page.locator('#where')).toHaveText('3 de 10 · #2023 · Cambiado');
+  await expect(page.locator('#where')).toHaveText('3 de 10 · #2028 · Cambiado');
   await expect(page.locator('#was')).toHaveText('Dijiste: dibujo: El pelo blanco');
   await expect(page.locator('#text')).toHaveValue('');
   await page.locator('#text').fill('Ahora sí');

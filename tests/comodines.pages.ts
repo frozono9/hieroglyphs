@@ -118,7 +118,7 @@ const left = (page: Page) => page.locator('.page:not(.ghost) [data-do="go:wildca
 const tools = (page: Page) => page.locator('.shortcuts .tool small');
 const planned = (page: Page) => page.evaluate(() => ((window as any).planned ?? []).map((n: any) => [n.channelId, new Date(n.schedule.at).toISOString(), n.title, n.body]));
 
-test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda marcado', async ({ page }) => {
+test('Cinco comodines resuelven el reto, lo explica, cuenta para el nivel y queda marcado', async ({ page }) => {
   const [first, second] = levels[0].puzzles;
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
   // At hand from the first moment, with the count on the button.
@@ -135,7 +135,7 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   // A wildcard is no clean win.
   await expect(page.locator('.result')).not.toContainText('Has ganado');
   await press(page, 'nextSlot');
-  await expect(left(page)).toHaveText('9');
+  await expect(left(page)).toHaveText('5');
   await expect(page.locator('.puzzle')).toContainText(second.clue);
   await press(page, 'back');
   await page.goto('./?modo=historia&l=es&nivel=1');
@@ -143,7 +143,7 @@ test('Un comodín resuelve el reto, lo explica, cuenta para el nivel y queda mar
   await expect(action(page, 'slot:0')).toHaveAccessibleName('Reto 1 · Baloncesto · Resuelto con comodín');
   await expect(page.locator('.levelPage')).toContainText('1 de 10 resueltos');
   await page.goto('./#settings');
-  await expect(action(page, 'go:wildcards')).toContainText('Tienes 9');
+  await expect(action(page, 'go:wildcards')).toContainText('Tienes 5');
 });
 
 test('Los comodines que quedan se ven en Resolver y en Ajustes, también a 320 píxeles', async ({ page }) => {
@@ -309,7 +309,7 @@ test('Sin comodines, un vídeo resuelve el reto, con tres al día', async ({ pag
   await press(page, 'nextSlot');
   await press(page, 'go:wildcard');
   await expect(action(page, 'wildcardVideo')).toHaveCount(0);
-  await expect(page.getByRole('dialog')).toContainText('No te quedan comodines.');
+  await expect(page.getByRole('dialog')).toContainText('Resolver cuesta 5 comodines y no te quedan.');
   // Tomorrow there are three again.
   await page.clock.setFixedTime(new Date('2026-12-17T18:35:00Z'));
   await page.reload();

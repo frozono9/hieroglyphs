@@ -163,25 +163,62 @@ test('La primera pista es gratis; la segunda y la tercera, con un anuncio', asyn
   await expect(page.getByRole('dialog')).toContainText('te damos una letra');
 });
 
-test('Seis vídeos de ayuda al día: después, un comodín o esperar a mañana', async ({ page }) => {
+test('Las ayudas se pagan con un vídeo o con comodines: uno, dos y tres por las letras', async ({ page }) => {
   await install(page);
   await page.addInitScript(() => localStorage.getItem('jeroglifics-sms-v1:comodines')
-    ?? localStorage.setItem('jeroglifics-sms-v1:comodines', JSON.stringify({ left: 4, helpDay: '2026-12-16', helps: 5 })));
+    ?? localStorage.setItem('jeroglifics-sms-v1:comodines', '{"left":5}'));
+  await page.goto('./?modo=historia&l=es&nivel=1&j=2');
+  const purse = page.locator('.page:not(.ghost) [data-do="go:wildcard"]');
+  await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
+  for (const [i, price] of ['un comodín', '2 comodines'].entries()) {
+    await press(page, 'hint:letter');
+    await expect(action(page, 'payHelp')).toHaveText('Usar ' + price);
+    await expect(action(page, 'video')).toBeVisible();
+    await press(page, 'payHelp');
+    await expect(letters(page)).toHaveCount(i + 1);
+    await expect(page.locator('.answerInput')).toBeFocused();
+  }
+  // Two left, and the third letter costs three: the video is still there.
+  await expect(purse).toHaveAccessibleName(/Tienes 2/);
+  await press(page, 'hint:letter');
+  await expect(page.getByRole('dialog')).toContainText('Con comodines cuesta 3 y tienes 2.');
+  await expect(action(page, 'payHelp')).toHaveCount(0);
+  await expect(action(page, 'video')).toBeVisible();
+  await press(page, 'close');
+  // The first written hint is free, the second one costs one.
+  await press(page, 'hint:author');
+  await expect(page.locator('.hintNote')).toHaveCount(1);
+  await press(page, 'hint:author');
+  await expect(action(page, 'payHelp')).toHaveText('Usar un comodín');
+  await press(page, 'payHelp');
+  await expect(page.locator('.hintNote')).toHaveCount(2);
+  await expect(purse).toHaveAccessibleName(/Tienes 1/);
+  expect(await calls(page, 'showRewardVideoAd')).toBe(0);
+});
+
+test('Seis vídeos de ayuda al día: después, comodines o esperar a mañana', async ({ page }) => {
+  await install(page);
+  await page.addInitScript(() => localStorage.getItem('jeroglifics-sms-v1:comodines')
+    ?? localStorage.setItem('jeroglifics-sms-v1:comodines', JSON.stringify({ left: 2, helpDay: '2026-12-16', helps: 5 })));
   await page.goto('./?modo=historia&l=es&nivel=1&j=2');
   await expect(action(page, 'hint:letter')).toHaveAccessibleName(/Con un anuncio/);
   await press(page, 'hint:letter');
+  await expect(page.getByRole('dialog')).toContainText('Es el último vídeo de hoy.');
   await press(page, 'video');
   await expect.poll(() => calls(page, 'showRewardVideoAd')).toBe(1);
   await closeAd(page);
   await expect(letters(page)).toHaveCount(1);
-  // That was the sixth. The first written hint is still free, and the wildcards are untouched.
-  await press(page, 'hint:letter');
-  await expect(page.getByRole('dialog')).toContainText('Ya basta de vídeos por hoy');
-  await expect(action(page, 'video')).toHaveCount(0);
-  await press(page, 'close');
+  // That was the sixth. The first written hint is still free.
   await press(page, 'hint:author');
   await expect(page.locator('.hintNote')).toHaveCount(1);
-  await expect(page.locator('.page:not(.ghost) [data-do="go:wildcard"] .toolIcon i')).toHaveText('4');
+  await press(page, 'hint:letter');
+  await expect(page.getByRole('dialog')).toContainText('Ya has visto los 6 vídeos de hoy.');
+  await expect(action(page, 'video')).toHaveCount(0);
+  await press(page, 'payHelp');
+  await expect(letters(page)).toHaveCount(2);
+  await press(page, 'hint:letter');
+  await expect(page.getByRole('dialog')).toContainText('Con comodines cuesta 3 y no te quedan.');
+  await expect(action(page, 'payHelp')).toHaveCount(0);
   // Tomorrow there are six again.
   await page.clock.setFixedTime(new Date('2026-12-17T18:35:00Z'));
   await page.reload();
@@ -227,8 +264,9 @@ test('Sin conexión la letra es gratis', async ({ page, context }) => {
   expect(await calls(page, 'showRewardVideoAd')).toBe(0);
 });
 
-test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', async ({ page }) => {
-  await install(page, { wins: 1 });
+test('Entre dos pausas hay de 8 a 20 retos, y salen al pasar de uno a otro desde el nivel 2', async ({ page }) => {
+  await install(page, { wins: 10 });
+  await page.addInitScript(() => { localStorage['jeroglifics-ads-v1:gap'] ??= '12'; });
   await winLevels(page, 1);
   const [first, second, third, fourth] = levels[1].puzzles;
   await page.goto('./?modo=historia&l=es&nivel=2&j=1');
@@ -243,28 +281,33 @@ test('Cada tres aciertos hay una pausa, entre dos retos y desde el nivel 2', asy
   await closeAd(page);
   await expect(page.locator('.puzzle')).toContainText(third.clue);
   await expect(page.locator('.answerInput')).toBeFocused();
+  // The count starts again, and how long the next wait is has been drawn already.
+  const kept = await page.evaluate(() => ['wins', 'gap'].map(key => Number(localStorage.getItem('jeroglifics-ads-v1:' + key))));
+  expect(kept[0]).toBe(0);
+  expect(kept[1]).toBeGreaterThanOrEqual(8);
+  expect(kept[1]).toBeLessThanOrEqual(20);
   await solve(page, third);
   await press(page, 'nextSlot');
   await expect(page.locator('.puzzle')).toContainText(fourth.clue);
   expect(await calls(page, 'showInterstitial')).toBe(1);
 });
 
-test('Los diez primeros aciertos no llevan pausa ni cuentan para ella', async ({ page }) => {
-  await install(page);
+test('Los diez primeros aciertos no llevan pausa, toque o no', async ({ page }) => {
+  await install(page, { wins: 8 });
+  await page.addInitScript(() => { localStorage['jeroglifics-ads-v1:gap'] ??= '8'; });
   await winLevels(page, 1, 8);
   await page.goto('./#cine');
   await press(page, 'room:0');
   await press(page, 'film:0');
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 3; i++) {
     const given = givenLetters(films[i]);
     await page.locator('.answerInput').focus();
     await page.keyboard.type(Array.from(normalizeToInputLetters(films[i].answer)).filter((_, at) => !given.includes(at)).join(''));
     await page.keyboard.press('Enter');
     await expect(page.locator('.result.won')).toBeVisible();
-    // Puzzles 9 and 10 are free of ads. The next three bring the first pause.
-    expect(await page.evaluate(() => Number(localStorage.getItem('jeroglifics-ads-v1:wins')))).toBe(Math.max(0, i - 1));
     await press(page, 'nextFilm');
-    if (i === 4) {
+    // Puzzles 9 and 10 are free of ads.
+    if (i === 2) {
       await expect.poll(() => calls(page, 'showInterstitial')).toBe(1);
       return;
     }
@@ -274,7 +317,8 @@ test('Los diez primeros aciertos no llevan pausa ni cuentan para ella', async ({
 });
 
 test('En Cine también hay pausas, pero nunca justo después de un vídeo', async ({ page }) => {
-  await install(page, { wins: 2 });
+  await install(page, { wins: 12 });
+  await page.addInitScript(() => { localStorage['jeroglifics-ads-v1:gap'] ??= '12'; });
   await winLevels(page, 2);
   await page.goto('./#cine');
   await press(page, 'room:0');
@@ -304,7 +348,7 @@ test('En Cine también hay pausas, pero nunca justo después de un vídeo', asyn
 });
 
 test('El primer nivel y el reto del día nunca llevan pausa', async ({ page }) => {
-  await install(page, { wins: 5 });
+  await install(page, { wins: 20 });
   await page.goto('./?modo=historia&l=es&nivel=1&j=1');
   await expect.poll(() => calls(page, 'prepareInterstitial')).toBe(1);
   await solve(page, levels[0].puzzles[0]);

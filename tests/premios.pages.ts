@@ -66,8 +66,8 @@ test('El calendario sale una vez al día, desde el segundo, y hoy se cierra al a
   await page.reload();
   await page.waitForTimeout(1200);
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator('.flame')).toHaveText('2');
-  await expect(page.locator('.flame')).not.toHaveClass(/lit/);
+  await expect(page.locator('.flame:not(.purseChip)')).toHaveText('2');
+  await expect(page.locator('.flame:not(.purseChip)')).not.toHaveClass(/lit/);
   // Any puzzle counts, not only the one of the day.
   await page.goto(level1);
   await type(page, first);
@@ -84,7 +84,7 @@ test('El calendario sale una vez al día, desde el segundo, y hoy se cierra al a
   await expect(page.locator('.result.won')).toBeVisible();
   await expect(action(page, 'go:racha')).toHaveCount(0);
   await page.goto('./#inbox');
-  await expect(page.locator('.flame.lit')).toHaveText('3');
+  await expect(page.locator('.flame.lit:not(.purseChip)')).toHaveText('3');
 });
 
 test('Una racha rota se salva con un comodín por día, y pasados dos ya no', async ({ page }) => {
@@ -201,4 +201,20 @@ test('Cuántos lo sacan a la primera solo se dice con un dato de verdad', async 
   await type(page, second);
   await expect(page.locator('.result.won')).toBeVisible();
   await expect(page.locator('.rare')).toHaveCount(0);
+});
+
+test('La portada dice cuántos comodines hay, junto a la racha, y caben en un iPhone pequeño', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await start(page, { racha: { won: Object.fromEntries(Array.from({ length: 120 }, (_, i) => [new Date(Date.UTC(2026, 11, 16 - i)).toISOString().slice(0, 10), 1])), seen: '2026-12-16' }, comodines: { left: 128 } });
+  await page.goto('./');
+  const chip = page.locator('.purseChip');
+  await expect(chip).toHaveText('128');
+  await expect(page.locator('.flame:not(.purseChip)')).toHaveText('120');
+  const [title, streak, gear] = await Promise.all(['.brandBar h1', '.flame:not(.purseChip)', '[data-do="go:settings"]'].map(at => page.locator(at).first().boundingBox()));
+  expect(title!.x + title!.width).toBeLessThanOrEqual(streak!.x + 1);
+  expect(gear!.x + gear!.width).toBeLessThanOrEqual(320);
+  // And the name of the game is whole.
+  expect(await page.locator('.brandBar h1').first().evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
+  await chip.click();
+  await expect(page.getByRole('dialog')).toContainText('Tus comodines');
 });

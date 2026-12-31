@@ -42,7 +42,7 @@ Después:
 > Cada cierto tiempo, una colección con un tema distinto que luego desaparece. La primera: 180 películas escondidas en emojis.
 >
 > CUANDO NO SALE
-> Pide hasta tres pistas, cada una más clara, destapa una letra viendo un anuncio corto o gasta un comodín y resuélvelo. Empiezas con unos pocos comodines y ganas más jugando: con el reto del día, acertando a la primera y manteniendo la racha.
+> Pide hasta tres pistas, cada una más clara, destapa una letra o resuélvelo: con comodines o viendo un anuncio corto. Empiezas con unos pocos comodines y ganas más jugando: con el reto del día, acertando a la primera y manteniendo la racha.
 >
 > EN IPHONE Y EN IPAD
 > En el iPad se juega de pie, tumbado o a media pantalla, también con teclado.
@@ -76,7 +76,9 @@ La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. 
 >
 > Tu racha: un calendario con premios a los 3, 7, 15 y 30 días. Si te saltas uno, puedes salvarla con un comodín.
 >
-> Acertar a la primera y sin pistas da un comodín.
+> Acertar a la primera y sin pistas da un comodín, y ahora también sirven para pedir letras y pistas.
+>
+> Menos anuncios entre retos y unos primeros niveles con más miga.
 >
 > Y para pasar de reto, desliza hacia arriba o hacia abajo.
 
@@ -94,7 +96,7 @@ La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. 
 
 > Jeroglíficos is a Spanish word-puzzle game based on the "jeroglífico", the traditional rebus of Spanish newspapers. The player reads a row of emoji aloud and the sounds form a Spanish word or phrase.
 >
-> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: optional rewarded videos for extra help, and a full-screen ad after every three puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. It can be changed in Settings ("Privacidad de los anuncios").
+> No account or login is needed, and every feature is free. There is no tracking. The app sends a few anonymous usage counts (for example, which puzzle was solved) to TelemetryDeck, with no user or device identifier and nothing the player types. They can be turned off in Settings ("Datos de uso anónimos"). The app shows non-personalised Google AdMob ads: optional rewarded videos for extra help, and a full-screen ad every 8 to 20 puzzles solved, from level 2 onwards and in "Cine", and never during a player's first ten correct answers. In the EEA, the UK and Switzerland, Google's consent form appears right before the first ad. It can be changed in Settings ("Privacidad de los anuncios").
 >
 > There is one non-consumable In-App Purchase, "Sin anuncios", which removes all ads permanently. Find it in Settings (gear icon) > "Quitar los anuncios". The restore button ("Ya lo compré: restaurar") is on the same panel.
 >
@@ -102,7 +104,7 @@ La 1.1 fue la primera que se publicó, y Apple no pide novedades en la primera. 
 > 1. A short guide opens first. "Saltar" (top right) skips it. The answer to the first puzzle is BALONCESTO (⚽ "balón" + 🧺 "cesto"). Puzzle 2 is CAMALEÓN and puzzle 4 is GIRASOL. Accents are optional.
 > 2. The home screen is a pile of coloured sheets: the current level in front and, behind it, "Todos los niveles" (all levels), "Cine" and "Hoy" (the daily puzzle). Tap one to open it.
 > 3. Eight correct answers unlock the next level.
-> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free, the other two after an optional video ad), reveal a letter ("Letra", after an optional video ad) or solve the puzzle with a wildcard ("Resolver"). With no ad available, hints and letters are free. New players start with two wildcards and earn more by solving puzzles, keeping a streak and winning the "Reto dorado", a free bonus puzzle that appears at random. They cannot be bought. With none left, an optional video ad solves the puzzle, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and one more wildcard for each daily puzzle.
+> 4. The three buttons in a level puzzle give up to three written hints, each one clearer ("Pista": the first is free), reveal a letter ("Letra") or solve the puzzle ("Resolver", 5 wildcards). Hints and letters cost an optional video ad or 1 to 3 wildcards. With no ad available, hints and letters are free. New players start with two wildcards and earn more by solving puzzles, keeping a streak and winning the "Reto dorado", a free bonus puzzle that appears at random. They cannot be bought. With fewer than 5, an optional video ad solves it, up to three times a day. Players who bought "Sin anuncios" get the same three without the video, and one more wildcard for each daily puzzle.
 > 5. "Cine" is a limited-time collection of film titles, playable until 31 March 2027. There is no question: the player guesses the Spanish title from the emoji alone. Puzzle 1 is CAZAFANTASMAS (🏹 + 👻👻). All 180 puzzles are free and open from the start.
 > 6. The daily puzzle changes at 8:34 a.m. local time and allows six attempts. Once it is over, its sheet leaves the home screen until the next one.
 > 7. The rating prompt is the system one (StoreKit), only after a correct answer.

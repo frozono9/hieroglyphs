@@ -490,8 +490,8 @@ test('En un iPhone SE con el teclado, las tres pistas no tapan el dibujo', async
 
 test('«Letra» destapa cualquier casilla y se puede escribir la palabra entera', async ({ page }) => {
   await randomIs(page, 0.45);
-  await page.goto('./?modo=historia&l=es&nivel=1&j=3');
-  const puzzle = numberedJourney({}).levels[0].puzzles[2];
+  await page.goto('./?modo=historia&l=es&nivel=1&j=6');
+  const puzzle = numberedJourney({}).levels[0].puzzles[5];
   const word = normalizeToInputLetters(puzzle.answer);
   const known = page.locator('.draftPreview .known'), input = page.locator('.answerInput');
   await input.tap();
@@ -509,7 +509,7 @@ test('«Letra» destapa cualquier casilla y se puede escribir la palabra entera'
   for (let i = 0; i < word.length; i++) {
     const spot = (i + 0.5) / word.length;
     await page.evaluate(() => localStorage.clear());
-    await page.goto('./?modo=historia&l=es&nivel=1&j=3');
+    await page.goto('./?modo=historia&l=es&nivel=1&j=6');
     await page.evaluate(v => { Math.random = () => v; }, spot);
     await action(page, 'hint:letter').tap();
     seen.add(await page.locator('.draftPreview span span').evaluateAll(all => all.findIndex(c => c.classList.contains('known'))));

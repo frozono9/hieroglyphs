@@ -13,7 +13,7 @@ import propios from './anthology/propios';
 import { longerYear, standIns } from './calendar';
 import { drawings } from './drawings';
 import hints from './hints.json' with { type: 'json' };
-import { easiest, ladder, openingNow, ours, replaced, starters, waves } from './ladder';
+import { easiest, firstPress, ladder, openingMix, openingNow, ours, replaced, starters, waves } from './ladder';
 import { pack } from './pack';
 import pieces from './pieces.json' with { type: 'json' };
 import { dropped, retired } from './retired';
@@ -36,7 +36,7 @@ export const bundled = {
   lines: { blancoYNegro, opening, revista, marzal, diluvio, prensa, prensa1872, museo, sigloXIX, revista1893, comprimidos, primeros, propios },
   dropped: [...dropped], retired: [...retired],
   longerYear, standIns,
-  starters, openingNow, easiest, ours, ladder, waves, replaced,
+  starters, openingNow, easiest, openingMix, firstPress, ours, ladder, waves, replaced,
   hints: hints as Record<string, string[]>,
   why: why as Record<string, string>,
   pieces: pieces as Record<string, string>,

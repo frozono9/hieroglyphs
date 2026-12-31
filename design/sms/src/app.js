@@ -4,7 +4,7 @@ import {progressForDay} from '../../../src/lib/rotation'
 import {tourKept,keepTour,editionDate,label,loadBook,saveBook,recordEdition,historyStats,localPlayer,wildcards,addWildcards,videosLeft,countVideo,helpsLeft,countHelp,HELPS_A_DAY,startWildcards,startDays,countDay,brokenStreak,saveStreak,calendarDue,calendarSeen,golden,keepGolden,goldenAfterWin,drawPrize} from './play'
 import {tellFirst,rateOf,lookForRates} from './rates'
 import {rateLine} from '../../../src/lib/rates'
-import {CALENDAR_DAYS,calendarPrize,nextCalendarPrize,FEVER} from '../../../src/lib/rewards'
+import {CALENDAR_DAYS,calendarPrize,nextCalendarPrize,FEVER,SOLVE_PRICE,helpPrice} from '../../../src/lib/rewards'
 import {appIcon,boxes} from './appIcon'
 import {icon,status,esc,btn,ib,big,sub,row,photo,art,labelled,plain} from './graphics'
 import {getPuzzlesByLang,puzzleByNumber} from '../../../src/data/puzzles'
@@ -79,7 +79,7 @@ const cineOpen=()=>daysOfCine()>0
 const filmsWon=()=>films.filter(solved).length
 const roomOf=i=>rooms.findIndex(r=>r.films.includes(films[i]))
 const nextFilm=()=>nextInLevel({available:true,puzzles:films},g.p,progress)
-const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','helpsOver','noAds','wildcard','wildcards','remind','invite','racha'].includes(id)
+const loadSheet=(id)=>['locked','unlocked','install','puzzleArt','video','noAds','wildcard','wildcards','remind','invite','racha'].includes(id)
 const games=['daily','mission','backissue','received','film']
 let savedScroll=0, toastTimer
 function notify(text){
@@ -319,10 +319,12 @@ function flame(){
  const {streak,played,best}=historyForPlayer()
  return best?btn(go('racha'),icon('Flame',22,2.4)+`<b>${streak}</b>`,'flame'+(played?' lit':''),t('Ratxa: ','Racha: ')+inARow(streak)):''
 }
+// What there is to spend, next to it.
+const purse=()=>play?btn(go('wildcards'),icon('Wand',20,2.4)+`<b>${wildcards()}</b>`,'flame lit purseChip',t('Els teus comodins: ','Tus comodines: ')+wildcards()):''
 const inARow=n=>n===1?t('1 dia','1 día'):n+t(' dies seguits',' días seguidos')
 const goOn=(action,text)=>btn(action,`<span class="goLabel">${text}</span>${icon('ArrowRight',24,2.8)}`,'goOn')
 function inbox(){
- return page(bar(name(1),flame()+ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${allSheet()}${levelSheet()}</div>`,'','inbox')
+ return page(bar(name(1),flame()+purse()+ib(go('settings'),'Settings',name(6),24),'','brandBar'),`<div class="pile">${todayDone()?'':todaySheet()}${cineSheet()}${allSheet()}${levelSheet()}</div>`,'','inbox')
 }
 
 /* ---------- Cinema, for a limited time ---------- */
@@ -568,7 +570,7 @@ function combined(draft=g.state.draft,showAll=false){
  }
  return out
 }
-function hint(kind,quiet=false){
+function hint(kind,quiet=false,paid=false){
  const {p,state:s}=g
  if(s.golden)return
  if(kind==='letter'){
@@ -582,13 +584,13 @@ function hint(kind,quiet=false){
     const c=target[idx]
     const which=t('La lletra '+(idx+1)+' és la ','La letra '+(idx+1)+' es la ')
     s.events.push({kind,text:which+c+'.'})
-    count('help_used',{kind:'letter',...where()})
+    count('help_used',{kind:'letter',number:s.revealedIndices.length,paid:Number(paid),...where()})
  }else{
     const used=hintsUsed(s),text=hintsOf(p)[used]
     if(!text)return
     s.extraHintUsed=true
     s.events.push({kind:'hint',text})
-    count('help_used',{kind:'hint',number:used+1,...where()})
+    count('help_used',{kind:'hint',number:used+1,paid:Number(paid),...where()})
  }
  sheet=''
  if(!quiet){
@@ -608,6 +610,27 @@ const hintsLeft=()=>Math.max(0,hintsOf(g.p).length-hintsUsed(g.state))
 const hintNeedsVideo=()=>hintsUsed(g.state)>0&&hintsLeft()>0&&offersVideo()
 // The panel says what the video is for, and stays until it can be shown.
 let videoWait=false,videoFor='letter'
+const priceOfHelp=()=>videoFor==='author'?helpPrice('hint',hintsUsed(g.state)):helpPrice('letter',g.state.revealedIndices.length)
+// A video or wildcards, more of them each time. Six videos a day; after that, only wildcards.
+function helpPanel(){
+ const isClue=videoFor==='author',left=isClue?hintsLeft():lettersLeft(),videos=helpsLeft(edition)
+ const price=priceOfHelp(),n=wildcards(),enough=n>=price
+ const pay=enough?btn('payHelp',icon('Wand',22)+`<span>${t('Fes servir ','Usar ')+countWildcards(price)}</span>`,'big '+(videos?'soft':'solid'),'',videoWait?'disabled':''):''
+ const costs=enough?t('En tens ','Tienes ')+countWildcards(n)+'.':t(`Amb comodins en costa ${price} i `,`Con comodines cuesta ${price} y `)+(n?t(`en tens ${n}.`,`tienes ${n}.`):t('no te’n queden.','no te quedan.'))
+ const how=!videos?t('Fes servir comodins','Usa comodines'):t('Mira un anunci en vídeo fins al final','Mira un anuncio en vídeo hasta el final')+(enough?t(' o fes servir comodins',' o usa comodines'):'')
+ const what=how+(isClue?t(' i et donem una pista més clara.',' y te damos una pista más clara.'):t(' i et donem una lletra.',' y te damos una letra.'))+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`))
+ const day=videos>2?'':videos===2?t('Avui et queden 2 vídeos.','Hoy te quedan 2 vídeos.'):videos?t('És l’últim vídeo d’avui.','Es el último vídeo de hoy.'):t(`Ja has vist els ${HELPS_A_DAY} vídeos d’avui. Demà en tindràs ${HELPS_A_DAY} més.`,`Ya has visto los ${HELPS_A_DAY} vídeos de hoy. Mañana tendrás otros ${HELPS_A_DAY}.`)
+ return (videos||enough?paragraph(what):'')+(day?paragraph(day):'')
+   +(videos?btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':''):'')
+   +pay+btn('close',t('Continua pensant','Seguir pensando'),'big '+(videos||enough?'soft':'solid'))
+   +paragraph(costs,'center')
+   +btn(go('noAds'),t('Ajudes sense vídeos ni límit','Ayudas sin vídeos ni límite'),'textLink adFreeLink')
+}
+function payHelp(){
+ if(videoWait||sheet!=='video')return
+ const kind=videoFor
+ if((kind==='author'?hintsLeft():lettersLeft())>0&&addWildcards(-priceOfHelp(),saveError))hint(kind,false,true)
+}
 async function helpForVideo(){
  if(videoWait)return
  const asked=g,kind=videoFor
@@ -625,9 +648,9 @@ async function helpForVideo(){
 const dailyPrize=()=>isAdFree()?2:1
 // They solve levels and films at any time, never the puzzle everybody shares that day.
 const takesWildcard=()=>play&&['mission','film'].includes(g.mode)
-const videoSolves=()=>!wildcards()&&videosLeft(edition)>0&&offersVideo()
+const videoSolves=()=>wildcards()<SOLVE_PRICE&&videosLeft(edition)>0&&offersVideo()
 // Whoever paid gets the same three a day, without the video.
-const freeSolves=()=>isAdFree()&&!wildcards()&&videosLeft(edition)>0
+const freeSolves=()=>isAdFree()&&wildcards()<SOLVE_PRICE&&videosLeft(edition)>0
 function solveFree(){
  if(sheet!=='wildcard'||!canSolve()||!freeSolves())return
  countVideo(edition);solveIt()
@@ -645,7 +668,7 @@ function solveIt(){
 }
 const canSolve=()=>takesWildcard()&&g.state.status==='playing'&&!g.state.golden
 function useWildcard(){
- if(sheet==='wildcard'&&canSolve()&&wildcards()&&addWildcards(-1,saveError))solveIt()
+ if(sheet==='wildcard'&&canSolve()&&addWildcards(-SOLVE_PRICE,saveError))solveIt()
 }
 async function solveForVideo(){
  if(videoWait||!videoSolves())return
@@ -659,19 +682,12 @@ async function solveForVideo(){
  if(outcome==='none')notify(t('Ara no hi ha cap vídeo. Torna-ho a provar d’aquí a una estona.','Ahora no hay ningún vídeo. Prueba dentro de un rato.'))
  render(sheet)
 }
-// Enough videos for one day. The puzzle can wait, or be solved with what one has earned.
-function helpsOverPanel(){
- const n=takesWildcard()?wildcards():0
- return paragraph(t(`Ja has vist els ${HELPS_A_DAY} vídeos d’ajuda d’avui. Demà en tindràs ${HELPS_A_DAY} més.`,`Ya has visto los ${HELPS_A_DAY} vídeos de ayuda de hoy. Mañana tendrás otros ${HELPS_A_DAY}.`))
-   +btn('close',t('Continua pensant','Seguir pensando'),'big solid')
-   +(n?btn(go('wildcard'),icon('Wand',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big soft'):'')
-   +btn(go('noAds'),t('Ajudes sense vídeos ni límit','Ayudas sin vídeos ni límite'),'textLink adFreeLink')
-}
 function wildcardPanel(){
- const n=wildcards()
+ const n=wildcards(),enough=n>=SOLVE_PRICE
  const what=t('Et diem la resposta i per què ho és.','Te decimos la respuesta y por qué lo es.')+(g.mode==='mission'?' '+t('Compta per obrir nivells.','Cuenta para abrir niveles.'):'')
  const later=btn('close',t('Ara no','Ahora no'),'big soft')
- if(n)return paragraph(what)+btn('useWildcard',icon('Wand',22)+`<span>${t('Fes servir un comodí','Usar un comodín')}</span>`,'big solid')+later+paragraph(n===1?t('És l’últim que et queda.','Es el último que te queda.'):t(`En tens ${n}.`,`Tienes ${n}.`),'center')
+ if(enough)return paragraph(what)+btn('useWildcard',icon('Wand',22)+`<span>${t('Fes servir ','Usar ')+countWildcards(SOLVE_PRICE)}</span>`,'big solid')+later+paragraph(t('En tens ','Tienes ')+countWildcards(n)+'.','center')
+ const short=t(`Resoldre costa ${SOLVE_PRICE} comodins i `,`Resolver cuesta ${SOLVE_PRICE} comodines y `)+(n?t('en tens ','tienes ')+n:t('no te’n queden','no te quedan'))+'. '
  const status=progress[today().id]?.status,open=status!=='won'&&status!=='lost'
  const prize=countWildcards(dailyPrize())
  const earn=open?t('Resol el repte d’avui i guanya ','Resuelve el reto de Hoy y gana ')+prize+'.'
@@ -679,20 +695,20 @@ function wildcardPanel(){
  const toDaily=solid=>open?btn(go('daily'),`<span>${t('Ves al repte d’avui','Ir al reto de Hoy')}</span>`,'big '+(solid?'solid':'soft')):''
  if(freeSolves()){
    const left=videosLeft(edition)
-   return paragraph(t('No et queden comodins, però sense anuncis pots resoldre fins a tres reptes al dia.','No te quedan comodines, pero sin anuncios puedes resolver hasta tres retos al día.')+' '+what)
+   return paragraph(short+t('Sense anuncis, pots resoldre fins a tres reptes al dia sense pagar-los.','Sin anuncios, puedes resolver gratis hasta tres retos al día.')+' '+what)
      +btn('solveFree',icon('Wand',22)+`<span>${t('Resol el repte','Resolver el reto')}</span>`,'big solid')+toDaily(false)+later
      +paragraph(left===1?t('És l’últim d’avui.','Es el último de hoy.'):t(`En queden ${left} avui.`,`Quedan ${left} hoy.`),'center')
  }
- if(!videoWait&&!videoSolves())return paragraph(t('No et queden comodins.','No te quedan comodines.')+' '+earn)+toDaily(true)+later
+ if(!videoWait&&!videoSolves())return paragraph(short+earn)+toDaily(true)+later
  const left=videosLeft(edition)
- return paragraph(t('No et queden comodins. Mira un anunci en vídeo fins al final i resolem aquest repte.','No te quedan comodines. Mira un anuncio en vídeo hasta el final y resolvemos este reto.')+' '+what)
+ return paragraph(short+t('O mira un anunci en vídeo fins al final i el resolem.','O mira un anuncio en vídeo hasta el final y lo resolvemos.')+' '+what)
    +btn('wildcardVideo',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
    +toDaily(false)+later
    +paragraph(left===1?t('És l’últim vídeo d’avui.','Es el último vídeo de hoy.'):t(`En queden ${left} avui.`,`Quedan ${left} vídeos hoy.`),'center')
 }
 function wildcardsPanel(){
  const item=(ico,text)=>`<div class="row"><span class="rowIcon">${icon(ico,20,2)}</span><span class="rowText">${text}</span></div>`
- return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(cineOpen()?t('Un comodí resol un repte dels nivells o de Cinema i t’explica la resposta.',`Un comodín resuelve un reto de Niveles o de ${pack.name} y te explica la respuesta.`):t('Un comodí resol un repte dels nivells i t’explica la resposta.','Un comodín resuelve un reto de Niveles y te explica la respuesta.'),'center')
+ return `<p class="purse"><b>${wildcards()}</b></p>`+paragraph(t(`Amb ${SOLVE_PRICE} resols un repte dels nivells`,`Con ${SOLVE_PRICE} resuelves un reto de Niveles`)+(cineOpen()?t(' o de Cinema',' o de '+pack.name):'')+'.'+(isNativeApp()&&!isAdFree()?' '+t('Amb menys, una lletra o una pista sense veure cap anunci.','Con menos, una letra o una pista sin ver un anuncio.'):''),'center')
    +group(item('CalendarDays',t('Cada repte d’avui que resols: ','Cada reto de Hoy que resuelves: ')+dailyPrize())+item('Check',t('A la primera i sense pistes, a Avui o als nivells: un més','A la primera y sin pistas, en Hoy o en Niveles: uno más'))+item('Flame',t('Als 3, 7, 15 i 30 dies seguits: 1, 2, 3 i 5','A los 3, 7, 15 y 30 días seguidos: 1, 2, 3 y 5'))+item('Sparkles',t('El repte daurat, que surt per sorpresa','El reto dorado, que sale por sorpresa'))+item('Infinity',t('No caduquen','No caducan')))
    +big('close',t('Entesos','Entendido'),'',true)
 }
@@ -860,7 +876,7 @@ function settleWin(prev){
     priorAward=g.state.award=storyAward(prev,journey(),level+1)
     if(priorAward){priorAward.of=journey().levels.length;if(priorAward.unlocked)locked=priorAward.unlocked.number-1}
  }
- if(pausesHere())countWin()
+ countWin()
  count('puzzle_solved',{...where(),how:g.state.wildcard?'wildcard':'typed',tries:g.state.guesses.length})
 }
 // In a long sentence a miss may be one slip: what was written stays, to be corrected.
@@ -1000,7 +1016,7 @@ function composer(){
  const tools=tool('hint:author','Bulb',t('Pista','Pista'),t(`Pista escrita, en queden ${clues}`,`Pista escrita, quedan ${clues}`)+(clueVideo?t('. Amb un anunci','. Con un anuncio'):''),!clues,clueVideo?icon('Play',9,3):clues||'')
    +tool('hint:letter','LetterTile',t('Lletra','Letra'),t(`Lletra: descobreix-ne una, en queden ${left}`,`Letra: descubre una, quedan ${left}`)+(video?t('. Amb un anunci','. Con un anuncio'):''),!left,video?icon('Play',9,3):left||'')
  const cards=wildcards()
- const right=['mission','film'].includes(mode)?tool(go('wildcard'),'Wand',t('Resol','Resolver'),t('Resol amb un comodí','Resolver con un comodín')+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):cards)
+ const right=['mission','film'].includes(mode)?tool(go('wildcard'),'Wand',t('Resol','Resolver'),t(`Resol per ${SOLVE_PRICE} comodins`,`Resolver por ${SOLVE_PRICE} comodines`)+'. '+(cards?t(`En tens ${cards}`,`Tienes ${cards}`):t('No te’n queden','No te quedan')),false,videoSolves()?icon('Play',9,3):cards)
    :`<span class="attempts"><span class="sr">${t('Intent ','Intento ')+(state.guesses.length+1)} ${t('de','de')} 6</span><b aria-hidden="true">${state.guesses.length+1}/6</b><small aria-hidden="true">${t('Intent','Intento')}</small></span>`
  const slots=`<div class="draftPreview" aria-hidden="true">${answerSlots()}</div>`
  const label=t('Resposta','Respuesta')+' · '+words(p)+givenLabel(p)
@@ -1279,7 +1295,7 @@ function help(){
   <li><b>1</b><div><h3>${t('Llegeix el dibuix','Lee el dibujo')}</h3><p>${t('Digues en veu alta el que veus, d’esquerra a dreta. La pregunta t’orienta.','Di en voz alta lo que ves, de izquierda a derecha. La pregunta te orienta.')}</p><div class="example"><p>${esc(eg.clue)}</p>${art(eg,'small')}</div></div></li>
   <li><b>2</b><div><h3>${t('Escriu la resposta','Escribe la respuesta')}</h3><p>${t('Les caselles et diuen quantes lletres té cada paraula. A les frases llargues, les paraules petites ja hi són. Els accents no compten.','Las casillas te dicen cuántas letras tiene cada palabra. En las frases largas, las palabras pequeñas ya están puestas. Las tildes no cuentan.')}</p></div></li>
   <li><b>3</b><div><h3>${t('Tot o res','Todo o nada')}</h3><p>${t('Només val la resposta sencera. Si no ho és, no et direm quines lletres van bé.','Solo vale la respuesta entera. Si no lo es, no te diremos qué letras van bien.')}</p></div></li>
-  <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista o fes servir un comodí.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas ahí, pide una pista o usa un comodín.')}</p></div></li>
+  <li><b>4</b><div><h3>${t('Sis intents','Seis intentos')}</h3><p>${t('Sis intents al repte diari. Als nivells, tants com vulguis. Si t’encalles, demana una pista o fes servir comodins.','Seis intentos en el reto diario. En los niveles, tantos como quieras. Si te atascas ahí, pide una pista o usa comodines.')}</p></div></li>
  </ol>`
  return page(bar(t('Com s’hi juga','Cómo se juega')),steps+group(row('signs','ArrowLeftRight',t('Què vol dir cada signe','Qué significa cada signo'))+row(go('guide'),'Lightbulb',t('Un exemple resolt','Un ejemplo resuelto'))+(play?row('tour','Play',t('La guia del principi','La guía del principio')):'')),big('back',t('Entesos','Entendido'),'',true),'howto')
 }
@@ -1354,17 +1370,10 @@ function overlays(id){
    // The same signs mean the same in every puzzle.
    content=group([['✖️',t('Es llegeix POR','Se lee POR')],['➕',t('MÁS, o la i que uneix','MÁS, o la «y» que une')],['➖','MENOS'],['🟰',t('Es llegeix ES','Se lee ES')],['🔁',t('Repetir: RE','Repetir: RE')],['🏞️',t('El riu: RÍO o RÍA','El río: RÍO o RÍA')],['🐕',t('Sovint és un CAN','A menudo es un CAN')],['TA',t('Les lletres es llegeixen tal com són','Las letras se leen tal cual')],[art({scene:{tokens:[{kind:'drawing',content:'MI'}]}},'staff'),t('Una nota musical. Compta des de baix: DO, RE, MI…','Una nota musical. Cuenta desde abajo: DO, RE, MI…')],[art({scene:{tokens:[{kind:'drawing',content:'OJO'}]}},'staff'),t('L’ull de Ra: RA','El ojo de Ra: RA')],['<s>🔗</s>',t('Ratllat: DES o SIN','Tachado: DES o SIN')],['📦 🦖',t('Si va a dins, es llegeix EN','Si va dentro, se lee EN')],[art({scene:{tokens:[{content:'🐘',crop:[0,50]},{content:'⭐'},{content:'🐘',crop:[50,100]}]}},'thumb'),t('Partit: la paraula també es parteix','Partido: la palabra también se parte')],[art({scene:{tokens:[{content:'🚗',crop:[0,60],ghost:true}]}},'thumb'),t('Mig esborrat: li falten lletres','Medio borrado: le faltan letras')],['<big>U</big>',t('Enorme: es llegeix GRAN','Enorme: se lee GRAN')]].map(([a,b])=>`<div class="row sign"><strong>${a}</strong><span class="rowText">${b}</span></div>`).join(''))
  }else if(id==='video'){
-   const isClue=videoFor==='author',left=isClue?hintsLeft():lettersLeft()
-   title=isClue?t('Una altra pista','Otra pista'):t('Descobreix una lletra','Descubre una letra')
-   content=paragraph((isClue?t('Mira un anunci en vídeo fins al final i et donem una pista més clara.','Mira un anuncio en vídeo hasta el final y te damos una pista más clara.'):t('Mira un anunci en vídeo fins al final i et donem una lletra.','Mira un anuncio en vídeo hasta el final y te damos una letra.'))+' '+(left===1?t('És l’última d’aquest repte.','Es la última de este reto.'):t(`En queden ${left} en aquest repte.`,`Quedan ${left} en este reto.`))
-     +(helpsLeft(edition)<3?' '+(helpsLeft(edition)===1?t('I és l’últim vídeo d’avui.','Y es el último vídeo de hoy.'):t('I avui et queden 2 vídeos.','Y hoy te quedan 2 vídeos.')):''))
-     +btn('video',icon('Play',20,2.1)+`<span>${videoWait?t('Carregant…','Cargando…'):t('Veure l’anunci','Ver el anuncio')}</span>`,'big solid','',videoWait?'disabled':'')
-     +btn('close',t('Ara no','Ahora no'),'big soft')
-     +btn(go('noAds'),t('Treu els anuncis per sempre','Quitar los anuncios para siempre'),'textLink adFreeLink')
- }else if(id==='helpsOver'){
-   title=t('Prou vídeos per avui','Ya basta de vídeos por hoy');content=helpsOverPanel()
+   title=videoFor==='author'?t('Una altra pista','Otra pista'):t('Descobreix una lletra','Descubre una letra')
+   content=helpPanel()
  }else if(id==='wildcard'){
-   title=t('Resol amb un comodí','Resolver con comodín');content=wildcardPanel()
+   title=t('Resol el repte','Resolver el reto');content=wildcardPanel()
  }else if(id==='wildcards'){
    title=t('Els teus comodins','Tus comodines');content=wildcardsPanel()
  }else if(id==='racha'){
@@ -1795,12 +1804,13 @@ function dispatch(cmd){
   case 'hint':
     if(touring()||(v==='letter'?!offersVideo():!hintNeedsVideo()))return hint(v)
     videoFor=v
-    return showPanel(helpsLeft(edition)?'video':'helpsOver')
+    return showPanel('video')
   case 'tour':return repeatTour()
   case 'dropGold':delete g.state.golden;return render(menuActive())
   case 'saveStreak':return rescue()
   case 'sendInvite':return invite()
   case 'video':return helpForVideo()
+  case 'payHelp':return payHelp()
   case 'solveFree':return solveFree()
   case 'noAdsPrice':return askPrice()
   case 'buyAdFree':return shop('buy')

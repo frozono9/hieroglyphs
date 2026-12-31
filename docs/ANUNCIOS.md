@@ -8,11 +8,16 @@ En Android es igual: `pnpm android:release` lleva anuncios de prueba y `pnpm and
 
 ## Cómo funcionan
 
-- **Letra a cambio de un vídeo.** Un panel lo explica cada vez, porque Google lo exige. Si se cierra antes de tiempo, no hay letra.
-- **Resolver un reto sin comodines.** Con 0 comodines, un vídeo resuelve ese reto, hasta tres al día (`VIDEOS_A_DAY` en `play.js`). Usa el mismo bloque bonificado. Si no hay vídeo disponible, la solución no se regala.
-- **Pausa entre retos.** Un anuncio a pantalla completa cada tres aciertos, desde el nivel 2 y en Cine, al pulsar «Siguiente». Los diez primeros aciertos de cada persona no llevan pausa ni cuentan para ella, así que la primera sale como pronto tras el decimotercero. Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio. Se cambia en `QUIET_WINS`, `WINS_PER_PAUSE` y `REST`.
-- **Segunda y tercera pista a cambio de un vídeo.** Cada reto tiene tres pistas, cada una más clara. Funcionan igual que la letra y usan el mismo bloque bonificado.
-- **Seis vídeos de ayuda al día** (`HELPS_A_DAY` en `play.js`), entre pistas y letras. Después, un comodín o esperar a mañana. Quien quitó los anuncios no tiene tope.
+- **Pistas y letras: un vídeo o comodines.** Un panel lo explica cada vez, porque Google lo exige. Si el vídeo se cierra antes de tiempo, no hay ayuda. En comodines, cada ayuda cuesta más que la anterior de su clase (`helpPrice` en `rewards.ts`):
+
+  | En cada reto | 1.ª | 2.ª | 3.ª |
+  |---|---|---|---|
+  | Letra | 1 | 2 | 3 |
+  | Pista | gratis | 1 | 2 |
+
+- **Resolver el reto cuesta 5 comodines** (`SOLVE_PRICE`). A quien no le llegan, un vídeo se lo resuelve, hasta tres al día (`VIDEOS_A_DAY` en `play.js`). Usa el mismo bloque bonificado. Si no hay vídeo disponible, la solución no se regala.
+- **Seis vídeos de ayuda al día** (`HELPS_A_DAY` en `play.js`), entre pistas y letras. Después, comodines o esperar a mañana. Quien quitó los anuncios no tiene tope.
+- **Pausa entre retos.** Un anuncio a pantalla completa cada 8 a 20 aciertos, 12 de media (`src/lib/pauses.ts`), desde el nivel 2 y en Cine, al pasar al siguiente. Los diez primeros aciertos de cada persona no llevan pausa (`QUIET_WINS`). Nunca en el nivel 1 ni en el reto del día, ni menos de un minuto después de otro anuncio (`REST`). Hasta la 1.1.1 salía cada tres.
 - **Gratis siempre:** la primera pista y pasar de reto.
 - **Sin conexión o sin anuncios disponibles,** las pistas y la letra son gratis y no hay pausa.
 - **Permiso.** En Europa, el formulario de Google sale justo antes del primer anuncio. Después se cambia en *Ajustes → Privacidad de los anuncios*.
